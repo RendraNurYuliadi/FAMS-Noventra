@@ -48,7 +48,7 @@ export default function FeaturesSection() {
     return (
         <section
             id="fitur"
-            className="landing-section relative overflow-hidden bg-surface-warm px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             <div className="mx-auto max-w-7xl">
                 <div className="max-w-3xl">
@@ -77,8 +77,8 @@ export default function FeaturesSection() {
                             key={feature.title}
                             className={`group relative flex min-h-[265px] flex-col justify-between overflow-hidden rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
                                 index === 3
-                                    ? 'border-charcoal-900 bg-charcoal-900 text-white'
-                                    : 'border-orange-100 bg-white text-[#171717] hover:border-orange-300'
+                                    ? 'border-primary-200 bg-gradient-to-br from-white via-[#FFF9F4] to-[#FFE8D6] text-neutral-900'
+                                    : 'border-neutral-200/80 bg-white text-neutral-900 hover:border-primary-300'
                             } ${index < 3 ? 'lg:col-span-2' : 'lg:col-span-3'}`}
                         >
                             <div className="flex items-start justify-between">
@@ -91,7 +91,7 @@ export default function FeaturesSection() {
                                 <span
                                     className={`text-sm font-semibold tracking-widest ${
                                         index === 3
-                                            ? 'text-neutral-600'
+                                            ? 'text-primary-300'
                                             : 'text-orange-200'
                                     }`}
                                 >
@@ -100,13 +100,7 @@ export default function FeaturesSection() {
                             </div>
 
                             <div className="relative z-10 mt-10">
-                                <span
-                                    className={`text-[10px] font-bold tracking-[0.2em] ${
-                                        index === 3
-                                            ? 'text-orange-400'
-                                            : 'text-orange-600'
-                                    }`}
-                                >
+                                <span className="text-[10px] font-bold tracking-[0.2em] text-orange-600">
                                     {feature.tag}
                                 </span>
 
@@ -114,19 +108,13 @@ export default function FeaturesSection() {
                                     {feature.title}
                                 </h3>
 
-                                <p
-                                    className={`mt-3 max-w-sm text-sm leading-6 ${
-                                        index === 3
-                                            ? 'text-neutral-400'
-                                            : 'text-neutral-500'
-                                    }`}
-                                >
+                                <p className="mt-3 max-w-sm text-sm leading-6 text-neutral-600">
                                     {feature.text}
                                 </p>
                             </div>
 
                             {index === 3 && (
-                                <div className="pointer-events-none absolute -right-8 -bottom-12 h-40 w-40 rounded-full border-[22px] border-neutral-800" />
+                                <div className="pointer-events-none absolute -right-8 -bottom-12 h-40 w-40 rounded-full border-[22px] border-orange-200/60" />
                             )}
                         </article>
                     ))}

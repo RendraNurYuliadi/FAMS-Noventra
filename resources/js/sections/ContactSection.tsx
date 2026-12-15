@@ -78,7 +78,7 @@ export default function ContactSection() {
     return (
         <section
             id="kontak"
-            className="landing-section relative isolate overflow-hidden bg-surface-warm px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative isolate overflow-hidden bg-white px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             {/* Background Decoration */}
             <div className="pointer-events-none absolute top-20 -left-32 -z-10 h-80 w-80 rounded-full bg-orange-200/40 blur-3xl" />
@@ -97,23 +97,23 @@ export default function ContactSection() {
 
                 <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
                     {/* LEFT: CONTACT INFORMATION */}
-                    <div className="relative isolate overflow-hidden rounded-3xl bg-charcoal-900 p-space-xl text-white shadow-xl shadow-orange-950/10 sm:p-space-2xl">
+                    <div className="relative isolate overflow-hidden rounded-3xl border border-orange-200/80 bg-gradient-to-br from-white via-[#FFF7F0] to-[#FFE7D3] p-space-xl text-neutral-900 shadow-[0_12px_36px_rgba(249,115,22,0.08)] sm:p-space-2xl">
                         {/* Decorative Elements */}
-                        <div className="pointer-events-none absolute -top-20 -right-20 -z-10 h-64 w-64 rounded-full border border-white/10" />
-                        <div className="pointer-events-none absolute -top-10 -right-10 -z-10 h-44 w-44 rounded-full border border-[#F97316]/20" />
-                        <div className="pointer-events-none absolute -bottom-24 -left-20 -z-10 h-64 w-64 rounded-full bg-[#F97316]/10 blur-3xl" />
+                        <div className="pointer-events-none absolute -top-20 -right-20 -z-10 h-64 w-64 rounded-full border border-orange-200/60" />
+                        <div className="pointer-events-none absolute -top-10 -right-10 -z-10 h-44 w-44 rounded-full border border-primary-300/40" />
+                        <div className="pointer-events-none absolute -bottom-24 -left-20 -z-10 h-64 w-64 rounded-full bg-orange-200/40 blur-3xl" />
 
                         <div>
-                            <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/25 bg-[#F97316]/10 px-3 py-2 text-micro font-semibold tracking-[0.16em] text-orange-400">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" />
+                            <span className="inline-flex items-center gap-2 rounded-full border border-orange-200/80 bg-white/90 px-3 py-2 text-micro font-semibold tracking-[0.16em] text-primary-600 shadow-2xs">
+                                <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
                                 CONTACT INFORMATION
                             </span>
 
-                            <h3 className="mt-7 text-heading font-bold text-white">
+                            <h3 className="mt-7 text-heading font-bold text-neutral-900">
                                 Informasi Kontak
                             </h3>
 
-                            <p className="mt-3 max-w-sm text-body leading-7 text-gray-400">
+                            <p className="mt-3 max-w-sm text-body leading-7 text-neutral-600">
                                 Informasi mengenai pengelolaan dan layanan
                                 fasilitas fakultas melalui sistem FAMS.
                             </p>
@@ -126,16 +126,16 @@ export default function ContactSection() {
                                     key={contact.title}
                                     className="flex items-start gap-4"
                                 >
-                                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-orange-400/20 bg-[#F97316]/10 text-[#F97316]">
+                                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-primary-600 shadow-2xs">
                                         <Icon name={contact.icon} size={20} />
                                     </span>
 
                                     <div className="min-w-0 pt-1">
-                                        <h4 className="text-body font-semibold text-white">
+                                        <h4 className="text-body font-semibold text-neutral-900">
                                             {contact.title}
                                         </h4>
 
-                                        <p className="mt-1 text-body leading-6 text-gray-400">
+                                        <p className="mt-1 text-body leading-6 text-neutral-600">
                                             {contact.detail}
                                         </p>
                                     </div>
@@ -144,23 +144,23 @@ export default function ContactSection() {
                         </div>
 
                         {/* FAQ Card */}
-                        <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.06] p-6">
-                            <div className="flex size-11 items-center justify-center rounded-xl bg-[#F97316] text-white">
+                        <div className="mt-12 rounded-2xl border border-white/90 bg-white/85 p-6 shadow-xs backdrop-blur-sm">
+                            <div className="flex size-11 items-center justify-center rounded-xl bg-primary-500 text-white shadow-xs shadow-primary-500/25">
                                 <Icon name="help-circle" size={21} />
                             </div>
 
-                            <h3 className="mt-5 text-subheading font-bold text-white">
+                            <h3 className="mt-5 text-subheading font-bold text-neutral-900">
                                 Punya pertanyaan umum?
                             </h3>
 
-                            <p className="mt-2 text-body leading-7 text-gray-400">
+                            <p className="mt-2 text-body leading-7 text-neutral-600">
                                 Temukan jawaban dari pertanyaan yang sering
                                 diajukan seputar penggunaan dan layanan FAMS.
                             </p>
 
                             <a
                                 href="#faq"
-                                className="mt-5 inline-flex items-center gap-2 text-body font-semibold text-[#FB923C] transition hover:gap-3 hover:text-orange-300"
+                                className="mt-5 inline-flex items-center gap-2 text-body font-semibold text-primary-600 transition hover:gap-3 hover:text-primary-700"
                             >
                                 Lihat FAQ
                                 <Icon name="arrow-right" size={16} />

@@ -3,16 +3,16 @@ import Button from '../components/Button';
 export default function CTASection() {
     return (
         <section className="landing-section bg-white px-space-lg py-space-section-sm lg:px-space-2xl">
-            <div className="mx-auto max-w-7xl overflow-hidden rounded-panel bg-gray-100 px-space-xl py-14 text-center sm:px-12 sm:py-20">
-                <p className="text-caption font-bold tracking-[0.25em] text-gray-500 uppercase">
+            <div className="mx-auto max-w-7xl overflow-hidden rounded-panel border border-orange-200/80 bg-gradient-to-br from-white via-[#FFF7F0] to-[#FFE7D3] px-space-xl py-14 text-center shadow-[0_12px_36px_rgba(249,115,22,0.08)] sm:px-12 sm:py-20">
+                <p className="text-caption font-bold tracking-[0.25em] text-primary-600 uppercase">
                     Mulai dari sini
                 </p>
 
-                <h2 className="mx-auto mt-5 max-w-3xl text-display-sm font-semibold tracking-tight text-gray-950 sm:text-display-md lg:text-display-lg">
+                <h2 className="mx-auto mt-5 max-w-3xl text-display-sm font-bold tracking-tight text-neutral-900 sm:text-display-md lg:text-display-lg">
                     Saatnya mengelola aset dengan lebih terstruktur.
                 </h2>
 
-                <p className="mx-auto mt-5 max-w-xl text-body leading-7 text-gray-500 sm:text-body">
+                <p className="mx-auto mt-5 max-w-xl text-body leading-7 text-neutral-600 sm:text-body">
                     Kenali sistem FAMS dan temukan cara yang lebih terorganisir
                     untuk mengelola aset serta fasilitas fakultas.
                 </p>

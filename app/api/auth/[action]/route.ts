@@ -528,31 +528,47 @@ async function requestPasswordReset(
                             <meta charset="utf-8">
                             <meta name="viewport" content="width=device-width, initial-scale=1">
                             <title>Kode reset password FAMS</title>
+                            <link rel="preconnect" href="https://fonts.googleapis.com">
+                            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
                         </head>
-                        <body style="margin:0;padding:0;background-color:#fff7ed;font-family:'Poppins',Arial,Helvetica,sans-serif;color:#292524;">
-                            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#fff7ed;padding:32px 16px;">
+                        <body style="margin:0;padding:0;background-color:#f8f9fb;font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;-webkit-font-smoothing:antialiased;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f8f9fb;padding:36px 16px;">
                                 <tr>
                                     <td align="center">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background-color:#ffffff;border:1px solid #fed7aa;border-radius:16px;overflow:hidden;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:20px;overflow:hidden;">
                                             <tr>
-                                                <td style="background-color:#242424;padding:24px 32px;">
-                                                    <p style="margin:0;color:#fdba74;font-size:12px;font-weight:bold;letter-spacing:2px;">FAMS</p>
-                                                    <h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;line-height:1.3;">Reset password</h1>
+                                                <td style="height:4px;background:linear-gradient(90deg,#f97316,#fb923c);font-size:0;line-height:0;">&nbsp;</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding:28px 32px 20px;border-bottom:1px solid #f3f4f6;">
+                                                    <table role="presentation" cellpadding="0" cellspacing="0">
+                                                        <tr>
+                                                            <td style="width:36px;height:36px;border-radius:10px;background-color:#f97316;text-align:center;vertical-align:middle;color:#ffffff;font-size:17px;font-weight:700;font-family:'Poppins',Arial,sans-serif;">
+                                                                F
+                                                            </td>
+                                                            <td style="padding-left:12px;vertical-align:middle;">
+                                                                <p style="margin:0;color:#111827;font-size:16px;font-weight:700;line-height:1.2;letter-spacing:-0.02em;">FAMS<span style="color:#f97316;">.</span></p>
+                                                                <p style="margin:2px 0 0;color:#9ca3af;font-size:9px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;">Faculty Asset Management</p>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td style="padding:32px;">
-                                                    <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Kami menerima permintaan untuk mengatur ulang password akun Anda. Masukkan kode verifikasi berikut:</p>
-                                                    <div style="margin:24px 0;padding:18px 12px;border:1px solid #fed7aa;border-radius:12px;background-color:#fffaf5;text-align:center;">
-                                                        <span style="color:#c2410c;font-size:32px;font-weight:bold;letter-spacing:10px;">${code}</span>
+                                                <td style="padding:28px 32px 32px;">
+                                                    <h1 style="margin:0 0 10px;color:#111827;font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-0.01em;">Reset password</h1>
+                                                    <p style="margin:0 0 24px;color:#4b5563;font-size:14px;line-height:1.65;">Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda. Gunakan kode verifikasi berikut untuk melanjutkan:</p>
+                                                    <div style="margin:0 0 24px;padding:20px 16px;border:1px solid #fed7aa;border-radius:14px;background-color:#fff7ed;text-align:center;">
+                                                        <span style="display:inline-block;color:#ea580c;font-size:30px;font-weight:700;letter-spacing:10px;line-height:1.2;font-family:'Poppins',Arial,sans-serif;">${code}</span>
                                                     </div>
-                                                    <p style="margin:0 0 12px;color:#57534e;font-size:14px;line-height:1.6;">Kode ini hanya berlaku selama <strong>10 menit</strong>. Jangan bagikan kode ini kepada siapa pun.</p>
-                                                    <p style="margin:0;color:#78716c;font-size:13px;line-height:1.6;">Jika Anda tidak meminta reset password, abaikan email ini. Password Anda tidak akan berubah.</p>
+                                                    <p style="margin:0 0 10px;color:#4b5563;font-size:13px;line-height:1.6;">Kode ini berlaku selama <strong style="color:#111827;font-weight:600;">10 menit</strong>. Demi keamanan, jangan bagikan kode ini kepada siapa pun.</p>
+                                                    <p style="margin:0;color:#9ca3af;font-size:12px;line-height:1.6;">Jika Anda tidak merasa meminta reset password, abaikan saja email ini.</p>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td style="border-top:1px solid #f5f5f4;padding:18px 32px;">
-                                                    <p style="margin:0;color:#a8a29e;font-size:11px;line-height:1.5;">Email otomatis dari FAMS (Faculty Asset Management System). Mohon tidak membalas email ini.</p>
+                                                <td style="background-color:#f9fafb;border-top:1px solid #f3f4f6;padding:16px 32px;">
+                                                    <p style="margin:0;color:#9ca3af;font-size:11px;line-height:1.5;">Email otomatis dari FAMS — Faculty Asset Management System.</p>
                                                 </td>
                                             </tr>
                                         </table>

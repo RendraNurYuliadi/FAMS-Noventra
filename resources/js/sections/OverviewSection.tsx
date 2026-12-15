@@ -19,35 +19,35 @@ const statTones = [
         label: 'text-white',
         icon: 'bg-white/15 text-white ring-1 ring-white/20',
         arrow: 'text-white/70',
-        description: 'text-white/75',
+        description: 'text-white/80',
         motif: 'text-white',
     },
     {
-        card: 'from-charcoal-900 via-charcoal-800 to-charcoal-700 text-white',
-        value: 'text-white',
-        label: 'text-white',
-        icon: 'bg-white/10 text-[#FDBA74] ring-1 ring-white/15',
-        arrow: 'text-white/60',
-        description: 'text-white/65',
-        motif: 'text-white',
+        card: 'from-white via-white to-[#FFF7ED] text-neutral-900 border border-orange-200/80',
+        value: 'text-neutral-900',
+        label: 'text-neutral-900',
+        icon: 'bg-primary-500 text-white shadow-xs shadow-primary-500/20',
+        arrow: 'text-primary-500',
+        description: 'text-neutral-500',
+        motif: 'text-primary-500',
     },
     {
-        card: 'from-[#FFF7ED] via-white to-[#FFEDD5] text-[#171717]',
-        value: 'text-[#171717]',
-        label: 'text-gray-900',
-        icon: 'bg-[#F97316] text-white',
-        arrow: 'text-orange-500',
-        description: 'text-gray-600',
-        motif: 'text-orange-600',
+        card: 'from-[#FFF7ED] via-white to-[#FFEDD5] text-neutral-900 border border-orange-200/80',
+        value: 'text-neutral-900',
+        label: 'text-neutral-900',
+        icon: 'bg-primary-500 text-white shadow-xs shadow-primary-500/20',
+        arrow: 'text-primary-500',
+        description: 'text-neutral-500',
+        motif: 'text-orange-500',
     },
     {
-        card: 'from-charcoal-800 via-charcoal-700 to-charcoal-600 text-white',
-        value: 'text-white',
-        label: 'text-white',
-        icon: 'bg-white/10 text-[#FDBA74] ring-1 ring-white/20',
-        arrow: 'text-white/65',
-        description: 'text-white/70',
-        motif: 'text-white',
+        card: 'from-white via-[#FFFBF7] to-[#FFE8D6] text-neutral-900 border border-orange-200/80',
+        value: 'text-neutral-900',
+        label: 'text-neutral-900',
+        icon: 'bg-primary-50 text-primary-600 ring-1 ring-primary-200',
+        arrow: 'text-primary-500',
+        description: 'text-neutral-500',
+        motif: 'text-primary-500',
     },
 ];
 
@@ -118,7 +118,7 @@ export default function OverviewSection({
     return (
         <section
             id="overview"
-            className="landing-section relative overflow-hidden border-y border-orange-100 bg-surface-warm px-space-lg py-space-section-sm lg:px-space-2xl lg:py-space-section"
+            className="landing-section relative overflow-hidden border-y border-neutral-200/70 bg-white px-space-lg py-space-section-sm lg:px-space-2xl lg:py-space-section"
         >
             {/* Background Decoration */}
             <div className="pointer-events-none absolute -top-40 -right-40 size-96 rounded-full bg-orange-200/40 blur-3xl" />

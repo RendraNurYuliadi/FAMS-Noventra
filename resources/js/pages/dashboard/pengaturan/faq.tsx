@@ -23,6 +23,7 @@ import { nextNumberedUniqueValue } from '../../../lib/duplicate';
 import {
     CARD_GRID_PAGE_SIZE,
     getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
 } from '../../../lib/asset-grid';
 
 type FAQInput = Pick<
@@ -362,8 +363,8 @@ export default function LandingFAQs() {
                                         onClick={() => setViewMode(mode)}
                                         className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                                             viewMode === mode
-                                                ? 'bg-neutral-950 text-white'
-                                                : 'text-neutral-500 hover:bg-neutral-100'
+                                                ? 'bg-primary-500 text-white shadow-xs shadow-primary-500/20'
+                                                : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
                                         }`}
                                     >
                                         <Icon
@@ -378,7 +379,7 @@ export default function LandingFAQs() {
                             </div>
                             {viewMode === 'card' ? (
                                 <div
-                                    className="grid grid-cols-2 gap-4 p-5 lg:grid-cols-3 2xl:grid-cols-4"
+                                    className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(paginatedFAQs.length)}`}
                                 >
                                     {paginatedFAQs.map((item) => (
                                         <button
@@ -386,7 +387,7 @@ export default function LandingFAQs() {
                                             type="button"
                                             aria-label={`Buka detail FAQ: ${item.question}`}
                                             onClick={() => setDetailTarget(item)}
-                                            className={`flex min-h-48 flex-col rounded-xl border border-neutral-200 bg-white p-5 text-left transition hover:border-neutral-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedFAQs.length)}`}
+                                            className={`flex min-h-48 flex-col rounded-2xl border border-neutral-200/85 bg-white p-5 text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedFAQs.length)}`}
                                         >
                                             <span className="flex w-full items-center justify-between gap-3">
                                                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-sm font-bold text-orange-700">

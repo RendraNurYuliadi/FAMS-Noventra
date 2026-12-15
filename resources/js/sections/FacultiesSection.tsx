@@ -76,7 +76,7 @@ export default function FacultiesSection() {
     return (
         <section
             id="fakultas"
-            className="landing-section relative overflow-hidden bg-surface-warm py-space-section-sm sm:py-space-section lg:py-space-section-lg"
+            className="landing-section relative overflow-hidden bg-white py-space-section-sm sm:py-space-section lg:py-space-section-lg"
         >
             {/* Soft Background Accent */}
             <div className="pointer-events-none absolute -top-32 -right-32 size-[420px] rounded-full bg-orange-200/30 blur-3xl" />
@@ -301,13 +301,13 @@ export default function FacultiesSection() {
                 )}
 
                 {/* Bottom Information */}
-                <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-2xl bg-charcoal-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
+                <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[#FFF7F0] to-[#FFE7D3] p-6 text-neutral-900 shadow-xs sm:flex-row sm:items-center sm:p-8">
                     <div>
-                        <p className="text-body font-semibold">
+                        <p className="text-body font-bold text-neutral-900">
                             Satu universitas, beragam bidang keilmuan.
                         </p>
 
-                        <p className="mt-2 max-w-xl text-caption leading-6 text-gray-400">
+                        <p className="mt-2 max-w-xl text-caption leading-6 text-neutral-600">
                             Mengenal lebih dekat lingkungan akademik Universitas
                             Sebelas April.
                         </p>
@@ -317,7 +317,7 @@ export default function FacultiesSection() {
                         href="https://unsap.ac.id/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex h-11 shrink-0 items-center gap-3 rounded-xl bg-[#F97316] px-5 text-caption font-semibold text-white transition-all duration-300 hover:bg-[#EA580C]"
+                        className="group inline-flex h-11 shrink-0 items-center gap-3 rounded-xl bg-primary-500 px-5 text-caption font-semibold text-white shadow-xs shadow-primary-500/20 transition-all duration-300 hover:bg-primary-600"
                     >
                         <span>Website UNSAP</span>
 

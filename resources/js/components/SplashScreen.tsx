@@ -24,7 +24,7 @@ export default function SplashScreen() {
 
     return (
         <div
-            className={`fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-surface-warm transition-all duration-700 ${
+            className={`fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[#F8F9FB] transition-all duration-700 ${
                 isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
             }`}
             aria-label="Memuat FAMS"
@@ -33,30 +33,30 @@ export default function SplashScreen() {
             {/* Background Decoration */}
             <div className="pointer-events-none absolute inset-0">
                 {/* Soft Background */}
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.98)_0%,rgba(255,247,237,0.8)_45%,rgba(249,115,22,0.08)_100%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.98)_0%,rgba(255,247,237,0.85)_50%,rgba(254,215,170,0.35)_100%)]" />
 
                 {/* Grid Pattern */}
                 <div
                     className="absolute inset-0 opacity-30"
                     style={{
                         backgroundImage:
-                            'linear-gradient(rgba(234,88,12,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(234,88,12,0.08) 1px, transparent 1px)',
-                        backgroundSize: '42px 42px',
+                            'radial-gradient(rgba(249,115,22,0.22) 1px, transparent 1px)',
+                        backgroundSize: '28px 28px',
                         maskImage:
-                            'radial-gradient(ellipse at center, black 5%, transparent 76%)',
+                            'radial-gradient(ellipse at center, black 10%, transparent 74%)',
                     }}
                 />
 
                 {/* Orange Blur */}
-                <div className="absolute top-1/4 -left-36 h-80 w-80 rounded-full bg-orange-300/25 blur-3xl" />
-                <div className="absolute -right-36 -bottom-20 h-96 w-96 rounded-full bg-[#F97316]/15 blur-3xl" />
+                <div className="absolute top-1/4 -left-32 h-80 w-80 rounded-full bg-orange-200/40 blur-3xl" />
+                <div className="absolute -right-32 -bottom-20 h-96 w-96 rounded-full bg-primary-200/35 blur-3xl" />
 
                 {/* Center Rings */}
                 <div className="absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 animate-[pulse_3s_ease-in-out_infinite] rounded-full border border-orange-200/70" />
 
-                <div className="absolute top-1/2 left-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 animate-[spin_25s_linear_infinite] rounded-full border border-dashed border-orange-300/70" />
+                <div className="absolute top-1/2 left-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 animate-[spin_25s_linear_infinite] rounded-full border border-dashed border-orange-300/60" />
 
-                <div className="absolute top-1/2 left-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white shadow-[0_0_80px_rgba(249,115,22,0.12)]" />
+                <div className="absolute top-1/2 left-1/2 h-[230px] w-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/90 bg-white/40 shadow-[0_0_70px_rgba(249,115,22,0.12)]" />
             </div>
 
             {/* Main Content */}
@@ -80,18 +80,18 @@ export default function SplashScreen() {
                     <span className="absolute -bottom-1 left-4 h-2 w-2 animate-pulse rounded-full bg-gray-400" />
 
                     {/* Logo Box */}
-                    <div className="relative flex h-20 w-20 animate-[splash-logo_1.2s_ease-out_both] items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-charcoal-900 via-charcoal-800 to-charcoal-700 shadow-2xl shadow-orange-950/20">
-                        <Icon name="box" size={40} className="text-[#F97316]" />
+                    <div className="relative flex h-20 w-20 animate-[splash-logo_1.2s_ease-out_both] items-center justify-center rounded-2xl border border-white/80 bg-gradient-to-br from-primary-500 to-primary-600 shadow-[0_18px_40px_rgba(249,115,22,0.3)]">
+                        <Icon name="box" size={38} className="text-white" />
                     </div>
                 </div>
 
                 {/* Brand Name */}
-                <div className="mt-10 overflow-hidden text-center">
-                    <h1 className="animate-[splash-text_0.8s_0.4s_both] text-display-md font-bold tracking-[0.28em] text-[#171717]">
-                        FAMS
+                <div className="mt-9 overflow-hidden text-center">
+                    <h1 className="animate-[splash-text_0.8s_0.4s_both] text-display-md font-bold tracking-[0.24em] text-neutral-900">
+                        FAMS<span className="text-primary-500">.</span>
                     </h1>
 
-                    <p className="mt-space-md animate-[splash-text_0.8s_0.6s_both] text-micro font-semibold tracking-[0.22em] text-[#EA580C] sm:text-caption">
+                    <p className="mt-space-sm animate-[splash-text_0.8s_0.6s_both] text-micro font-semibold tracking-[0.22em] text-primary-600 sm:text-caption">
                         FACULTY ASSET MANAGEMENT SYSTEM
                     </p>
                 </div>

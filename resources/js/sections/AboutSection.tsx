@@ -17,7 +17,7 @@ export default function AboutSection() {
     return (
         <section
             id="tentang"
-            className="landing-section relative isolate overflow-hidden bg-surface-warm px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative isolate overflow-hidden bg-white px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             {/* BACKGROUND TEXTURE */}
             <div
@@ -55,7 +55,7 @@ export default function AboutSection() {
                         />
 
                         {/* IMAGE OVERLAY */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/75 via-transparent to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/75 via-transparent to-transparent" />
 
                         {/* IMAGE LABEL */}
                         <div className="absolute top-6 left-6 rounded-full bg-white px-4 py-2 text-micro font-semibold tracking-wider text-[#171717] shadow-lg sm:top-8 sm:left-8">
@@ -170,7 +170,7 @@ export default function AboutSection() {
                     {/* CTA */}
                     <a
                         href="#fitur"
-                        className="group mt-9 inline-flex items-center gap-3 rounded-full bg-charcoal-900 px-6 py-3.5 text-body font-semibold text-white transition duration-300 hover:bg-[#F97316]"
+                        className="group mt-9 inline-flex items-center gap-3 rounded-full bg-primary-500 px-6 py-3.5 text-body font-semibold text-white shadow-sm shadow-primary-500/25 transition duration-300 hover:bg-primary-600"
                     >
                         Kenali fitur FAMS
                         <Icon name="arrow-right" size={17} />

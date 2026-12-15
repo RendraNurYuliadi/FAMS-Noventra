@@ -59,21 +59,21 @@ export default function HeroSection() {
     return (
         <section
             id="beranda"
-            className="landing-section relative overflow-hidden bg-surface-warm"
+            className="landing-section relative overflow-hidden bg-[#F8F9FB]"
         >
             {/* Background Decoration */}
             <div className="pointer-events-none absolute inset-0">
-                <div className="absolute top-0 right-0 h-full w-[42%] bg-[#FED7AA]" />
+                <div className="absolute top-0 right-0 h-full w-[42%] bg-gradient-to-bl from-[#FFE8D6] via-[#FFF4E8] to-transparent" />
 
-                <div className="absolute top-20 right-[34%] h-24 w-24 rounded-full border-[18px] border-[#FDBA74]" />
+                <div className="absolute top-20 right-[34%] h-24 w-24 rounded-full border-[18px] border-orange-200/70" />
 
-                <div className="absolute bottom-10 left-10 h-28 w-28 rounded-full border border-[#FDBA74]" />
+                <div className="absolute bottom-10 left-10 h-28 w-28 rounded-full border border-orange-200/70" />
 
                 <div
-                    className="absolute inset-0 opacity-[0.12]"
+                    className="absolute inset-0 opacity-[0.06]"
                     style={{
                         backgroundImage:
-                            'linear-gradient(#9A3412 1px, transparent 1px), linear-gradient(90deg, #9A3412 1px, transparent 1px)',
+                            'linear-gradient(#F97316 1px, transparent 1px), linear-gradient(90deg, #F97316 1px, transparent 1px)',
                         backgroundSize: '48px 48px',
                         maskImage:
                             'radial-gradient(ellipse at 30% 50%, black 0%, transparent 75%)',

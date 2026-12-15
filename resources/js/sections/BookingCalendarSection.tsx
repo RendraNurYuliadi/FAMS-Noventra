@@ -200,7 +200,7 @@ export default function BookingCalendarSection() {
     return (
         <section
             id="kalender"
-            className="landing-section relative isolate overflow-hidden bg-surface-warm py-space-section sm:py-space-section-lg"
+            className="landing-section relative isolate overflow-hidden bg-white py-space-section sm:py-space-section-lg"
         >
             {/* BACKGROUND TEXTURE */}
             <div
@@ -281,27 +281,27 @@ export default function BookingCalendarSection() {
                     {/* CALENDAR CARD */}
                     <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_rgba(194,65,12,0.07)]">
                         {/* CALENDAR TOP HEADER */}
-                        <div className="relative overflow-hidden bg-charcoal-900 px-5 py-6 text-white sm:px-7">
-                            <div className="pointer-events-none absolute -top-24 -right-10 size-64 rounded-full bg-orange-500/20 blur-3xl" />
-                            <div className="pointer-events-none absolute right-1/3 -bottom-20 size-40 rounded-full bg-orange-500/10 blur-2xl" />
+                        <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] via-[#FFFAF5] to-[#FFEDE0] px-5 py-6 text-neutral-900 sm:px-7">
+                            <div className="pointer-events-none absolute -top-24 -right-10 size-64 rounded-full bg-orange-200/40 blur-3xl" />
+                            <div className="pointer-events-none absolute right-1/3 -bottom-20 size-40 rounded-full bg-orange-100/60 blur-2xl" />
 
                             <div className="relative flex flex-wrap items-center justify-between gap-5">
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <span className="size-2 rounded-full bg-[#F97316]" />
-                                        <p className="text-micro font-semibold tracking-[0.2em] text-orange-300 uppercase">
+                                        <span className="size-2 rounded-full bg-primary-500" />
+                                        <p className="text-micro font-semibold tracking-[0.2em] text-primary-600 uppercase">
                                             Calendar Overview
                                         </p>
                                     </div>
 
-                                    <h3 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+                                    <h3 className="mt-3 text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
                                         {monthNames[month]}{' '}
-                                        <span className="text-orange-400">
+                                        <span className="text-primary-600">
                                             {year}
                                         </span>
                                     </h3>
 
-                                    <p className="mt-1.5 text-caption text-gray-400">
+                                    <p className="mt-1.5 text-caption text-neutral-500">
                                         {monthlyBookings.length} jadwal tercatat
                                         pada bulan ini
                                     </p>
@@ -311,7 +311,7 @@ export default function BookingCalendarSection() {
                                     <button
                                         type="button"
                                         onClick={() => changeYear(-1)}
-                                        className="flex size-9 items-center justify-center rounded-xl border border-white/15 text-gray-300 transition hover:border-orange-400 hover:bg-orange-500 hover:text-white"
+                                        className="flex size-9 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-neutral-600 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                                         aria-label="Tahun sebelumnya"
                                     >
                                         <Icon name="chevron-left" size={16} />
@@ -320,7 +320,7 @@ export default function BookingCalendarSection() {
                                     <button
                                         type="button"
                                         onClick={() => changeMonth(-1)}
-                                        className="flex size-9 items-center justify-center rounded-xl border border-white/15 text-lg text-gray-300 transition hover:border-orange-400 hover:bg-orange-500 hover:text-white"
+                                        className="flex size-9 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-lg text-neutral-600 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                                         aria-label="Bulan sebelumnya"
                                     >
                                         <Icon name="chevron-left" size={15} />
@@ -329,7 +329,7 @@ export default function BookingCalendarSection() {
                                     <button
                                         type="button"
                                         onClick={() => changeMonth(1)}
-                                        className="flex size-9 items-center justify-center rounded-xl border border-white/15 text-lg text-gray-300 transition hover:border-orange-400 hover:bg-orange-500 hover:text-white"
+                                        className="flex size-9 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-lg text-neutral-600 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                                         aria-label="Bulan berikutnya"
                                     >
                                         <Icon name="chevron-right" size={15} />
@@ -338,7 +338,7 @@ export default function BookingCalendarSection() {
                                     <button
                                         type="button"
                                         onClick={() => changeYear(1)}
-                                        className="flex size-9 items-center justify-center rounded-xl border border-white/15 text-gray-300 transition hover:border-orange-400 hover:bg-orange-500 hover:text-white"
+                                        className="flex size-9 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-neutral-600 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                                         aria-label="Tahun berikutnya"
                                     >
                                         <Icon name="chevron-right" size={16} />
@@ -540,8 +540,8 @@ export default function BookingCalendarSection() {
                     {/* BOOKING DETAILS */}
                     <aside className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_rgba(194,65,12,0.06)]">
                         {/* DETAIL HEADER */}
-                        <div className="relative overflow-hidden bg-charcoal-900 px-5 py-6 text-white">
-                            <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full bg-orange-500/20 blur-3xl" />
+                        <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] to-[#FFE7D3] px-5 py-6 text-neutral-900">
+                            <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full bg-orange-200/40 blur-3xl" />
 
                             <div className="relative">
                                 <div className="flex items-center justify-between gap-2">
@@ -549,25 +549,25 @@ export default function BookingCalendarSection() {
                                         <Icon
                                             name="calendar-days"
                                             size={17}
-                                            color="#FB923C"
+                                            className="text-primary-600"
                                         />
-                                        <p className="text-micro font-bold tracking-widest text-orange-300 uppercase">
+                                        <p className="text-micro font-bold tracking-widest text-primary-600 uppercase">
                                             Detail Peminjaman
                                         </p>
                                     </div>
 
                                     {selectedDate === today && (
-                                        <span className="rounded-full bg-[#F97316] px-3 py-1 text-[10px] font-bold text-white">
+                                        <span className="rounded-full bg-primary-500 px-3 py-1 text-[10px] font-bold text-white">
                                             HARI INI
                                         </span>
                                     )}
                                 </div>
 
-                                <h3 className="mt-4 text-xl font-bold tracking-tight">
+                                <h3 className="mt-4 text-xl font-bold tracking-tight text-neutral-900">
                                     {formatDate(selectedDate)}
                                 </h3>
 
-                                <p className="mt-1.5 text-caption text-gray-400">
+                                <p className="mt-1.5 text-caption text-neutral-500">
                                     {selectedBookings.length} peminjaman pada
                                     tanggal ini
                                 </p>
@@ -813,7 +813,7 @@ export default function BookingCalendarSection() {
 
                                                     <a
                                                         href={`mailto:${booking.email}`}
-                                                        className="flex items-center justify-center gap-2 rounded-xl bg-charcoal-900 px-3 py-3 text-micro font-bold text-white transition hover:bg-[#EA580C]"
+                                                        className="flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-3 py-3 text-micro font-bold text-white transition hover:bg-primary-600"
                                                     >
                                                         <Icon
                                                             name="mail"

@@ -380,23 +380,23 @@ function AssetDetailModal({
                 className="mobile-standard-detail-dialog relative flex h-[min(92dvh,900px)] max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-[0_30px_100px_rgba(0,0,0,0.25)]"
             >
                 {/* Header */}
-                <div className="relative shrink-0 overflow-hidden bg-charcoal-900 px-4 py-4 text-white sm:px-8 sm:py-7">
-                    <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-orange-500/20 blur-3xl" />
+                <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] to-[#FFE7D3] px-4 py-4 text-neutral-900 sm:px-8 sm:py-7">
+                    <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-orange-200/40 blur-3xl" />
 
                     <div className="relative flex items-start justify-between gap-4">
                         <div className="min-w-0 pr-2">
-                            <span className="block text-[10px] font-bold tracking-[0.2em] text-orange-400 uppercase">
+                            <span className="block text-[10px] font-bold tracking-[0.2em] text-primary-600 uppercase">
                                 FAMS / Detail Aset
                             </span>
 
                             <h2
                                 id="asset-detail-title"
-                                className="mt-3 text-xl leading-tight font-bold"
+                                className="mt-3 text-xl leading-tight font-bold text-neutral-900"
                             >
                                 Informasi Aset
                             </h2>
 
-                            <p className="mt-2 text-xs leading-5 text-gray-400">
+                            <p className="mt-2 text-xs leading-5 text-neutral-600">
                                 Informasi lengkap aset yang dipilih
                             </p>
                         </div>
@@ -405,7 +405,7 @@ function AssetDetailModal({
                             type="button"
                             onClick={onClose}
                             aria-label="Tutup detail"
-                            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-gray-300 transition hover:border-orange-400 hover:bg-orange-500 hover:text-white"
+                            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                         >
                             <Icon name="x" size={18} />
                         </button>
@@ -950,7 +950,7 @@ function AssetPagination({
                             aria-current={page === item ? 'page' : undefined}
                             className={`flex size-10 items-center justify-center rounded-xl border text-xs font-bold transition ${
                                 page === item
-                                    ? 'border-charcoal-900 bg-charcoal-900 text-white'
+                                    ? 'border-primary-500 bg-primary-500 text-white shadow-xs shadow-primary-500/20'
                                     : 'border-gray-200 bg-white text-gray-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700'
                             }`}
                         >
@@ -1062,7 +1062,7 @@ export default function AssetCatalogSection({
     return (
         <section
             id="aset"
-            className={`landing-section relative isolate overflow-hidden bg-surface-warm px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl ${
+            className={`landing-section relative isolate overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl ${
                 selectedAsset ? 'z-[110]' : ''
             }`}
         >
@@ -1119,32 +1119,32 @@ export default function AssetCatalogSection({
                     </div>
 
                     {/* Collection summary */}
-                    <div className="relative overflow-hidden rounded-2xl bg-charcoal-900 p-6 text-white">
-                        <div className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-orange-500/20 blur-3xl" />
+                    <div className="relative overflow-hidden rounded-2xl border border-orange-200/80 bg-white p-6 text-neutral-900 shadow-[0_6px_24px_rgba(249,115,22,0.08)]">
+                        <div className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-orange-100/70 blur-3xl" />
 
                         <div className="relative">
                             <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold tracking-[0.16em] text-gray-400 uppercase">
+                                <span className="text-[10px] font-bold tracking-[0.16em] text-neutral-400 uppercase">
                                     Total Koleksi
                                 </span>
 
-                                <div className="flex size-10 items-center justify-center rounded-xl bg-orange-500 text-white">
+                                <div className="flex size-10 items-center justify-center rounded-xl bg-primary-500 text-white shadow-xs shadow-primary-500/25">
                                     <Icon name="package" size={19} />
                                 </div>
                             </div>
 
                             <div className="mt-5 flex items-end gap-2">
-                                <span className="text-5xl font-bold tracking-tight">
+                                <span className="text-5xl font-bold tracking-tight text-neutral-900">
                                     {isLoading ? '…' : assets.length}
                                 </span>
 
-                                <span className="mb-1 text-sm text-orange-300">
+                                <span className="mb-1 text-sm font-medium text-primary-600">
                                     item aset
                                 </span>
                             </div>
 
-                            <div className="mt-5 border-t border-white/10 pt-4">
-                                <p className="text-xs text-gray-400">
+                            <div className="mt-5 border-t border-neutral-100 pt-4">
+                                <p className="text-xs text-neutral-500">
                                     {loadError
                                         ? 'Katalog belum dapat dimuat'
                                         : isLoading
@@ -1162,7 +1162,7 @@ export default function AssetCatalogSection({
                 <div className="mt-14 overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-[0_12px_35px_rgba(23,23,23,0.045)]">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-5 sm:px-7">
                         <div className="flex items-center gap-3">
-                            <div className="flex size-9 items-center justify-center rounded-lg bg-charcoal-900 text-orange-400">
+                            <div className="flex size-9 items-center justify-center rounded-lg bg-primary-500 text-white shadow-xs shadow-primary-500/20">
                                 <Icon name="filter" size={17} />
                             </div>
 
@@ -1264,7 +1264,7 @@ export default function AssetCatalogSection({
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 text-sm font-bold text-white transition hover:bg-charcoal-900 active:scale-[0.98]"
+                                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 text-sm font-bold text-white shadow-xs shadow-primary-500/20 transition hover:bg-primary-600 active:scale-[0.98]"
                             >
                                 <Icon name="refresh-cw" size={15} />
                                 Reset
@@ -1394,7 +1394,7 @@ export default function AssetCatalogSection({
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-charcoal-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
+                                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white shadow-xs shadow-primary-500/20 transition hover:bg-primary-600"
                             >
                                 <Icon name="refresh-cw" size={15} />
                                 Hapus semua filter
@@ -1413,22 +1413,22 @@ export default function AssetCatalogSection({
                 </div>
 
                 {/* Role-aware catalog call to action */}
-                <div className="relative mt-16 overflow-hidden rounded-2xl bg-charcoal-900 px-6 py-6 sm:px-8">
-                    <div className="pointer-events-none absolute -top-20 -right-10 size-52 rounded-full bg-orange-500/20 blur-3xl" />
+                <div className="relative mt-16 overflow-hidden rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[#FFF7F0] to-[#FFE7D3] px-6 py-6 shadow-xs sm:px-8">
+                    <div className="pointer-events-none absolute -top-20 -right-10 size-52 rounded-full bg-orange-200/40 blur-3xl" />
 
                     <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
-                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-white">
+                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-500 text-white shadow-xs shadow-primary-500/25">
                             <Icon name="clipboard-list" size={20} />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold text-white">
+                            <p className="text-sm font-bold text-neutral-900">
                                 {isAdmin
                                     ? 'Pantau kondisi aset fakultas'
                                     : 'Butuh aset untuk kegiatan?'}
                             </p>
 
-                            <p className="mt-1 max-w-3xl text-xs leading-6 text-gray-400">
+                            <p className="mt-1 max-w-3xl text-xs leading-6 text-neutral-600">
                                 {isAdmin
                                     ? 'Tinjau status ketersediaan dan kondisi aset melalui dashboard admin.'
                                     : isAuthenticated

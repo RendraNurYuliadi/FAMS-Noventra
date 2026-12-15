@@ -27,6 +27,10 @@ import {
     managementRequest,
 } from '@/lib/management-client';
 import { usePage } from '@/lib/next-compat';
+import {
+    getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
+} from '@/lib/asset-grid';
 
 type BorrowingAsset = {
     id: string;
@@ -1262,7 +1266,7 @@ export default function PengembalianPage() {
                         </table>
                     </div>
                     ) : (
-                        <div className="grid gap-3 p-5 sm:grid-cols-2">
+                        <div className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(visibleReturns.length)}`}>
                             {loading ? (
                                 <p className="col-span-full py-10 text-center text-sm text-neutral-500">
                                     Memuat data pengembalian...
@@ -1271,9 +1275,9 @@ export default function PengembalianPage() {
                                 visibleReturns.map((item) => (
                                     <article
                                         key={item.id}
-                                        className="space-y-4 rounded-xl border border-neutral-200 p-4"
+                                        className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(visibleReturns.length)}`}
                                     >
-                                        <div className="relative h-32 overflow-hidden rounded-lg bg-neutral-100 sm:h-40">
+                                        <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
                                             <FallbackImage
                                                 src={item.assets[0]?.image ?? ''}
                                                 fallback="asset"
@@ -1281,64 +1285,64 @@ export default function PengembalianPage() {
                                                     item.assets[0]?.name ??
                                                     'Foto aset pengembalian'
                                                 }
-                                                className="h-full w-full object-cover"
+                                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                             />
+                                            <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-neutral-700 shadow-2xs backdrop-blur-sm">
+                                                {inspectionProgress(item)}
+                                            </span>
                                             {item.assets.length > 1 && (
-                                                <span className="absolute bottom-2 right-2 rounded-lg bg-black/60 px-2 py-1 text-[11px] font-medium text-white backdrop-blur">
+                                                <span className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
                                                     {item.assets.length} aset
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="flex items-start justify-between gap-3">
+                                        <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
                                             <div>
-                                                <p className="font-semibold text-neutral-900">
-                                                    {item.code}
-                                                </p>
-                                                <p className="mt-1 text-xs text-neutral-500">
+                                                <p className="text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
                                                     Peminjaman {item.borrowingCode}
                                                 </p>
+                                                <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
+                                                    {item.code}
+                                                </h3>
                                             </div>
-                                            <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs text-neutral-600">
-                                                {inspectionProgress(item)}
-                                            </span>
+                                            <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 text-xs sm:gap-3 sm:py-3">
+                                                <div>
+                                                    <p className="text-[9px] text-neutral-400 sm:text-[11px]">Peminjam</p>
+                                                    <p className="mt-1 truncate font-semibold text-neutral-900">
+                                                        {item.borrower}
+                                                    </p>
+                                                    <p className="truncate text-[10px] text-neutral-500">
+                                                        {item.identity}
+                                                    </p>
+                                                    {dataScope === 'all' && item.isCurrentUser && (
+                                                        <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-neutral-500">
+                                                            <Icon name="user" size={11} />
+                                                            Akun saya
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <p className="text-[9px] text-neutral-400 sm:text-[11px]">Pengembalian</p>
+                                                    <p className="mt-1 font-semibold text-neutral-900">
+                                                        {formatDate(item.returnDate)}
+                                                    </p>
+                                                </div>
+                                                <div className="col-span-2">
+                                                    <p className="text-[9px] text-neutral-400 sm:text-[11px]">Aset</p>
+                                                    <p className="mt-1 line-clamp-1 text-xs font-medium text-neutral-800">
+                                                        {assetSummary(item.assets)}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedReturn(item)}
+                                                className="inline-flex items-center gap-2 text-xs font-semibold text-primary-600 transition hover:text-primary-700"
+                                            >
+                                                <Icon name="image" size={14} />
+                                                Lihat detail dan foto ({item.photos.length})
+                                            </button>
                                         </div>
-                                        <div className="grid gap-3 text-sm sm:grid-cols-2">
-                                            <div>
-                                                <p className="text-xs text-neutral-500">Peminjam</p>
-                                                <p className="mt-1 font-medium text-neutral-900">
-                                                    {item.borrower}
-                                                </p>
-                                                <p className="text-xs text-neutral-500">
-                                                    {item.identity}
-                                                </p>
-                                                {dataScope === 'all' && item.isCurrentUser && (
-                                                    <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-neutral-500">
-                                                        <Icon name="user" size={12} />
-                                                        Akun saya
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div>
-                                                <p className="text-xs text-neutral-500">Tanggal pengembalian</p>
-                                                <p className="mt-1 font-medium text-neutral-900">
-                                                    {formatDate(item.returnDate)}
-                                                </p>
-                                            </div>
-                                            <div className="sm:col-span-2">
-                                                <p className="text-xs text-neutral-500">Aset</p>
-                                                <p className="mt-1 text-sm text-neutral-800">
-                                                    {assetSummary(item.assets)}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => setSelectedReturn(item)}
-                                            className="inline-flex items-center gap-2 border-t border-neutral-100 pt-3 text-xs font-semibold text-neutral-700 hover:text-neutral-950"
-                                        >
-                                            <Icon name="image" size={14} />
-                                            Lihat detail dan foto ({item.photos.length})
-                                        </button>
                                     </article>
                                 ))
                             ) : (

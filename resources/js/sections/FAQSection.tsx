@@ -36,7 +36,7 @@ export default function FAQSection() {
     return (
         <section
             id="faq"
-            className="landing-section relative isolate overflow-hidden bg-surface-warm px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative isolate overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             {/* Background decoration */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -103,8 +103,8 @@ export default function FAQSection() {
                                 key={faq.question}
                                 className={`group relative overflow-hidden rounded-card border transition-all duration-300 ${
                                     isOpen
-                                        ? 'border-charcoal-800 bg-gradient-to-br from-charcoal-900 via-charcoal-800 to-charcoal-700 text-white shadow-[0_16px_40px_rgba(0,0,0,0.13)]'
-                                        : 'border-orange-100 bg-white text-[#171717] shadow-[0_5px_20px_rgba(124,45,18,0.035)] hover:border-orange-300 hover:shadow-[0_10px_25px_rgba(124,45,18,0.07)]'
+                                        ? 'border-primary-300 bg-gradient-to-br from-white via-[#FFF9F4] to-[#FFE8D6] text-neutral-900 shadow-[0_12px_32px_rgba(249,115,22,0.10)]'
+                                        : 'border-neutral-200/85 bg-white text-neutral-900 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-primary-300 hover:shadow-[0_10px_25px_rgba(249,115,22,0.07)]'
                                 }`}
                             >
                                 {/* Active accent */}
@@ -124,20 +124,14 @@ export default function FAQSection() {
                                         <span
                                             className={`pt-0.5 text-caption font-semibold tracking-wider ${
                                                 isOpen
-                                                    ? 'text-[#FB923C]'
-                                                    : 'text-[#EA580C]/70'
+                                                    ? 'text-primary-600'
+                                                    : 'text-primary-500/75'
                                             }`}
                                         >
                                             {String(index + 1).padStart(2, '0')}
                                         </span>
 
-                                        <span
-                                            className={
-                                                isOpen
-                                                    ? 'text-white'
-                                                    : 'text-[#171717]'
-                                            }
-                                        >
+                                        <span className="font-semibold text-neutral-900">
                                             {faq.question}
                                         </span>
                                     </span>
@@ -158,9 +152,9 @@ export default function FAQSection() {
 
                                 {isOpen && (
                                     <div className="px-5 pb-space-xl pl-12 sm:px-space-xl sm:pl-14">
-                                        <div className="mb-4 h-px w-full bg-white/15" />
+                                        <div className="mb-4 h-px w-full bg-orange-200/70" />
 
-                                        <p className="max-w-2xl text-body leading-7 text-white/70">
+                                        <p className="max-w-2xl text-body leading-7 text-neutral-600">
                                             {faq.answer}
                                         </p>
                                     </div>

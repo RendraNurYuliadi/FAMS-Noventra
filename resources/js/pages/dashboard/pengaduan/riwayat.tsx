@@ -13,6 +13,10 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '../../../lib/management-client';
+import {
+    getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
+} from '../../../lib/asset-grid';
 
 type ComplaintHistory = MaintenanceComplaint & {
     id: string;
@@ -300,11 +304,11 @@ export default function PengaduanRiwayat() {
                             Memuat riwayat pengaduan...
                         </p>
                     ) : filteredComplaints.length ? (
-                        <div className="grid grid-cols-1 items-start gap-4 p-4 sm:p-5 xl:grid-cols-2">
+                        <div className={`grid items-start gap-5 p-4 sm:p-5 ${getAdaptiveAssetGridClass(filteredComplaints.length)}`}>
                             {filteredComplaints.map((complaint) => (
                                 <article
                                     key={complaint.id}
-                                    className="mobile-icon-only-badges overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm transition hover:border-orange-300 hover:shadow-md"
+                                    className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(filteredComplaints.length)}`}
                                 >
                                     <button
                                         type="button"
@@ -312,49 +316,51 @@ export default function PengaduanRiwayat() {
                                             setSelectedComplaint(complaint)
                                         }
                                         aria-label={`Lihat detail pemeliharaan aset ${complaint.assetName}`}
-                                        className="w-full p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-orange-500 sm:p-5"
+                                        className="w-full p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-orange-500 sm:p-5"
                                     >
-                                        <div className="flex flex-wrap items-start justify-between gap-3">
-                                            <div className="min-w-0">
-                                                <h3 className="truncate text-base font-bold text-neutral-950">
-                                                    {complaint.assetName}
-                                                </h3>
-                                                <p className="mt-1 text-xs text-neutral-500">
+                                        <div className="flex flex-wrap items-start justify-between gap-2">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
                                                     {complaint.assetCode} ·{' '}
                                                     {complaint.code}
                                                 </p>
+                                                <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
+                                                    {complaint.assetName}
+                                                </h3>
                                             </div>
                                             <StatusBadge
                                                 status={complaint.status}
+                                                iconOnlyOnMobile
                                             />
                                         </div>
 
-                                        <div className="mt-4 grid gap-3 border-t border-neutral-100 pt-4 sm:grid-cols-2">
-                                            <div>
-                                                <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">
+                                        <div className="mt-3 grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 sm:mt-4 sm:gap-3 sm:py-3">
+                                            <div className="min-w-0">
+                                                <p className="text-[9px] text-neutral-400 sm:text-[11px]">
                                                     Pelapor
                                                 </p>
-                                                <p className="mt-1 truncate text-sm font-semibold text-neutral-800">
+                                                <p className="mt-1 truncate text-xs font-semibold text-neutral-800 sm:text-sm">
                                                     {complaint.reporter}
                                                 </p>
                                             </div>
-                                            <div>
-                                                <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">
+                                            <div className="min-w-0">
+                                                <p className="text-[9px] text-neutral-400 sm:text-[11px]">
                                                     Penanggung jawab
                                                 </p>
-                                                <p className="mt-1 truncate text-sm font-semibold text-neutral-800">
+                                                <p className="mt-1 truncate text-xs font-semibold text-neutral-800 sm:text-sm">
                                                     {complaint.handler ||
                                                         'Belum ditentukan'}
                                                 </p>
                                             </div>
                                         </div>
 
-                                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-4">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <StatusBadge
                                                     status={complaint.priority}
+                                                    iconOnlyOnMobile
                                                 />
-                                                <span className="text-xs text-neutral-500">
+                                                <span className="truncate text-[10px] text-neutral-500 sm:text-xs">
                                                     {complaint.location || '-'}{' '}
                                                     ·{' '}
                                                     {formatDate(
@@ -362,7 +368,7 @@ export default function PengaduanRiwayat() {
                                                     )}
                                                 </span>
                                             </div>
-                                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-700">
+                                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600">
                                                 Lihat detail
                                                 <Icon
                                                     name="arrow-right"

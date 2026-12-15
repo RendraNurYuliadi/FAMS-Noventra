@@ -272,14 +272,14 @@ export default function Navbar() {
             className={`landing-navbar sticky top-0 z-50 transition-all duration-300 ${
                 scrolled
                     ? 'landing-navbar--scrolled bg-transparent px-space-md pt-space-md sm:px-space-xl lg:px-space-2xl'
-                    : 'bg-surface-warm'
+                    : 'border-b border-neutral-200/70 bg-white/90 backdrop-blur-md'
             }`}
         >
             <div
                 className={`mx-auto max-w-7xl transition-all duration-300 ${
                     scrolled
-                        ? 'rounded-card border border-white/10 bg-charcoal-900 text-white shadow-xl shadow-black/15'
-                        : 'text-text-primary'
+                        ? 'rounded-2xl border border-neutral-200/85 bg-white/95 text-neutral-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-md'
+                        : 'text-neutral-900'
                 }`}
             >
                 <nav className="mx-auto flex items-center justify-between gap-4 px-5 py-space-lg lg:px-space-2xl">
@@ -288,26 +288,16 @@ export default function Navbar() {
                         href="#beranda"
                         className="flex shrink-0 items-center gap-space-md"
                     >
-                        <span className="flex h-10 w-10 items-center justify-center rounded-card bg-primary-500 text-body font-bold text-white shadow-md shadow-primary-950/20">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-body font-bold text-white shadow-sm shadow-primary-500/25">
                             F
                         </span>
 
                         <span>
-                            <span
-                                className={`block text-subheading font-semibold tracking-tight ${
-                                    scrolled
-                                        ? 'text-white'
-                                        : 'text-text-primary'
-                                }`}
-                            >
-                                FAMS <span className="text-primary-500">.</span>
+                            <span className="block text-subheading font-bold tracking-tight text-neutral-900">
+                                FAMS<span className="text-primary-500">.</span>
                             </span>
 
-                            <span
-                                className={`hidden text-micro font-medium tracking-[0.16em] sm:block ${
-                                    scrolled ? 'text-gray-400' : 'text-gray-600'
-                                }`}
-                            >
+                            <span className="hidden text-micro font-medium tracking-[0.16em] text-neutral-400 sm:block">
                                 FACULTY ASSET MANAGEMENT SYSTEM
                             </span>
                         </span>
@@ -318,7 +308,7 @@ export default function Navbar() {
                         <SectionNavigation
                             activeSection={activeSection}
                             variant="desktop"
-                            dark={scrolled}
+                            dark={false}
                         />
                     </div>
 
@@ -331,11 +321,7 @@ export default function Navbar() {
                                 }
                                 aria-expanded={accountOpen}
                                 aria-haspopup="menu"
-                                className={`flex items-center gap-2 rounded-full border p-1.5 pr-3 transition ${
-                                    scrolled
-                                        ? 'border-white/15 bg-white/5 hover:bg-white/10'
-                                        : 'border-primary-200 bg-white shadow-sm hover:border-primary-300'
-                                }`}
+                                className="flex items-center gap-2 rounded-full border border-neutral-200 bg-white p-1.5 pr-3 text-neutral-900 shadow-2xs transition hover:border-primary-300 hover:bg-neutral-50"
                             >
                                 <span className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-primary-500 text-xs font-bold text-white">
                                     <FallbackImage
@@ -351,11 +337,7 @@ export default function Navbar() {
                                 <Icon
                                     name="chevron-down"
                                     size={14}
-                                    className={
-                                        scrolled
-                                            ? 'text-white/60'
-                                            : 'text-gray-500'
-                                    }
+                                    className="text-neutral-400"
                                 />
                             </button>
 
@@ -452,11 +434,7 @@ export default function Navbar() {
                         aria-expanded={open}
                         aria-controls="mobile-navigation"
                         onClick={() => setOpen((isOpen) => !isOpen)}
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill border transition md:hidden ${
-                            scrolled
-                                ? 'border-white/15 bg-white/5 text-white hover:border-primary-500/50 hover:bg-primary-500/15'
-                                : 'border-primary-200 bg-white/70 text-text-primary hover:border-primary-500 hover:bg-primary-soft'
-                        }`}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill border border-neutral-200 bg-white text-neutral-700 transition hover:border-primary-400 hover:bg-primary-50 hover:text-primary-600 md:hidden"
                     >
                         <Icon name={open ? 'close' : 'menu'} />
                     </button>
@@ -465,15 +443,13 @@ export default function Navbar() {
                 {/* TABLET NAVIGATION */}
                 <nav
                     aria-label="Navigasi section"
-                    className={`hidden border-t px-5 py-space-sm md:block xl:hidden ${
-                        scrolled ? 'border-white/10' : 'border-primary-200/60'
-                    }`}
+                    className="hidden border-t border-neutral-100 px-5 py-space-sm md:block xl:hidden"
                 >
                     <div className="mx-auto max-w-7xl">
                         <SectionNavigation
                             activeSection={activeSection}
                             variant="tablet"
-                            dark={scrolled}
+                            dark={false}
                         />
                     </div>
                 </nav>
@@ -484,11 +460,7 @@ export default function Navbar() {
                         id="mobile-navigation"
                         ref={mobileNavigationRef}
                         aria-label="Navigasi seluler"
-                        className={`rounded-b-xl border-t px-5 py-5 md:hidden ${
-                            scrolled
-                                ? 'border-white/10 bg-charcoal-800'
-                                : 'border-primary-200/60 bg-surface-warm'
-                        }`}
+                        className="rounded-b-2xl border-t border-neutral-100 bg-white px-5 py-5 md:hidden"
                     >
                         <div className="mx-auto max-w-7xl">
                             <div className="grid grid-cols-2 gap-space-sm sm:grid-cols-3">
@@ -504,10 +476,8 @@ export default function Navbar() {
                                         }
                                         className={`rounded-xl px-space-md py-space-md text-body transition ${
                                             activeSection === link.href
-                                                ? 'bg-primary-500 font-bold text-white'
-                                                : scrolled
-                                                  ? 'font-medium text-gray-300 hover:bg-white/10 hover:text-white'
-                                                  : 'font-medium text-gray-700 hover:bg-primary-100 hover:text-text-primary'
+                                                ? 'border border-primary-100 bg-primary-50 font-bold text-primary-600'
+                                                : 'font-medium text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
                                         }`}
                                     >
                                         {link.label}

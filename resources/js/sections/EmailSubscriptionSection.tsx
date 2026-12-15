@@ -44,7 +44,7 @@ export default function EmailSubscriptionSection() {
     return (
         <section
             id="email-subscription"
-            className="landing-section relative isolate overflow-hidden bg-surface-warm px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative isolate overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             <div className="pointer-events-none absolute -top-20 right-[8%] -z-10 size-72 rounded-full bg-orange-200/50 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-28 -left-20 -z-10 size-80 rounded-full bg-white/80 blur-3xl" />
@@ -70,7 +70,7 @@ export default function EmailSubscriptionSection() {
 
                 <div className="rounded-3xl border border-orange-100 bg-white p-5 shadow-[0_12px_36px_rgba(124,45,18,0.07)] sm:p-8">
                     <div className="mb-6 flex items-start gap-4">
-                        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-charcoal-900 text-orange-300">
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-500 text-white shadow-xs shadow-primary-500/25">
                             <Icon name="send" size={21} />
                         </span>
                         <div>

@@ -18,6 +18,10 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '../../../lib/management-client';
+import {
+    getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
+} from '../../../lib/asset-grid';
 
 type Status = 'Aktif' | 'Tidak Aktif';
 type Faculty = {
@@ -536,8 +540,8 @@ export default function AcademicMasterPage({ kind }: Props) {
                                 onClick={() => setViewMode(mode)}
                                 className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                                     viewMode === mode
-                                        ? 'bg-neutral-950 text-white'
-                                        : 'text-neutral-500 hover:bg-neutral-100'
+                                        ? 'bg-primary-500 text-white shadow-xs shadow-primary-500/20'
+                                        : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
                                 }`}
                             >
                                 <Icon
@@ -552,7 +556,7 @@ export default function AcademicMasterPage({ kind }: Props) {
                     </div>
                     {viewMode === 'card' ? (
                         pageRecords.length ? (
-                            <div className="mobile-two-column-card-grid grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 xl:grid-cols-4">
+                            <div className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(pageRecords.length)}`}>
                                 {pageRecords.map((record) => {
                                     const facultyProgramCount =
                                         isFaculty
@@ -573,9 +577,9 @@ export default function AcademicMasterPage({ kind }: Props) {
                                             key={record.id}
                                             onClick={() => setDetailTarget(record)}
                                             aria-label={`Buka detail ${title.toLowerCase()} ${record.name}`}
-                                            className="mobile-compact-card min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left transition hover:border-neutral-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                                            className={`mobile-compact-card group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(pageRecords.length)}`}
                                         >
-                                            <div className="mobile-compact-card-content space-y-2 p-3">
+                                            <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
                                                 <div className="flex min-w-0 items-start justify-between gap-2">
                                                     <div className="min-w-0">
                                                         <p className="text-[10px] font-medium tracking-wide text-neutral-400">

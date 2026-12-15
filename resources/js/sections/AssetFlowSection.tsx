@@ -2,27 +2,27 @@ import famsHeroImage from '../../images/fams-hero.jpg';
 
 export default function AssetFlowSection() {
     return (
-        <section className="landing-section landing-section--dark relative overflow-hidden bg-charcoal-900 py-space-section text-white md:py-space-section-xl">
+        <section className="landing-section relative overflow-hidden bg-white py-space-section text-neutral-900 md:py-space-section-xl">
             {/* Background Decoration */}
-            <div className="pointer-events-none absolute top-20 -right-40 h-96 w-96 rounded-full bg-[#F97316]/[0.07] blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-white/[0.035] blur-3xl" />
+            <div className="pointer-events-none absolute top-20 -right-40 h-96 w-96 rounded-full bg-orange-100/70 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-primary-50/80 blur-3xl" />
 
             <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-space-xl lg:grid-cols-2 lg:gap-20">
                 {/* LEFT: CONTENT */}
                 <div>
-                    <span className="mb-space-xl inline-flex items-center gap-space-sm rounded-full border border-orange-500/30 bg-white/[0.05] px-space-lg py-space-sm text-micro font-medium tracking-[0.2em] text-orange-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" />
+                    <span className="mb-space-xl inline-flex items-center gap-space-sm rounded-full border border-orange-200/80 bg-primary-50 px-space-lg py-space-sm text-micro font-semibold tracking-[0.2em] text-primary-600">
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
                         SMART FACILITY MANAGEMENT
                     </span>
 
-                    <h2 className="max-w-xl text-display-md leading-[1.15] font-semibold tracking-tight text-white md:text-display-lg lg:text-display-xl">
+                    <h2 className="max-w-xl text-display-md leading-[1.15] font-bold tracking-tight text-neutral-900 md:text-display-lg lg:text-display-xl">
                         Membangun pengelolaan aset
-                        <span className="mt-space-sm block text-[#F97316]">
+                        <span className="mt-space-sm block text-primary-500">
                             yang lebih terarah.
                         </span>
                     </h2>
 
-                    <p className="mt-7 max-w-lg text-body leading-8 text-gray-300 md:text-body">
+                    <p className="mt-7 max-w-lg text-body leading-8 text-neutral-600 md:text-body">
                         FAMS menghadirkan sistem pengelolaan aset fakultas yang
                         terintegrasi. Mulai dari pendataan, peminjaman,
                         pengembalian, hingga pemeliharaan, seluruh proses
@@ -31,8 +31,8 @@ export default function AssetFlowSection() {
                     </p>
 
                     <div className="mt-10 flex items-center gap-space-lg">
-                        <div className="h-px w-12 bg-[#F97316]" />
-                        <span className="text-micro tracking-[0.25em] text-gray-400">
+                        <div className="h-px w-12 bg-primary-500" />
+                        <span className="text-micro font-medium tracking-[0.25em] text-neutral-400">
                             ONE SYSTEM. BETTER MANAGEMENT.
                         </span>
                     </div>
@@ -40,7 +40,7 @@ export default function AssetFlowSection() {
 
                 {/* RIGHT: IMAGE */}
                 <div className="mx-auto w-full max-w-xl">
-                    <div className="relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-charcoal-800 sm:rounded-3xl">
+                    <div className="relative aspect-square overflow-hidden rounded-2xl border border-neutral-200/85 bg-neutral-100 shadow-[0_18px_45px_rgba(249,115,22,0.12)] sm:rounded-3xl">
                         {/* Main Image */}
                         <img
                             src={famsHeroImage.src}

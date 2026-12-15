@@ -19,13 +19,13 @@ export default function SubscriptionSection() {
     }
 
     return (
-        <section className="landing-section relative overflow-hidden bg-surface-warm px-space-lg py-space-section-sm lg:px-space-2xl">
+        <section className="landing-section relative overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section-sm lg:px-space-2xl">
             {/* Background Decoration */}
             <div className="pointer-events-none absolute top-10 -left-32 h-72 w-72 rounded-full bg-[#F97316]/10 blur-3xl" />
             <div className="pointer-events-none absolute right-0 -bottom-32 h-80 w-80 rounded-full bg-orange-200/40 blur-3xl" />
 
             <div className="relative mx-auto max-w-7xl">
-                <div className="relative overflow-hidden rounded-3xl bg-[#171717] px-7 py-12 shadow-xl shadow-orange-950/10 sm:px-12 sm:py-16 lg:px-16">
+                <div className="relative overflow-hidden rounded-3xl border border-orange-200/80 bg-gradient-to-br from-white via-[#FFF7F0] to-[#FFE7D3] px-7 py-12 shadow-[0_16px_45px_rgba(249,115,22,0.08)] sm:px-12 sm:py-16 lg:px-16">
                     {/* Orange Decoration */}
                     <div className="pointer-events-none absolute -top-32 -right-24 h-80 w-80 rounded-full bg-[#F97316]/15 blur-3xl" />
                     <div className="pointer-events-none absolute -bottom-40 left-1/3 h-72 w-72 rounded-full bg-orange-500/10 blur-3xl" />
@@ -33,43 +33,43 @@ export default function SubscriptionSection() {
                     <div className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
                         {/* LEFT: CONTENT */}
                         <div className="max-w-xl">
-                            <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-[#F97316]/10 px-4 py-2 text-micro font-semibold tracking-[0.18em] text-orange-400">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" />
+                            <span className="inline-flex items-center gap-2 rounded-full border border-orange-200/80 bg-white/90 px-4 py-2 text-micro font-semibold tracking-[0.18em] text-primary-600 shadow-2xs">
+                                <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
                                 INFORMASI FAMS
                             </span>
 
-                            <h2 className="mt-6 text-display-sm leading-tight font-semibold tracking-tight text-white sm:text-display-md">
+                            <h2 className="mt-6 text-display-sm leading-tight font-bold tracking-tight text-neutral-900 sm:text-display-md">
                                 Dapatkan informasi dan
-                                <span className="block text-[#F97316]">
+                                <span className="block text-primary-600">
                                     pembaruan terbaru.
                                 </span>
                             </h2>
 
-                            <p className="mt-5 max-w-lg text-body leading-8 text-gray-400">
+                            <p className="mt-5 max-w-lg text-body leading-8 text-neutral-600">
                                 Formulir ini merupakan contoh tampilan
                                 subscription untuk mendapatkan informasi seputar
                                 pengelolaan aset dan fasilitas FAMS.
                             </p>
 
                             <div className="mt-8 flex items-center gap-3">
-                                <div className="h-[2px] w-10 bg-[#F97316]" />
-                                <span className="text-micro tracking-[0.18em] text-gray-500">
+                                <div className="h-[2px] w-10 bg-primary-500" />
+                                <span className="text-micro font-medium tracking-[0.18em] text-neutral-500">
                                     STAY CONNECTED WITH FAMS
                                 </span>
                             </div>
                         </div>
 
                         {/* RIGHT: SUBSCRIPTION FORM */}
-                        <div className="relative rounded-2xl border border-white/10 bg-white/[0.05] p-6 sm:p-8">
-                            <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F97316]/15 text-[#F97316]">
+                        <div className="relative rounded-2xl border border-orange-100 bg-white/95 p-6 shadow-xs sm:p-8">
+                            <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-500 text-white shadow-xs shadow-primary-500/25">
                                 <Icon name="mail" size={23} />
                             </div>
 
-                            <h3 className="text-heading font-semibold text-white">
+                            <h3 className="text-heading font-bold text-neutral-900">
                                 Berlangganan Informasi
                             </h3>
 
-                            <p className="mt-2 text-caption leading-6 text-gray-400">
+                            <p className="mt-2 text-caption leading-6 text-neutral-500">
                                 Masukkan email untuk mencoba formulir
                                 subscription FAMS.
                             </p>
@@ -77,7 +77,7 @@ export default function SubscriptionSection() {
                             <form onSubmit={handleSubmit} className="mt-7">
                                 <label
                                     htmlFor="subscription-email"
-                                    className="mb-3 block text-caption font-medium text-gray-300"
+                                    className="mb-3 block text-caption font-semibold text-neutral-700"
                                 >
                                     Alamat email
                                 </label>
@@ -92,12 +92,12 @@ export default function SubscriptionSection() {
                                             setEmail(event.target.value)
                                         }
                                         placeholder="nama@email.com"
-                                        className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/10 px-4 py-3.5 text-body text-white transition outline-none placeholder:text-gray-500 focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20"
+                                        className="min-w-0 flex-1 rounded-xl border border-neutral-200 bg-neutral-50/70 px-4 py-3.5 text-body text-neutral-900 transition outline-none placeholder:text-neutral-400 focus:border-primary-400 focus:bg-white focus:ring-2 focus:ring-primary-100"
                                     />
 
                                     <button
                                         type="submit"
-                                        className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F97316] px-6 py-3.5 text-body font-semibold text-white transition hover:bg-[#EA580C]"
+                                        className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-500 px-6 py-3.5 text-body font-semibold text-white shadow-xs shadow-primary-500/25 transition hover:bg-primary-600"
                                     >
                                         Berlangganan
                                         <Icon name="arrow-right" size={16} />
@@ -107,13 +107,13 @@ export default function SubscriptionSection() {
                                 {message && (
                                     <p
                                         aria-live="polite"
-                                        className="mt-4 text-caption leading-6 text-orange-300"
+                                        className="mt-4 text-caption leading-6 text-primary-600"
                                     >
                                         {message}
                                     </p>
                                 )}
 
-                                <p className="mt-4 text-micro leading-5 text-gray-500">
+                                <p className="mt-4 text-micro leading-5 text-neutral-400">
                                     Belum ada email yang disimpan atau dikirim.
                                 </p>
                             </form>

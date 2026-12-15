@@ -99,22 +99,11 @@ export default function HowItWorksSection() {
     return (
         <section
             id="cara-kerja"
-            className="landing-section landing-section--dark relative overflow-hidden bg-charcoal-900 px-space-lg py-space-section text-white sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section text-neutral-900 sm:py-space-section-lg lg:px-space-2xl"
         >
-            {/* Background Decoration - Tetap seperti AssetFlowSection */}
-            <div className="pointer-events-none absolute inset-0 opacity-[0.035]">
-                <div
-                    className="absolute inset-0"
-                    style={{
-                        backgroundImage:
-                            'linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)',
-                        backgroundSize: '60px 60px',
-                    }}
-                />
-            </div>
-
-            <div className="pointer-events-none absolute top-20 -right-40 h-96 w-96 rounded-full bg-orange-500/[0.07] blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-orange-600/[0.06] blur-3xl" />
+            {/* Background Decoration */}
+            <div className="pointer-events-none absolute top-20 -right-40 h-96 w-96 rounded-full bg-orange-200/35 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-primary-100/50 blur-3xl" />
 
             <div className="relative mx-auto max-w-7xl">
                 {/* Section Heading */}
@@ -125,20 +114,19 @@ export default function HowItWorksSection() {
                             title="Dari pengajuan hingga pengembalian."
                             description="Proses peminjaman aset dirancang lebih terstruktur, transparan, dan mudah dipantau melalui satu sistem terintegrasi."
                             centered={false}
-                            dark
                         />
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-space-md rounded-xl border border-orange-500/20 bg-orange-500/[0.07] px-5 py-space-lg">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F97316] text-white">
+                    <div className="flex shrink-0 items-center gap-space-md rounded-2xl border border-orange-200/80 bg-white px-5 py-space-lg shadow-xs">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-500 text-white shadow-xs shadow-primary-500/20">
                             <Icon name="workflow" size={21} />
                         </div>
 
                         <div>
-                            <p className="text-caption font-semibold text-white">
+                            <p className="text-caption font-semibold text-neutral-900">
                                 4 Tahapan Utama
                             </p>
-                            <p className="mt-space-xs text-micro text-gray-400">
+                            <p className="mt-space-xs text-micro text-neutral-500">
                                 Alur peminjaman FAMS
                             </p>
                         </div>
@@ -148,11 +136,11 @@ export default function HowItWorksSection() {
                 {/* Process Timeline */}
                 <div className="relative mt-10 sm:mt-12">
                     <div className="mb-7 hidden items-center gap-3 lg:flex">
-                        <span className="text-[10px] font-bold tracking-[0.2em] text-gray-500 uppercase">
+                        <span className="text-[10px] font-bold tracking-[0.2em] text-neutral-400 uppercase">
                             START
                         </span>
-                        <div className="h-px flex-1 bg-gradient-to-r from-orange-500/60 via-white/10 to-orange-500/60" />
-                        <span className="text-[10px] font-bold tracking-[0.2em] text-gray-500 uppercase">
+                        <div className="h-px flex-1 bg-gradient-to-r from-primary-400/70 via-neutral-200 to-primary-400/70" />
+                        <span className="text-[10px] font-bold tracking-[0.2em] text-neutral-400 uppercase">
                             FINISH
                         </span>
                     </div>
@@ -164,43 +152,43 @@ export default function HowItWorksSection() {
                                 type="button"
                                 onClick={() => setSelectedStep(step)}
                                 aria-label={step.title}
-                                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#202020] p-6 text-left transition-all duration-300 hover:-translate-y-2 hover:border-orange-500/50 hover:bg-[#292524] hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
+                                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-6 text-left shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-300 hover:shadow-[0_18px_40px_rgba(249,115,22,0.10)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
                             >
                                 {/* Card Header */}
                                 <div className="flex w-full items-center">
-                                    <span className="text-[10px] font-bold tracking-[0.2em] text-orange-400">
+                                    <span className="text-[10px] font-bold tracking-[0.2em] text-primary-600">
                                         STEP {step.n}
                                     </span>
                                 </div>
 
                                 {/* Main Icon */}
-                                <div className="relative mt-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F97316] text-white shadow-lg shadow-orange-950/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
+                                <div className="relative mt-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-md shadow-primary-500/25 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
                                     <Icon name={step.icon} size={25} />
                                 </div>
 
                                 {/* Large Number */}
-                                <span className="pointer-events-none absolute top-16 right-5 text-6xl leading-none font-black tracking-tighter text-white/[0.035] transition-colors group-hover:text-orange-500/10">
+                                <span className="pointer-events-none absolute top-16 right-5 text-6xl leading-none font-black tracking-tighter text-neutral-100 transition-colors group-hover:text-orange-100">
                                     {step.n}
                                 </span>
 
                                 {/* Overview Content */}
                                 <div className="mt-8 flex-1">
-                                    <p className="text-[10px] font-semibold tracking-[0.15em] text-orange-400 uppercase">
+                                    <p className="text-[10px] font-semibold tracking-[0.15em] text-primary-600 uppercase">
                                         {step.subtitle}
                                     </p>
 
-                                    <h3 className="mt-3 text-lg font-bold tracking-tight text-white">
+                                    <h3 className="mt-3 text-lg font-bold tracking-tight text-neutral-900">
                                         {step.title}
                                     </h3>
 
-                                    <p className="mt-3 text-sm leading-7 text-gray-400">
+                                    <p className="mt-3 text-sm leading-7 text-neutral-500">
                                         {step.text}
                                     </p>
                                 </div>
 
                                 {/* Bottom Accent */}
                                 <div
-                                    className={`absolute bottom-0 left-0 h-1 bg-[#F97316] transition-all duration-300 ${
+                                    className={`absolute bottom-0 left-0 h-1 bg-primary-500 transition-all duration-300 ${
                                         index === 0
                                             ? 'w-1/4 group-hover:w-full'
                                             : index === 1
@@ -216,13 +204,13 @@ export default function HowItWorksSection() {
                 </div>
 
                 {/* Bottom Note */}
-                <div className="mt-space-2xl flex flex-col gap-space-sm border-t border-white/10 pt-space-xl sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-caption leading-6 text-gray-500">
+                <div className="mt-space-2xl flex flex-col gap-space-sm border-t border-neutral-200/80 pt-space-xl sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-caption leading-6 text-neutral-500">
                         Alur konseptual FAMS yang dapat disesuaikan dengan SOP
                         dan kebijakan fakultas.
                     </p>
 
-                    <p className="text-micro font-medium tracking-[0.15em] text-gray-600 uppercase">
+                    <p className="text-micro font-medium tracking-[0.15em] text-neutral-400 uppercase">
                         Faculty Asset Management System
                     </p>
                 </div>
@@ -232,7 +220,7 @@ export default function HowItWorksSection() {
             {selectedStep &&
                 createPortal(
                     <div
-                        className="animate-in fade-in fixed inset-0 z-[10000] flex items-center justify-center overflow-y-auto bg-black/75 p-2 backdrop-blur-sm duration-200 sm:p-4"
+                        className="animate-in fade-in fixed inset-0 z-[10000] flex items-center justify-center overflow-y-auto bg-neutral-950/50 p-2 backdrop-blur-sm duration-200 sm:p-4"
                         onMouseDown={(event) => {
                             if (event.target === event.currentTarget) {
                                 setSelectedStep(null);
@@ -243,19 +231,17 @@ export default function HowItWorksSection() {
                             role="dialog"
                             aria-modal="true"
                             aria-labelledby="process-modal-title"
-                            className="mobile-standard-detail-dialog animate-in zoom-in-95 slide-in-from-bottom-3 relative flex h-[min(90dvh,820px)] max-h-[calc(100dvh-1rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#202020] shadow-2xl duration-300"
+                            className="mobile-standard-detail-dialog animate-in zoom-in-95 slide-in-from-bottom-3 relative flex h-[min(90dvh,820px)] max-h-[calc(100dvh-1rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl duration-300"
                         >
                             {/* Modal Header */}
-                            <div className="relative shrink-0 overflow-hidden border-b border-white/10 bg-[#292524] p-space-lg sm:p-space-2xl">
-                                <div className="absolute -top-20 -right-12 h-52 w-52 rounded-full bg-orange-500/[0.10] blur-3xl" />
-
+                            <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] to-[#FFE7D3] p-space-lg sm:p-space-2xl">
                                 <div className="relative flex items-start justify-between gap-space-lg">
                                     <div>
-                                        <span className="inline-flex items-center gap-space-sm rounded-full border border-orange-500/25 bg-orange-500/[0.08] px-space-md py-1.5 text-[10px] font-bold tracking-wider text-orange-400">
+                                        <span className="inline-flex items-center gap-space-sm rounded-full border border-orange-200/80 bg-white/90 px-space-md py-1.5 text-[10px] font-bold tracking-wider text-primary-600">
                                             TAHAP {selectedStep.n} DARI 04
                                         </span>
 
-                                        <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F97316] text-white shadow-lg shadow-orange-950/30 sm:mt-5 sm:h-14 sm:w-14">
+                                        <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-500 text-white shadow-sm shadow-primary-500/25 sm:mt-5 sm:h-14 sm:w-14">
                                             <Icon
                                                 name={selectedStep.icon}
                                                 size={24}
@@ -264,12 +250,12 @@ export default function HowItWorksSection() {
 
                                         <h3
                                             id="process-modal-title"
-                                            className="mt-4 text-xl font-bold tracking-tight text-white sm:mt-5 sm:text-heading"
+                                            className="mt-4 text-xl font-bold tracking-tight text-neutral-900 sm:mt-5 sm:text-heading"
                                         >
                                             {selectedStep.title}
                                         </h3>
 
-                                        <p className="mt-space-sm text-sm text-gray-400">
+                                        <p className="mt-space-sm text-sm text-neutral-600">
                                             {selectedStep.subtitle}
                                         </p>
                                     </div>
@@ -278,7 +264,7 @@ export default function HowItWorksSection() {
                                         type="button"
                                         onClick={() => setSelectedStep(null)}
                                         aria-label="Tutup detail proses"
-                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-gray-400 transition hover:border-orange-500/50 hover:bg-orange-500 hover:text-white"
+                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-500 transition hover:border-primary-300 hover:bg-primary-500 hover:text-white"
                                     >
                                         <Icon name="close" size={19} />
                                     </button>
@@ -288,18 +274,18 @@ export default function HowItWorksSection() {
                             {/* Modal Body */}
                             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-space-lg sm:p-space-2xl">
                                 <div>
-                                    <p className="text-[10px] font-bold tracking-[0.18em] text-orange-400 uppercase">
+                                    <p className="text-[10px] font-bold tracking-[0.18em] text-primary-600 uppercase">
                                         Gambaran Proses
                                     </p>
 
-                                    <p className="mt-space-md text-sm leading-7 text-gray-300">
+                                    <p className="mt-space-md text-sm leading-7 text-neutral-600">
                                         {selectedStep.text}
                                     </p>
                                 </div>
 
                                 {/* Detail List */}
                                 <div className="mt-space-2xl">
-                                    <p className="text-[10px] font-bold tracking-[0.18em] text-orange-400 uppercase">
+                                    <p className="text-[10px] font-bold tracking-[0.18em] text-primary-600 uppercase">
                                         Langkah-langkah
                                     </p>
 
@@ -310,14 +296,14 @@ export default function HowItWorksSection() {
                                                     key={index}
                                                     className="flex items-start gap-space-lg"
                                                 >
-                                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-500/10 text-xs font-bold text-orange-400">
+                                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-bold text-primary-600">
                                                         {String(
                                                             index + 1,
                                                         ).padStart(2, '0')}
                                                     </div>
 
-                                                    <div className="flex-1 border-b border-white/[0.07] pb-5">
-                                                        <p className="text-sm leading-6 text-gray-300">
+                                                    <div className="flex-1 border-b border-neutral-100 pb-5">
+                                                        <p className="text-sm leading-6 text-neutral-600">
                                                             {detail}
                                                         </p>
                                                     </div>
@@ -328,28 +314,28 @@ export default function HowItWorksSection() {
                                 </div>
 
                                 {/* Result */}
-                                <div className="mt-7 rounded-xl border border-orange-500/20 bg-orange-500/[0.06] p-4 sm:p-5">
+                                <div className="mt-7 rounded-xl border border-orange-200/80 bg-primary-50/70 p-4 sm:p-5">
                                     <div className="flex items-center gap-space-sm">
                                         <Icon
                                             name="check-circle"
                                             size={18}
-                                            className="text-orange-400"
+                                            className="text-primary-600"
                                         />
 
-                                        <p className="text-[10px] font-bold tracking-wider text-orange-400 uppercase">
+                                        <p className="text-[10px] font-bold tracking-wider text-primary-600 uppercase">
                                             Hasil Tahapan
                                         </p>
                                     </div>
 
-                                    <p className="mt-space-md text-sm leading-6 text-white">
+                                    <p className="mt-space-md text-sm leading-6 text-neutral-800">
                                         {selectedStep.result}
                                     </p>
                                 </div>
                             </div>
 
                             {/* Modal Footer */}
-                            <div className="flex shrink-0 flex-col gap-3 border-t border-white/10 bg-charcoal-900 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 sm:px-space-2xl">
-                                <span className="text-[10px] text-gray-500 sm:text-xs">
+                            <div className="flex shrink-0 flex-col gap-3 border-t border-neutral-100 bg-neutral-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 sm:px-space-2xl">
+                                <span className="text-[10px] text-neutral-500 sm:text-xs">
                                     FAMS · Alur Peminjaman
                                 </span>
 

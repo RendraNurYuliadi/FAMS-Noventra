@@ -23,10 +23,10 @@ const groups = [
 
 export default function Footer() {
     return (
-        <footer className="landing-section landing-section--dark relative isolate overflow-hidden border-t border-orange-900/30 bg-charcoal-900 px-5 pt-16 pb-space-2xl text-white lg:px-space-2xl">
+        <footer className="landing-section relative isolate overflow-hidden border-t border-neutral-200/80 bg-white px-5 pt-16 pb-space-2xl text-neutral-900 lg:px-space-2xl">
             {/* Background Decoration */}
-            <div className="pointer-events-none absolute -top-40 -right-40 -z-10 h-96 w-96 rounded-full bg-[#F97316]/10 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-48 left-1/4 -z-10 h-96 w-96 rounded-full bg-orange-950/30 blur-3xl" />
+            <div className="pointer-events-none absolute -top-40 -right-40 -z-10 h-96 w-96 rounded-full bg-primary-100/60 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-48 left-1/4 -z-10 h-96 w-96 rounded-full bg-orange-50/80 blur-3xl" />
 
             <div className="relative mx-auto max-w-7xl">
                 <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_1fr] lg:gap-10">
@@ -36,24 +36,24 @@ export default function Footer() {
                             href="#beranda"
                             className="inline-flex items-center gap-3"
                         >
-                            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-orange-400/30 bg-gradient-to-br from-[#F97316] to-[#EA580C] text-xl font-bold text-white shadow-lg shadow-orange-950/30">
+                            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-lg font-bold text-white shadow-sm shadow-primary-500/25">
                                 F
                             </span>
 
-                            <span className="text-card-title font-bold tracking-tight text-white">
-                                FAMS<span className="text-[#F97316]">.</span>
+                            <span className="text-card-title font-bold tracking-tight text-neutral-900">
+                                FAMS<span className="text-primary-500">.</span>
                             </span>
                         </a>
 
-                        <p className="mt-6 max-w-sm text-body leading-7 text-gray-400">
+                        <p className="mt-5 max-w-sm text-body leading-7 text-neutral-500">
                             Faculty Asset Management System. Rancangan sistem
                             pengelolaan aset dan fasilitas fakultas yang
                             terstruktur dan terintegrasi.
                         </p>
 
-                        <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" />
-                            <p className="text-caption font-medium text-gray-400">
+                        <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-orange-200/80 bg-primary-50/70 px-4 py-2">
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
+                            <p className="text-caption font-medium text-primary-700">
                                 Kelompok Noventra · Informatika 5A
                             </p>
                         </div>
@@ -62,20 +62,20 @@ export default function Footer() {
                     {/* NAVIGATION GROUPS */}
                     {groups.map((group) => (
                         <div key={group.title}>
-                            <h3 className="text-body font-bold text-white">
+                            <h3 className="text-body font-bold text-neutral-900">
                                 {group.title}
                             </h3>
 
-                            <div className="mt-3 h-0.5 w-8 rounded-full bg-[#F97316]" />
+                            <div className="mt-3 h-0.5 w-8 rounded-full bg-primary-500" />
 
                             <ul className="mt-6 space-y-4">
                                 {group.links.map((link) => (
                                     <li key={link.href}>
                                         <a
                                             href={link.href}
-                                            className="group inline-flex items-center gap-2 text-body text-gray-400 transition hover:text-[#FB923C]"
+                                            className="group inline-flex items-center gap-2 text-body text-neutral-500 transition hover:text-primary-600"
                                         >
-                                            <span className="h-1 w-1 rounded-full bg-gray-600 transition group-hover:bg-[#F97316]" />
+                                            <span className="h-1 w-1 rounded-full bg-neutral-300 transition group-hover:bg-primary-500" />
                                             {link.label}
                                         </a>
                                     </li>
@@ -86,39 +86,39 @@ export default function Footer() {
 
                     {/* CONTACT INFORMATION */}
                     <div>
-                        <h3 className="text-body font-bold text-white">
+                        <h3 className="text-body font-bold text-neutral-900">
                             Informasi Kontak
                         </h3>
 
-                        <div className="mt-3 h-0.5 w-8 rounded-full bg-[#F97316]" />
+                        <div className="mt-3 h-0.5 w-8 rounded-full bg-primary-500" />
 
                         <div className="mt-6 space-y-5">
                             <div className="flex items-start gap-3">
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#F97316]/10 text-[#F97316]">
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary-100 bg-primary-50 text-primary-600">
                                     <Icon name="building" size={17} />
                                 </span>
 
-                                <p className="pt-1 text-body leading-6 text-gray-400">
+                                <p className="pt-1 text-body leading-6 text-neutral-500">
                                     Faculty Asset Management System
                                 </p>
                             </div>
 
                             <div className="flex items-start gap-3">
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#F97316]/10 text-[#F97316]">
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary-100 bg-primary-50 text-primary-600">
                                     <Icon name="users" size={17} />
                                 </span>
 
-                                <p className="pt-1 text-body leading-6 text-gray-400">
+                                <p className="pt-1 text-body leading-6 text-neutral-500">
                                     Kelompok Noventra
                                 </p>
                             </div>
 
                             <div className="flex items-start gap-3">
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#F97316]/10 text-[#F97316]">
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary-100 bg-primary-50 text-primary-600">
                                     <Icon name="mail" size={17} />
                                 </span>
 
-                                <p className="pt-1 text-body leading-6 text-gray-400">
+                                <p className="pt-1 text-body leading-6 text-neutral-500">
                                     Kontak resmi belum ditambahkan
                                 </p>
                             </div>
@@ -127,19 +127,19 @@ export default function Footer() {
                 </div>
 
                 {/* BOTTOM FOOTER */}
-                <div className="mt-16 flex flex-col gap-5 border-t border-white/10 pt-7 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-caption leading-6 text-gray-500">
+                <div className="mt-16 flex flex-col gap-5 border-t border-neutral-100 pt-7 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-caption leading-6 text-neutral-400">
                         © {new Date().getFullYear()} FAMS
-                        <span className="mx-2 text-[#F97316]">•</span>
+                        <span className="mx-2 text-primary-500">•</span>
                         Kelompok Noventra.
                     </p>
 
                     <a
                         href="#beranda"
-                        className="group inline-flex items-center gap-2 text-caption font-semibold text-gray-400 transition hover:text-[#FB923C]"
+                        className="group inline-flex items-center gap-2 text-caption font-semibold text-neutral-500 transition hover:text-primary-600"
                     >
                         Kembali ke beranda
-                        <span className="flex size-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] transition group-hover:border-orange-400/30 group-hover:bg-[#F97316] group-hover:text-white">
+                        <span className="flex size-8 items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 text-neutral-600 transition group-hover:border-primary-300 group-hover:bg-primary-500 group-hover:text-white">
                             <Icon name="arrow-up" size={14} />
                         </span>
                     </a>

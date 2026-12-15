@@ -14,6 +14,10 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '../../../lib/management-client';
+import {
+    getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
+} from '../../../lib/asset-grid';
 
 type ComplaintStatus = 'Menunggu' | 'Diproses' | 'Selesai' | 'Ditolak';
 type ComplaintPriority = 'Rendah' | 'Sedang' | 'Darurat';
@@ -325,18 +329,18 @@ export default function DataPemeliharaan() {
                             Memuat pekerjaan pemeliharaan...
                         </p>
                     ) : canManage && activeCases.length ? (
-                        <div className="mobile-two-column-card-grid mt-5 grid gap-4 xl:grid-cols-2">
+                        <div className={`mt-5 grid gap-5 ${getAdaptiveAssetGridClass(activeCases.length)}`}>
                             {activeCases.map((item) => (
                                 <article
                                     key={item.id}
-                                    className="mobile-compact-card overflow-hidden rounded-xl border border-neutral-200"
+                                    className={`mobile-compact-card group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(activeCases.length)}`}
                                 >
-                                    <div className="mobile-compact-card-image relative h-28 overflow-hidden bg-neutral-100 sm:h-40">
+                                    <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
                                         <FallbackImage
                                             src={item.assetImage}
                                             fallback="asset"
                                             alt={item.assetName}
-                                            className="h-full w-full object-cover"
+                                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                         />
                                         <AssetClassificationBadge
                                             value={item.category}
@@ -349,60 +353,62 @@ export default function DataPemeliharaan() {
                                             className="absolute top-3 right-3"
                                         />
                                     </div>
-                                    <div className="mobile-compact-card-content space-y-2 p-3 sm:p-4">
-                                        <div className="flex flex-wrap items-start justify-between gap-3">
-                                            <div>
-                                                <h3 className="font-semibold text-neutral-900">
-                                                    {item.assetName}
-                                                </h3>
-                                                <p className="mt-1 text-xs text-neutral-500">
+                                    <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
+                                        <div className="flex flex-wrap items-start justify-between gap-2">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
                                                     {item.assetCode} · {item.code}
                                                 </p>
+                                                <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
+                                                    {item.assetName}
+                                                </h3>
                                             </div>
-                                            <div className="flex flex-wrap gap-2">
+                                            <div className="flex shrink-0 flex-wrap gap-1.5">
                                                 {item.status === 'Menunggu' && (
                                                     <StatusBadge status="Menunggu" />
                                                 )}
                                                 <StatusBadge status={item.priority} />
                                             </div>
                                         </div>
-                                        <p className="mt-2 text-sm font-medium text-neutral-800 sm:mt-4">
-                                            {item.title}
-                                        </p>
-                                        <p className="mt-1 line-clamp-2 text-sm text-neutral-600">
-                                            {item.description}
-                                        </p>
-                                        <div className="mobile-card-details mt-4 grid gap-1 rounded-lg bg-neutral-50 p-2 text-[10px] sm:gap-2 sm:p-3 sm:text-sm sm:grid-cols-2">
+                                        <div>
+                                            <p className="line-clamp-1 text-xs font-semibold text-neutral-800 sm:text-sm">
+                                                {item.title}
+                                            </p>
+                                            <p className="mt-1 line-clamp-2 text-xs text-neutral-500">
+                                                {item.description}
+                                            </p>
+                                        </div>
+                                        <div className="mobile-card-details grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 text-[10px] sm:gap-3 sm:py-3 sm:text-xs">
                                             <div className="text-neutral-600">
-                                                Kondisi awal:{' '}
+                                                <span className="block text-[9px] text-neutral-400 sm:text-[10px]">Kondisi awal</span>
                                                 <StatusBadge
                                                     status={item.conditionAtReport}
-                                                    className="align-middle"
+                                                    className="mt-1 align-middle"
                                                 />
                                             </div>
-                                            <p className="text-neutral-600">
-                                                Dilaporkan:{' '}
-                                                <span className="font-semibold text-neutral-800">
+                                            <div className="text-neutral-600">
+                                                <span className="block text-[9px] text-neutral-400 sm:text-[10px]">Dilaporkan</span>
+                                                <span className="mt-1 block font-semibold text-neutral-800">
                                                     {formatDate(item.reportedAt)}
                                                 </span>
-                                            </p>
-                                            <p className="text-neutral-600">
-                                                Teknisi:{' '}
-                                                <span className="font-semibold text-neutral-800">
+                                            </div>
+                                            <div className="text-neutral-600">
+                                                <span className="block text-[9px] text-neutral-400 sm:text-[10px]">Teknisi</span>
+                                                <span className="mt-1 block truncate font-semibold text-neutral-800">
                                                     {item.maintenanceSchedule
                                                         ?.technician ?? 'Belum ditentukan'}
                                                 </span>
-                                            </p>
-                                            <p className="text-neutral-600">
-                                                Jadwal:{' '}
-                                                <span className="font-semibold text-neutral-800">
+                                            </div>
+                                            <div className="text-neutral-600">
+                                                <span className="block text-[9px] text-neutral-400 sm:text-[10px]">Jadwal</span>
+                                                <span className="mt-1 block line-clamp-2 font-semibold text-neutral-800">
                                                     {item.maintenanceSchedule
                                                         ? `${formatDate(item.maintenanceSchedule.startDate)} ${item.maintenanceSchedule.startTime} – ${formatDate(item.maintenanceSchedule.endDate)} ${item.maintenanceSchedule.endTime}`
                                                         : 'Belum ditentukan'}
                                                 </span>
-                                            </p>
+                                            </div>
                                         </div>
-                                        <div className="mobile-compact-card-actions mt-2 flex flex-wrap justify-end gap-2 sm:mt-4">
+                                        <div className="mobile-compact-card-actions flex flex-wrap justify-end gap-2 pt-1">
                                             <button
                                                 type="button"
                                                 onClick={() =>

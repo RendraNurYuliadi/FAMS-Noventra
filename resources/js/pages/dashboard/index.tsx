@@ -635,9 +635,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
     }
 
     return (
-        <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-surface-warm p-4 shadow-[0_12px_45px_rgba(194,65,12,0.07)] sm:p-6">
-            <div className="pointer-events-none absolute -top-32 -right-32 -z-10 size-80 rounded-full bg-orange-200/50 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-40 -left-32 -z-10 size-80 rounded-full bg-white/80 blur-3xl" />
+        <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-neutral-200/85 bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:p-6">
             <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
                     <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-3 py-1.5 text-[9px] font-semibold uppercase tracking-widest text-orange-800">

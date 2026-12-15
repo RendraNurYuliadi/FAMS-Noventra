@@ -1305,17 +1305,7 @@ img {
 }
 
 .landing-navbar {
-    background-image:
-        radial-gradient(
-            ellipse at left center,
-            color-mix(in srgb, var(--color-primary-700) 10%, transparent),
-            transparent 58%
-        ),
-        radial-gradient(
-            ellipse at right center,
-            color-mix(in srgb, var(--color-primary-700) 10%, transparent),
-            transparent 58%
-        );
+    background-image: none;
 }
 
 .landing-navbar--scrolled {
@@ -1325,7 +1315,7 @@ img {
 .landing-section {
     position: relative;
     isolation: isolate;
-    --landing-texture-color: var(--color-primary-700);
+    --landing-texture-color: var(--color-primary-500);
 }
 
 .landing-section::before,
@@ -1341,19 +1331,19 @@ img {
     background-image:
         radial-gradient(
             ellipse at left center,
-            color-mix(in srgb, var(--landing-texture-color) 10%, transparent),
+            color-mix(in srgb, var(--landing-texture-color) 6%, transparent),
             transparent 58%
         ),
         radial-gradient(
             ellipse at right center,
-            color-mix(in srgb, var(--landing-texture-color) 10%, transparent),
+            color-mix(in srgb, var(--landing-texture-color) 6%, transparent),
             transparent 58%
         );
 }
 
 .landing-section::after {
     background-image: radial-gradient(
-        color-mix(in srgb, var(--landing-texture-color) 14%, transparent) 0.75px,
+        color-mix(in srgb, var(--landing-texture-color) 12%, transparent) 0.75px,
         transparent 0.75px
     );
     background-size: 28px 28px;
@@ -1364,7 +1354,7 @@ img {
         transparent 66%,
         black
     );
-    opacity: 0.4;
+    opacity: 0.24;
 }
 
 .landing-section--dark {

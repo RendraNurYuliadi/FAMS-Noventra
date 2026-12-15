@@ -19,6 +19,7 @@ import type {
 import {
     CARD_GRID_PAGE_SIZE,
     getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
 } from '../../../lib/asset-grid';
 
 type SubmissionsResponse = {
@@ -333,8 +334,8 @@ export default function ContactSubmissions() {
                                 onClick={() => setViewMode(mode)}
                                 className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                                     viewMode === mode
-                                        ? 'bg-neutral-950 text-white'
-                                        : 'text-neutral-500 hover:bg-neutral-100'
+                                        ? 'bg-primary-500 text-white shadow-xs shadow-primary-500/20'
+                                        : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
                                 }`}
                             >
                                 <Icon
@@ -356,14 +357,14 @@ export default function ContactSubmissions() {
                         </div>
                     ) : filteredSubmissions.length ? (
                         viewMode === 'card' ? (
-                            <div className="grid min-w-0 grid-cols-2 gap-2 p-3 sm:gap-4 sm:p-5 2xl:grid-cols-3">
+                            <div className={`grid min-w-0 gap-5 p-4 sm:p-5 ${getAdaptiveAssetGridClass(filteredSubmissions.length)}`}>
                                 {filteredSubmissions.map((submission) => (
                                     <button
                                         key={submission.id}
                                         type="button"
                                         onClick={() => setSelected(submission)}
                                         aria-label={`Buka pesan dari ${submission.name}: ${submission.subject}`}
-                                        className={`flex min-h-44 min-w-0 flex-col rounded-xl border border-neutral-200 bg-white p-3 text-left transition hover:border-neutral-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:p-5 ${getAdaptiveAssetCardClass(filteredSubmissions.length)}`}
+                                        className={`flex min-h-44 min-w-0 flex-col rounded-2xl border border-neutral-200/85 bg-white p-3 text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:p-5 ${getAdaptiveAssetCardClass(filteredSubmissions.length)}`}
                                     >
                                         <span className="flex min-w-0 w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
                                             <span

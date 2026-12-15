@@ -28,6 +28,7 @@ import { copyStoredImage } from '../../../lib/image-file';
 import {
     CARD_GRID_PAGE_SIZE,
     getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
 } from '../../../lib/asset-grid';
 
 type ArticleInput = Omit<
@@ -465,8 +466,8 @@ export default function LandingArticles() {
                                         onClick={() => setViewMode(mode)}
                                         className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                                             viewMode === mode
-                                                ? 'bg-neutral-950 text-white'
-                                                : 'text-neutral-500 hover:bg-neutral-100'
+                                                ? 'bg-primary-500 text-white shadow-xs shadow-primary-500/20'
+                                                : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
                                         }`}
                                     >
                                         <Icon
@@ -481,7 +482,7 @@ export default function LandingArticles() {
                             </div>
                             {viewMode === 'card' ? (
                                 <div
-                                    className="mobile-two-column-card-grid grid min-w-0 grid-cols-2 gap-4 p-4 sm:p-5 lg:grid-cols-3 2xl:grid-cols-4"
+                                    className={`grid min-w-0 gap-5 p-4 sm:p-5 ${getAdaptiveAssetGridClass(paginatedArticles.length)}`}
                                 >
                                     {paginatedArticles.map((item) => (
                                         <button
@@ -489,7 +490,7 @@ export default function LandingArticles() {
                                             type="button"
                                             aria-label={`Buka detail artikel: ${item.title}`}
                                             onClick={() => setDetailTarget(item)}
-                                            className={`mobile-compact-card flex min-w-0 flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-left transition hover:border-neutral-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedArticles.length)}`}
+                                            className={`mobile-compact-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedArticles.length)}`}
                                         >
                                             <span className="mobile-compact-card-image relative block h-36 w-full overflow-hidden bg-neutral-100 sm:h-56">
                                                 <FallbackImage

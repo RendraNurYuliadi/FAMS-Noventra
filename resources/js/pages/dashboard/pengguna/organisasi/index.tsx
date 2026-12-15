@@ -26,6 +26,10 @@ import {
 } from '../../../../lib/management-client';
 import { nextNumberedUniqueValue } from '../../../../lib/duplicate';
 import { copyStoredImage } from '../../../../lib/image-file';
+import {
+    getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
+} from '../../../../lib/asset-grid';
 
 type OrganizationStatus = 'Aktif' | 'Tidak Aktif';
 
@@ -616,8 +620,8 @@ export default function DataOrganisasi() {
                                 onClick={() => setViewMode(mode)}
                                 className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                                     viewMode === mode
-                                        ? 'bg-neutral-950 text-white'
-                                        : 'text-neutral-500 hover:bg-neutral-100'
+                                        ? 'bg-primary-500 text-white shadow-xs shadow-primary-500/20'
+                                        : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
                                 }`}
                             >
                                 <Icon
@@ -631,7 +635,7 @@ export default function DataOrganisasi() {
                         ))}
                     </div>
                     {viewMode === 'card' ? (
-                        <div className="mobile-two-column-card-grid grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 xl:grid-cols-4">
+                        <div className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(paginatedOrganizations.length)}`}>
                             {paginatedOrganizations.map((organization) => (
                                 <button
                                     key={organization.id}
@@ -640,22 +644,22 @@ export default function DataOrganisasi() {
                                         setDetailOrganization(organization)
                                     }
                                     aria-label={`Buka detail organisasi ${organization.name}`}
-                                    className="mobile-compact-card mobile-icon-only-badges group overflow-hidden rounded-xl border border-neutral-200 bg-white text-left transition hover:border-neutral-300 hover:shadow-md"
+                                    className={`mobile-compact-card group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(paginatedOrganizations.length)}`}
                                 >
-                                    <div className="relative h-28 overflow-hidden bg-neutral-100">
+                                    <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
                                         <FallbackImage
                                             src={organization.photo}
                                             fallback="content"
                                             alt=""
-                                            className="h-full w-full object-cover"
+                                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                         />
                                         <StatusBadge
                                             status={organization.status}
                                             iconOnlyOnMobile
-                                            className="absolute top-2 right-2"
+                                            className="absolute top-3 right-3"
                                         />
                                     </div>
-                                    <span className="mobile-compact-card-content block space-y-2 p-3">
+                                    <span className="mobile-compact-card-content block space-y-3 p-3 sm:space-y-4 sm:p-5">
                                         <span className="block min-w-0">
                                             <span className="block truncate text-sm font-bold text-neutral-900">
                                                 {organization.name}

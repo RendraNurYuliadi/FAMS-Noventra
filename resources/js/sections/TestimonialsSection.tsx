@@ -10,15 +10,15 @@ import type { PublicLandingTestimonial } from '../types/landing-content';
 
 const testimonialTones = [
     {
-        card: 'from-charcoal-900 via-charcoal-800 to-charcoal-700 text-white',
-        number: 'text-white/50',
-        quote: 'text-white',
-        divider: 'border-white/20',
-        initials: 'bg-[#F97316] text-white',
-        name: 'text-white',
-        role: 'text-white/60',
-        decoration: 'border-white/10 bg-white/5',
-        accent: 'bg-[#F97316]',
+        card: 'from-white via-[#FFF9F4] to-[#FFE8D6] text-neutral-900 border-orange-200/80',
+        number: 'text-primary-600/80',
+        quote: 'text-neutral-800',
+        divider: 'border-orange-200/70',
+        initials: 'bg-primary-500 text-white',
+        name: 'text-neutral-900',
+        role: 'text-neutral-500',
+        decoration: 'border-orange-200/70 bg-white/70',
+        accent: 'bg-primary-500',
     },
     {
         card: 'from-white via-white to-[#FFF0E3] text-[#171717]',
@@ -93,7 +93,7 @@ export default function TestimonialsSection() {
         return (
             <section
                 role="alert"
-                className="landing-section bg-surface-warm px-space-lg py-space-section text-center sm:py-space-section-lg lg:px-space-2xl"
+                className="landing-section bg-white px-space-lg py-space-section text-center sm:py-space-section-lg lg:px-space-2xl"
             >
                 <p className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
                     Testimoni belum dapat dimuat: {loadError}
@@ -105,7 +105,7 @@ export default function TestimonialsSection() {
     if (total === 0) return null;
 
     return (
-        <section className="landing-section relative isolate overflow-hidden bg-surface-warm px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl">
+        <section className="landing-section relative isolate overflow-hidden bg-white px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl">
             {/* Background decoration */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div
