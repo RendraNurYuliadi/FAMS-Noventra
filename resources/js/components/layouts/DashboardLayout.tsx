@@ -5,6 +5,7 @@ import Sidebar from '../dashboard/Sidebar';
 import Header from '../dashboard/Header';
 import MutationToasts from '../dashboard/MutationToasts';
 import DashboardWelcomePopup from '../dashboard/DashboardWelcomePopup';
+import FloatingActions from '../FloatingActions';
 
 type DashboardLayoutProps = {
     children: ReactNode;
@@ -48,10 +49,24 @@ function DashboardShell({ children }: DashboardLayoutProps) {
     }, [collapsed, sidebarPreferenceLoaded]);
 
     return (
-        <div className="dashboard-theme min-h-screen bg-[#F8F9FB] text-neutral-900">
+        <div className="dashboard-theme relative min-h-screen bg-[#F8F9FB] text-neutral-900">
+            {/* Subtle dotted background texture & soft ambient glow */}
+            <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+                <div className="absolute -top-24 -right-24 h-[420px] w-[420px] rounded-full bg-orange-100/45 blur-[120px]" />
+                <div className="absolute bottom-0 left-1/4 h-[380px] w-[380px] rounded-full bg-primary-100/35 blur-[120px]" />
+                <div
+                    className="absolute inset-0 opacity-50"
+                    style={{
+                        backgroundImage:
+                            'radial-gradient(#FDBA74 0.85px, transparent 0.85px)',
+                        backgroundSize: '24px 24px',
+                    }}
+                />
+            </div>
+
             <MutationToasts />
             <DashboardWelcomePopup />
-            <div className="flex min-h-screen items-start">
+            <div className="relative z-10 flex min-h-screen items-start">
                 <Sidebar
                     collapsed={collapsed}
                     onToggle={() => setCollapsed((current) => !current)}
@@ -74,6 +89,7 @@ function DashboardShell({ children }: DashboardLayoutProps) {
                     </footer>
                 </div>
             </div>
+            <FloatingActions />
         </div>
     );
 }

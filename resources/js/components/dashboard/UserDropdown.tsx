@@ -98,27 +98,29 @@ export default function UserDropdown() {
                     <button
                         type="button"
                         onClick={() => setOpen(!open)}
-                        className="dashboard-header-control flex h-10 w-10 items-center justify-center self-center rounded-xl border border-transparent p-0.5 text-neutral-800 transition hover:border-neutral-200/80 hover:bg-neutral-50 md:h-auto md:w-auto md:justify-start md:gap-2.5 md:px-2 md:py-1.5"
+                        className="dashboard-header-control flex h-10 w-10 items-center justify-center self-center rounded-xl border border-neutral-200/80 bg-white p-0.5 text-neutral-800 transition hover:border-primary-200 hover:bg-primary-50/40 sm:h-11 sm:w-11 md:w-[196px] md:justify-between md:gap-2.5 md:px-2.5 md:py-1.5"
                         aria-expanded={open}
                         aria-haspopup="dialog"
                         aria-label="Menu pengguna"
                     >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-500 text-xs font-semibold text-white ring-2 ring-primary-100">
-                            <FallbackImage
-                                src={account?.avatar}
-                                fallback="profile"
-                                alt={name}
-                                className="h-full w-full object-cover"
-                            />
-                        </div>
+                        <div className="flex min-w-0 flex-1 items-center justify-center gap-2.5 md:justify-start">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-500 text-xs font-semibold text-white ring-2 ring-primary-100">
+                                <FallbackImage
+                                    src={account?.avatar}
+                                    fallback="profile"
+                                    alt={name}
+                                    className="h-full w-full object-cover"
+                                />
+                            </div>
 
-                        <div className="hidden text-left md:block">
-                            <p className="max-w-[120px] truncate text-xs font-semibold text-neutral-900">
-                                {name}
-                            </p>
-                            <p className="text-[10px] text-neutral-500">
-                                {roleLabel}
-                            </p>
+                            <div className="hidden min-w-0 flex-1 text-left md:block">
+                                <p className="truncate text-xs font-semibold text-neutral-900">
+                                    {name}
+                                </p>
+                                <p className="truncate text-[10px] text-neutral-500">
+                                    {roleLabel}
+                                </p>
+                            </div>
                         </div>
                         <Icon
                             name="chevron-down"

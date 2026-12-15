@@ -5,11 +5,11 @@ import AssetManagementBanner from '@/components/dashboard/AssetManagementBanner'
 import Icon from '@/components/Icon';
 import DashboardMetricCard from '@/components/dashboard/DashboardMetricCard';
 import DashboardMetricVisibility from '@/components/dashboard/DashboardMetricVisibility';
+import StatusBadge from '@/components/dashboard/StatusBadge';
 import {
     managementErrorMessage,
     managementRequest,
 } from '@/lib/management-client';
-import { getStatusLabel } from '@/lib/status-colors';
 
 type QrReadyBorrowing = {
     id: string;
@@ -359,25 +359,55 @@ export default function BorrowingQrScanPage() {
                                                 {scanResult.borrowingCode}
                                             </p>
                                         </div>
-                                        <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+                                        <ul className="mt-3 max-h-64 space-y-2.5 overflow-y-auto">
                                             {scanResult.assets.map((asset) => (
                                                 <li
                                                     key={asset.id}
-                                                    className="rounded-xl border border-neutral-100 bg-neutral-50 p-3"
+                                                    className={`rounded-xl border p-3.5 ${
+                                                        scanResult.operation ===
+                                                        'pickup'
+                                                            ? 'border-primary-200/80 bg-primary-50/35'
+                                                            : 'border-emerald-200/80 bg-emerald-50/35'
+                                                    }`}
                                                 >
-                                                    <p className="text-sm font-semibold text-neutral-900">
-                                                        {asset.name}
-                                                    </p>
-                                                    <p className="mt-0.5 text-xs text-neutral-500">
-                                                        Kode aset: {asset.code}
-                                                    </p>
-                                                    <p className="mt-2 text-xs font-medium text-primary-700">
-                                                        {getStatusLabel(asset.previousStatus)}{' '}
-                                                        <span aria-hidden="true">
-                                                            →
-                                                        </span>{' '}
-                                                        {getStatusLabel(asset.status)}
-                                                    </p>
+                                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                                        <div className="min-w-0">
+                                                            <p className="text-sm font-semibold text-neutral-900">
+                                                                {asset.name}
+                                                            </p>
+                                                            <p className="mt-0.5 text-xs text-neutral-600">
+                                                                Kode aset:{' '}
+                                                                <span className="font-medium text-neutral-800">
+                                                                    {asset.code}
+                                                                </span>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mt-2.5 rounded-lg border border-neutral-200/80 bg-white px-3 py-2">
+                                                        <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+                                                            Perubahan Status Aset
+                                                        </p>
+                                                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                                                            <StatusBadge
+                                                                status={
+                                                                    asset.previousStatus
+                                                                }
+                                                                className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                                                            />
+                                                            <span
+                                                                aria-hidden="true"
+                                                                className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-neutral-100 text-xs font-bold text-neutral-500"
+                                                            >
+                                                                →
+                                                            </span>
+                                                            <StatusBadge
+                                                                status={
+                                                                    asset.status
+                                                                }
+                                                                className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                                                            />
+                                                        </div>
+                                                    </div>
                                                 </li>
                                             ))}
                                         </ul>

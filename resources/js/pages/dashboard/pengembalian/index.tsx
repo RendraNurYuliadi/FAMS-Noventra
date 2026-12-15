@@ -709,14 +709,16 @@ export default function PengembalianPage() {
 
                                                     {assetListExpanded ? (
                                                         <div className="mt-4">
-                                                            <div className="mobile-two-column-card-grid grid grid-cols-2 items-start gap-3 lg:grid-cols-3">
+                                                            <div
+                                                                className={`mobile-two-column-card-grid grid items-start gap-4 ${getAdaptiveAssetGridClass(selectedBorrowing.assets.length)}`}
+                                                            >
                                                                 {selectedBorrowing.assets.map(
                                                                     (asset) => (
                                                                     <article
                                                                         key={
                                                                             asset.id
                                                                         }
-                                                                        className="overflow-hidden rounded-2xl border border-gray-200 bg-white"
+                                                                        className={`overflow-hidden rounded-2xl border border-gray-200 bg-white ${getAdaptiveAssetCardClass(selectedBorrowing.assets.length)}`}
                                                                     >
                                                                         <div className="mobile-compact-card-image relative h-28 overflow-hidden bg-gray-100 sm:h-40">
                                                                             <FallbackImage

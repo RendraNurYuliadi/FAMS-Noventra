@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import AuthLogo from './AuthLogo';
+import FloatingActions from '../FloatingActions';
 
 type AuthLayoutProps = {
     children: ReactNode;
@@ -44,6 +45,7 @@ export default function AuthLayout({
                     © {new Date().getFullYear()} FAMS. All rights reserved.
                 </p>
             </div>
+            <FloatingActions />
         </main>
     );
 }

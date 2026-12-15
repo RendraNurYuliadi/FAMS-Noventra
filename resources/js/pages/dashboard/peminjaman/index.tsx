@@ -1780,7 +1780,9 @@ export default function PeminjamanIndex() {
                             </div>
                         ) : (
                         <div>
-                            <div className="mobile-two-column-card-grid grid grid-cols-2 gap-3 lg:grid-cols-3">
+                            <div
+                                className={`mobile-two-column-card-grid grid gap-4 ${getAdaptiveAssetGridClass(filteredBorrowableAssets.length)}`}
+                            >
                                 {filteredBorrowableAssets.map((asset) => {
                                     const selectedAsset =
                                         form.selectedAssets.find(
@@ -1791,7 +1793,7 @@ export default function PeminjamanIndex() {
                                     return (
                                     <article
                                         key={asset.id}
-                                        className={`mobile-compact-card overflow-hidden rounded-2xl border bg-white transition ${
+                                        className={`mobile-compact-card overflow-hidden rounded-2xl border bg-white transition ${getAdaptiveAssetCardClass(filteredBorrowableAssets.length)} ${
                                             selectedAsset
                                                 ? 'border-gray-900 ring-1 ring-gray-900 shadow-md'
                                                 : 'border-gray-200 hover:border-gray-400 hover:shadow-md'

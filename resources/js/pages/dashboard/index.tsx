@@ -1469,7 +1469,18 @@ function BorrowingChart({ borrowings }: { borrowings: Borrowing[] }) {
         hoveredIndex !== null ? points[hoveredIndex] ?? null : null;
 
     return (
-        <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-[0.16]"
+                style={{
+                    backgroundImage:
+                        'radial-gradient(#F97316 0.9px, transparent 0.9px)',
+                    backgroundSize: '16px 16px',
+                    maskImage:
+                        'radial-gradient(circle at 92% 14%, black 0%, transparent 45%)',
+                }}
+            />
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">
@@ -1683,7 +1694,15 @@ function BorrowingStatusChart({
         : '#E5E7EB 0% 100%';
 
     return (
-        <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full border border-orange-100/90"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full border border-primary-100/80"
+            />
             <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">
                 Status Peminjaman
             </span>
@@ -1777,7 +1796,11 @@ function BorrowerDistribution({ borrowings }: { borrowings: Borrowing[] }) {
         : '#E5E7EB 0% 100%';
 
     return (
-        <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full border border-orange-100/90"
+            />
             <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">
                 Statistik Pengguna
             </span>
@@ -1903,7 +1926,17 @@ function AssetCategoryCard({ assets }: { assets: Asset[] }) {
     const max = Math.max(1, ...categories.map((category) => category.total));
 
     return (
-        <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-[0.045] text-primary-600"
+                style={{
+                    backgroundImage:
+                        'repeating-linear-gradient(135deg, currentColor 0, currentColor 1px, transparent 1px, transparent 14px)',
+                    maskImage:
+                        'radial-gradient(circle at 90% 10%, black 0%, transparent 45%)',
+                }}
+            />
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <h2 className="text-sm font-semibold text-neutral-900">
@@ -2008,7 +2041,7 @@ function PopularAssets({ borrowings }: { borrowings: Borrowing[] }) {
     const max = Math.max(1, ...popular.map((asset) => asset.count));
 
     return (
-        <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-gradient-to-br from-white via-white to-[#FFF9F4] p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">
@@ -2057,7 +2090,7 @@ function PopularAssets({ borrowings }: { borrowings: Borrowing[] }) {
                     </p>
                 )}
             </div>
-            <p className="mt-6 rounded-xl bg-neutral-50 p-4 text-[10px] leading-5 text-neutral-500">
+            <p className="mt-6 rounded-xl border border-orange-100/80 bg-gradient-to-r from-[#FFF9F4] to-white p-4 text-[10px] leading-5 text-neutral-600">
                 Data ini membantu mengidentifikasi aset dengan permintaan tinggi
                 untuk prioritas pemeriksaan dan perencanaan ketersediaan.
             </p>
@@ -2153,8 +2186,8 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
 
 function RecentActivities({ activities }: { activities: Activity[] }) {
     return (
-        <section className="rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-            <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4 sm:px-6 sm:py-5">
+        <section className="overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_3px_14px_rgba(15,23,42,0.035)]">
+            <div className="flex items-center justify-between border-b border-neutral-100 bg-gradient-to-r from-[#FFF9F4]/80 via-white to-white px-5 py-4 sm:px-6 sm:py-5">
                 <div>
                     <h2 className="text-sm font-semibold text-neutral-900">
                         Aktivitas Terbaru
@@ -2228,8 +2261,12 @@ function SummaryCard({
     return (
         <a
             href={href}
-            className="group flex items-center gap-4 rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-[0_10px_24px_rgba(249,115,22,0.08)]"
+            className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-[0_12px_26px_rgba(249,115,22,0.10)]"
         >
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-5 -bottom-5 size-16 rounded-full bg-primary-50/80 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            />
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary-100 bg-primary-50 text-primary-600 transition group-hover:scale-105 group-hover:bg-primary-500 group-hover:text-white">
                 <Icon name={icon} size={20} />
             </span>

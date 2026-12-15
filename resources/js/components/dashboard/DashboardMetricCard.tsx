@@ -13,47 +13,51 @@ type Props = {
 const tones = [
     {
         surface: 'bg-white',
-        border: 'border-neutral-200/85 hover:border-primary-200',
+        border: 'border-neutral-200/90 hover:border-primary-300',
         label: 'text-neutral-500',
         value: 'text-neutral-900',
         description: 'text-neutral-500',
-        icon: 'border border-primary-100 bg-primary-50 text-primary-600',
+        icon: 'border border-primary-200/80 bg-primary-50 text-primary-600',
         badge: 'border-neutral-200/80 bg-neutral-50 text-neutral-600',
-        trend: 'border-primary-100 bg-primary-50/70 text-primary-700',
-        accentGlow: 'bg-primary-100/40',
+        trend: 'border-primary-200/80 bg-primary-50/80 text-primary-700',
+        accentGlow: 'bg-primary-100/50',
+        texture: 'dots' as const,
+    },
+    {
+        surface: 'bg-gradient-to-br from-white via-[#FFF7ED] to-[#FFEDD5]/90',
+        border: 'border-orange-200/90 hover:border-primary-400',
+        label: 'text-primary-800/80',
+        value: 'text-neutral-900',
+        description: 'text-neutral-600',
+        icon: 'bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-sm shadow-primary-500/25',
+        badge: 'border-orange-200/80 bg-white/85 text-primary-700',
+        trend: 'border-orange-200 bg-white/90 text-primary-700',
+        accentGlow: 'bg-orange-200/55',
+        texture: 'stripes' as const,
     },
     {
         surface: 'bg-white',
-        border: 'border-orange-200/80 hover:border-primary-300',
+        border: 'border-neutral-200/90 hover:border-primary-300',
         label: 'text-neutral-500',
         value: 'text-neutral-900',
         description: 'text-neutral-500',
-        icon: 'bg-primary-500 text-white shadow-sm shadow-primary-500/25',
-        badge: 'border-orange-200/70 bg-primary-50/60 text-primary-700',
-        trend: 'border-orange-200/70 bg-primary-50 text-primary-700',
-        accentGlow: 'bg-orange-100/50',
+        icon: 'border border-orange-200/80 bg-gradient-to-br from-orange-50 to-amber-50 text-primary-600',
+        badge: 'border-neutral-200/80 bg-neutral-50 text-neutral-600',
+        trend: 'border-orange-200/70 bg-primary-50/60 text-primary-700',
+        accentGlow: 'bg-orange-100/45',
+        texture: 'rings' as const,
     },
     {
-        surface: 'bg-white',
-        border: 'border-neutral-200/85 hover:border-primary-200',
-        label: 'text-neutral-500',
+        surface: 'bg-gradient-to-tl from-[#FFF7ED]/95 via-white to-white',
+        border: 'border-amber-200/80 hover:border-primary-300',
+        label: 'text-neutral-600',
         value: 'text-neutral-900',
         description: 'text-neutral-500',
-        icon: 'border border-neutral-200/80 bg-neutral-100 text-neutral-700',
-        badge: 'border-neutral-200/80 bg-neutral-50 text-neutral-600',
-        trend: 'border-neutral-200/80 bg-neutral-50 text-neutral-600',
-        accentGlow: 'bg-neutral-100/60',
-    },
-    {
-        surface: 'bg-white',
-        border: 'border-amber-200/70 hover:border-amber-300',
-        label: 'text-neutral-500',
-        value: 'text-neutral-900',
-        description: 'text-neutral-500',
-        icon: 'border border-amber-200/80 bg-amber-50 text-amber-600',
-        badge: 'border-neutral-200/80 bg-neutral-50 text-neutral-600',
-        trend: 'border-amber-200/70 bg-amber-50 text-amber-700',
-        accentGlow: 'bg-amber-100/40',
+        icon: 'bg-gradient-to-br from-amber-400 to-primary-500 text-white shadow-sm shadow-amber-500/20',
+        badge: 'border-neutral-200/80 bg-white/90 text-neutral-600',
+        trend: 'border-amber-200/80 bg-amber-50 text-amber-800',
+        accentGlow: 'bg-amber-100/55',
+        texture: 'grid' as const,
     },
 ];
 
@@ -69,8 +73,62 @@ export default function DashboardMetricCard({
 
     return (
         <article
-            className={`dashboard-metric-card group relative isolate overflow-hidden rounded-2xl border ${tone.surface} ${tone.border} p-3 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(249,115,22,0.09)] sm:p-5`}
+            className={`dashboard-metric-card group relative isolate overflow-hidden rounded-2xl border ${tone.surface} ${tone.border} p-3 shadow-[0_3px_14px_rgba(15,23,42,0.04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(249,115,22,0.12)] sm:p-5`}
         >
+            {tone.texture === 'dots' && (
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10 opacity-[0.22]"
+                    style={{
+                        backgroundImage:
+                            'radial-gradient(#F97316 1px, transparent 1px)',
+                        backgroundSize: '14px 14px',
+                        maskImage:
+                            'radial-gradient(circle at 90% 15%, black 0%, transparent 62%)',
+                    }}
+                />
+            )}
+
+            {tone.texture === 'stripes' && (
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] text-primary-600"
+                    style={{
+                        backgroundImage:
+                            'repeating-linear-gradient(135deg, currentColor 0, currentColor 1px, transparent 1px, transparent 12px)',
+                        maskImage:
+                            'linear-gradient(135deg, transparent 25%, black 100%)',
+                    }}
+                />
+            )}
+
+            {tone.texture === 'rings' && (
+                <>
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-10 -bottom-10 -z-10 size-32 rounded-full border border-orange-200/70 transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-4 -bottom-4 -z-10 size-20 rounded-full border border-primary-200/60"
+                    />
+                </>
+            )}
+
+            {tone.texture === 'grid' && (
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10 opacity-[0.14]"
+                    style={{
+                        backgroundImage:
+                            'linear-gradient(rgba(249,115,22,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(249,115,22,0.35) 1px, transparent 1px)',
+                        backgroundSize: '18px 18px',
+                        maskImage:
+                            'radial-gradient(circle at 85% 85%, black 0%, transparent 65%)',
+                    }}
+                />
+            )}
+
             <div
                 aria-hidden="true"
                 className={`pointer-events-none absolute -right-8 -top-8 -z-10 size-24 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-90 ${tone.accentGlow}`}
