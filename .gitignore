@@ -1,0 +1,47 @@
+/node_modules
+/.next
+/out
+/coverage
+*.tsbuildinfo
+/.env.local
+/.env.*.local
+/public/build
+/public/fonts-manifest.dev.json
+/public/storage
+/public/assets/uploads/**
+!/public/assets/uploads/.gitkeep
+.env
+.env.backup
+.env.production
+npm-debug.log
+yarn-error.log
+/auth.json
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+/.agents
+/.amp
+/.claude
+/.cursor
+/.factory
+/.grok
+/.junie
+/.kiro
+/.pi
+/.mcp.json
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/opencode.json
+/opencode.jsonc
+
+# Internal progress reports - do not publish or push
+/README2.md
+/README3.md
+/README4.md
+
+# Standalone installer projects
+/FAMS Desktop Instaler/
+/FAMS Mobile Instaler/
