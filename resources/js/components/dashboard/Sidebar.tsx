@@ -142,11 +142,11 @@ export default function Sidebar({
             )}
 
             <aside
-                className={`dashboard-mobile-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(86vw,264px)] flex-col border-r border-neutral-200/80 bg-white text-neutral-800 shadow-[4px_0_24px_rgba(15,23,42,0.06)] transition-[width,transform] duration-300 ease-in-out lg:sticky lg:top-0 lg:z-40 lg:h-dvh lg:translate-x-0 lg:shadow-none ${isCollapsed ? 'lg:w-[82px]' : 'lg:w-[264px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} `}
+                className={`dashboard-mobile-sidebar fixed inset-y-3 left-3 z-50 flex h-[calc(100dvh-1.5rem)] w-[min(86vw,272px)] flex-col rounded-2xl border border-neutral-200/85 bg-white text-neutral-800 shadow-[0_12px_36px_rgba(15,23,42,0.08)] transition-[width,transform] duration-300 ease-in-out lg:sticky lg:inset-y-auto lg:top-4 lg:left-auto lg:z-40 lg:my-4 lg:mr-0 lg:ml-4 lg:h-[calc(100dvh-2rem)] lg:translate-x-0 lg:shadow-[0_4px_24px_rgba(15,23,42,0.04)] ${isCollapsed ? 'lg:w-[82px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-[calc(100%_+_1rem)] lg:translate-x-0'} `}
             >
                 {/* Logo: fixed at top */}
                 <div
-                    className={`dashboard-sidebar-header flex h-[72px] shrink-0 items-center border-b border-neutral-100 ${
+                    className={`dashboard-sidebar-header flex h-[72px] shrink-0 items-center rounded-t-2xl border-b border-neutral-100 ${
                         isCollapsed
                             ? 'justify-center px-3'
                             : 'justify-between px-5'
@@ -256,7 +256,7 @@ export default function Sidebar({
                     )}
                 </div>
 
-                <div className="dashboard-sidebar-footer shrink-0 border-t border-neutral-100 p-3">
+                <div className="dashboard-sidebar-footer shrink-0 rounded-b-2xl border-t border-neutral-100 p-3">
                     <LogoutAction
                         user={{
                             name: auth.user?.name ?? 'Pengguna',

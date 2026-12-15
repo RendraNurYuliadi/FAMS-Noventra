@@ -313,11 +313,7 @@ export default function Register() {
                             <AuthBrand />
 
                             <div className="mt-4">
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-primary-50 px-3 py-1 text-[9px] font-semibold tracking-[0.18em] text-primary-600">
-                                    <span className="size-1.5 rounded-full bg-primary-500" />
-                                    REGISTER
-                                </span>
-                                <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-neutral-900">
+                                <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
                                     Buat akun baru
                                 </h1>
                                 <p className="mt-1.5 max-w-[350px] text-[13px] leading-6 text-neutral-500">

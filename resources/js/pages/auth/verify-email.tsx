@@ -44,12 +44,7 @@ export default function VerifyEmail({ status }: Props) {
 
                         {/* Heading */}
                         <div className="mt-5 mb-0">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-primary-50 px-3 py-1 text-[9px] font-semibold tracking-[0.18em] text-primary-600">
-                                <span className="size-1.5 rounded-full bg-primary-500" />
-                                EMAIL VERIFICATION
-                            </span>
-
-                            <h1 className="mt-3 text-2xl font-bold tracking-tight text-neutral-900 sm:text-[30px]">
+                            <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-[30px]">
                                 Verifikasi email Anda
                             </h1>
 

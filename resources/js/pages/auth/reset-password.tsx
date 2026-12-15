@@ -76,12 +76,7 @@ export default function ResetPassword({ email }: Props) {
 
                         {/* Heading */}
                         <div className="mt-5 mb-0">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-primary-50 px-3 py-1 text-[9px] font-semibold tracking-[0.18em] text-primary-600">
-                                <span className="size-1.5 rounded-full bg-primary-500" />
-                                ACCOUNT RECOVERY
-                            </span>
-
-                            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
                                 <span className="rounded-full border border-primary-200 bg-primary-50 px-2.5 py-1 text-primary-600">
                                     1. Email
                                 </span>
