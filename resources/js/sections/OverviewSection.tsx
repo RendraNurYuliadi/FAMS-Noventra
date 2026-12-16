@@ -232,7 +232,7 @@ export default function OverviewSection({
                                             <span
                                                 className={`text-caption ${tone.arrow}`}
                                             >
-                                                â†—
+                                                â†-
                                             </span>
                                         </div>
 

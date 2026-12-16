@@ -18,6 +18,7 @@ import ImageUrlInputList from '@/components/dashboard/ImageUrlInputList';
 import CrudActionButton from '@/components/dashboard/CrudActionButton';
 import BorrowingQrCode from '@/components/dashboard/BorrowingQrCode';
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import SubmissionSuccessModal from '@/components/dashboard/SubmissionSuccessModal';
 import StatusFilterSelect from '@/components/dashboard/StatusFilterSelect';
 import ResponsiveIconSelect from '@/components/dashboard/ResponsiveIconSelect';
 import Pagination from '@/components/Pagination';
@@ -647,6 +648,7 @@ export default function PeminjamanIndex() {
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
     const [submitting, setSubmitting] = useState(false);
+    const [successModalCode, setSuccessModalCode] = useState<string | null>(null);
     const [cancellingId, setCancellingId] = useState<string | null>(null);
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('Semua Status');
@@ -1314,6 +1316,7 @@ export default function PeminjamanIndex() {
             ]);
             setCurrentPage(1);
             closeModal();
+            setSuccessModalCode(response.borrowing.code);
             setReloadKey((current) => current + 1);
         } catch (error: unknown) {
             setFormError(managementErrorMessage(error));
@@ -3949,6 +3952,18 @@ export default function PeminjamanIndex() {
                     </div>,
                     document.body,
                 )}
+            <SubmissionSuccessModal
+                open={Boolean(successModalCode)}
+                onClose={() => setSuccessModalCode(null)}
+                title="Pengajuan Peminjaman Terkirim"
+                subtitle="Data pengajuan peminjaman Anda telah berhasil dikirim ke sistem FAMS dan akan diperiksa terlebih dahulu oleh pengelola."
+                referenceCode={successModalCode ?? undefined}
+                steps={[
+                    'Harap tunggu proses pemeriksaan dan persetujuan (ACC) dari pengelola.',
+                    'Apabila pengajuan sudah disetujui, Anda dapat langsung datang ke fakultas.',
+                    'Tunjukkan atau pindai kode QR formulir peminjaman kepada pengelola untuk serah terima aset.',
+                ]}
+            />
         </DashboardLayout>
     );
 }

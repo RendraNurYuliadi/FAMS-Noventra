@@ -179,7 +179,7 @@ export default function HeroSection() {
                                     </div>
 
                                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F97316] text-lg text-white shadow-md sm:h-10 sm:w-10">
-                                        â†—
+                                        â†-
                                     </div>
                                 </div>
                             </div>
@@ -211,7 +211,7 @@ export default function HeroSection() {
                     <div className="group absolute top-10 -left-3 hidden rounded-xl border border-orange-100 bg-white p-3 shadow-[0_8px_25px_rgba(23,23,23,0.10)] transition duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_12px_30px_rgba(234,88,12,0.16)] sm:block lg:-left-8">
                         <div className="flex items-center gap-3">
                             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F97316] text-lg text-white transition duration-300 group-hover:scale-105 group-hover:bg-[#EA580C]">
-                                â—ˆ
+                                â-ˆ
                             </div>
 
                             <div>

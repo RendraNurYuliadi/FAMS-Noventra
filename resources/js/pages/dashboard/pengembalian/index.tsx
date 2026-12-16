@@ -21,6 +21,7 @@ import ModalImageGallery from '@/components/ModalImageGallery';
 import DashboardMetricGrid from '@/components/dashboard/DashboardMetricGrid';
 import DataViewToggle from '@/components/dashboard/DataViewToggle';
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import SubmissionSuccessModal from '@/components/dashboard/SubmissionSuccessModal';
 import Pagination from '@/components/Pagination';
 import {
     managementErrorMessage,
@@ -149,6 +150,7 @@ export default function PengembalianPage() {
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
     const [formOpen, setFormOpen] = useState(false);
+    const [successModalOpen, setSuccessModalOpen] = useState(false);
     const [closeConfirmationOpen, setCloseConfirmationOpen] = useState(false);
     const [borrowingId, setBorrowingId] = useState('');
     const [assetListExpanded, setAssetListExpanded] = useState(true);
@@ -373,6 +375,7 @@ export default function PengembalianPage() {
             );
             setFormOpen(false);
             setCloseConfirmationOpen(false);
+            setSuccessModalOpen(true);
             setNotice(
                 'Pengajuan tersimpan. Status aset tetap Diproses Pengembalian sampai pengelola memeriksa kondisi dan memproses QR peminjaman.',
             );
@@ -1540,6 +1543,17 @@ export default function PengembalianPage() {
                     />,
                     document.body,
                 )}
+            <SubmissionSuccessModal
+                open={successModalOpen}
+                onClose={() => setSuccessModalOpen(false)}
+                title="Pengajuan Pengembalian Terkirim"
+                subtitle="Data pengajuan pengembalian aset Anda telah berhasil dikirim dan tercatat di sistem FAMS."
+                steps={[
+                    'Silakan datang ke fakultas dengan membawa aset yang akan dikembalikan.',
+                    'Tunjukkan kode QR peminjaman kepada pengelola untuk pemeriksaan kondisi aset.',
+                    'Status aset akan diperbarui menjadi Tersedia setelah proses pemeriksaan dan pemindaian QR selesai.',
+                ]}
+            />
         </DashboardLayout>
     );
 }

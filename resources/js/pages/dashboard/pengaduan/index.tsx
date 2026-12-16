@@ -16,6 +16,7 @@ import type { ImagePreviewState } from '../../../components/dashboard/ImagePrevi
 import ModalImageGallery from '../../../components/ModalImageGallery';
 import Pagination from '../../../components/Pagination';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
+import SubmissionSuccessModal from '../../../components/dashboard/SubmissionSuccessModal';
 import Icon from '../../../components/Icon';
 import {
     managementErrorMessage,
@@ -329,6 +330,7 @@ export default function PengaduanIndex() {
         notes: '',
     });
     const [saving, setSaving] = useState(false);
+    const [successModalCode, setSuccessModalCode] = useState<string | null>(null);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
 
@@ -569,6 +571,7 @@ export default function PengaduanIndex() {
                 ...previous,
             ]);
             closeReportForm();
+            setSuccessModalCode(result.complaint.code);
             setActiveTab('menunggu');
             setSearch('');
             setPage(1);
@@ -1684,6 +1687,18 @@ export default function PengaduanIndex() {
                     </section>
                 </div>
             )}
+            <SubmissionSuccessModal
+                open={Boolean(successModalCode)}
+                onClose={() => setSuccessModalCode(null)}
+                title="Pengajuan Pemeliharaan Terkirim"
+                subtitle="Laporan kerusakan / pengajuan pemeliharaan aset Anda telah berhasil dikirim dan akan ditinjau oleh pengelola."
+                referenceCode={successModalCode ?? undefined}
+                steps={[
+                    'Harap tunggu proses verifikasi dan persetujuan dari pengelola.',
+                    'Pengelola akan menjadwalkan pemeriksaan atau penanganan aset sesuai kondisi yang dilaporkan.',
+                    'Anda dapat memantau progres penanganan secara langsung melalui halaman ini atau Dasbor.',
+                ]}
+            />
         </DashboardLayout>
     );
 }

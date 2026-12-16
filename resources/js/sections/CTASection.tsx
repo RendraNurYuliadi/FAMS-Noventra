@@ -19,7 +19,7 @@ export default function CTASection() {
 
                 <div className="mt-space-2xl flex flex-wrap justify-center gap-space-md">
                     <Button href="/login">
-                        Masuk ke FAMS <span aria-hidden="true">â†—</span>
+                        Masuk ke FAMS <span aria-hidden="true">â†-</span>
                     </Button>
 
                     <Button href="#beranda" variant="secondary">
