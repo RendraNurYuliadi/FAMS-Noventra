@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icon';
 import {
@@ -50,6 +50,7 @@ export default function NotificationDropdown() {
     const [selected, setSelected] = useState<NotificationItem | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const previousUnreadRef = useRef<number | null>(null);
 
     const loadNotifications = useCallback(async () => {
         setLoading(true);
@@ -61,6 +62,14 @@ export default function NotificationDropdown() {
             );
             setNotifications(result.notifications);
             setUnreadCount(result.unreadCount);
+            if (
+                previousUnreadRef.current !== null &&
+                result.unreadCount > previousUnreadRef.current
+            ) {
+                const audio = new Audio('/audio/new-notification.mp3');
+                void audio.play().catch(() => {});
+            }
+            previousUnreadRef.current = result.unreadCount;
         } catch (requestError) {
             setError(managementErrorMessage(requestError));
         } finally {
@@ -70,6 +79,32 @@ export default function NotificationDropdown() {
 
     useEffect(() => {
         void loadNotifications();
+
+        const pollTimer = window.setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                void loadNotifications();
+            }
+        }, 10_000);
+
+        const handleRefresh = () => {
+            if (document.visibilityState === 'visible') {
+                void loadNotifications();
+            }
+        };
+
+        window.addEventListener('focus', handleRefresh);
+        document.addEventListener('visibilitychange', handleRefresh);
+        window.addEventListener('fams:notifications-refresh', handleRefresh);
+
+        return () => {
+            window.clearInterval(pollTimer);
+            window.removeEventListener('focus', handleRefresh);
+            document.removeEventListener('visibilitychange', handleRefresh);
+            window.removeEventListener(
+                'fams:notifications-refresh',
+                handleRefresh,
+            );
+        };
     }, [loadNotifications]);
 
     useEffect(() => {
