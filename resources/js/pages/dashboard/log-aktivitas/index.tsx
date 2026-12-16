@@ -37,7 +37,7 @@ type Retention = {
     unit: 'weeks' | 'months' | 'years';
 };
 
-const pageSize = 25;
+const pageSize = 10;
 
 const severityStyles: Record<ActivityLog['severity'], string> = {
     info: 'bg-blue-50 text-blue-700 ring-blue-200',

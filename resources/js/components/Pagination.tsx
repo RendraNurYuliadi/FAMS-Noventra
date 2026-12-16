@@ -9,7 +9,12 @@ type Props = {
 export default function Pagination({ page, totalPages, onChange }: Props) {
     if (totalPages <= 1) return null;
 
-    const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
+    const windowStart = Math.floor((page - 1) / 10) * 10 + 1;
+    const windowEnd = Math.min(totalPages, windowStart + 9);
+    const pages = Array.from(
+        { length: windowEnd - windowStart + 1 },
+        (_, index) => windowStart + index,
+    );
 
     return (
         <nav

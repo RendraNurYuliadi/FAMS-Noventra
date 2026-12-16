@@ -277,7 +277,7 @@ export default function Sidebar({
                                         : undefined
                                 }
                                 aria-label="Keluar dari akun"
-                                className={`dashboard-sidebar-logout flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-primary-200/80 bg-primary-50/40 text-sm font-semibold text-primary-600 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 active:bg-primary-100/70 ${
+                                className={`dashboard-sidebar-logout flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-primary-500 text-sm font-semibold text-white shadow-sm shadow-primary-500/20 transition hover:bg-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 active:bg-red-700 ${
                                     isCollapsed ? 'px-0' : 'px-4'
                                 }`}
                             >

@@ -103,7 +103,7 @@ export default function UserDropdown() {
                         aria-haspopup="dialog"
                         aria-label="Menu pengguna"
                     >
-                        <div className="flex min-w-0 flex-1 items-center justify-center gap-2.5 md:justify-start">
+                        <div className="flex min-w-0 flex-1 items-center justify-center md:justify-start md:gap-2.5">
                             <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-500 text-xs font-semibold text-white ring-2 ring-primary-100">
                                 <FallbackImage
                                     src={account?.avatar}
@@ -122,11 +122,12 @@ export default function UserDropdown() {
                                 </p>
                             </div>
                         </div>
-                        <Icon
-                            name="chevron-down"
-                            size={14}
-                            className="hidden shrink-0 text-neutral-400 md:block"
-                        />
+                        <span className="hidden shrink-0 text-neutral-400 md:inline-flex">
+                            <Icon
+                                name="chevron-down"
+                                size={14}
+                            />
+                        </span>
                     </button>
 
                     {open &&
@@ -168,7 +169,7 @@ export default function UserDropdown() {
                                                     </p>
                                                 </div>
                                             </div>
-                                            <span className="mt-3 inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-[10px] font-medium text-neutral-600">
+                                            <span className="mt-3 inline-flex rounded-full bg-primary-500 px-2.5 py-1 text-[10px] font-semibold text-white">
                                                 {roleLabel}
                                             </span>
                                         </div>

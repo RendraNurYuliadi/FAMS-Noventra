@@ -89,7 +89,7 @@ function DashboardShell({ children }: DashboardLayoutProps) {
                     </footer>
                 </div>
             </div>
-            <FloatingActions />
+            <FloatingActions showScrollTop={false} />
         </div>
     );
 }

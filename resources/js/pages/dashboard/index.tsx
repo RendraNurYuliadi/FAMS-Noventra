@@ -2184,25 +2184,217 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
         .slice(0, 7);
 }
 
-function RecentActivities({ activities }: { activities: Activity[] }) {
+function RecentActivities({
+    activities,
+    role,
+    userName,
+}: {
+    activities: Activity[];
+    role: UserRole;
+    userName: string;
+}) {
+    const [selectedDate, setSelectedDate] = useState(() =>
+        localDateString(jakartaToday()),
+    );
+    const [scopeFilter, setScopeFilter] = useState<'all' | 'mine'>('all');
+
+    const scopedActivities =
+        role === 'admin' && scopeFilter === 'mine'
+            ? activities.filter((item) =>
+                  item.detail.toLowerCase().includes(userName.toLowerCase()),
+              )
+            : activities;
+
+    const sevenDayBuckets = (() => {
+        const end = new Date(`${selectedDate}T00:00:00`);
+        if (Number.isNaN(end.getTime())) return [];
+
+        const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const buckets: {
+            dateKey: string;
+            dayLabel: string;
+            shortDate: string;
+            count: number;
+        }[] = [];
+
+        for (let offset = 6; offset >= 0; offset -= 1) {
+            const d = new Date(end);
+            d.setDate(end.getDate() - offset);
+            const dateKey = localDateString(d);
+            const count = scopedActivities.filter(
+                (item) => item.date.slice(0, 10) === dateKey,
+            ).length;
+
+            buckets.push({
+                dateKey,
+                dayLabel: dayNames[d.getDay()],
+                shortDate: d.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                }),
+                count,
+            });
+        }
+
+        return buckets;
+    })();
+
+    const maxTraffic = Math.max(
+        1,
+        ...sevenDayBuckets.map((bucket) => bucket.count),
+    );
+    const peakBucket = sevenDayBuckets.reduce<{
+        dayLabel: string;
+        shortDate: string;
+        count: number;
+    } | null>(
+        (best, item) => (!best || item.count > best.count ? item : best),
+        null,
+    );
+
+    const filteredActivities = scopedActivities.filter((item) => {
+        const itemDate = item.date.slice(0, 10);
+        if (!sevenDayBuckets.length) return true;
+        return (
+            itemDate >= sevenDayBuckets[0].dateKey &&
+            itemDate <= sevenDayBuckets[sevenDayBuckets.length - 1].dateKey
+        );
+    });
+
     return (
         <section className="overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_3px_14px_rgba(15,23,42,0.035)]">
-            <div className="flex items-center justify-between border-b border-neutral-100 bg-gradient-to-r from-[#FFF9F4]/80 via-white to-white px-5 py-4 sm:px-6 sm:py-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 bg-gradient-to-r from-[#FFF9F4]/80 via-white to-white px-5 py-4 sm:px-6 sm:py-5">
                 <div>
                     <h2 className="text-sm font-semibold text-neutral-900">
                         Aktivitas Terbaru
                     </h2>
                     <p className="mt-1 text-[10px] text-neutral-500">
-                        Aktivitas transaksi terbaru dari modul FAMS.
+                        {role === 'admin'
+                            ? scopeFilter === 'mine'
+                                ? 'Menampilkan aktivitas pada akun Anda dalam 7 hari terakhir.'
+                                : 'Menampilkan semua aktivitas pengguna dan peran dalam 7 hari terakhir.'
+                            : 'Menampilkan aktivitas transaksi pada akun Anda dalam 7 hari terakhir.'}
                     </p>
                 </div>
-                <span className="rounded-xl border border-primary-100 bg-primary-50/70 px-3 py-1.5 text-[10px] font-semibold text-primary-700">
-                    {activities.length} aktivitas
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                    {role === 'admin' && (
+                        <div className="inline-flex rounded-xl border border-neutral-200 bg-white p-0.5">
+                            <button
+                                type="button"
+                                onClick={() => setScopeFilter('all')}
+                                className={`rounded-lg px-2.5 py-1 text-[10px] font-semibold transition ${
+                                    scopeFilter === 'all'
+                                        ? 'bg-primary-500 text-white'
+                                        : 'text-neutral-500 hover:text-neutral-800'
+                                }`}
+                            >
+                                Semua
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setScopeFilter('mine')}
+                                className={`rounded-lg px-2.5 py-1 text-[10px] font-semibold transition ${
+                                    scopeFilter === 'mine'
+                                        ? 'bg-primary-500 text-white'
+                                        : 'text-neutral-500 hover:text-neutral-800'
+                                }`}
+                            >
+                                Diri Saya
+                            </button>
+                        </div>
+                    )}
+                    <input
+                        type="date"
+                        aria-label="Pilih tanggal akhir 7 hari aktivitas"
+                        value={selectedDate}
+                        onChange={(event) => {
+                            if (event.target.value) {
+                                setSelectedDate(event.target.value);
+                            }
+                        }}
+                        className="rounded-xl border border-neutral-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 outline-none focus:border-primary-400"
+                    />
+                    <span className="rounded-xl border border-primary-100 bg-primary-50/70 px-3 py-1.5 text-[10px] font-semibold text-primary-700">
+                        {filteredActivities.length} aktivitas
+                    </span>
+                </div>
             </div>
-            {activities.length ? (
+
+            {sevenDayBuckets.length > 0 && (
+                <div className="border-b border-neutral-100 bg-neutral-50/40 px-5 py-4 sm:px-6">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p className="text-xs font-semibold text-neutral-800">
+                                Grafik Aktivitas 7 Hari
+                            </p>
+                            {peakBucket && (
+                                <p className="mt-0.5 text-[10px] text-neutral-500">
+                                    Puncak:{' '}
+                                    <span className="font-semibold text-primary-700">
+                                        {peakBucket.dayLabel},{' '}
+                                        {peakBucket.shortDate} (
+                                        {peakBucket.count} aktivitas)
+                                    </span>
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-7 items-end gap-2 pt-2">
+                        {sevenDayBuckets.map((bucket) => {
+                            const heightPercent =
+                                bucket.count === 0
+                                    ? 8
+                                    : Math.max(
+                                          18,
+                                          Math.round(
+                                              (bucket.count / maxTraffic) * 100,
+                                          ),
+                                      );
+                            const isPeak =
+                                peakBucket &&
+                                peakBucket.count > 0 &&
+                                bucket.dateKey ===
+                                    sevenDayBuckets.find(
+                                        (b) =>
+                                            b.shortDate === peakBucket.shortDate,
+                                    )?.dateKey;
+                            return (
+                                <div
+                                    key={bucket.dateKey}
+                                    className="flex flex-col items-center gap-1"
+                                >
+                                    <span className="text-[10px] font-semibold text-neutral-600">
+                                        {bucket.count}
+                                    </span>
+                                    <div className="flex h-16 w-full max-w-[36px] items-end rounded-lg bg-orange-100/50 p-1">
+                                        <div
+                                            className={`w-full rounded-md transition-all ${
+                                                bucket.count === 0
+                                                    ? 'bg-neutral-200'
+                                                    : isPeak
+                                                      ? 'bg-primary-500'
+                                                      : 'bg-primary-300'
+                                            }`}
+                                            style={{
+                                                height: `${heightPercent}%`,
+                                            }}
+                                        />
+                                    </div>
+                                    <span className="text-[10px] font-semibold text-neutral-700">
+                                        {bucket.dayLabel}
+                                    </span>
+                                    <span className="text-[9px] text-neutral-400">
+                                        {bucket.shortDate}
+                                    </span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+            {filteredActivities.length ? (
                 <div className="divide-y divide-neutral-100">
-                    {activities.map((activity) => (
+                    {filteredActivities.map((activity) => (
                         <a
                             key={activity.id}
                             href={activity.href}
@@ -2495,6 +2687,100 @@ export default function DashboardIndex() {
             trend: 'Akun Anda',
         },
     ];
+    const todayStr = localDateString(jakartaToday());
+    const returnCodes = new Set(data.returns.map((item) => item.code));
+    const overdueCount = data.borrowings.filter(
+        (item) =>
+            item.approvalStatus === 'Disetujui' &&
+            Boolean(item.returnDate) &&
+            item.returnDate < todayStr &&
+            !returnCodes.has(item.code),
+    ).length;
+    const approvedPendingScanCount = data.borrowings.filter(
+        (item) =>
+            item.approvalStatus === 'Disetujui' &&
+            !returnCodes.has(item.code),
+    ).length;
+    const pendingReturnScanCount = data.returns.length;
+    const pendingMaintenanceCount = data.complaints.filter(
+        (item) =>
+            item.status === 'Menunggu Persetujuan' ||
+            item.status === 'Menunggu' ||
+            item.status === 'Dilaporkan',
+    ).length;
+    const approvedTotalCount = data.borrowings.filter(
+        (item) => item.approvalStatus === 'Disetujui',
+    ).length;
+
+    const secondaryStats: {
+        title: string;
+        value: number;
+        description: string;
+        icon: IconName;
+        trend: string;
+    }[] =
+        role === 'peminjam'
+            ? [
+                  {
+                      title: 'Disetujui Total',
+                      value: approvedTotalCount,
+                      description: 'Pengajuan yang telah disetujui',
+                      icon: 'check-circle',
+                      trend: 'Akun Anda',
+                  },
+                  {
+                      title: 'Siap Ambil / Scan QR',
+                      value: approvedPendingScanCount,
+                      description: 'Disetujui, menunggu serah terima',
+                      icon: 'qr-code',
+                      trend: 'Tindak lanjut',
+                  },
+                  {
+                      title: 'Melewati Batas Waktu',
+                      value: overdueCount,
+                      description: 'Belum dikembalikan sesuai jadwal',
+                      icon: 'alert-circle',
+                      trend: overdueCount > 0 ? 'Perlu segera' : 'Aman',
+                  },
+                  {
+                      title: 'Pengembalian Tercatat',
+                      value: pendingReturnScanCount,
+                      description: 'Pengajuan pengembalian pada akun Anda',
+                      icon: 'rotate-ccw',
+                      trend: 'Pengembalian',
+                  },
+              ]
+            : [
+                  {
+                      title: 'Melewati Batas Waktu',
+                      value: overdueCount,
+                      description: 'Peminjam belum mengembalikan aset',
+                      icon: 'alert-circle',
+                      trend: overdueCount > 0 ? 'Perlu ditindak' : 'Terkendali',
+                  },
+                  {
+                      title: 'ACC, Belum Scan QR',
+                      value: approvedPendingScanCount,
+                      description: 'Disetujui, belum dipindai serah terima',
+                      icon: 'qr-code',
+                      trend: 'Antrean QR',
+                  },
+                  {
+                      title: 'Pengembalian Masuk',
+                      value: pendingReturnScanCount,
+                      description: 'Pengajuan pengembalian menunggu proses',
+                      icon: 'rotate-ccw',
+                      trend: 'Siap diperiksa',
+                  },
+                  {
+                      title: 'Pemeliharaan Pending',
+                      value: pendingMaintenanceCount,
+                      description: 'Laporan kerusakan menunggu tindak lanjut',
+                      icon: 'wrench',
+                      trend: 'Perlu tinjauan',
+                  },
+              ];
+
     const dashboardStats =
         role === 'peminjam'
             ? borrowerStats
@@ -2791,34 +3077,296 @@ export default function DashboardIndex() {
                         )}
                     </div>
                     <DashboardMetricVisibility>
-                        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-                            {dashboardStats.map((stat, index) => (
-                                <DashboardMetricCard
-                                    key={stat.title}
-                                    label={stat.title}
-                                    value={stat.value}
-                                    description={stat.description}
-                                    icon={stat.icon}
-                                    trend={stat.trend}
-                                    index={index}
-                                />
-                            ))}
+                        <div className="space-y-4">
+                            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+                                {dashboardStats.map((stat, index) => (
+                                    <DashboardMetricCard
+                                        key={stat.title}
+                                        label={stat.title}
+                                        value={stat.value}
+                                        description={stat.description}
+                                        icon={stat.icon}
+                                        trend={stat.trend}
+                                        index={index}
+                                    />
+                                ))}
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                {secondaryStats.map((stat) => (
+                                    <div
+                                        key={stat.title}
+                                        className="group flex items-center justify-between gap-3 rounded-2xl border border-neutral-200/85 bg-white/95 px-4 py-3 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition hover:border-primary-300 hover:shadow-[0_8px_20px_rgba(249,115,22,0.08)]"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-orange-200/80 bg-orange-50/80 text-primary-600">
+                                                <Icon
+                                                    name={stat.icon}
+                                                    size={16}
+                                                />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="truncate text-xs font-semibold text-neutral-900">
+                                                    {stat.title}
+                                                </p>
+                                                <p className="truncate text-[11px] text-neutral-500">
+                                                    {stat.description}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="flex shrink-0 items-center gap-2.5">
+                                            <span className="hidden rounded-full border border-orange-200/80 bg-primary-50/70 px-2.5 py-0.5 text-[10px] font-medium text-primary-700 sm:inline-flex">
+                                                {stat.trend}
+                                            </span>
+                                            <span className="text-xl font-bold tracking-tight text-neutral-900">
+                                                {stat.value.toLocaleString(
+                                                    'id-ID',
+                                                )}
+                                            </span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </DashboardMetricVisibility>
                 </section>
 
-                {role !== 'admin' && (
-                    <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                        <BorrowingChart borrowings={data.borrowings} />
-                        <BorrowingStatusChart
-                            borrowings={data.borrowings}
-                            scopeLabel={
-                                role === 'peminjam'
-                                    ? 'pada akun Anda'
-                                    : 'dari semua pengguna'
-                            }
-                        />
+                {role === 'peminjam' &&
+                    data.borrowings.some(
+                        (item) => item.approvalStatus === 'Disetujui',
+                    ) && (
+                        <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">
+                                        Pelacakan Real-Time
+                                    </span>
+                                    <h2 className="mt-1 text-sm font-semibold text-neutral-900">
+                                        Perjalanan Peminjaman Saya
+                                    </h2>
+                                    <p className="mt-0.5 text-[10px] text-neutral-500">
+                                        Pantau progres aset yang telah disetujui
+                                        hingga proses pengembalian.
+                                    </p>
+                                </div>
+                                <span className="rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-[10px] font-semibold text-primary-700">
+                                    {
+                                        data.borrowings.filter(
+                                            (item) =>
+                                                item.approvalStatus ===
+                                                'Disetujui',
+                                        ).length
+                                    }{' '}
+                                    peminjaman aktif
+                                </span>
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                                {data.borrowings
+                                    .filter(
+                                        (item) =>
+                                            item.approvalStatus === 'Disetujui',
+                                    )
+                                    .map((item) => {
+                                        const isReturned = returnCodes.has(
+                                            item.code,
+                                        );
+                                        return (
+                                            <div
+                                                key={item.id}
+                                                className="rounded-xl border border-neutral-200/80 bg-neutral-50/50 p-4"
+                                            >
+                                                <div className="mb-3 flex items-start justify-between gap-2">
+                                                    <div className="min-w-0">
+                                                        <p className="truncate text-xs font-bold text-neutral-900">
+                                                            {item.asset}
+                                                        </p>
+                                                        <p className="mt-0.5 text-[10px] text-neutral-500">
+                                                            {item.code}
+                                                        </p>
+                                                    </div>
+                                                    <StatusBadge
+                                                        status={
+                                                            isReturned
+                                                                ? 'Dikembalikan'
+                                                                : item.approvalStatus
+                                                        }
+                                                    />
+                                                </div>
+                                                <BorrowingRoadmap
+                                                    status={
+                                                        isReturned
+                                                            ? 'Dikembalikan'
+                                                            : item.approvalStatus
+                                                    }
+                                                    submittedAt={
+                                                        item.submittedAt
+                                                    }
+                                                    start={item.borrowDate}
+                                                    returnDate={item.returnDate}
+                                                />
+                                            </div>
+                                        );
+                                    })}
+                            </div>
+                        </section>
+                    )}
+
+                {data.complaints.some(
+                    (item) =>
+                        item.status !== 'Ditolak' &&
+                        item.status !== 'Tidak Disetujui',
+                ) && (
+                    <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">
+                                    Pelacakan Real-Time
+                                </span>
+                                <h2 className="mt-1 text-sm font-semibold text-neutral-900">
+                                    {role === 'peminjam'
+                                        ? 'Perjalanan Pemeliharaan Saya'
+                                        : 'Perjalanan Pemeliharaan Aset'}
+                                </h2>
+                                <p className="mt-0.5 text-[10px] text-neutral-500">
+                                    {role === 'peminjam'
+                                        ? 'Pantau progres laporan pemeliharaan yang Anda ajukan.'
+                                        : 'Pantau progres pengajuan pemeliharaan aset yang sedang berjalan.'}
+                                </p>
+                            </div>
+                            <span className="rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-[10px] font-semibold text-primary-700">
+                                {
+                                    data.complaints.filter(
+                                        (item) =>
+                                            item.status !== 'Ditolak' &&
+                                            item.status !== 'Tidak Disetujui',
+                                    ).length
+                                }{' '}
+                                laporan aktif
+                            </span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            {data.complaints
+                                .filter(
+                                    (item) =>
+                                        item.status !== 'Ditolak' &&
+                                        item.status !== 'Tidak Disetujui',
+                                )
+                                .map((complaint) => {
+                                    const step2Active =
+                                        complaint.status === 'Disetujui' ||
+                                        complaint.status === 'Dalam Proses' ||
+                                        complaint.status ===
+                                            'Dalam Pemeliharaan' ||
+                                        complaint.status === 'Selesai';
+                                    const step3Done =
+                                        complaint.status === 'Selesai';
+
+                                    return (
+                                        <div
+                                            key={complaint.id}
+                                            className="rounded-xl border border-neutral-200/80 bg-neutral-50/50 p-4"
+                                        >
+                                            <div className="mb-3 flex items-start justify-between gap-2">
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-xs font-bold text-neutral-900">
+                                                        {complaint.assetName ||
+                                                            complaint.title}
+                                                    </p>
+                                                    <p className="mt-0.5 truncate text-[10px] text-neutral-500">
+                                                        {complaint.code} ·{' '}
+                                                        {complaint.title}
+                                                    </p>
+                                                </div>
+                                                <StatusBadge
+                                                    status={complaint.status}
+                                                />
+                                            </div>
+                                            <div className="rounded-xl border border-neutral-200/70 bg-white px-4 py-3">
+                                                <p className="mb-2.5 text-xs font-bold text-neutral-900">
+                                                    Perjalanan pemeliharaan
+                                                </p>
+                                                <div className="grid grid-cols-3 gap-2 text-center">
+                                                    <div className="flex flex-col items-center">
+                                                        <span className="flex size-6 items-center justify-center rounded-full bg-primary-500 text-[10px] font-bold text-white">
+                                                            ✓
+                                                        </span>
+                                                        <span className="mt-1.5 text-[11px] font-semibold text-neutral-900">
+                                                            Dilaporkan
+                                                        </span>
+                                                        <span className="mt-0.5 text-[10px] text-neutral-400">
+                                                            {complaint.reportedAt}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex flex-col items-center">
+                                                        <span
+                                                            className={`flex size-6 items-center justify-center rounded-full text-[10px] font-bold ${
+                                                                step2Active
+                                                                    ? 'bg-primary-500 text-white'
+                                                                    : 'bg-neutral-200 text-neutral-500'
+                                                            }`}
+                                                        >
+                                                            {step3Done
+                                                                ? '✓'
+                                                                : '2'}
+                                                        </span>
+                                                        <span className="mt-1.5 text-[11px] font-semibold text-neutral-900">
+                                                            Penanganan
+                                                        </span>
+                                                        <span className="mt-0.5 text-[10px] text-neutral-400">
+                                                            {step2Active
+                                                                ? 'Diproses'
+                                                                : 'Menunggu ACC'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex flex-col items-center">
+                                                        <span
+                                                            className={`flex size-6 items-center justify-center rounded-full text-[10px] font-bold ${
+                                                                step3Done
+                                                                    ? 'bg-emerald-500 text-white'
+                                                                    : 'bg-neutral-200 text-neutral-500'
+                                                            }`}
+                                                        >
+                                                            {step3Done
+                                                                ? '✓'
+                                                                : '3'}
+                                                        </span>
+                                                        <span className="mt-1.5 text-[11px] font-semibold text-neutral-900">
+                                                            Selesai
+                                                        </span>
+                                                        <span className="mt-0.5 text-[10px] text-neutral-400">
+                                                            {step3Done
+                                                                ? 'Tuntas'
+                                                                : 'Menunggu'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                        </div>
                     </section>
+                )}
+
+                {role !== 'admin' && (
+                    <>
+                        <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                            <BorrowingChart borrowings={data.borrowings} />
+                            <BorrowingStatusChart
+                                borrowings={data.borrowings}
+                                scopeLabel={
+                                    role === 'peminjam'
+                                        ? 'pada akun Anda'
+                                        : 'dari semua pengguna'
+                                }
+                            />
+                        </section>
+
+                        <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                            <AssetCategoryCard assets={data.assets} />
+                            <PopularAssets borrowings={data.borrowings} />
+                        </section>
+                    </>
                 )}
 
                 {role === 'admin' && (
@@ -2837,7 +3385,11 @@ export default function DashboardIndex() {
                     </>
                 )}
 
-                <RecentActivities activities={activities} />
+                <RecentActivities
+                    activities={activities}
+                    role={role}
+                    userName={user?.name ?? ''}
+                />
 
                 <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {dashboardCards.map((card) => (

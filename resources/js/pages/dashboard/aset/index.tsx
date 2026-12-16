@@ -918,12 +918,6 @@ export default function DataAset() {
                                             alt={asset.name}
                                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                         />
-                                        <div className="absolute left-3 top-3">
-                                            <AssetClassificationBadge
-                                                value={asset.category}
-                                                iconOnlyOnMobile
-                                            />
-                                        </div>
                                         <div className="absolute right-3 top-3">
                                             <StatusBadge
                                                 status={asset.status}

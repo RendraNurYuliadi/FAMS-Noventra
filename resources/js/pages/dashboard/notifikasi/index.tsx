@@ -3,6 +3,11 @@ import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import DashboardMetricGrid from '../../../components/dashboard/DashboardMetricGrid';
+import DataViewToggle from '../../../components/dashboard/DataViewToggle';
+import {
+    getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
+} from '../../../lib/asset-grid';
 import Icon from '../../../components/Icon';
 import Pagination from '../../../components/Pagination';
 import {
@@ -31,7 +36,7 @@ type NotificationResponse = {
     limit: number;
 };
 
-const pageSize = 20;
+const pageSize = 10;
 
 const severityStyles: Record<NotificationItem['severity'], string> = {
     info: 'border border-blue-200 bg-blue-50 text-blue-700 ring-blue-200',
@@ -71,6 +76,13 @@ export default function Notifications() {
     const [notice, setNotice] = useState('');
     const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
+    const [severityFilter, setSeverityFilter] = useState<
+        'all' | NotificationItem['severity']
+    >('all');
+    const [readFilter, setReadFilter] = useState<'all' | 'unread' | 'read'>(
+        'all',
+    );
     const skipNextLoad = useRef(false);
 
     const loadNotifications = useCallback(async () => {
@@ -242,15 +254,56 @@ export default function Notifications() {
                                 Klik notifikasi untuk melihat detail dan statusnya.
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={markAllAsRead}
-                            disabled={!unreadCount || loading}
-                            className="hidden items-center justify-center gap-2 rounded-xl border border-neutral-200 px-3.5 py-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 md:inline-flex"
-                        >
-                            <Icon name="check" size={15} />
-                            Tandai semua dibaca
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <select
+                                aria-label="Filter tipe notifikasi"
+                                value={severityFilter}
+                                onChange={(event) =>
+                                    setSeverityFilter(
+                                        event.target.value as
+                                            | 'all'
+                                            | NotificationItem['severity'],
+                                    )
+                                }
+                                className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 outline-none transition focus:border-primary-400"
+                            >
+                                <option value="all">Semua Tipe</option>
+                                <option value="success">Berhasil</option>
+                                <option value="info">Informasi</option>
+                                <option value="warning">Peringatan</option>
+                                <option value="error">Kesalahan</option>
+                            </select>
+                            <select
+                                aria-label="Filter status baca"
+                                value={readFilter}
+                                onChange={(event) =>
+                                    setReadFilter(
+                                        event.target.value as
+                                            | 'all'
+                                            | 'unread'
+                                            | 'read',
+                                    )
+                                }
+                                className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 outline-none transition focus:border-primary-400"
+                            >
+                                <option value="all">Semua Status</option>
+                                <option value="unread">Belum Dibaca</option>
+                                <option value="read">Sudah Dibaca</option>
+                            </select>
+                            <DataViewToggle
+                                value={viewMode}
+                                onChange={setViewMode}
+                            />
+                            <button
+                                type="button"
+                                onClick={markAllAsRead}
+                                disabled={!unreadCount || loading}
+                                className="hidden items-center justify-center gap-2 rounded-xl border border-neutral-200 px-3.5 py-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 md:inline-flex"
+                            >
+                                <Icon name="check" size={15} />
+                                Tandai semua dibaca
+                            </button>
+                        </div>
                     </div>
 
                     {notice && (
@@ -270,79 +323,169 @@ export default function Notifications() {
                         </p>
                     )}
 
-                    {loading && notifications.length === 0 ? (
-                        <p className="px-5 py-14 text-center text-sm text-neutral-500">
-                            Memuat notifikasi...
-                        </p>
-                    ) : notifications.length ? (
-                        <div className="divide-y divide-neutral-100">
-                            {notifications.map((item) => (
-                                <button
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => void openNotification(item)}
-                                    className={`flex w-full items-start gap-4 px-4 py-4 text-left transition hover:bg-neutral-50 sm:px-5 ${
-                                        item.status === 'unread'
-                                            ? 'bg-primary-50/40'
-                                            : ''
-                                    }`}
+                    {(() => {
+                        const filteredNotifications = notifications.filter(
+                            (item) =>
+                                (severityFilter === 'all' ||
+                                    item.severity === severityFilter) &&
+                                (readFilter === 'all' ||
+                                    item.status === readFilter),
+                        );
+
+                        if (loading && notifications.length === 0) {
+                            return (
+                                <p className="px-5 py-14 text-center text-sm text-neutral-500">
+                                    Memuat notifikasi...
+                                </p>
+                            );
+                        }
+
+                        if (!filteredNotifications.length) {
+                            return (
+                                <p className="px-5 py-14 text-center text-sm text-neutral-500">
+                                    Belum ada notifikasi yang sesuai filter.
+                                </p>
+                            );
+                        }
+
+                        if (viewMode === 'card') {
+                            return (
+                                <div
+                                    className={`grid gap-4 p-5 ${getAdaptiveAssetGridClass(filteredNotifications.length)}`}
                                 >
-                                    <span
-                                        className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ${
-                                            severityStyles[item.severity]
-                                        }`}
-                                    >
-                                        <Icon
-                                            name={
-                                                item.severity === 'error' ||
-                                                item.severity === 'warning'
-                                                    ? 'alert-circle'
-                                                    : 'bell'
+                                    {filteredNotifications.map((item) => (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() =>
+                                                void openNotification(item)
                                             }
-                                            size={17}
+                                            className={`flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 text-left transition hover:border-primary-300 hover:bg-orange-50/60 ${getAdaptiveAssetCardClass(filteredNotifications.length)}`}
+                                        >
+                                            <div>
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <span
+                                                        className={`flex size-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
+                                                            severityStyles[
+                                                                item.severity
+                                                            ]
+                                                        }`}
+                                                    >
+                                                        <Icon
+                                                            name={
+                                                                item.severity ===
+                                                                    'error' ||
+                                                                item.severity ===
+                                                                    'warning'
+                                                                    ? 'alert-circle'
+                                                                    : 'bell'
+                                                            }
+                                                            size={16}
+                                                        />
+                                                    </span>
+                                                    <span
+                                                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ring-1 ${
+                                                            severityStyles[
+                                                                item.severity
+                                                            ]
+                                                        }`}
+                                                    >
+                                                        {item.severity}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-3 line-clamp-2 text-sm font-semibold text-neutral-900">
+                                                    {item.title}
+                                                </p>
+                                                <p className="mt-1 line-clamp-2 text-xs leading-5 text-neutral-600">
+                                                    {item.description}
+                                                </p>
+                                            </div>
+                                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3 text-[10px] text-neutral-400">
+                                                <span className="truncate">
+                                                    {formatTime(item.createdAt)}
+                                                </span>
+                                                <span
+                                                    className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${readStatusStyles(item.status)}`}
+                                                >
+                                                    {item.status === 'read'
+                                                        ? 'Sudah dibaca'
+                                                        : 'Belum dibaca'}
+                                                </span>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            );
+                        }
+
+                        return (
+                            <div className="divide-y divide-neutral-100">
+                                {filteredNotifications.map((item) => (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        onClick={() =>
+                                            void openNotification(item)
+                                        }
+                                        className="flex w-full items-start gap-4 bg-white px-4 py-4 text-left transition hover:bg-orange-50/70 sm:px-5"
+                                    >
+                                        <span
+                                            className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ${
+                                                severityStyles[item.severity]
+                                            }`}
+                                        >
+                                            <Icon
+                                                name={
+                                                    item.severity === 'error' ||
+                                                    item.severity === 'warning'
+                                                        ? 'alert-circle'
+                                                        : 'bell'
+                                                }
+                                                size={17}
+                                            />
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="flex flex-wrap items-center gap-2">
+                                                <span className="line-clamp-1 min-w-0 text-sm font-semibold text-neutral-900">
+                                                    {item.title}
+                                                </span>
+                                                <span
+                                                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ring-1 ${
+                                                        severityStyles[
+                                                            item.severity
+                                                        ]
+                                                    }`}
+                                                >
+                                                    {item.severity}
+                                                </span>
+                                            </span>
+                                            <span className="mt-1 line-clamp-2 block text-xs leading-5 text-neutral-600">
+                                                {item.description}
+                                            </span>
+                                            <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-neutral-400">
+                                                <span>
+                                                    {formatTime(item.createdAt)}
+                                                </span>
+                                                <span>Oleh {item.actorName}</span>
+                                                <span
+                                                    className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${readStatusStyles(item.status)}`}
+                                                >
+                                                    {item.status === 'read'
+                                                        ? 'Sudah dibaca'
+                                                        : 'Belum dibaca'}
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <Icon
+                                            name="chevron-right"
+                                            size={16}
+                                            className="mt-2 shrink-0 text-neutral-400"
                                         />
-                                    </span>
-                                    <span className="min-w-0 flex-1">
-                                        <span className="flex flex-wrap items-center gap-2">
-                                            <span className="line-clamp-1 min-w-0 text-sm font-semibold text-neutral-900">
-                                                {item.title}
-                                            </span>
-                                            <span
-                                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ring-1 ${
-                                                    severityStyles[item.severity]
-                                                }`}
-                                            >
-                                                {item.severity}
-                                            </span>
-                                        </span>
-                                        <span className="mt-1 line-clamp-2 block text-xs leading-5 text-neutral-600">
-                                            {item.description}
-                                        </span>
-                                        <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-neutral-400">
-                                            <span>{formatTime(item.createdAt)}</span>
-                                            <span>Oleh {item.actorName}</span>
-                                            <span
-                                                className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${readStatusStyles(item.status)}`}
-                                            >
-                                                {item.status === 'read'
-                                                    ? 'Sudah dibaca'
-                                                    : 'Belum dibaca'}
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <Icon
-                                        name="chevron-right"
-                                        size={16}
-                                        className="mt-2 shrink-0 text-neutral-400"
-                                    />
-                                </button>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="px-5 py-14 text-center text-sm text-neutral-500">
-                            Belum ada notifikasi.
-                        </p>
-                    )}
+                                    </button>
+                                ))}
+                            </div>
+                        );
+                    })()}
 
                     <div className="flex items-center justify-between gap-3 border-t border-neutral-100 px-4 py-4 sm:px-5">
                         <p className="text-xs text-neutral-500">

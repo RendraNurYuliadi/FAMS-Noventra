@@ -217,12 +217,6 @@ function CatalogStyleCard({
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute left-3 top-3">
-                        <AssetClassificationBadge
-                            value={asset.category}
-                            iconOnlyOnMobile
-                        />
-                    </div>
                     <div className="absolute right-3 top-3">
                         <StatusBadge
                             status={asset.status}
@@ -796,7 +790,7 @@ export default function PengaduanIndex() {
                                 }}
                                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
                                     activeTab === tab.key
-                                        ? 'bg-neutral-900 text-white'
+                                        ? 'bg-primary-500 text-white shadow-sm shadow-primary-500/20'
                                         : 'text-neutral-600 hover:bg-neutral-100'
                                 }`}
                             >
@@ -1618,7 +1612,7 @@ export default function PengaduanIndex() {
                                                     schedule.technician.trim()
                                                             .length < 2
                                                 }
-                                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:opacity-50"
                                             >
                                                 <Icon name="check-circle" size={16} />
                                                 {saving
@@ -1634,7 +1628,7 @@ export default function PengaduanIndex() {
                                 selectedComplaint.status === 'Diproses' && (
                                     <a
                                         href="/dashboard/pemeliharaan"
-                                        className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white hover:bg-neutral-700"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-600"
                                     >
                                         <Icon name="wrench" size={16} />
                                         Buka Data Pemeliharaan
