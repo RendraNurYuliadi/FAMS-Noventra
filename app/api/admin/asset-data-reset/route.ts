@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withActivity } from '@/lib/server/activity';
 import { getDb } from '@/lib/server/db';
 import {
     requireAdmin,
@@ -121,4 +122,4 @@ async function DELETEHandler(request: Request) {
 }
 
 export const GET = GETHandler;
-export const DELETE = DELETEHandler;
+export const DELETE = withActivity(DELETEHandler);

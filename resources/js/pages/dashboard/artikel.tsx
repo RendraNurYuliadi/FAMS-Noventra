@@ -138,10 +138,6 @@ export default function ArticleLibrary() {
                     alignActionsOnMobile
                     actions={
                         <>
-                            <div className="hidden items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-600 md:flex">
-                                <span className="h-2 w-2 rounded-full bg-neutral-800" />
-                                <span>{articles.length} artikel tersedia</span>
-                            </div>
                             <div className="dashboard-mobile-filter-tools">
                                 <ResponsiveIconSelect
                                     icon="layers"

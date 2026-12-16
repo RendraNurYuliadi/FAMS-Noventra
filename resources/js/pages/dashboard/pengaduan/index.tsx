@@ -23,6 +23,7 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '../../../lib/management-client';
+import { getStatusLabel } from '../../../lib/status-colors';
 import {
     CARD_GRID_PAGE_SIZE,
     getAdaptiveAssetCardClass,
@@ -83,6 +84,10 @@ type CatalogAsset = {
     name: string;
     category: 'Barang' | 'Ruangan';
     quantity: number;
+    totalQuantity: number;
+    availableQuantity: number;
+    availabilityStatus: string;
+    statusBreakdown: { status: string; quantity: number }[];
     condition: AssetCondition;
     status: string;
     acquisitionDate: string;
@@ -122,6 +127,64 @@ type CatalogAsset = {
         images: string[];
     } | null;
 };
+
+type AvailabilityBadge = { status: string; label: string };
+
+function getAvailabilityBadges(asset: CatalogAsset): AvailabilityBadge[] {
+    return asset.statusBreakdown.length > 1
+        ? asset.statusBreakdown.map(({ status, quantity }) => ({
+              status,
+              label: `${getStatusLabel(status)} (${quantity})`,
+          }))
+        : [
+              {
+                  status: asset.availabilityStatus,
+                  label: getStatusLabel(asset.availabilityStatus),
+              },
+          ];
+}
+
+function getComplaintBadges(
+    complaint: Complaint,
+    asset: CatalogAsset,
+): AvailabilityBadge[] {
+    return [
+        {
+            status: complaint.status,
+            label: getStatusLabel(complaint.status),
+        },
+        ...getAvailabilityBadges(asset),
+    ];
+}
+
+function ComplaintSourceBadge({ complaint }: { complaint: Complaint }) {
+    const isReturnDamageCase = Boolean(complaint.sourceReturnAssetKey);
+    const quantityLabel =
+        complaint.quantity !== undefined
+            ? complaint.quantity
+            : 'seluruh';
+    const sourceLabel = isReturnDamageCase
+        ? `Kerusakan pengembalian · ${complaint.conditionAtReport}`
+        : 'Pengajuan manual';
+
+    return (
+        <span
+            className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold leading-4 ${
+                isReturnDamageCase
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-blue-200 bg-blue-50 text-blue-800'
+            }`}
+        >
+            <Icon
+                name={isReturnDamageCase ? 'alert-circle' : 'file-text'}
+                size={13}
+            />
+            <span>
+                {sourceLabel} ({quantityLabel})
+            </span>
+        </span>
+    );
+}
 
 type ComplaintResponse = {
     complaints: Complaint[];
@@ -184,7 +247,6 @@ function formatCurrency(value: number) {
 
 function CatalogStyleCard({
     asset,
-    label,
     action,
     onAction,
     onCardClick,
@@ -194,12 +256,11 @@ function CatalogStyleCard({
     className,
 }: {
     asset: CatalogAsset;
-    label?: string;
     action?: string;
     onAction?: () => void;
     onCardClick: () => void;
     cardLabel?: string;
-    topRightBadges?: string[];
+    topRightBadges?: { status: string; label: string }[];
     children?: ReactNode;
     className?: string;
 }) {
@@ -221,13 +282,25 @@ function CatalogStyleCard({
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute right-3 top-3 flex flex-col items-end gap-1.5">
-                        {(topRightBadges?.length ? topRightBadges : [asset.status]).map((badgeStatus) => (
+                    <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
+                        {(topRightBadges?.length
+                            ? topRightBadges
+                            : [
+                                  {
+                                      status: asset.availabilityStatus,
+                                      label: getStatusLabel(
+                                          asset.availabilityStatus,
+                                      ),
+                                  },
+                              ]
+                        ).map(({ status, label: badgeLabel }) => (
                             <StatusBadge
-                                key={badgeStatus}
-                                status={badgeStatus}
-                                iconOnlyOnMobile
-                            />
+                                key={`${status}-${badgeLabel}`}
+                                status={status}
+                                className="max-w-full px-2 py-1 text-[10px]"
+                            >
+                                {badgeLabel}
+                            </StatusBadge>
                         ))}
                     </div>
                     {asset.images.length > 1 && (
@@ -251,12 +324,12 @@ function CatalogStyleCard({
                     <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 sm:gap-3 sm:py-3">
                         <div>
                             <p className="text-[9px] text-neutral-400 sm:text-[11px]">
-                                {asset.category === 'Barang' ? 'Jumlah' : 'Kapasitas data'}
+                                Tersedia sekarang
                             </p>
                             <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
                                 {asset.category === 'Barang'
-                                    ? `${asset.quantity} unit`
-                                    : '1 ruangan'}
+                                    ? `${asset.availableQuantity} dari ${asset.totalQuantity} unit`
+                                    : `${asset.availableQuantity} dari 1 ruangan`}
                             </p>
                         </div>
                         <div>
@@ -402,14 +475,16 @@ export default function PengaduanIndex() {
                             (c) =>
                                 c.assetId === asset.id &&
                                 (c.status === 'Menunggu' ||
-                                    c.status === 'Diproses' ||
-                                    c.status === 'Dalam Pemeliharaan'),
+                                    c.status === 'Diproses'),
                         )
                         .reduce(
                             (sum, c) => sum + (c.quantity ?? asset.quantity),
                             0,
                         );
-                    const remaining = Math.max(0, asset.quantity - activeQty);
+                    const remaining = Math.min(
+                        asset.availableQuantity,
+                        Math.max(0, asset.quantity - activeQty),
+                    );
                     return { asset, remaining };
                 })
                 .filter(
@@ -879,34 +954,13 @@ export default function PengaduanIndex() {
                                 className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(visibleReportable.length)}`}
                             >
                                 {visibleReportable.map((asset) => {
-                                    const maintQty = complaints
-                                        .filter(
-                                            (c) =>
-                                                c.assetId === asset.id &&
-                                                (c.status === 'Menunggu' ||
-                                                    c.status === 'Diproses' ||
-                                                    c.status ===
-                                                        'Dalam Pemeliharaan'),
-                                        )
-                                        .reduce(
-                                            (sum, c) =>
-                                                sum +
-                                                (c.quantity ?? asset.quantity),
-                                            0,
-                                        );
-                                    const badges =
-                                        maintQty > 0
-                                            ? [
-                                                  `Tersedia (${asset.quantity})`,
-                                                  `Dalam Pemeliharaan (${maintQty})`,
-                                              ]
-                                            : undefined;
                                     return (
                                         <CatalogStyleCard
                                             key={asset.id}
                                             asset={asset}
-                                            label={asset.condition}
-                                            topRightBadges={badges}
+                                            topRightBadges={getAvailabilityBadges(
+                                                asset,
+                                            )}
                                             action="Buat pengajuan"
                                             className={getAdaptiveAssetCardClass(
                                                 visibleReportable.length,
@@ -925,7 +979,7 @@ export default function PengaduanIndex() {
                             <EmptyState
                                 icon="check-circle"
                                 title="Tidak ada aset yang dapat dilaporkan"
-                                description="Tab ini hanya menampilkan aset berkondisi Baik dan berstatus Tersedia."
+                                description="Tab ini hanya menampilkan aset berkondisi Baik yang memiliki minimal 1 unit tersedia."
                             />
                         )
                     ) : activeTab === 'menunggu' ? (
@@ -943,6 +997,14 @@ export default function PengaduanIndex() {
                                             key={complaint.id}
                                             complaint={complaint}
                                             asset={asset}
+                                            topRightBadges={
+                                                asset
+                                                    ? getComplaintBadges(
+                                                          complaint,
+                                                          asset,
+                                                      )
+                                                    : undefined
+                                            }
                                             className={getAdaptiveAssetCardClass(
                                                 visiblePending.length,
                                             )}
@@ -975,6 +1037,11 @@ export default function PengaduanIndex() {
                                             key={complaint.id}
                                             complaint={complaint}
                                             asset={asset}
+                                            topRightBadges={
+                                                asset
+                                                    ? getAvailabilityBadges(asset)
+                                                    : undefined
+                                            }
                                             className={getAdaptiveAssetCardClass(
                                                 visibleMaintenance.length,
                                             )}
@@ -1290,6 +1357,9 @@ export default function PengaduanIndex() {
                                     />
                                 </summary>
                                 <div className="flex flex-wrap gap-2 border-t border-neutral-100 p-4">
+                                    <ComplaintSourceBadge
+                                        complaint={selectedComplaint}
+                                    />
                                     <StatusBadge
                                         status={selectedComplaint.status}
                                     />
@@ -1754,11 +1824,13 @@ export default function PengaduanIndex() {
 function ComplaintCard({
     complaint,
     asset,
+    topRightBadges,
     onOpen,
     className,
 }: {
     complaint: Complaint;
     asset?: CatalogAsset;
+    topRightBadges?: AvailabilityBadge[];
     onOpen: () => void;
     className?: string;
 }) {
@@ -1790,22 +1862,13 @@ function ComplaintCard({
     return (
         <CatalogStyleCard
             asset={asset}
-            label={complaint.status}
-            topRightBadges={
-                complaint.quantity
-                    ? asset.quantity - complaint.quantity > 0
-                        ? [
-                              `Tersedia (${asset.quantity - complaint.quantity})`,
-                              `Dalam Pemeliharaan (${complaint.quantity})`,
-                          ]
-                        : [`Dalam Pemeliharaan (${complaint.quantity})`]
-                    : undefined
-            }
+            topRightBadges={topRightBadges}
             className={className}
             onCardClick={onOpen}
             cardLabel={`Buka pengajuan ${complaint.code}`}
         >
-            <div className="max-h-28 overflow-hidden border-t border-neutral-100 px-5 py-3">
+            <div className="max-h-36 overflow-hidden border-t border-neutral-100 px-5 py-3">
+                <ComplaintSourceBadge complaint={complaint} />
                 <p className="line-clamp-1 text-sm font-semibold text-neutral-800">
                     {complaint.title}
                 </p>

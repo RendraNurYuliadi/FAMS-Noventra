@@ -15,6 +15,7 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '../../../lib/management-client';
+import { getStatusLabel } from '../../../lib/status-colors';
 import {
     getAdaptiveAssetCardClass,
     getAdaptiveAssetGridClass,
@@ -28,6 +29,19 @@ type Complaint = MaintenanceComplaint & {
     status: ComplaintStatus;
     priority: ComplaintPriority;
     sourceReturnAssetKey?: string;
+};
+
+type CatalogAsset = {
+    id: string;
+    category: 'Barang' | 'Ruangan';
+    totalQuantity: number;
+    availableQuantity: number;
+    availabilityStatus: string;
+    statusBreakdown: { status: string; quantity: number }[];
+    condition: string;
+    images: string[];
+    location: { name: string } | null;
+    source: { name: string } | null;
 };
 
 type ComplaintResponse = {
@@ -48,12 +62,190 @@ function formatDate(value: string) {
     });
 }
 
+function MaintenanceSourceBadge({ complaint }: { complaint: Complaint }) {
+    const isReturnDamageCase = Boolean(complaint.sourceReturnAssetKey);
+    const quantity =
+        complaint.quantity !== undefined ? complaint.quantity : 'seluruh';
+
+    return (
+        <span
+            className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold leading-4 ${
+                isReturnDamageCase
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-blue-200 bg-blue-50 text-blue-800'
+            }`}
+        >
+            <Icon
+                name={isReturnDamageCase ? 'alert-circle' : 'file-text'}
+                size={13}
+            />
+            <span>
+                {isReturnDamageCase
+                    ? `Kerusakan pengembalian · ${complaint.conditionAtReport}`
+                    : 'Pengajuan manual'}{' '}
+                ({quantity})
+            </span>
+        </span>
+    );
+}
+
+function MaintenanceWorkCard({
+    complaint,
+    asset,
+    className,
+    isAdmin,
+    onMonitor,
+    onUpdate,
+}: {
+    complaint: Complaint;
+    asset?: CatalogAsset;
+    className: string;
+    isAdmin: boolean;
+    onMonitor: () => void;
+    onUpdate: () => void;
+}) {
+    const images = asset?.images ?? [];
+    const statusBadges =
+        asset && asset.statusBreakdown.length > 1
+            ? asset.statusBreakdown.map(({ status, quantity }) => ({
+                  status,
+                  label: `${getStatusLabel(status)} (${quantity})`,
+              }))
+            : [
+                  {
+                      status: asset?.availabilityStatus ?? 'Maintenance',
+                      label: getStatusLabel(
+                          asset?.availabilityStatus ?? 'Maintenance',
+                      ),
+                  },
+              ];
+
+    return (
+        <article
+            className={`group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-lg ${className}`}
+        >
+            <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
+                <FallbackImage
+                    src={images[0] || complaint.assetImage || ''}
+                    fallback="asset"
+                    alt={complaint.assetName}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
+                    {statusBadges.map(({ status, label }) => (
+                        <StatusBadge
+                            key={status}
+                            status={status}
+                            className="max-w-full px-2 py-1 text-[10px]"
+                        >
+                            {label}
+                        </StatusBadge>
+                    ))}
+                </div>
+                {images.length > 1 && (
+                    <span className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
+                        +{images.length - 1} foto
+                    </span>
+                )}
+            </div>
+
+            <div className="mobile-compact-card-content flex-1 space-y-3 p-3 sm:space-y-4 sm:p-5">
+                <div>
+                    <p className="text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
+                        {complaint.assetCode}
+                    </p>
+                    <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
+                        {complaint.assetName}
+                    </h3>
+                    <p className="mt-1 line-clamp-1 text-[10px] text-neutral-500 sm:text-xs">
+                        {asset?.source?.name || complaint.assetName}
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 sm:gap-3 sm:py-3">
+                    <div>
+                        <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                            Tersedia sekarang
+                        </p>
+                        <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
+                            {asset
+                                ? asset.category === 'Barang'
+                                    ? `${asset.availableQuantity} dari ${asset.totalQuantity} unit`
+                                    : `${asset.availableQuantity} dari 1 ruangan`
+                                : 'Stok tidak tersedia'}
+                        </p>
+                    </div>
+                    <div>
+                        <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                            Kondisi awal
+                        </p>
+                        <StatusBadge
+                            status={complaint.conditionAtReport}
+                            className="mt-1"
+                            iconOnlyOnMobile
+                        />
+                    </div>
+                </div>
+
+                <div className="min-w-0">
+                    <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                        Lokasi
+                    </p>
+                    <p className="mt-1 truncate text-xs font-medium text-neutral-700">
+                        {asset?.location?.name || complaint.location || '-'}
+                    </p>
+                </div>
+            </div>
+
+            <div className="space-y-2 border-t border-neutral-100 px-3 py-3 sm:px-5">
+                <div className="flex flex-wrap items-center gap-2">
+                    <MaintenanceSourceBadge complaint={complaint} />
+                    <StatusBadge status={complaint.priority} />
+                </div>
+                <p className="line-clamp-1 text-sm font-semibold text-neutral-800">
+                    {complaint.title}
+                </p>
+                <p className="line-clamp-2 text-xs text-neutral-500">
+                    {complaint.code} · {complaint.reporter} ·{' '}
+                    {formatDate(complaint.reportedAt)}
+                </p>
+                <p className="line-clamp-2 text-xs text-neutral-600">
+                    Jadwal:{' '}
+                    {complaint.maintenanceSchedule
+                        ? `${formatDate(complaint.maintenanceSchedule.startDate)} ${complaint.maintenanceSchedule.startTime}–${formatDate(complaint.maintenanceSchedule.endDate)} ${complaint.maintenanceSchedule.endTime} · Teknisi ${complaint.maintenanceSchedule.technician}`
+                        : 'Belum ditentukan'}
+                </p>
+            </div>
+
+            <div className="grid gap-2 p-3 pt-1 sm:px-5 sm:pb-5">
+                <button
+                    type="button"
+                    onClick={onMonitor}
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600"
+                >
+                    <Icon name="eye" size={14} />
+                    Pantau kondisi aset
+                </button>
+                <button
+                    type="button"
+                    onClick={onUpdate}
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600"
+                >
+                    <Icon name="refresh-cw" size={14} />
+                    {isAdmin ? 'Perbarui kondisi aset' : 'Perbarui progres'}
+                </button>
+            </div>
+        </article>
+    );
+}
+
 export default function DataPemeliharaan() {
     const { auth } = usePage<{
         auth: { user: { role: string } | null };
     }>().props;
     const isAdmin = auth.user?.role.trim().toLowerCase() === 'admin';
     const [complaints, setComplaints] = useState<Complaint[]>([]);
+    const [assets, setAssets] = useState<CatalogAsset[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [canManage, setCanManage] = useState(false);
@@ -72,10 +264,24 @@ export default function DataPemeliharaan() {
         let active = true;
         if (reloadKey === 0) setLoading(true);
         setLoadError('');
-        managementRequest<ComplaintResponse>('/api/complaints')
-            .then((result) => {
+        Promise.all([
+            managementRequest<ComplaintResponse>('/api/complaints'),
+            managementRequest<{ assets: CatalogAsset[] }>(
+                '/api/catalog/assets',
+            ),
+        ])
+            .then(([result, catalog]) => {
                 if (!active) return;
+                if (
+                    !Array.isArray(result.complaints) ||
+                    !Array.isArray(catalog.assets)
+                ) {
+                    throw new Error(
+                        'Data pemeliharaan atau katalog aset tidak valid.',
+                    );
+                }
                 setComplaints(result.complaints);
+                setAssets(catalog.assets);
                 setCanManage(result.canManage);
                 const params = new URLSearchParams(window.location.search);
                 const complaintId = params.get('complaintId');
@@ -111,6 +317,11 @@ export default function DataPemeliharaan() {
             active = false;
         };
     }, [reloadKey]);
+
+    const assetsById = useMemo(
+        () => new Map(assets.map((asset) => [asset.id, asset])),
+        [assets],
+    );
 
     useEffect(() => {
         if (!selected) return;
@@ -206,6 +417,7 @@ export default function DataPemeliharaan() {
                         : complaint,
                 ),
             );
+            setReloadKey((current) => current + 1);
             setNotice(
                 status === 'Selesai'
                     ? `${result.complaint.assetName} selesai diperbaiki dan kembali tersedia.`
@@ -333,118 +545,17 @@ export default function DataPemeliharaan() {
                     ) : canManage && activeCases.length ? (
                         <div className={`mt-5 grid gap-5 ${getAdaptiveAssetGridClass(activeCases.length)}`}>
                             {activeCases.map((item) => (
-                                <article
+                                <MaintenanceWorkCard
                                     key={item.id}
-                                    className={`mobile-compact-card group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(activeCases.length)}`}
-                                >
-                                    <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
-                                        <FallbackImage
-                                            src={item.assetImage}
-                                            fallback="asset"
-                                            alt={item.assetName}
-                                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                        />
-                                        <StatusBadge
-                                            status="Maintenance"
-                                            iconOnlyOnMobile
-                                            className="absolute top-3 right-3"
-                                        />
-                                    </div>
-                                    <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
-                                        <div className="flex flex-wrap items-start justify-between gap-2">
-                                            <div className="min-w-0 flex-1">
-                                                <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
-                                                    {item.assetCode} · {item.code}
-                                                </p>
-                                                <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
-                                                    {item.assetName}
-                                                </h3>
-                                            </div>
-                                            <div className="flex shrink-0 flex-wrap gap-1.5">
-                                                {item.status === 'Menunggu' && (
-                                                    <StatusBadge status="Menunggu" />
-                                                )}
-                                                <StatusBadge status={item.priority} />
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <p className="line-clamp-1 text-xs font-semibold text-neutral-800 sm:text-sm">
-                                                {item.title}
-                                            </p>
-                                            <p className="mt-1 line-clamp-2 text-xs text-neutral-500">
-                                                {item.description}
-                                            </p>
-                                        </div>
-                                        <div className="mobile-card-details grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 text-[10px] sm:gap-3 sm:py-3 sm:text-xs">
-                                            <div className="text-neutral-600">
-                                                <span className="block text-[9px] text-neutral-400 sm:text-[10px]">Kondisi awal</span>
-                                                <StatusBadge
-                                                    status={item.conditionAtReport}
-                                                    className="mt-1 align-middle"
-                                                />
-                                            </div>
-                                            <div className="text-neutral-600">
-                                                <span className="block text-[9px] text-neutral-400 sm:text-[10px]">Dilaporkan</span>
-                                                <span className="mt-1 block font-semibold text-neutral-800">
-                                                    {formatDate(item.reportedAt)}
-                                                </span>
-                                            </div>
-                                            <div className="text-neutral-600">
-                                                <span className="block text-[9px] text-neutral-400 sm:text-[10px]">Teknisi</span>
-                                                <span className="mt-1 block truncate font-semibold text-neutral-800">
-                                                    {item.maintenanceSchedule
-                                                        ?.technician ?? 'Belum ditentukan'}
-                                                </span>
-                                            </div>
-                                            <div className="text-neutral-600">
-                                                <span className="block text-[9px] text-neutral-400 sm:text-[10px]">Jadwal</span>
-                                                <span className="mt-1 block line-clamp-2 font-semibold text-neutral-800">
-                                                    {item.maintenanceSchedule
-                                                        ? `${formatDate(item.maintenanceSchedule.startDate)} ${item.maintenanceSchedule.startTime} – ${formatDate(item.maintenanceSchedule.endDate)} ${item.maintenanceSchedule.endTime}`
-                                                        : 'Belum ditentukan'}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div className="mobile-compact-card-actions flex flex-wrap justify-end gap-2 pt-1">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    openMonitorCase(item)
-                                                }
-                                                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50"
-                                            >
-                                                <Icon name="eye" size={14} />
-                                                Pantau kondisi aset
-                                            </button>
-                                            {item.status === 'Diproses' ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openCase(item)}
-                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800 transition hover:bg-green-100"
-                                                >
-                                                    <Icon
-                                                        name="refresh-cw"
-                                                        size={14}
-                                                    />
-                                                    {isAdmin
-                                                        ? 'Perbarui kondisi aset'
-                                                        : 'Perbarui progres'}
-                                                </button>
-                                            ) : (
-                                                <a
-                                                    href="/dashboard/pengaduan?tab=menunggu"
-                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
-                                                >
-                                                    <Icon
-                                                        name="clock"
-                                                        size={14}
-                                                    />
-                                                    Buka persetujuan
-                                                </a>
-                                            )}
-                                        </div>
-                                    </div>
-                                </article>
+                                    complaint={item}
+                                    asset={assetsById.get(item.assetId)}
+                                    className={getAdaptiveAssetCardClass(
+                                        activeCases.length,
+                                    )}
+                                    isAdmin={isAdmin}
+                                    onMonitor={() => openMonitorCase(item)}
+                                    onUpdate={() => openCase(item)}
+                                />
                             ))}
                         </div>
                     ) : !loading && canManage ? (

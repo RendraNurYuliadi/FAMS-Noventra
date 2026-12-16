@@ -198,10 +198,9 @@ async function POSTHandler(request: Request) {
                     returnRequest,
                     inspectionCondition,
                     nextStatus:
-                        asset.status === 'Maintenance' ||
-                        asset.status === 'Diproses Maintenance'
-                            ? asset.status
-                            : 'Tersedia',
+                        inspectionCondition === 'Baik'
+                            ? 'Tersedia'
+                            : 'Diproses Maintenance',
                 });
             }
 
@@ -250,11 +249,7 @@ async function POSTHandler(request: Request) {
             operation = 'pickup';
             targets = assets.map((asset) => ({
                 asset,
-                nextStatus:
-                    asset.status === 'Diproses Maintenance' ||
-                    asset.status === 'Maintenance'
-                        ? asset.status
-                        : 'Dipinjam',
+                nextStatus: 'Dipinjam',
             }));
         }
 
@@ -292,24 +287,28 @@ async function POSTHandler(request: Request) {
             }
 
             for (const target of targets) {
-                const result = await assetCollection.updateOne(
-                    {
-                        _id: target.asset._id,
-                        status: target.asset.status,
-                    },
-                    {
-                        $set: {
-                            status: target.nextStatus,
-                            updatedAt: now,
+                const updateAssetStatus =
+                    borrowing.quantityTrackingVersion !== 1;
+                if (updateAssetStatus) {
+                    const result = await assetCollection.updateOne(
+                        {
+                            _id: target.asset._id,
+                            status: target.asset.status,
                         },
-                    },
-                );
-                if (result.modifiedCount !== 1) {
-                    throw new ScanConflictError(
-                        'Status salah satu aset berubah. Muat ulang data sebelum memindai kembali.',
+                        {
+                            $set: {
+                                status: target.nextStatus,
+                                updatedAt: now,
+                            },
+                        },
                     );
+                    if (result.modifiedCount !== 1) {
+                        throw new ScanConflictError(
+                            'Status salah satu aset berubah. Muat ulang data sebelum memindai kembali.',
+                        );
+                    }
+                    updatedAssets.push(target);
                 }
-                updatedAssets.push(target);
 
                 if (target.returnRequest && target.inspectionCondition) {
                     const markedProcessed = await markQrReturnProcessed(
@@ -467,7 +466,10 @@ async function POSTHandler(request: Request) {
                     snapshotsByAssetId.get(target.asset._id.toString())?.name ||
                     target.asset.name ||
                     target.asset.code,
-                previousStatus: target.asset.status,
+                previousStatus:
+                    operation === 'pickup'
+                        ? 'Diproses Peminjam'
+                        : 'Diproses Pengembalian',
                 status: target.nextStatus,
             })),
         });

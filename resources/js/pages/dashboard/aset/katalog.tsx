@@ -459,17 +459,6 @@ export default function KatalogAset() {
                                     compactOnMobile
                                 />
                             )}
-                            <div
-                                role="status"
-                                aria-label={`${assets.length} aset terdaftar`}
-                                title={`${assets.length} aset terdaftar`}
-                                className="asset-catalog-count-pill flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-600"
-                            >
-                                <Icon name="package" size={15} />
-                                <span className="asset-catalog-count-label">
-                                    {assets.length} aset terdaftar
-                                </span>
-                            </div>
                             <div className="dashboard-mobile-filter-tools">
                                 <ResponsiveIconSelect
                                     icon="layers"

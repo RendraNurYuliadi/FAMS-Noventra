@@ -5,6 +5,7 @@ import Sidebar from '../dashboard/Sidebar';
 import Header from '../dashboard/Header';
 import MutationToasts from '../dashboard/MutationToasts';
 import DashboardWelcomePopup from '../dashboard/DashboardWelcomePopup';
+import { DashboardMetricVisibilityProvider } from '../dashboard/DashboardMetricVisibility';
 import FloatingActions from '../FloatingActions';
 
 type DashboardLayoutProps = {
@@ -79,7 +80,14 @@ function DashboardShell({ children }: DashboardLayoutProps) {
 
                     <main className="w-full min-w-0 flex-1 px-3 pt-4 pb-6 sm:px-6 sm:pt-5 sm:pb-8 lg:px-8">
                         <div key={url} className="dashboard-page-enter w-full min-w-0">
-                            {children}
+                            <DashboardMetricVisibilityProvider
+                                pathname={
+                                    url.split('?')[0].replace(/\/$/, '') ||
+                                    '/dashboard'
+                                }
+                            >
+                                {children}
+                            </DashboardMetricVisibilityProvider>
                         </div>
                     </main>
 

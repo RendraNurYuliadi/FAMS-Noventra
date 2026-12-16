@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Icon from '../Icon';
 import type { IconName } from '../Icon';
 import DashboardImageBanner from './DashboardImageBanner';
 import { usePage } from '@/lib/next-compat';
 import { dashboardMenuIconForPath } from '../config/dashboard-menu';
+import { useDashboardMetricVisibility } from './DashboardMetricVisibility';
 
 type Props = {
     title: string;
@@ -29,8 +30,33 @@ export default function AssetManagementBanner({
     metrics,
 }: Props) {
     const { url } = usePage();
+    const metricVisibility = useDashboardMetricVisibility();
     const sidebarIcon = dashboardMenuIconForPath(url) ?? icon;
     const hasMetrics = Boolean(metrics && metrics.length > 0);
+    const visibilityButton =
+        metricVisibility?.hasBanner && metricVisibility.hasMetricGroups ? (
+            <button
+                type="button"
+                aria-label="Ringkasan Data"
+                aria-expanded={metricVisibility.visible}
+                title="Ringkasan Data"
+                onClick={metricVisibility.toggleVisibility}
+                className="dashboard-metric-visibility-button inline-flex items-center gap-2 rounded-xl border border-orange-200/90 bg-white/90 px-3 py-2 text-xs font-semibold text-neutral-700 shadow-xs backdrop-blur-sm transition hover:border-orange-300 hover:bg-white"
+            >
+                <Icon
+                    name={metricVisibility.visible ? 'eye-off' : 'eye'}
+                    size={15}
+                />
+                <span className="dashboard-metric-visibility-label">
+                    Ringkasan Data
+                </span>
+            </button>
+        ) : null;
+
+    useEffect(
+        () => metricVisibility?.registerBanner(),
+        [metricVisibility?.registerBanner],
+    );
 
     return (
         <DashboardImageBanner
@@ -67,11 +93,12 @@ export default function AssetManagementBanner({
                         {description}
                     </p>
 
-                    {actions && (
+                    {(actions || visibilityButton) && (
                         <div
                             className={`dashboard-banner-actions mt-4 flex flex-wrap items-center gap-2 ${actionsClassName}`}
                         >
                             {actions}
+                            {visibilityButton}
                         </div>
                     )}
                 </div>

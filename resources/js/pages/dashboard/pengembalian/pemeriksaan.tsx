@@ -81,7 +81,7 @@ function getInspectedCount(item: ReturnRequest) {
 }
 
 function getInspectionLabel(item: ReturnRequest) {
-    return `${getInspectedCount(item)}/${item.assets.length} aset diperiksa`;
+    return `${getInspectedCount(item)}/${item.assets.length} diperiksa`;
 }
 
 function isInspectionComplete(item: ReturnRequest) {
@@ -481,7 +481,7 @@ export default function PemeriksaanPengembalian() {
                                                     onClick={() =>
                                                         setSelectedReturn(item)
                                                     }
-                                                    className="rounded-lg border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     Periksa aset
                                                 </button>
@@ -583,7 +583,7 @@ export default function PemeriksaanPengembalian() {
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedReturn(item)}
-                                                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
+                                                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                             >
                                                 <Icon name="clipboard-check" size={14} />
                                                 Periksa aset
@@ -720,7 +720,7 @@ export default function PemeriksaanPengembalian() {
                                                             asset,
                                                         )
                                                     }
-                                                    className="rounded-lg border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+                                                    className="rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     {asset.availableAt ||
                                                     asset.qrProcessedAt

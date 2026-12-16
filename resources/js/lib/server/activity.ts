@@ -1,7 +1,9 @@
 import 'server-only';
 import { ObjectId, type AnyBulkWriteOperation, type Db } from 'mongodb';
-import type { SessionUser } from './auth';
+import { NextResponse } from 'next/server';
+import { getSessionUser, type SessionUser } from './auth';
 import { getDb } from './db';
+import { acquireRateLimitLock, consumeRateLimit } from './rate-limit';
 import type { BorrowingDocument } from './borrowings';
 import type { ReturnDocument } from './returns';
 import {
@@ -917,6 +919,22 @@ function severityFor(method: string, statusCode: number): ActivitySeverity {
     return 'success';
 }
 
+function mutationRateLimitPath(path: string) {
+    return path.replace(
+        /\/(?:[a-f\d]{24}|[a-f\d]{8}-[a-f\d]{4}-[1-8][a-f\d]{3}-[89a-f\d][a-f\d]{3}-[a-f\d]{12}|\d+)(?=\/|$)/gi,
+        '/:id',
+    );
+}
+
+function hasDedicatedRateLimit(path: string) {
+    return [
+        '/api/auth',
+        '/api/contact',
+        '/api/subscriptions',
+        '/api/testimonials',
+    ].some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
 async function writeRequestActivity(
     context: RequestActivityContext,
     statusCode: number,
@@ -962,11 +980,92 @@ export function withActivity<Args extends [Request, ...unknown[]]>(
 
         return runWithRequestActivity(context, async () => {
             let response: Response;
+            let releaseMutationLock: (() => Promise<void>) | null = null;
             try {
+                const isMutation = ![
+                    'GET',
+                    'HEAD',
+                    'OPTIONS',
+                ].includes(request.method.toUpperCase());
+                if (isMutation && !hasDedicatedRateLimit(context.path)) {
+                    const user = await getSessionUser();
+                    if (user) {
+                        const method = request.method.toUpperCase();
+                        const routeAction = [
+                            method,
+                            mutationRateLimitPath(context.path),
+                        ].join(':');
+                        const resourceAction = `${method}:${context.path}`;
+                        releaseMutationLock = await acquireRateLimitLock(
+                            'mutation-in-flight',
+                            `${user.id}:${resourceAction}`,
+                            5 * 60_000,
+                        );
+                        if (!releaseMutationLock) {
+                            response = NextResponse.json(
+                                {
+                                    message:
+                                        'Aksi sebelumnya masih diproses. Tunggu sampai selesai sebelum mengulanginya.',
+                                },
+                                { status: 429 },
+                            );
+                            await writeRequestActivity(
+                                context,
+                                response.status,
+                            );
+                            return response;
+                        }
+
+                        const routeAllowed = await consumeRateLimit(
+                            'dashboard-mutation',
+                            `${user.id}:${routeAction}`,
+                            30,
+                            60_000,
+                        );
+                        const repeatAllowed = routeAllowed
+                            ? await consumeRateLimit(
+                                  'mutation-repeat',
+                                  `${user.id}:${resourceAction}`,
+                                  1,
+                                  3_000,
+                                  3_000,
+                              )
+                            : false;
+                        if (!routeAllowed || !repeatAllowed) {
+                            const release = releaseMutationLock;
+                            releaseMutationLock = null;
+                            await release();
+                            response = NextResponse.json(
+                                {
+                                    message:
+                                        'Aksi terlalu cepat atau terlalu sering. Tunggu sebentar sebelum mencoba lagi.',
+                                },
+                                { status: 429 },
+                            );
+                            await writeRequestActivity(
+                                context,
+                                response.status,
+                            );
+                            return response;
+                        }
+                    }
+                }
+
                 response = await handler(...args);
             } catch (error) {
                 await writeRequestActivity(context, 500);
                 throw error;
+            } finally {
+                if (releaseMutationLock) {
+                    try {
+                        await releaseMutationLock();
+                    } catch (error) {
+                        console.error(
+                            'Failed to release mutation rate-limit lock:',
+                            error,
+                        );
+                    }
+                }
             }
 
             await writeRequestActivity(context, response.status);
