@@ -26,7 +26,7 @@ export default function Header({ onOpenSidebar }: Props) {
                         type="button"
                         onClick={onOpenSidebar}
                         aria-label="Buka menu navigasi"
-                        className="dashboard-header-control flex h-10 w-10 shrink-0 items-center justify-center self-center rounded-xl border border-primary-200/80 bg-primary-50 text-primary-600 transition hover:bg-primary-100 sm:h-11 sm:w-11 lg:hidden"
+                        className="dashboard-header-control flex h-10 w-10 shrink-0 items-center justify-center self-center rounded-xl bg-primary-500 text-white shadow-sm shadow-primary-500/25 transition hover:bg-primary-600 sm:h-11 sm:w-11 lg:hidden"
                     >
                         <Icon name="menu" size={20} />
                     </button>
