@@ -4,6 +4,7 @@ import AssetManagementBanner from '../../../components/dashboard/AssetManagement
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import DashboardMetricGrid from '../../../components/dashboard/DashboardMetricGrid';
 import DataViewToggle from '../../../components/dashboard/DataViewToggle';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import {
     getAdaptiveAssetCardClass,
     getAdaptiveAssetGridClass,
@@ -255,41 +256,81 @@ export default function Notifications() {
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <select
-                                aria-label="Filter tipe notifikasi"
-                                value={severityFilter}
-                                onChange={(event) =>
-                                    setSeverityFilter(
-                                        event.target.value as
-                                            | 'all'
-                                            | NotificationItem['severity'],
-                                    )
+                            <FilterModal
+                                title="Filter Notifikasi"
+                                activeCount={
+                                    (severityFilter !== 'all' ? 1 : 0) +
+                                    (readFilter !== 'all' ? 1 : 0)
                                 }
-                                className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 outline-none transition focus:border-primary-400"
+                                onReset={() => {
+                                    setSeverityFilter('all');
+                                    setReadFilter('all');
+                                }}
                             >
-                                <option value="all">Semua Tipe</option>
-                                <option value="success">Berhasil</option>
-                                <option value="info">Informasi</option>
-                                <option value="warning">Peringatan</option>
-                                <option value="error">Kesalahan</option>
-                            </select>
-                            <select
-                                aria-label="Filter status baca"
-                                value={readFilter}
-                                onChange={(event) =>
-                                    setReadFilter(
-                                        event.target.value as
-                                            | 'all'
-                                            | 'unread'
-                                            | 'read',
-                                    )
-                                }
-                                className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 outline-none transition focus:border-primary-400"
-                            >
-                                <option value="all">Semua Status</option>
-                                <option value="unread">Belum Dibaca</option>
-                                <option value="read">Sudah Dibaca</option>
-                            </select>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Tipe Notifikasi
+                                        </label>
+                                        <select
+                                            aria-label="Filter tipe notifikasi"
+                                            value={severityFilter}
+                                            onChange={(event) =>
+                                                setSeverityFilter(
+                                                    event.target.value as
+                                                        | 'all'
+                                                        | NotificationItem['severity'],
+                                                )
+                                            }
+                                            className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 outline-none transition focus:border-primary-400"
+                                        >
+                                            <option value="all">
+                                                Semua Tipe
+                                            </option>
+                                            <option value="success">
+                                                Berhasil
+                                            </option>
+                                            <option value="info">
+                                                Informasi
+                                            </option>
+                                            <option value="warning">
+                                                Peringatan
+                                            </option>
+                                            <option value="error">
+                                                Kesalahan
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Status Baca
+                                        </label>
+                                        <select
+                                            aria-label="Filter status baca"
+                                            value={readFilter}
+                                            onChange={(event) =>
+                                                setReadFilter(
+                                                    event.target.value as
+                                                        | 'all'
+                                                        | 'unread'
+                                                        | 'read',
+                                                )
+                                            }
+                                            className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 outline-none transition focus:border-primary-400"
+                                        >
+                                            <option value="all">
+                                                Semua Status
+                                            </option>
+                                            <option value="unread">
+                                                Belum Dibaca
+                                            </option>
+                                            <option value="read">
+                                                Sudah Dibaca
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </FilterModal>
                             <DataViewToggle
                                 value={viewMode}
                                 onChange={setViewMode}

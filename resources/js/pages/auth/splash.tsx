@@ -1,3 +1,4 @@
+import FloatingActions from '../../components/FloatingActions';
 import { useEffect } from 'react';
 import { Head, router } from '@/lib/next-compat';
 import Icon from '../../components/Icon';
@@ -154,6 +155,7 @@ export default function Splash() {
                     }
                 `}</style>
             </main>
+        <FloatingActions />
         </>
     );
 }

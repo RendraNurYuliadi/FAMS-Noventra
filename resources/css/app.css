@@ -1751,11 +1751,7 @@ img {
     .status-filter-select-compact,
     .dashboard-mobile-status-filter-select,
     .dashboard-mobile-scope-select {
-        position: relative;
-        display: block;
-        width: 2.5rem;
-        height: 2.5rem;
-        flex: 0 0 2.5rem;
+        display: none !important;
     }
 
     .asset-master-mobile-icon-select > select,
@@ -1911,4 +1907,40 @@ img {
     ):hover
     svg {
     transform: rotate(90deg);
+}
+
+/* Consistent 40px (h-10) height and font-size for all text inputs, selects, and standard buttons across menus, modals, auth, and landing */
+input:is(
+    [type='text'],
+    [type='search'],
+    [type='email'],
+    [type='password'],
+    [type='tel'],
+    [type='url'],
+    [type='number'],
+    [type='date'],
+    [type='time'],
+    [type='datetime-local'],
+    :not([type])
+),
+select {
+    height: 2.5rem;
+    min-height: 2.5rem;
+    font-size: 0.875rem;
+}
+
+button:not([class*='size-']):not([class*='h-6']):not([class*='h-7']):not(
+    [class*='h-8']
+):not([class*='h-9']):not([class*='h-11']):not([class*='h-12']):not(
+    [class*='h-14']
+):not([aria-label^='Tutup']):not(
+    [class*='text-left']
+):not([class*='items-start']):not([class*='flex-col']):not(
+    :has(img, h2, h3, h4, p, div)
+) {
+    height: 2.5rem;
+    min-height: 2.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 0.75rem;
 }

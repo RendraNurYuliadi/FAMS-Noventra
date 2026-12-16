@@ -1,3 +1,4 @@
+import FloatingActions from '../../components/FloatingActions';
 import { Head, Link, useForm } from '@/lib/next-compat';
 import AuthBrand from '../../components/auth/AuthBrand';
 import AuthFooter from '../../components/auth/AuthFooter';
@@ -161,6 +162,7 @@ export default function VerifyEmail({ status }: Props) {
                     }
                 `}</style>
             </main>
+        <FloatingActions />
         </>
     );
 }

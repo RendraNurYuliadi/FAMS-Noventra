@@ -20,6 +20,7 @@ import BorrowingQrCode from '@/components/dashboard/BorrowingQrCode';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import SubmissionSuccessModal from '@/components/dashboard/SubmissionSuccessModal';
 import StatusFilterSelect from '@/components/dashboard/StatusFilterSelect';
+import FilterModal from '@/components/dashboard/FilterModal';
 import ResponsiveIconSelect from '@/components/dashboard/ResponsiveIconSelect';
 import Pagination from '@/components/Pagination';
 import {
@@ -745,8 +746,9 @@ export default function PeminjamanIndex() {
                         setFormError('');
                         setCloseConfirmationOpen(false);
                         setModalOpen(true);
-                        if (openRequest) {
+                        if (openRequest || params.has('assetId')) {
                             params.delete('openForm');
+                            params.delete('assetId');
                             const query = params.toString();
                             window.history.replaceState(
                                 window.history.state,
@@ -2897,7 +2899,7 @@ export default function PeminjamanIndex() {
                             />
                         )}
 
-                        <div className="relative flex-1">
+                        <div className="relative w-full sm:w-72 sm:max-w-xs">
                             <Icon
                                 name="search"
                                 size={17}
@@ -2910,48 +2912,63 @@ export default function PeminjamanIndex() {
                                     setCurrentPage(1);
                                 }}
                                 placeholder="Cari nama orang, aset, atau kode..."
-                                className={`${inputClass} pl-10`}
+                                className={`${inputClass} h-10 w-full pl-10`}
                             />
                         </div>
 
                         <div className="dashboard-mobile-filter-in-search">
-                            <select
-                                value={typeFilter}
-                                onChange={(event) => {
-                                    setTypeFilter(event.target.value);
-                                    setCurrentPage(1);
-                                }}
-                                className={`${inputClass} lg:w-48`}
+                            <FilterModal
+                                title="Filter Peminjaman"
+                                activeCount={
+                                    (typeFilter !== 'Semua Tipe Aset' ? 1 : 0) +
+                                    (statusFilter !== 'Semua Status' ? 1 : 0)
+                                }
+                                onReset={resetFilters}
                             >
-                                <option>Semua Tipe Aset</option>
-                                <option>Barang</option>
-                                <option>Ruangan</option>
-                            </select>
-
-                            <StatusFilterSelect
-                                value={statusFilter}
-                                onChange={(value) => {
-                                    setStatusFilter(value);
-                                    setCurrentPage(1);
-                                }}
-                                className={`${inputClass} lg:w-48`}
-                                allValue="Semua Status"
-                            >
-                                <option>Semua Status</option>
-                                <option>Menunggu Persetujuan</option>
-                                <option>Disetujui</option>
-                                <option>Tidak Disetujui</option>
-                                <option>Dibatalkan</option>
-                            </StatusFilterSelect>
-
-                            <button
-                                type="button"
-                                onClick={resetFilters}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-500 transition hover:bg-gray-50"
-                            >
-                                <Icon name="rotate-ccw" size={15} />
-                                Reset
-                            </button>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Tipe Aset
+                                        </label>
+                                        <select
+                                            value={typeFilter}
+                                            onChange={(event) => {
+                                                setTypeFilter(
+                                                    event.target.value,
+                                                );
+                                                setCurrentPage(1);
+                                            }}
+                                            className={inputClass}
+                                        >
+                                            <option>Semua Tipe Aset</option>
+                                            <option>Barang</option>
+                                            <option>Ruangan</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Status Pengajuan
+                                        </label>
+                                        <StatusFilterSelect
+                                            value={statusFilter}
+                                            onChange={(value) => {
+                                                setStatusFilter(value);
+                                                setCurrentPage(1);
+                                            }}
+                                            className={inputClass}
+                                            allValue="Semua Status"
+                                        >
+                                            <option>Semua Status</option>
+                                            <option>
+                                                Menunggu Persetujuan
+                                            </option>
+                                            <option>Disetujui</option>
+                                            <option>Tidak Disetujui</option>
+                                            <option>Dibatalkan</option>
+                                        </StatusFilterSelect>
+                                    </div>
+                                </div>
+                            </FilterModal>
                         </div>
                     </div>
 

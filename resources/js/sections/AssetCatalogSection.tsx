@@ -7,6 +7,7 @@ import ModalImageGallery from '../components/ModalImageGallery';
 import AssetQrCode from '../components/dashboard/AssetQrCode';
 import AssetClassificationBadge from '../components/dashboard/AssetClassificationBadge';
 import AssetStatusHelp from '../components/dashboard/AssetStatusHelp';
+import FilterModal from '../components/dashboard/FilterModal';
 import AssetBorrowingDetails from '../components/dashboard/AssetBorrowingDetails';
 import MaintenanceDetails, {
     type MaintenanceComplaint,
@@ -1203,70 +1204,73 @@ export default function AssetCatalogSection({
                                 />
                             </label>
 
-                            {/* Category */}
-                            <label className="relative block">
-                                <span className="sr-only">Filter kategori</span>
-
-                                <select
-                                    value={category}
-                                    onChange={(event) => {
-                                        setCategory(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="h-12 w-full appearance-none rounded-xl border border-gray-200 bg-gray-50 px-4 pr-10 text-sm text-gray-800 transition outline-none focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10"
-                                >
-                                    <option>Semua Kategori</option>
-                                    {categories.map((option) => (
-                                        <option key={option}>{option}</option>
-                                    ))}
-                                </select>
-
-                                <Icon
-                                    name="chevron-down"
-                                    size={16}
-                                    className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-gray-500"
-                                />
-                            </label>
-
-                            {/* Status */}
                             <div className="flex items-center gap-2">
-                                <label className="relative block min-w-0 flex-1">
-                                    <span className="sr-only">Filter status</span>
-
-                                    <select
-                                        value={status}
-                                        onChange={(event) => {
-                                            setStatus(event.target.value);
-                                            setPage(1);
-                                        }}
-                                        className="h-12 w-full appearance-none rounded-xl border border-gray-200 bg-gray-50 px-4 pr-10 text-sm text-gray-800 transition outline-none focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10"
-                                    >
-                                        <option>Semua Status</option>
-                                        {ASSET_STATUSES.map((option) => (
-                                            <option key={option} value={option}>
-                                                {getStatusLabel(option)}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <Icon
-                                        name="chevron-down"
-                                        size={16}
-                                        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-gray-500"
-                                    />
-                                </label>
-                                <AssetStatusHelp />
+                                <FilterModal
+                                    title="Filter Katalog Aset"
+                                    activeCount={
+                                        (category !== 'Semua Kategori' ? 1 : 0) +
+                                        (status !== 'Semua Status' ? 1 : 0)
+                                    }
+                                    onReset={resetFilters}
+                                >
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Kategori Aset
+                                            </label>
+                                            <select
+                                                value={category}
+                                                onChange={(event) => {
+                                                    setCategory(
+                                                        event.target.value,
+                                                    );
+                                                    setPage(1);
+                                                }}
+                                                className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 outline-none focus:border-orange-500 focus:bg-white"
+                                            >
+                                                <option>Semua Kategori</option>
+                                                {categories.map((option) => (
+                                                    <option key={option}>
+                                                        {option}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <div className="mb-1.5 flex items-center justify-between">
+                                                <label className="text-xs font-semibold text-neutral-700">
+                                                    Status Ketersediaan
+                                                </label>
+                                                <AssetStatusHelp compact />
+                                            </div>
+                                            <select
+                                                value={status}
+                                                onChange={(event) => {
+                                                    setStatus(
+                                                        event.target.value,
+                                                    );
+                                                    setPage(1);
+                                                }}
+                                                className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 outline-none focus:border-orange-500 focus:bg-white"
+                                            >
+                                                <option>Semua Status</option>
+                                                {ASSET_STATUSES.map(
+                                                    (option) => (
+                                                        <option
+                                                            key={option}
+                                                            value={option}
+                                                        >
+                                                            {getStatusLabel(
+                                                                option,
+                                                            )}
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </FilterModal>
                             </div>
-
-                            {/* Reset */}
-                            <button
-                                type="button"
-                                onClick={resetFilters}
-                                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 text-sm font-bold text-white shadow-xs shadow-primary-500/20 transition hover:bg-primary-600 active:scale-[0.98]"
-                            >
-                                <Icon name="refresh-cw" size={15} />
-                                Reset
-                            </button>
                         </div>
 
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5">

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Head } from '@/lib/next-compat';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
+import FilterModal from '../../components/dashboard/FilterModal';
 import AssetManagementBanner from '../../components/dashboard/AssetManagementBanner';
 import DashboardMetricCard from '../../components/dashboard/DashboardMetricCard';
 import DashboardMetricVisibility from '../../components/dashboard/DashboardMetricVisibility';
@@ -188,7 +189,7 @@ export default function ArticleLibrary() {
 
                 <section className="rounded-2xl border border-neutral-200 bg-white p-4">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-                        <div className="relative flex-1">
+                        <div className="relative w-full sm:w-72 sm:max-w-xs">
                             <Icon
                                 name="search"
                                 size={16}
@@ -203,35 +204,47 @@ export default function ArticleLibrary() {
                                 }}
                                 placeholder="Cari judul, kategori, tag, atau isi artikel..."
                                 aria-label="Cari artikel"
-                                className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-3 pr-4 pl-10 text-sm outline-none transition focus:border-neutral-500 focus:bg-white"
+                                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 pr-4 pl-10 text-sm outline-none transition focus:border-neutral-500 focus:bg-white"
                             />
                         </div>
 
                         <div className="dashboard-mobile-filter-in-search">
-                            <select
-                                value={categoryFilter}
-                                onChange={(event) => {
-                                    setCategoryFilter(event.target.value);
-                                    setPage(1);
-                                }}
-                                aria-label="Filter kategori artikel"
-                                className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-700 outline-none focus:border-neutral-500"
+                            <FilterModal
+                                title="Filter Artikel"
+                                activeCount={
+                                    categoryFilter !== 'Semua' ? 1 : 0
+                                }
+                                onReset={resetFilters}
                             >
-                                <option value="Semua">Semua Kategori</option>
-                                {categories.map((category) => (
-                                    <option key={category} value={category}>
-                                        {category}
-                                    </option>
-                                ))}
-                            </select>
-
-                            <button
-                                type="button"
-                                onClick={resetFilters}
-                                className="rounded-xl border border-neutral-200 px-4 py-3 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100"
-                            >
-                                Reset
-                            </button>
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                        Kategori Artikel
+                                    </label>
+                                    <select
+                                        value={categoryFilter}
+                                        onChange={(event) => {
+                                            setCategoryFilter(
+                                                event.target.value,
+                                            );
+                                            setPage(1);
+                                        }}
+                                        aria-label="Filter kategori artikel"
+                                        className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-700 outline-none focus:border-primary-400"
+                                    >
+                                        <option value="Semua">
+                                            Semua Kategori
+                                        </option>
+                                        {categories.map((category) => (
+                                            <option
+                                                key={category}
+                                                value={category}
+                                            >
+                                                {category}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </FilterModal>
                         </div>
                     </div>
 

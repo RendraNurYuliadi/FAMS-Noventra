@@ -6,6 +6,7 @@ import DashboardMetricGrid from '../../../components/dashboard/DashboardMetricGr
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import CrudActionButton from '../../../components/dashboard/CrudActionButton';
 import StatusFilterSelect from '../../../components/dashboard/StatusFilterSelect';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import Icon from '../../../components/Icon';
 import Pagination from '../../../components/Pagination';
 import {
@@ -277,8 +278,8 @@ export default function ContactSubmissions() {
                         </button>
                     </div>
 
-                    <div className="grid gap-3 border-b border-neutral-100 p-5 sm:grid-cols-[1fr_220px]">
-                        <label className="relative block">
+                    <div className="flex flex-col gap-2 border-b border-neutral-100 p-5 sm:flex-row sm:items-center">
+                        <label className="relative block w-full sm:w-72 sm:max-w-xs">
                             <span className="sr-only">Cari pesan</span>
                             <Icon
                                 name="search"
@@ -293,27 +294,38 @@ export default function ContactSubmissions() {
                                     setPage(1);
                                 }}
                                 placeholder="Cari pada halaman ini"
-                                className={`${inputClass} pl-10`}
+                                className={`${inputClass} h-10 w-full pl-10`}
                             />
                         </label>
-                        <label className="hidden md:block">
-                            <span className="sr-only">Filter status</span>
-                            <select
-                                value={statusFilter}
-                                onChange={(event) => {
-                                    setStatusFilter(event.target.value);
-                                    setPage(1);
-                                }}
-                                className={inputClass}
-                            >
-                                <option value="Semua">Semua status</option>
-                                {statuses.map((status) => (
-                                    <option key={status} value={status}>
-                                        {status}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+                        <FilterModal
+                            title="Filter Pesan Kontak"
+                            activeCount={statusFilter !== 'Semua' ? 1 : 0}
+                            onReset={() => {
+                                setStatusFilter('Semua');
+                                setPage(1);
+                            }}
+                        >
+                            <div>
+                                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                    Status Pesan
+                                </label>
+                                <select
+                                    value={statusFilter}
+                                    onChange={(event) => {
+                                        setStatusFilter(event.target.value);
+                                        setPage(1);
+                                    }}
+                                    className={inputClass}
+                                >
+                                    <option value="Semua">Semua status</option>
+                                    {statuses.map((status) => (
+                                        <option key={status} value={status}>
+                                            {status}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </FilterModal>
                     </div>
 
                     {error && (

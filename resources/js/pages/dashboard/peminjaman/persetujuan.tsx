@@ -10,6 +10,7 @@ import DataViewToggle from '@/components/dashboard/DataViewToggle';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import Pagination from '@/components/Pagination';
 import StatusFilterSelect from '@/components/dashboard/StatusFilterSelect';
+import FilterModal from '@/components/dashboard/FilterModal';
 import {
     managementErrorMessage,
     managementRequest,
@@ -365,8 +366,8 @@ export default function PersetujuanPeminjaman() {
                                 {pendingRequests.length} menunggu keputusan.
                             </p>
                         </div>
-                        <div className="flex flex-col gap-3 sm:flex-row">
-                            <div className="relative">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <div className="relative w-full sm:w-72 sm:max-w-xs">
                                 <span className="absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400">
                                     <Icon name="search" size={16} />
                                 </span>
@@ -377,25 +378,41 @@ export default function PersetujuanPeminjaman() {
                                         setCurrentPage(1);
                                     }}
                                     placeholder="Cari peminjam, kode, aset..."
-                                    className={`${inputClass} pl-9 sm:w-80`}
+                                    className={`${inputClass} h-10 w-full pl-9`}
                                 />
                             </div>
                             <div className="dashboard-mobile-filter-in-search">
-                                <StatusFilterSelect
-                                    value={statusFilter}
-                                    onChange={(value) => {
-                                        setStatusFilter(value);
-                                        setCurrentPage(1);
-                                    }}
-                                    className={`${inputClass} sm:w-56`}
-                                    allValue="Semua Status"
-                                >
-                                    <option>Semua Status</option>
-                                    <option>Menunggu Persetujuan</option>
-                                    <option>Disetujui</option>
-                                    <option>Tidak Disetujui</option>
-                                    <option>Dibatalkan</option>
-                                </StatusFilterSelect>
+                            <FilterModal
+                                title="Filter Persetujuan Peminjaman"
+                                activeCount={
+                                    statusFilter !== 'Semua Status' ? 1 : 0
+                                }
+                                onReset={() => {
+                                    setStatusFilter('Semua Status');
+                                    setCurrentPage(1);
+                                }}
+                            >
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                        Status Pengajuan
+                                    </label>
+                                    <StatusFilterSelect
+                                        value={statusFilter}
+                                        onChange={(value) => {
+                                            setStatusFilter(value);
+                                            setCurrentPage(1);
+                                        }}
+                                        className={inputClass}
+                                        allValue="Semua Status"
+                                    >
+                                        <option>Semua Status</option>
+                                        <option>Menunggu Persetujuan</option>
+                                        <option>Disetujui</option>
+                                        <option>Tidak Disetujui</option>
+                                        <option>Dibatalkan</option>
+                                    </StatusFilterSelect>
+                                </div>
+                            </FilterModal>
                             </div>
                         </div>
                     </div>

@@ -13,6 +13,7 @@ import DashboardMetricVisibility from '../../../components/dashboard/DashboardMe
 import AssetClassificationBadge from '../../../components/dashboard/AssetClassificationBadge';
 import MasterDataImportControls from '../../../components/dashboard/MasterDataImportControls';
 import ResponsiveIconSelect from '../../../components/dashboard/ResponsiveIconSelect';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import CrudActionButton from '../../../components/dashboard/CrudActionButton';
 import ImagePreviewModal from '../../../components/dashboard/ImagePreviewModal';
@@ -585,8 +586,8 @@ export default function DataLokasi() {
                             </p>
                         </div>
 
-                        <div className="asset-master-filter-bar flex flex-col gap-2 sm:flex-row">
-                            <div className="asset-master-filter-search relative">
+                        <div className="asset-master-filter-bar flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <div className="asset-master-filter-search relative w-full sm:w-72 sm:max-w-xs">
                                 <span className="absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400">
                                     <Icon name="search" size={16} />
                                 </span>
@@ -598,35 +599,59 @@ export default function DataLokasi() {
                                         setCurrentPage(1);
                                     }}
                                     placeholder="Cari kode, nama, atau alamat..."
-                                    className={`${inputClass} pl-9 sm:w-72`}
+                                    className={`${inputClass} h-10 w-full pl-9`}
                                 />
                             </div>
 
-                            <div className="asset-master-filter-controls">
-                                <ResponsiveIconSelect
-                                    icon="map-pin"
-                                    value={typeFilter}
-                                    onChange={(value) => {
-                                        setTypeFilter(value);
+                            <div className="flex items-center gap-2">
+                                <FilterModal
+                                    title="Filter Lokasi"
+                                    activeCount={
+                                        typeFilter !== 'Semua' ? 1 : 0
+                                    }
+                                    onReset={() => {
+                                        setTypeFilter('Semua');
                                         setCurrentPage(1);
                                     }}
-                                    ariaLabel="Filter jenis lokasi"
-                                    active={typeFilter !== 'Semua'}
-                                    className={inputClass}
                                 >
-                                    <option value="Semua">Semua Jenis</option>
-                                    <option value="Gedung">Gedung</option>
-                                    <option value="Area">Area</option>
-                                    <option value="Kompleks">Kompleks</option>
-                                    <option value="Lainnya">Lainnya</option>
-                                </ResponsiveIconSelect>
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Jenis Lokasi
+                                        </label>
+                                        <select
+                                            aria-label="Filter jenis lokasi"
+                                            value={typeFilter}
+                                            onChange={(event) => {
+                                                setTypeFilter(
+                                                    event.target.value,
+                                                );
+                                                setCurrentPage(1);
+                                            }}
+                                            className={inputClass}
+                                        >
+                                            <option value="Semua">
+                                                Semua Jenis
+                                            </option>
+                                            <option value="Gedung">
+                                                Gedung
+                                            </option>
+                                            <option value="Area">Area</option>
+                                            <option value="Kompleks">
+                                                Kompleks
+                                            </option>
+                                            <option value="Lainnya">
+                                                Lainnya
+                                            </option>
+                                        </select>
+                                    </div>
+                                </FilterModal>
                             </div>
                         </div>
                     </div>
 
                     <div className="flex justify-end gap-1 border-b border-neutral-100 px-4 py-3">
                         {(['table', 'card'] as const).map((mode) => (
-                            <button key={mode} type="button" onClick={() => setViewMode(mode)} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${viewMode === mode ? 'bg-neutral-950 text-white' : 'text-neutral-500 hover:bg-neutral-100'}`}>
+                            <button key={mode} type="button" onClick={() => setViewMode(mode)} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${viewMode === mode ? 'bg-primary-500 text-white' : 'text-neutral-500 hover:bg-neutral-100'}`}>
                                 <><Icon name={mode === 'table' ? 'list-checks' : 'layers'} size={14} />{mode === 'table' ? 'Tampilan Tabel' : 'Tampilan Kartu'}</>
                             </button>
                         ))}

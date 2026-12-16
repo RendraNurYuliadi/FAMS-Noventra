@@ -202,7 +202,7 @@ function CatalogStyleCard({
 }) {
     return (
         <article
-            className={`group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-neutral-400 hover:shadow-lg ${className ?? ''}`}
+            className={`group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-lg ${className ?? ''}`}
         >
             <button
                 type="button"
@@ -270,13 +270,16 @@ function CatalogStyleCard({
                             />
                         </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-end justify-between gap-3">
                         <div className="min-w-0">
                             <p className="text-[9px] text-neutral-400 sm:text-[11px]">Lokasi</p>
                             <p className="mt-1 truncate text-xs font-medium text-neutral-700">
                                 {asset.location?.name || 'Lokasi tidak tersedia'}
                             </p>
                         </div>
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                            <Icon name="arrow-right" size={14} />
+                        </span>
                     </div>
                 </div>
                 {children}
@@ -844,7 +847,7 @@ export default function PengaduanIndex() {
                             }}
                             placeholder="Cari nama, kode aset, lokasi..."
                             aria-label="Cari aset dan pengajuan"
-                            className={`${inputClass} sm:max-w-sm`}
+                            className={`${inputClass} h-10 w-full sm:w-72 sm:max-w-xs`}
                         />
                     </div>
 

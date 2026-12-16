@@ -1504,7 +1504,7 @@ function BorrowingChart({ borrowings }: { borrowings: Borrowing[] }) {
                             }}
                             className={`rounded-lg px-3 py-1.5 text-[10px] font-semibold capitalize transition ${
                                 period === value
-                                    ? 'bg-white text-primary-600 shadow-xs'
+                                    ? 'bg-primary-500 text-white shadow-xs'
                                     : 'text-neutral-500 hover:text-neutral-900'
                             }`}
                         >

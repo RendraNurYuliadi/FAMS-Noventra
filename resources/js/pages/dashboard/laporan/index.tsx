@@ -5,6 +5,7 @@ import AssetManagementBanner from '../../../components/dashboard/AssetManagement
 import DashboardMetricCard from '../../../components/dashboard/DashboardMetricCard';
 import DashboardMetricVisibility from '../../../components/dashboard/DashboardMetricVisibility';
 import AccountScopeSelect from '../../../components/dashboard/AccountScopeSelect';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import Pagination from '../../../components/Pagination';
 import Icon from '../../../components/Icon';
 import type { IconName } from '../../../components/Icon';
@@ -2119,8 +2120,8 @@ export default function ReportDashboard({
                             </div>
                         </div>
 
-                        <div className="report-print-hide activity-log-filters mt-5 grid gap-3 lg:grid-cols-[minmax(220px,1fr)_180px_180px_auto]">
-                            <label className="activity-log-search relative block">
+                        <div className="report-print-hide activity-log-filters mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <label className="activity-log-search relative block w-full sm:w-72 sm:max-w-xs">
                                 <span className="sr-only">
                                     Cari dalam laporan
                                 </span>
@@ -2137,68 +2138,76 @@ export default function ReportDashboard({
                                         setPage(1);
                                     }}
                                     placeholder="Cari data laporan..."
-                                    className="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-neutral-500"
+                                    className="h-10 w-full rounded-xl border border-neutral-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-neutral-500"
                                 />
                             </label>
-                            <label
-                                className="activity-log-filter-control activity-log-filter-in-search"
-                                title="Tanggal mulai laporan"
+                            <FilterModal
+                                title="Filter Laporan"
+                                activeCount={
+                                    (startDate ? 1 : 0) +
+                                    (endDate ? 1 : 0) +
+                                    (isManager && dataScope !== 'all' ? 1 : 0)
+                                }
+                                onReset={() => {
+                                    setStartDate('');
+                                    setEndDate('');
+                                    if (isManager) {
+                                        setDataScope('all');
+                                    }
+                                    setPage(1);
+                                }}
                             >
-                                <span className="sr-only">
-                                    Tanggal mulai laporan
-                                </span>
-                                <Icon
-                                    name="calendar-days"
-                                    size={17}
-                                    className={`activity-log-filter-icon ${startDate ? 'text-primary-600' : 'text-neutral-500'}`}
-                                />
-                                <input
-                                    type="date"
-                                    value={startDate}
-                                    max={endDate || undefined}
-                                    onChange={(event) => {
-                                        setStartDate(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    aria-label="Tanggal mulai laporan"
-                                    className="activity-log-filter-input rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-neutral-500"
-                                />
-                            </label>
-                            <label
-                                className="activity-log-filter-control activity-log-filter-in-search"
-                                title="Tanggal akhir laporan"
-                            >
-                                <span className="sr-only">
-                                    Tanggal akhir laporan
-                                </span>
-                                <Icon
-                                    name="calendar-days"
-                                    size={17}
-                                    className={`activity-log-filter-icon ${endDate ? 'text-primary-600' : 'text-neutral-500'}`}
-                                />
-                                <input
-                                    type="date"
-                                    value={endDate}
-                                    min={startDate || undefined}
-                                    onChange={(event) => {
-                                        setEndDate(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    aria-label="Tanggal akhir laporan"
-                                    className="activity-log-filter-input rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-neutral-500"
-                                />
-                            </label>
-                            {isManager && (
-                                <div className="report-filter-in-search">
-                                    <AccountScopeSelect
-                                        value={dataScope}
-                                        onChange={(value) => {
-                                            setDataScope(value);
-                                            setPage(1);
-                                        }}
-                                    />
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
+                                            Tanggal mulai
+                                            <input
+                                                type="date"
+                                                value={startDate}
+                                                max={endDate || undefined}
+                                                onChange={(event) => {
+                                                    setStartDate(
+                                                        event.target.value,
+                                                    );
+                                                    setPage(1);
+                                                }}
+                                                aria-label="Tanggal mulai laporan"
+                                                className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary-400"
+                                            />
+                                        </label>
+                                        <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
+                                            Tanggal akhir
+                                            <input
+                                                type="date"
+                                                value={endDate}
+                                                min={startDate || undefined}
+                                                onChange={(event) => {
+                                                    setEndDate(
+                                                        event.target.value,
+                                                    );
+                                                    setPage(1);
+                                                }}
+                                                aria-label="Tanggal akhir laporan"
+                                                className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary-400"
+                                            />
+                                        </label>
+                                    </div>
+                                    {isManager && (
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Cakupan Data
+                                            </label>
+                                            <AccountScopeSelect
+                                                value={dataScope}
+                                                onChange={(value) => {
+                                                    setDataScope(value);
+                                                    setPage(1);
+                                                }}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
-                            )}
+                            </FilterModal>
                         </div>
 
                         {(startDate || endDate) && (

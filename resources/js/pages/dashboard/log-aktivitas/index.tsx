@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import DataViewToggle from '../../../components/dashboard/DataViewToggle';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
 import DashboardMetricGrid from '../../../components/dashboard/DashboardMetricGrid';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
@@ -446,8 +447,8 @@ export default function ActivityLogs() {
                                 Hapus semua aktivitas
                             </button>
                         </div>
-                        <div className="activity-log-filters grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                            <label className="activity-log-search relative sm:col-span-2 xl:col-span-1">
+                        <div className="activity-log-filters flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <label className="activity-log-search relative w-full sm:w-72 sm:max-w-xs">
                                 <span className="sr-only">Cari log aktivitas</span>
                                 <Icon
                                     name="search"
@@ -462,116 +463,126 @@ export default function ActivityLogs() {
                                         setPage(1);
                                     }}
                                     placeholder="Cari pengguna atau aktivitas"
-                                    className="w-full rounded-xl border border-neutral-200 py-2.5 pr-3 pl-9 text-xs outline-none focus:border-neutral-500"
+                                    className="h-10 w-full rounded-xl border border-neutral-200 pr-3 pl-9 text-xs outline-none focus:border-neutral-500"
                                 />
                             </label>
-                            <label
-                                className="activity-log-filter-control activity-log-filter-in-search"
-                                title="Filter berdasarkan tingkat status"
+                            <FilterModal
+                                title="Filter Log Aktivitas"
+                                activeCount={
+                                    (severity ? 1 : 0) +
+                                    (method ? 1 : 0) +
+                                    (from ? 1 : 0) +
+                                    (to ? 1 : 0)
+                                }
+                                onReset={() => {
+                                    setSeverity('');
+                                    setMethod('');
+                                    setFrom('');
+                                    setTo('');
+                                    setPage(1);
+                                }}
                             >
-                                <span className="sr-only">
-                                    Filter tingkat status
-                                </span>
-                                <Icon
-                                    name="alert-circle"
-                                    size={17}
-                                    className={`activity-log-filter-icon ${severity ? 'text-primary-600' : 'text-neutral-500'}`}
-                                />
-                                <select
-                                    aria-label="Filter tingkat status"
-                                    value={severity}
-                                    onChange={(event) => {
-                                        setSeverity(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="activity-log-filter-input rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-neutral-500"
-                                >
-                                    <option value="">Semua tingkat</option>
-                                    <option value="info">Informasi</option>
-                                    <option value="success">Berhasil</option>
-                                    <option value="warning">Peringatan</option>
-                                    <option value="error">Kesalahan</option>
-                                </select>
-                            </label>
-                            <label
-                                className="activity-log-filter-control activity-log-filter-in-search"
-                                title="Filter berdasarkan metode aksi"
-                            >
-                                <span className="sr-only">
-                                    Filter metode permintaan
-                                </span>
-                                <Icon
-                                    name="activity"
-                                    size={17}
-                                    className={`activity-log-filter-icon ${method ? 'text-primary-600' : 'text-neutral-500'}`}
-                                />
-                                <select
-                                    aria-label="Filter metode permintaan"
-                                    value={method}
-                                    onChange={(event) => {
-                                        setMethod(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="activity-log-filter-input rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-neutral-500"
-                                >
-                                    <option value="">Semua aksi</option>
-                                    {['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map(
-                                        (value) => (
-                                            <option key={value} value={value}>
-                                                {value}
-                                            </option>
-                                        ),
-                                    )}
-                                </select>
-                            </label>
-                            <label
-                                className="activity-log-filter-control activity-log-filter-in-search"
-                                title="Pilih tanggal mulai aktivitas"
-                            >
-                                <span className="sr-only">
-                                    Tanggal mulai aktivitas
-                                </span>
-                                <Icon
-                                    name="calendar-days"
-                                    size={17}
-                                    className={`activity-log-filter-icon ${from ? 'text-primary-600' : 'text-neutral-500'}`}
-                                />
-                                <input
-                                    type="date"
-                                    value={from}
-                                    max={to || undefined}
-                                    aria-label="Tanggal mulai aktivitas"
-                                    onChange={(event) => {
-                                        setFrom(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="activity-log-filter-input rounded-xl border border-neutral-200 px-3 py-2.5 text-xs outline-none focus:border-neutral-500"
-                                />
-                            </label>
-                            <label
-                                className="activity-log-filter-control activity-log-filter-in-search"
-                                title="Pilih tanggal akhir aktivitas"
-                            >
-                                <span className="sr-only">
-                                    Tanggal akhir aktivitas
-                                </span>
-                                <Icon
-                                    name="calendar-days"
-                                    size={17}
-                                    className={`activity-log-filter-icon ${to ? 'text-primary-600' : 'text-neutral-500'}`}
-                                />
-                                <input
-                                    type="date"
-                                    value={to}
-                                    min={from || undefined}
-                                    aria-label="Tanggal akhir aktivitas"
-                                    onChange={(event) => {
-                                        setTo(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="activity-log-filter-input rounded-xl border border-neutral-200 px-3 py-2.5 text-xs outline-none focus:border-neutral-500"
-                                />
-                            </label>
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Tingkat Status
+                                            </label>
+                                            <select
+                                                aria-label="Filter tingkat status"
+                                                value={severity}
+                                                onChange={(event) => {
+                                                    setSeverity(
+                                                        event.target.value,
+                                                    );
+                                                    setPage(1);
+                                                }}
+                                                className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs outline-none focus:border-primary-400"
+                                            >
+                                                <option value="">
+                                                    Semua tingkat
+                                                </option>
+                                                <option value="info">
+                                                    Informasi
+                                                </option>
+                                                <option value="success">
+                                                    Berhasil
+                                                </option>
+                                                <option value="warning">
+                                                    Peringatan
+                                                </option>
+                                                <option value="error">
+                                                    Kesalahan
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Metode Aksi
+                                            </label>
+                                            <select
+                                                aria-label="Filter metode permintaan"
+                                                value={method}
+                                                onChange={(event) => {
+                                                    setMethod(
+                                                        event.target.value,
+                                                    );
+                                                    setPage(1);
+                                                }}
+                                                className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs outline-none focus:border-primary-400"
+                                            >
+                                                <option value="">
+                                                    Semua aksi
+                                                </option>
+                                                {[
+                                                    'GET',
+                                                    'POST',
+                                                    'PUT',
+                                                    'PATCH',
+                                                    'DELETE',
+                                                ].map((value) => (
+                                                    <option
+                                                        key={value}
+                                                        value={value}
+                                                    >
+                                                        {value}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
+                                            Tanggal mulai
+                                            <input
+                                                type="date"
+                                                value={from}
+                                                max={to || undefined}
+                                                aria-label="Tanggal mulai aktivitas"
+                                                onChange={(event) => {
+                                                    setFrom(event.target.value);
+                                                    setPage(1);
+                                                }}
+                                                className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs outline-none focus:border-primary-400"
+                                            />
+                                        </label>
+                                        <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
+                                            Tanggal akhir
+                                            <input
+                                                type="date"
+                                                value={to}
+                                                min={from || undefined}
+                                                aria-label="Tanggal akhir aktivitas"
+                                                onChange={(event) => {
+                                                    setTo(event.target.value);
+                                                    setPage(1);
+                                                }}
+                                                className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs outline-none focus:border-primary-400"
+                                            />
+                                        </label>
+                                    </div>
+                                </div>
+                            </FilterModal>
                         </div>
                         <div
                             id="activity-retention-mobile-panel"

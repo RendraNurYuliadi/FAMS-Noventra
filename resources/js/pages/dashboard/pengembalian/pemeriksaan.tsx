@@ -5,6 +5,7 @@ import Icon from '@/components/Icon';
 import AssetManagementBanner from '@/components/dashboard/AssetManagementBanner';
 import DashboardMetricGrid from '@/components/dashboard/DashboardMetricGrid';
 import DataViewToggle from '@/components/dashboard/DataViewToggle';
+import FilterModal from '@/components/dashboard/FilterModal';
 import ResponsiveIconSelect from '@/components/dashboard/ResponsiveIconSelect';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import FallbackImage from '@/components/FallbackImage';
@@ -337,7 +338,7 @@ export default function PemeriksaanPengembalian() {
                                 di dalamnya satu per satu.
                             </p>
                         </div>
-                        <div className="flex flex-col gap-3 sm:flex-row">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <input
                                 type="search"
                                 value={search}
@@ -346,22 +347,34 @@ export default function PemeriksaanPengembalian() {
                                     setPage(1);
                                 }}
                                 placeholder="Cari kode, peminjam, aset..."
-                                className={`${inputClass} sm:w-72`}
+                                className={`${inputClass} h-10 w-full sm:w-72 sm:max-w-xs`}
                             />
-                            <div className="dashboard-mobile-filter-in-search">
-                                <select
-                                    value={filter}
-                                    onChange={(event) => {
-                                        setFilter(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className={`${inputClass} sm:w-56`}
-                                >
-                                    <option>Semua Data</option>
-                                    <option>Menunggu Pemeriksaan</option>
-                                    <option>Selesai Diperiksa</option>
-                                </select>
-                            </div>
+                            <FilterModal
+                                title="Filter Pemeriksaan Aset"
+                                activeCount={filter !== 'Semua Data' ? 1 : 0}
+                                onReset={() => {
+                                    setFilter('Semua Data');
+                                    setPage(1);
+                                }}
+                            >
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                        Status Pemeriksaan
+                                    </label>
+                                    <select
+                                        value={filter}
+                                        onChange={(event) => {
+                                            setFilter(event.target.value);
+                                            setPage(1);
+                                        }}
+                                        className={inputClass}
+                                    >
+                                        <option>Semua Data</option>
+                                        <option>Menunggu Pemeriksaan</option>
+                                        <option>Selesai Diperiksa</option>
+                                    </select>
+                                </div>
+                            </FilterModal>
                         </div>
                     </div>
 

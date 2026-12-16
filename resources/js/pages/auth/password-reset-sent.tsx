@@ -1,3 +1,4 @@
+import FloatingActions from '../../components/FloatingActions';
 import { Head, Link, useForm } from '@/lib/next-compat';
 import { useState } from 'react';
 import AuthBrand from '../../components/auth/AuthBrand';
@@ -276,6 +277,7 @@ export default function PasswordResetSent({ email, status }: Props) {
                     }
                 `}</style>
             </main>
+        <FloatingActions />
         </>
     );
 }

@@ -17,6 +17,7 @@ import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDial
 import CrudActionButton from '../../../components/dashboard/CrudActionButton';
 import LocationDetailsSummary from '../../../components/dashboard/LocationDetailsSummary';
 import ResponsiveIconSelect from '../../../components/dashboard/ResponsiveIconSelect';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
 import StatusFilterSelect from '../../../components/dashboard/StatusFilterSelect';
 import StatusSelect from '../../../components/dashboard/StatusSelect';
@@ -785,8 +786,8 @@ export default function DataAset() {
                             </p>
                         </div>
 
-                        <div className="asset-master-filter-bar flex flex-col gap-2 sm:flex-row">
-                            <div className="asset-master-filter-search relative">
+                        <div className="asset-master-filter-bar flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <div className="asset-master-filter-search relative w-full sm:w-72 sm:max-w-xs">
                                 <span className="absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400">
                                     <Icon name="search" size={16} />
                                 </span>
@@ -798,81 +799,132 @@ export default function DataAset() {
                                         setCurrentPage(1);
                                     }}
                                     placeholder="Cari kode, nama, atau lokasi aset..."
-                                    className={`${inputClass} pl-9 sm:w-64`}
+                                    className={`${inputClass} h-10 w-full pl-9`}
                                 />
                             </div>
 
-                            <div className="asset-master-filter-controls">
-                                <ResponsiveIconSelect
-                                    icon="layers"
-                                    value={categoryFilter}
-                                    onChange={(value) => {
-                                        setCategoryFilter(value);
+                            <div className="flex items-center gap-2">
+                                <FilterModal
+                                    title="Filter Data Aset"
+                                    activeCount={
+                                        (categoryFilter !== 'Semua' ? 1 : 0) +
+                                        (statusFilter !== 'Semua' ? 1 : 0) +
+                                        (locationFilter !== 'Semua' ? 1 : 0)
+                                    }
+                                    onReset={() => {
+                                        setCategoryFilter('Semua');
+                                        setStatusFilter('Semua');
+                                        setLocationFilter('Semua');
                                         setCurrentPage(1);
                                     }}
-                                    ariaLabel="Filter kategori aset"
-                                    active={categoryFilter !== 'Semua'}
-                                    className={inputClass}
                                 >
-                                    <option value="Semua">Semua Kategori</option>
-                                    <option value="Barang">Barang</option>
-                                    <option value="Ruangan">Ruangan</option>
-                                </ResponsiveIconSelect>
-
-                                <div className="flex items-center gap-2">
-                                    <StatusFilterSelect
-                                        value={statusFilter}
-                                        onChange={(value) => {
-                                            setStatusFilter(value);
-                                            setCurrentPage(1);
-                                        }}
-                                        className={inputClass}
-                                        allValue="Semua"
-                                        compactOnMobile
-                                    >
-                                        <option value="Semua">
-                                            Semua Status Ketersediaan
-                                        </option>
-                                        <option value="Tersedia">Tersedia</option>
-                                        <option value="Diproses Peminjam">
-                                            {getStatusLabel('Diproses Peminjam')}
-                                        </option>
-                                        <option value="Dipinjam">Dipinjam</option>
-                                        <option value="Diproses Pengembalian">
-                                            {getStatusLabel('Diproses Pengembalian')}
-                                        </option>
-                                        <option value="Diproses Maintenance">
-                                            {getStatusLabel('Diproses Maintenance')}
-                                        </option>
-                                        <option value="Maintenance">
-                                            {getStatusLabel('Maintenance')}
-                                        </option>
-                                        <option value="Tidak Aktif">Tidak Aktif</option>
-                                    </StatusFilterSelect>
-                                    <AssetStatusHelp compact />
-                                </div>
-
-                                <ResponsiveIconSelect
-                                    icon="map-pin"
-                                    value={locationFilter}
-                                    onChange={(value) => {
-                                        setLocationFilter(value);
-                                        setCurrentPage(1);
-                                    }}
-                                    ariaLabel="Filter lokasi aset"
-                                    active={locationFilter !== 'Semua'}
-                                    className={inputClass}
-                                >
-                                    <option value="Semua">Semua Lokasi</option>
-                                    {locations.map((location) => (
-                                        <option
-                                            key={location.id}
-                                            value={location.id}
-                                        >
-                                            {location.name}
-                                        </option>
-                                    ))}
-                                </ResponsiveIconSelect>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Kategori Aset
+                                            </label>
+                                            <select
+                                                value={categoryFilter}
+                                                onChange={(event) => {
+                                                    setCategoryFilter(
+                                                        event.target.value,
+                                                    );
+                                                    setCurrentPage(1);
+                                                }}
+                                                aria-label="Filter kategori aset"
+                                                className={inputClass}
+                                            >
+                                                <option value="Semua">
+                                                    Semua Kategori
+                                                </option>
+                                                <option value="Barang">
+                                                    Barang
+                                                </option>
+                                                <option value="Ruangan">
+                                                    Ruangan
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <div className="mb-1.5 flex items-center justify-between">
+                                                <label className="text-xs font-semibold text-neutral-700">
+                                                    Status Ketersediaan
+                                                </label>
+                                                <AssetStatusHelp compact />
+                                            </div>
+                                            <StatusFilterSelect
+                                                value={statusFilter}
+                                                onChange={(value) => {
+                                                    setStatusFilter(value);
+                                                    setCurrentPage(1);
+                                                }}
+                                                className={inputClass}
+                                                allValue="Semua"
+                                            >
+                                                <option value="Semua">
+                                                    Semua Status Ketersediaan
+                                                </option>
+                                                <option value="Tersedia">
+                                                    Tersedia
+                                                </option>
+                                                <option value="Diproses Peminjam">
+                                                    {getStatusLabel(
+                                                        'Diproses Peminjam',
+                                                    )}
+                                                </option>
+                                                <option value="Dipinjam">
+                                                    Dipinjam
+                                                </option>
+                                                <option value="Diproses Pengembalian">
+                                                    {getStatusLabel(
+                                                        'Diproses Pengembalian',
+                                                    )}
+                                                </option>
+                                                <option value="Diproses Maintenance">
+                                                    {getStatusLabel(
+                                                        'Diproses Maintenance',
+                                                    )}
+                                                </option>
+                                                <option value="Maintenance">
+                                                    {getStatusLabel(
+                                                        'Maintenance',
+                                                    )}
+                                                </option>
+                                                <option value="Tidak Aktif">
+                                                    Tidak Aktif
+                                                </option>
+                                            </StatusFilterSelect>
+                                        </div>
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Lokasi Aset
+                                            </label>
+                                            <select
+                                                value={locationFilter}
+                                                onChange={(event) => {
+                                                    setLocationFilter(
+                                                        event.target.value,
+                                                    );
+                                                    setCurrentPage(1);
+                                                }}
+                                                aria-label="Filter lokasi aset"
+                                                className={inputClass}
+                                            >
+                                                <option value="Semua">
+                                                    Semua Lokasi
+                                                </option>
+                                                {locations.map((location) => (
+                                                    <option
+                                                        key={location.id}
+                                                        value={location.id}
+                                                    >
+                                                        {location.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </FilterModal>
                             </div>
                         </div>
                     </div>

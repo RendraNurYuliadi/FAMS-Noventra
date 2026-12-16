@@ -427,21 +427,21 @@ export default function Navbar() {
                             <div className="hidden shrink-0 items-center gap-2 xl:flex">
                                 <a
                                     href="/splash-login?next_url=/dashboard/peminjaman"
-                                    className="inline-flex h-11 items-center gap-2 rounded-pill border border-primary-200 bg-primary-50/75 px-5 text-sm font-semibold text-primary-700 transition hover:border-primary-300 hover:bg-primary-100"
+                                    className="inline-flex h-10 items-center gap-2 rounded-pill border border-primary-200 bg-primary-50/75 px-5 text-sm font-semibold text-primary-700 transition hover:border-primary-300 hover:bg-primary-100"
                                 >
                                     <Icon name="clipboard-list" size={16} />
                                     Ajukan Peminjaman
                                 </a>
-                                <Button
+                                <a
                                     href="/splash-login"
-                                    className="!h-11 !px-5 !text-sm"
+                                    className="inline-flex h-10 items-center gap-2 rounded-pill bg-primary-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                 >
                                     Masuk
                                     <Icon
                                         name="arrow-up-right"
                                         size={16}
                                     />
-                                </Button>
+                                </a>
                             </div>
 
                             <div className="hidden shrink-0 items-center gap-2 md:flex xl:hidden">
@@ -452,16 +452,16 @@ export default function Navbar() {
                                     <Icon name="clipboard-list" size={14} />
                                     Ajukan Peminjaman
                                 </a>
-                                <Button
+                                <a
                                     href="/splash-login"
-                                    className="!h-10 !px-4 !text-xs"
+                                    className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-primary-500 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                 >
                                     Masuk
                                     <Icon
                                         name="arrow-up-right"
                                         size={14}
                                     />
-                                </Button>
+                                </a>
                             </div>
                         </>
                     )}

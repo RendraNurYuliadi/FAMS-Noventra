@@ -19,6 +19,7 @@ import MaintenanceDetails, {
 } from '../../../components/dashboard/MaintenanceDetails';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
 import StatusFilterSelect from '../../../components/dashboard/StatusFilterSelect';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import AssetStatusHelp from '../../../components/dashboard/AssetStatusHelp';
 import ResponsiveIconSelect from '../../../components/dashboard/ResponsiveIconSelect';
 import ModalImageGallery from '../../../components/ModalImageGallery';
@@ -557,8 +558,8 @@ export default function KatalogAset() {
 
                 {/* Filter */}
                 <div className="rounded-2xl border border-neutral-200/85 bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-                    <div className="asset-catalog-filters flex flex-col gap-3 lg:flex-row lg:items-center">
-                        <div className="relative flex-1">
+                    <div className="asset-catalog-filters flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <div className="relative w-full sm:w-72 sm:max-w-xs">
                             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400">
                                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
                                     <circle cx="11" cy="11" r="7" />
@@ -574,81 +575,28 @@ export default function KatalogAset() {
                                     setPage(1);
                                 }}
                                 placeholder="Cari kode, nama, sumber aset, atau lokasi..."
-                                className="asset-catalog-filter-control w-full rounded-xl border border-neutral-200 bg-neutral-50/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-primary-300 focus:bg-white focus:ring-2 focus:ring-primary-100"
+                                className="asset-catalog-filter-control h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/80 pl-10 pr-4 text-sm outline-none transition focus:border-primary-300 focus:bg-white focus:ring-2 focus:ring-primary-100 sm:w-72 sm:max-w-xs"
                             />
                         </div>
 
-                        <div className="asset-catalog-filter-options">
-                            <label
-                                className="asset-catalog-filter-select-wrap relative"
-                                title="Filter kategori aset"
-                            >
-                                <span className="sr-only">
-                                    Filter kategori aset
-                                </span>
-                                <Icon
-                                    name="layers"
-                                    size={16}
-                                    className={`asset-catalog-filter-select-icon ${
-                                        categoryFilter !== 'Semua'
-                                            ? 'text-primary-600'
-                                            : 'text-neutral-500'
-                                    }`}
-                                />
-                                <select
-                                    value={categoryFilter}
-                                    aria-label="Filter kategori aset"
-                                    onChange={(event) => {
-                                        setCategoryFilter(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="asset-catalog-filter-control rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-700 outline-none focus:border-neutral-500"
-                                >
-                                    <option value="Semua">Semua Kategori</option>
-                                    <option value="Barang">Barang</option>
-                                    <option value="Ruangan">Ruangan</option>
-                                </select>
-                            </label>
-
-                            <div className="flex items-center gap-2">
-                                <StatusFilterSelect
-                                    value={statusFilter}
-                                    onChange={(value) => {
-                                        setStatusFilter(value);
-                                        setPage(1);
-                                    }}
-                                    className="asset-catalog-filter-control rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-700 outline-none focus:border-neutral-500"
-                                    allValue="Semua"
-                                    ariaLabel="Filter status ketersediaan"
-                                    compactOnMobile
-                                >
-                                    <option value="Semua">
-                                        Semua Status Ketersediaan
-                                    </option>
-                                    <option value="Tersedia">Tersedia</option>
-                                    <option value="Diproses Peminjam">
-                                        {getStatusLabel('Diproses Peminjam')}
-                                    </option>
-                                    <option value="Dipinjam">Dipinjam</option>
-                                    <option value="Diproses Pengembalian">
-                                        {getStatusLabel('Diproses Pengembalian')}
-                                    </option>
-                                    <option value="Diproses Maintenance">
-                                        {getStatusLabel('Diproses Maintenance')}
-                                    </option>
-                                    <option value="Maintenance">
-                                        {getStatusLabel('Maintenance')}
-                                    </option>
-                                    <option value="Tidak Aktif">Tidak Aktif</option>
-                                </StatusFilterSelect>
-                                <AssetStatusHelp compact />
-                            </div>
-
-                            <button
-                                type="button"
-                                aria-label="Reset filter katalog aset"
-                                title="Reset filter katalog aset"
-                                onClick={() => {
+                        <div className="flex items-center gap-2">
+                            <FilterModal
+                                title="Filter Katalog Aset"
+                                activeCount={
+                                    (categoryFilter !== 'Semua' ? 1 : 0) +
+                                    (statusFilter !== 'Semua' ? 1 : 0) +
+                                    (appliedAvailabilityPeriod ? 1 : 0)
+                                }
+                                onApply={() => {
+                                    if (
+                                        availabilityStart &&
+                                        availabilityEnd &&
+                                        !invalidAvailabilityPeriod
+                                    ) {
+                                        applyAvailabilityPeriod();
+                                    }
+                                }}
+                                onReset={() => {
                                     setSearch('');
                                     setCategoryFilter('Semua');
                                     setStatusFilter('Semua');
@@ -657,96 +605,144 @@ export default function KatalogAset() {
                                     setAppliedAvailabilityPeriod(null);
                                     setPage(1);
                                 }}
-                                className="mobile-standard-action-button asset-catalog-reset-button inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 px-4 py-3 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100"
                             >
-                                <Icon name="refresh-cw" size={14} />
-                                <span className="asset-catalog-reset-label">
-                                    Reset
-                                </span>
-                            </button>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Kategori Aset
+                                        </label>
+                                        <select
+                                            value={categoryFilter}
+                                            aria-label="Filter kategori aset"
+                                            onChange={(event) => {
+                                                setCategoryFilter(
+                                                    event.target.value,
+                                                );
+                                                setPage(1);
+                                            }}
+                                            className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-700 outline-none focus:border-primary-400"
+                                        >
+                                            <option value="Semua">
+                                                Semua Kategori
+                                            </option>
+                                            <option value="Barang">
+                                                Barang
+                                            </option>
+                                            <option value="Ruangan">
+                                                Ruangan
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <div className="mb-1.5 flex items-center justify-between">
+                                            <label className="text-xs font-semibold text-neutral-700">
+                                                Status Ketersediaan
+                                            </label>
+                                            <AssetStatusHelp compact />
+                                        </div>
+                                        <StatusFilterSelect
+                                            value={statusFilter}
+                                            onChange={(value) => {
+                                                setStatusFilter(value);
+                                                setPage(1);
+                                            }}
+                                            className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-700 outline-none focus:border-primary-400"
+                                            allValue="Semua"
+                                            ariaLabel="Filter status ketersediaan"
+                                        >
+                                            <option value="Semua">
+                                                Semua Status Ketersediaan
+                                            </option>
+                                            <option value="Tersedia">
+                                                Tersedia
+                                            </option>
+                                            <option value="Diproses Peminjam">
+                                                {getStatusLabel(
+                                                    'Diproses Peminjam',
+                                                )}
+                                            </option>
+                                            <option value="Dipinjam">
+                                                Dipinjam
+                                            </option>
+                                            <option value="Diproses Pengembalian">
+                                                {getStatusLabel(
+                                                    'Diproses Pengembalian',
+                                                )}
+                                            </option>
+                                            <option value="Diproses Maintenance">
+                                                {getStatusLabel(
+                                                    'Diproses Maintenance',
+                                                )}
+                                            </option>
+                                            <option value="Maintenance">
+                                                {getStatusLabel('Maintenance')}
+                                            </option>
+                                            <option value="Tidak Aktif">
+                                                Tidak Aktif
+                                            </option>
+                                        </StatusFilterSelect>
+                                    </div>
+                                    <div className="border-t border-neutral-100 pt-4">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="text-xs font-semibold text-neutral-700">
+                                                Cek stok berdasarkan periode
+                                            </p>
+                                            {appliedAvailabilityPeriod && (
+                                                <button
+                                                    type="button"
+                                                    onClick={
+                                                        resetAvailabilityPeriod
+                                                    }
+                                                    className="text-[11px] font-semibold text-primary-600 hover:text-primary-700"
+                                                >
+                                                    Stok sekarang
+                                                </button>
+                                            )}
+                                        </div>
+                                        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
+                                                Tanggal mulai
+                                                <input
+                                                    type="date"
+                                                    value={availabilityStart}
+                                                    onChange={(event) => {
+                                                        setAvailabilityStart(
+                                                            event.target.value,
+                                                        );
+                                                        setPage(1);
+                                                    }}
+                                                    className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 outline-none focus:border-primary-400"
+                                                />
+                                            </label>
+                                            <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
+                                                Tanggal selesai
+                                                <input
+                                                    type="date"
+                                                    value={availabilityEnd}
+                                                    min={
+                                                        availabilityStart ||
+                                                        undefined
+                                                    }
+                                                    onChange={(event) => {
+                                                        setAvailabilityEnd(
+                                                            event.target.value,
+                                                        );
+                                                        setPage(1);
+                                                    }}
+                                                    className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 outline-none focus:border-primary-400"
+                                                />
+                                            </label>
+                                        </div>
+                                        {invalidAvailabilityPeriod && (
+                                            <p className="mt-2 text-xs text-red-600">
+                                                Tanggal selesai harus sama atau
+                                                setelah tanggal mulai.
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </FilterModal>
                         </div>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => setShowAvailabilityFilter(true)}
-                        className="mt-4 inline-flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-left text-sm font-semibold text-neutral-700 transition hover:border-neutral-400 hover:bg-neutral-50 md:hidden"
-                    >
-                        <span className="inline-flex items-center gap-2">
-                            <Icon name="filter" size={16} />
-                            Filter stok berdasarkan tanggal
-                        </span>
-                        <span className="text-xs font-medium text-neutral-500">
-                            {appliedAvailabilityPeriod
-                                ? `${formatDate(appliedAvailabilityPeriod.start)} – ${formatDate(appliedAvailabilityPeriod.end)}`
-                                : 'Stok saat ini'}
-                        </span>
-                    </button>
-
-                    <div className="mt-4 hidden flex-col gap-3 border-t border-neutral-100 pt-4 md:flex xl:flex-row xl:items-end xl:justify-between">
-                        <div>
-                            <p className="text-sm font-semibold text-neutral-800">
-                                Cek stok berdasarkan periode
-                            </p>
-                            <p className="mt-1 text-xs text-neutral-500">
-                                {appliedAvailabilityPeriod
-                                    ? `Stok dihitung untuk ${formatDate(appliedAvailabilityPeriod.start)} sampai ${formatDate(appliedAvailabilityPeriod.end)}.`
-                                    : 'Tanpa periode, katalog menampilkan stok yang tersedia sekarang.'}
-                            </p>
-                        </div>
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                            <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
-                                Tanggal mulai
-                                <input
-                                    type="date"
-                                    value={availabilityStart}
-                                    onChange={(event) => {
-                                        setAvailabilityStart(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-neutral-500"
-                                />
-                            </label>
-                            <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
-                                Tanggal selesai
-                                <input
-                                    type="date"
-                                    value={availabilityEnd}
-                                    min={availabilityStart || undefined}
-                                    onChange={(event) => {
-                                        setAvailabilityEnd(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-neutral-500"
-                                />
-                            </label>
-                            <button
-                                type="button"
-                                onClick={applyAvailabilityPeriod}
-                                disabled={
-                                    !availabilityStart ||
-                                    !availabilityEnd ||
-                                    invalidAvailabilityPeriod
-                                }
-                                className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white shadow-xs shadow-primary-500/20 transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <Icon name="check" size={15} />
-                                Terapkan
-                            </button>
-                            <button
-                                type="button"
-                                onClick={resetAvailabilityPeriod}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50"
-                            >
-                                <Icon name="refresh-cw" size={15} />
-                                Stok sekarang
-                            </button>
-                        </div>
-                        {invalidAvailabilityPeriod && (
-                            <p className="text-xs text-red-600">
-                                Tanggal selesai harus sama atau setelah tanggal mulai.
-                            </p>
-                        )}
                     </div>
 
                     <div className="mt-3 flex items-center justify-between text-xs text-neutral-400">

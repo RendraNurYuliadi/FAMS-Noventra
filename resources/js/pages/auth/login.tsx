@@ -1,3 +1,4 @@
+import FloatingActions from '../../components/FloatingActions';
 import { Head, Link, useForm } from '@/lib/next-compat';
 import AuthInput from '../../components/auth/AuthInput';
 import PasswordInput from '../../components/auth/PasswordInput';
@@ -254,6 +255,7 @@ export default function Login({ status }: Props) {
                     }
                 `}</style>
             </main>
+        <FloatingActions />
         </>
     );
 }

@@ -21,6 +21,7 @@ import ModalImageGallery from '@/components/ModalImageGallery';
 import DashboardMetricGrid from '@/components/dashboard/DashboardMetricGrid';
 import DataViewToggle from '@/components/dashboard/DataViewToggle';
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import FilterModal from '@/components/dashboard/FilterModal';
 import SubmissionSuccessModal from '@/components/dashboard/SubmissionSuccessModal';
 import Pagination from '@/components/Pagination';
 import {
@@ -453,53 +454,6 @@ export default function PengembalianPage() {
                                 Ajukan Pengembalian
                             </button>
                         )}
-                    </div>
-
-                    <div
-                        role="tablist"
-                        aria-label="Data pengembalian aset"
-                        className="grid grid-cols-2 gap-2 border-b border-neutral-100 px-5 pt-3"
-                    >
-                        <button
-                            id="returns-data-tab"
-                            type="button"
-                            role="tab"
-                            tabIndex={activeTab === 'data' ? 0 : -1}
-                            aria-selected={activeTab === 'data'}
-                            aria-controls="returns-tab-panel"
-                            onClick={() => selectReturnTab('data')}
-                            onKeyDown={handleReturnTabKeyDown}
-                            className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border-b-2 px-1 text-[11px] font-semibold transition sm:px-3 sm:text-sm ${
-                                activeTab === 'data'
-                                    ? 'border-primary-500 text-primary-700'
-                                    : 'border-transparent text-neutral-500 hover:text-neutral-800'
-                            }`}
-                        >
-                            <span className="truncate">Data Pengembalian Aset</span>
-                            <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 sm:text-xs">
-                                {dataReturns.length}
-                            </span>
-                        </button>
-                        <button
-                            id="returns-history-tab"
-                            type="button"
-                            role="tab"
-                            tabIndex={activeTab === 'history' ? 0 : -1}
-                            aria-selected={activeTab === 'history'}
-                            aria-controls="returns-tab-panel"
-                            onClick={() => selectReturnTab('history')}
-                            onKeyDown={handleReturnTabKeyDown}
-                            className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border-b-2 px-1 text-[11px] font-semibold transition sm:px-3 sm:text-sm ${
-                                activeTab === 'history'
-                                    ? 'border-primary-500 text-primary-700'
-                                    : 'border-transparent text-neutral-500 hover:text-neutral-800'
-                            }`}
-                        >
-                            <span className="truncate">Riwayat Pengembalian</span>
-                            <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 sm:text-xs">
-                                {historyReturns.length}
-                            </span>
-                        </button>
                     </div>
 
                     {formOpen &&
@@ -1151,8 +1105,39 @@ export default function PengembalianPage() {
                                 setPage(1);
                             }}
                             placeholder="Cari kode, peminjam, atau aset"
-                            className={`${inputClass} sm:max-w-sm`}
+                            className={`${inputClass} h-10 w-full sm:w-72 sm:max-w-xs`}
                         />
+                        <FilterModal
+                            title="Filter Pengembalian Aset"
+                            activeCount={activeTab !== 'data' ? 1 : 0}
+                            onReset={() => selectReturnTab('data')}
+                        >
+                            <div>
+                                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                    Kategori Data
+                                </label>
+                                <select
+                                    value={activeTab}
+                                    onChange={(event) =>
+                                        selectReturnTab(
+                                            event.target.value as
+                                                | 'data'
+                                                | 'history',
+                                        )
+                                    }
+                                    className={inputClass}
+                                >
+                                    <option value="data">
+                                        Data Pengembalian Aset (
+                                        {dataReturns.length})
+                                    </option>
+                                    <option value="history">
+                                        Riwayat Pengembalian (
+                                        {historyReturns.length})
+                                    </option>
+                                </select>
+                            </div>
+                        </FilterModal>
                     </div>
 
                     {loadError && (

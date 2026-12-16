@@ -7,6 +7,7 @@ import MaintenanceDetails, {
     type MaintenanceComplaint,
 } from '../../../components/dashboard/MaintenanceDetails';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import Icon from '../../../components/Icon';
 import { Link, usePage } from '../../../lib/next-compat';
 import {
@@ -243,7 +244,7 @@ export default function PengaduanRiwayat() {
                                 pemeliharaan.
                             </p>
                         </div>
-                        <div className="complaint-history-filter-grid grid gap-3 sm:grid-cols-3">
+                        <div className="complaint-history-filter-grid flex flex-col gap-2 sm:flex-row sm:items-center">
                             <input
                                 type="search"
                                 value={search}
@@ -251,35 +252,61 @@ export default function PengaduanRiwayat() {
                                     setSearch(event.target.value)
                                 }
                                 placeholder="Cari laporan atau aset"
-                                className="w-full rounded-xl border border-neutral-200 px-3.5 py-3 text-sm outline-none focus:border-neutral-500 sm:w-64"
+                                className="h-10 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none focus:border-neutral-500 sm:w-72 sm:max-w-xs"
                             />
-                            <div className="dashboard-mobile-filter-in-search">
-                                <select
-                                    value={statusFilter}
-                                    onChange={(event) =>
-                                        setStatusFilter(event.target.value)
-                                    }
-                                    className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-neutral-500"
-                                >
-                                    <option>Semua</option>
-                                    <option>Menunggu</option>
-                                    <option>Diproses</option>
-                                    <option>Selesai</option>
-                                    <option>Ditolak</option>
-                                </select>
-                                <select
-                                    value={periodFilter}
-                                    onChange={(event) =>
-                                        setPeriodFilter(event.target.value)
-                                    }
-                                    className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-neutral-500"
-                                >
-                                    <option>Semua</option>
-                                    <option>7 Hari</option>
-                                    <option>30 Hari</option>
-                                    <option>Tahun Ini</option>
-                                </select>
-                            </div>
+                            <FilterModal
+                                title="Filter Riwayat Pengajuan"
+                                activeCount={
+                                    (statusFilter !== 'Semua' ? 1 : 0) +
+                                    (periodFilter !== 'Semua' ? 1 : 0)
+                                }
+                                onReset={() => {
+                                    setStatusFilter('Semua');
+                                    setPeriodFilter('Semua');
+                                }}
+                            >
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Status Pengajuan
+                                        </label>
+                                        <select
+                                            value={statusFilter}
+                                            onChange={(event) =>
+                                                setStatusFilter(
+                                                    event.target.value,
+                                                )
+                                            }
+                                            className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary-400"
+                                        >
+                                            <option>Semua</option>
+                                            <option>Menunggu</option>
+                                            <option>Diproses</option>
+                                            <option>Selesai</option>
+                                            <option>Ditolak</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Periode Waktu
+                                        </label>
+                                        <select
+                                            value={periodFilter}
+                                            onChange={(event) =>
+                                                setPeriodFilter(
+                                                    event.target.value,
+                                                )
+                                            }
+                                            className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary-400"
+                                        >
+                                            <option>Semua</option>
+                                            <option>7 Hari</option>
+                                            <option>30 Hari</option>
+                                            <option>Tahun Ini</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </FilterModal>
                         </div>
                     </div>
 

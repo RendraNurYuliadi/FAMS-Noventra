@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent, HTMLInputTypeAttribute } from 'react';
 
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import FallbackImage from '../../../components/FallbackImage';
 import Icon from '../../../components/Icon';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
@@ -764,8 +765,8 @@ export default function ManageUser() {
                             </p>
                         </div>
 
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                            <div className="relative">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <div className="relative w-full sm:w-72 sm:max-w-xs">
                                 <span className="absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400">
                                     <Icon name="search" size={16} />
                                 </span>
@@ -777,24 +778,48 @@ export default function ManageUser() {
                                         setCurrentPage(1);
                                     }}
                                     placeholder="Cari nama, email, NIM/NIP..."
-                                    className={`${inputClass} pl-9 sm:w-64`}
+                                    className={`${inputClass} h-10 w-full pl-9`}
                                 />
                             </div>
 
                             <div className="dashboard-mobile-filter-in-search">
-                                <select
-                                    value={roleFilter}
-                                    onChange={(event) => {
-                                        setRoleFilter(event.target.value);
+                                <FilterModal
+                                    title="Filter Pengguna"
+                                    activeCount={
+                                        roleFilter !== 'Semua' ? 1 : 0
+                                    }
+                                    onReset={() => {
+                                        setRoleFilter('Semua');
                                         setCurrentPage(1);
                                     }}
-                                    className={`${inputClass} sm:w-44`}
                                 >
-                                    <option value="Semua">Semua Role</option>
-                                    <option value="admin">Admin</option>
-                                    <option value="pengelola">Pengelola</option>
-                                    <option value="peminjam">Peminjam</option>
-                                </select>
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                            Peran Pengguna
+                                        </label>
+                                        <select
+                                            value={roleFilter}
+                                            onChange={(event) => {
+                                                setRoleFilter(
+                                                    event.target.value,
+                                                );
+                                                setCurrentPage(1);
+                                            }}
+                                            className={inputClass}
+                                        >
+                                            <option value="Semua">
+                                                Semua Role
+                                            </option>
+                                            <option value="admin">Admin</option>
+                                            <option value="pengelola">
+                                                Pengelola
+                                            </option>
+                                            <option value="peminjam">
+                                                Peminjam
+                                            </option>
+                                        </select>
+                                    </div>
+                                </FilterModal>
                             </div>
                         </div>
                     </div>

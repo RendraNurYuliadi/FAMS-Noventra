@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import CrudActionButton from '../../../components/dashboard/CrudActionButton';
@@ -475,8 +476,8 @@ export default function AcademicMasterPage({ kind }: Props) {
                                 Data ini digunakan sebagai pilihan pada akun pengguna.
                             </p>
                         </div>
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                            <label className="relative">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <label className="relative w-full sm:w-72 sm:max-w-xs">
                                 <span className="sr-only">Cari {title}</span>
                                 <Icon
                                     name="search"
@@ -490,44 +491,94 @@ export default function AcademicMasterPage({ kind }: Props) {
                                         setPage(1);
                                     }}
                                     placeholder={`Cari ${title.toLowerCase()}...`}
-                                    className={`${inputClass} pl-9 sm:w-64`}
+                                    className={`${inputClass} h-10 w-full pl-9`}
                                 />
                             </label>
                             <div className="dashboard-mobile-filter-in-search">
-                                {!isFaculty && (
-                                    <select
-                                        value={facultyFilter}
-                                        onChange={(event) => {
-                                            setFacultyFilter(event.target.value);
-                                            setPage(1);
-                                        }}
-                                        className={inputClass}
-                                        aria-label="Filter fakultas"
-                                    >
-                                        <option value="Semua">Semua Fakultas</option>
-                                        {faculties.map((faculty) => (
-                                            <option
-                                                key={faculty.id}
-                                                value={faculty.id}
-                                            >
-                                                {faculty.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                )}
-                                <select
-                                    value={statusFilter}
-                                    onChange={(event) => {
-                                        setStatusFilter(event.target.value);
+                                <FilterModal
+                                    title={
+                                        !isFaculty
+                                            ? 'Filter Program Studi'
+                                            : 'Filter Fakultas'
+                                    }
+                                    activeCount={
+                                        (!isFaculty &&
+                                        facultyFilter !== 'Semua'
+                                            ? 1
+                                            : 0) +
+                                        (statusFilter !== 'Semua' ? 1 : 0)
+                                    }
+                                    onReset={() => {
+                                        if (!isFaculty) {
+                                            setFacultyFilter('Semua');
+                                        }
+                                        setStatusFilter('Semua');
                                         setPage(1);
                                     }}
-                                    className={inputClass}
-                                    aria-label="Filter status"
                                 >
-                                    <option value="Semua">Semua Status</option>
-                                    <option value="Aktif">Aktif</option>
-                                    <option value="Tidak Aktif">Tidak Aktif</option>
-                                </select>
+                                    <div className="space-y-4">
+                                        {!isFaculty && (
+                                            <div>
+                                                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                    Fakultas
+                                                </label>
+                                                <select
+                                                    value={facultyFilter}
+                                                    onChange={(event) => {
+                                                        setFacultyFilter(
+                                                            event.target.value,
+                                                        );
+                                                        setPage(1);
+                                                    }}
+                                                    className={inputClass}
+                                                    aria-label="Filter fakultas"
+                                                >
+                                                    <option value="Semua">
+                                                        Semua Fakultas
+                                                    </option>
+                                                    {faculties.map(
+                                                        (faculty) => (
+                                                            <option
+                                                                key={faculty.id}
+                                                                value={
+                                                                    faculty.id
+                                                                }
+                                                            >
+                                                                {faculty.name}
+                                                            </option>
+                                                        ),
+                                                    )}
+                                                </select>
+                                            </div>
+                                        )}
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Status
+                                            </label>
+                                            <select
+                                                value={statusFilter}
+                                                onChange={(event) => {
+                                                    setStatusFilter(
+                                                        event.target.value,
+                                                    );
+                                                    setPage(1);
+                                                }}
+                                                className={inputClass}
+                                                aria-label="Filter status"
+                                            >
+                                                <option value="Semua">
+                                                    Semua Status
+                                                </option>
+                                                <option value="Aktif">
+                                                    Aktif
+                                                </option>
+                                                <option value="Tidak Aktif">
+                                                    Tidak Aktif
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </FilterModal>
                             </div>
                         </div>
                     </div>

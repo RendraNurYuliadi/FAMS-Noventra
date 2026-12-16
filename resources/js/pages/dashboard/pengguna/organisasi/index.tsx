@@ -14,6 +14,7 @@ import DashboardMetricVisibility from '../../../../components/dashboard/Dashboar
 import MasterDataImportControls from '../../../../components/dashboard/MasterDataImportControls';
 import StatusBadge from '../../../../components/dashboard/StatusBadge';
 import StatusFilterSelect from '../../../../components/dashboard/StatusFilterSelect';
+import FilterModal from '../../../../components/dashboard/FilterModal';
 import ResponsiveIconSelect from '../../../../components/dashboard/ResponsiveIconSelect';
 import StatusSelect from '../../../../components/dashboard/StatusSelect';
 import ImagePreviewModal from '../../../../components/dashboard/ImagePreviewModal';
@@ -560,8 +561,8 @@ export default function DataOrganisasi() {
                             </p>
                         </div>
 
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                            <div className="relative">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <div className="relative w-full sm:w-72 sm:max-w-xs">
                                 <span className="absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400">
                                     <Icon name="search" size={16} />
                                 </span>
@@ -573,40 +574,79 @@ export default function DataOrganisasi() {
                                         setCurrentPage(1);
                                     }}
                                     placeholder="Cari organisasi atau ketua..."
-                                    className={`${inputClass} pl-9 sm:w-64`}
+                                    className={`${inputClass} h-10 w-full pl-9`}
                                 />
                             </div>
 
                             <div className="dashboard-mobile-filter-in-search">
-                                <select
-                                    value={typeFilter}
-                                    onChange={(event) => {
-                                        setTypeFilter(event.target.value);
+                                <FilterModal
+                                    title="Filter Organisasi"
+                                    activeCount={
+                                        (typeFilter !== 'Semua' ? 1 : 0) +
+                                        (statusFilter !== 'Semua' ? 1 : 0)
+                                    }
+                                    onReset={() => {
+                                        setTypeFilter('Semua');
+                                        setStatusFilter('Semua');
                                         setCurrentPage(1);
                                     }}
-                                    className={inputClass}
                                 >
-                                    <option value="Semua">Semua Jenis</option>
-                                    {organizationTypes.map((type) => (
-                                        <option key={type} value={type}>
-                                            {type}
-                                        </option>
-                                    ))}
-                                </select>
-
-                                <StatusFilterSelect
-                                    value={statusFilter}
-                                    onChange={(value) => {
-                                        setStatusFilter(value);
-                                        setCurrentPage(1);
-                                    }}
-                                    className={inputClass}
-                                    allValue="Semua"
-                                >
-                                    <option value="Semua">Semua Status</option>
-                                    <option value="Aktif">Aktif</option>
-                                    <option value="Tidak Aktif">Tidak Aktif</option>
-                                </StatusFilterSelect>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Jenis Organisasi
+                                            </label>
+                                            <select
+                                                value={typeFilter}
+                                                onChange={(event) => {
+                                                    setTypeFilter(
+                                                        event.target.value,
+                                                    );
+                                                    setCurrentPage(1);
+                                                }}
+                                                className={inputClass}
+                                            >
+                                                <option value="Semua">
+                                                    Semua Jenis
+                                                </option>
+                                                {organizationTypes.map(
+                                                    (type) => (
+                                                        <option
+                                                            key={type}
+                                                            value={type}
+                                                        >
+                                                            {type}
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Status
+                                            </label>
+                                            <StatusFilterSelect
+                                                value={statusFilter}
+                                                onChange={(value) => {
+                                                    setStatusFilter(value);
+                                                    setCurrentPage(1);
+                                                }}
+                                                className={inputClass}
+                                                allValue="Semua"
+                                            >
+                                                <option value="Semua">
+                                                    Semua Status
+                                                </option>
+                                                <option value="Aktif">
+                                                    Aktif
+                                                </option>
+                                                <option value="Tidak Aktif">
+                                                    Tidak Aktif
+                                                </option>
+                                            </StatusFilterSelect>
+                                        </div>
+                                    </div>
+                                </FilterModal>
                             </div>
                         </div>
                     </div>

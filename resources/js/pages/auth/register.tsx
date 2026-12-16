@@ -1,3 +1,4 @@
+import FloatingActions from '../../components/FloatingActions';
 import { useEffect, useState } from 'react';
 import { Head, Link, useForm } from '@/lib/next-compat';
 import AuthInput from '../../components/auth/AuthInput';
@@ -1189,6 +1190,7 @@ export default function Register() {
                     }
                 `}</style>
             </main>
+        <FloatingActions />
         </>
     );
 }

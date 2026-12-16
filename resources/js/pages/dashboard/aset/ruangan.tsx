@@ -18,6 +18,7 @@ import ImagePreviewModal from '../../../components/dashboard/ImagePreviewModal';
 import type { ImagePreviewState } from '../../../components/dashboard/ImagePreviewModal';
 import LocationDetailsSummary from '../../../components/dashboard/LocationDetailsSummary';
 import ResponsiveIconSelect from '../../../components/dashboard/ResponsiveIconSelect';
+import FilterModal from '../../../components/dashboard/FilterModal';
 import ModalImageGallery from '../../../components/ModalImageGallery';
 import ImageUrlInputList from '../../../components/dashboard/ImageUrlInputList';
 import Pagination from '../../../components/Pagination';
@@ -695,8 +696,8 @@ export default function DataRuangan() {
                             </p>
                         </div>
 
-                        <div className="asset-master-filter-bar flex flex-col gap-2 sm:flex-row">
-                            <div className="asset-master-filter-search relative">
+                        <div className="asset-master-filter-bar flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <div className="asset-master-filter-search relative w-full sm:w-72 sm:max-w-xs">
                                 <span className="absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400">
                                     <Icon name="search" size={16} />
                                 </span>
@@ -708,58 +709,89 @@ export default function DataRuangan() {
                                         setCurrentPage(1);
                                     }}
                                     placeholder="Cari kode, nama, atau nomor ruangan..."
-                                    className={`${inputClass} pl-9 sm:w-64`}
+                                    className={`${inputClass} h-10 w-full pl-9`}
                                 />
                             </div>
 
-                            <div className="asset-master-filter-controls">
-                                <ResponsiveIconSelect
-                                    icon="building"
-                                    value={typeFilter}
-                                    onChange={(value) => {
-                                        setTypeFilter(value);
+                            <div className="flex items-center gap-2">
+                                <FilterModal
+                                    title="Filter Ruangan"
+                                    activeCount={
+                                        (typeFilter !== 'Semua' ? 1 : 0) +
+                                        (locationFilter !== 'Semua' ? 1 : 0)
+                                    }
+                                    onReset={() => {
+                                        setTypeFilter('Semua');
+                                        setLocationFilter('Semua');
                                         setCurrentPage(1);
                                     }}
-                                    ariaLabel="Filter jenis ruangan"
-                                    active={typeFilter !== 'Semua'}
-                                    className={inputClass}
                                 >
-                                    <option value="Semua">Semua Jenis</option>
-                                    {roomTypes.map((type) => (
-                                        <option key={type} value={type}>
-                                            {type}
-                                        </option>
-                                    ))}
-                                </ResponsiveIconSelect>
-
-                                <ResponsiveIconSelect
-                                    icon="map-pin"
-                                    value={locationFilter}
-                                    onChange={(value) => {
-                                        setLocationFilter(value);
-                                        setCurrentPage(1);
-                                    }}
-                                    ariaLabel="Filter gedung ruangan"
-                                    active={locationFilter !== 'Semua'}
-                                    className={inputClass}
-                                >
-                                    <option value="Semua">Semua Gedung</option>
-                                    {locations.map((location) => (
-                                        <option
-                                            key={location.id}
-                                            value={location.id}
-                                        >
-                                            {location.name}
-                                        </option>
-                                    ))}
-                                </ResponsiveIconSelect>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Jenis Ruangan
+                                            </label>
+                                            <select
+                                                value={typeFilter}
+                                                onChange={(event) => {
+                                                    setTypeFilter(
+                                                        event.target.value,
+                                                    );
+                                                    setCurrentPage(1);
+                                                }}
+                                                aria-label="Filter jenis ruangan"
+                                                className={inputClass}
+                                            >
+                                                <option value="Semua">
+                                                    Semua Jenis
+                                                </option>
+                                                {roomTypes.map((type) => (
+                                                    <option
+                                                        key={type}
+                                                        value={type}
+                                                    >
+                                                        {type}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                                                Gedung
+                                            </label>
+                                            <select
+                                                value={locationFilter}
+                                                onChange={(event) => {
+                                                    setLocationFilter(
+                                                        event.target.value,
+                                                    );
+                                                    setCurrentPage(1);
+                                                }}
+                                                aria-label="Filter gedung ruangan"
+                                                className={inputClass}
+                                            >
+                                                <option value="Semua">
+                                                    Semua Gedung
+                                                </option>
+                                                {locations.map((location) => (
+                                                    <option
+                                                        key={location.id}
+                                                        value={location.id}
+                                                    >
+                                                        {location.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </FilterModal>
                             </div>
                         </div>
                     </div>
 
                     <div className="flex justify-end gap-1 border-b border-neutral-100 px-4 py-3">
                         {(['table', 'card'] as const).map((mode) => (
-                            <button key={mode} type="button" onClick={() => setViewMode(mode)} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${viewMode === mode ? 'bg-neutral-950 text-white' : 'text-neutral-500 hover:bg-neutral-100'}`}>
+                            <button key={mode} type="button" onClick={() => setViewMode(mode)} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${viewMode === mode ? 'bg-primary-500 text-white' : 'text-neutral-500 hover:bg-neutral-100'}`}>
                                 <><Icon name={mode === 'table' ? 'list-checks' : 'layers'} size={14} />{mode === 'table' ? 'Tampilan Tabel' : 'Tampilan Kartu'}</>
                             </button>
                         ))}
