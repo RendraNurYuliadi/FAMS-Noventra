@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { useEffect, useMemo, useState } from 'react';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
@@ -57,6 +58,7 @@ export default function DataPemeliharaan() {
     const [loadError, setLoadError] = useState('');
     const [canManage, setCanManage] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState<Complaint | null>(null);
     const [monitorOnly, setMonitorOnly] = useState(false);
@@ -68,7 +70,7 @@ export default function DataPemeliharaan() {
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
         setLoadError('');
         managementRequest<ComplaintResponse>('/api/complaints')
             .then((result) => {
@@ -341,11 +343,6 @@ export default function DataPemeliharaan() {
                                             fallback="asset"
                                             alt={item.assetName}
                                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                        />
-                                        <AssetClassificationBadge
-                                            value={item.category}
-                                            iconOnlyOnMobile
-                                            className="absolute top-3 left-3"
                                         />
                                         <StatusBadge
                                             status="Maintenance"

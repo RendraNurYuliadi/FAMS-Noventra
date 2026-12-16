@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { useEffect, useMemo, useState } from 'react';
 import { Head } from '@/lib/next-compat';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
@@ -28,6 +29,7 @@ export default function ArticleLibrary() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('Semua');
     const [page, setPage] = useState(1);
@@ -36,7 +38,7 @@ export default function ArticleLibrary() {
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
         setLoadError('');
 
         managementRequest<{ articles: LandingArticle[] }>(

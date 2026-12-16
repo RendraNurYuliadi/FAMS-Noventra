@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import {
     useEffect,
     useMemo,
@@ -188,6 +189,7 @@ function CatalogStyleCard({
     onAction,
     onCardClick,
     cardLabel,
+    topRightBadges,
     children,
     className,
 }: {
@@ -197,6 +199,7 @@ function CatalogStyleCard({
     onAction?: () => void;
     onCardClick: () => void;
     cardLabel?: string;
+    topRightBadges?: string[];
     children?: ReactNode;
     className?: string;
 }) {
@@ -218,24 +221,19 @@ function CatalogStyleCard({
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute right-3 top-3">
-                        <StatusBadge
-                            status={asset.status}
-                            iconOnlyOnMobile
-                        />
+                    <div className="absolute right-3 top-3 flex flex-col items-end gap-1.5">
+                        {(topRightBadges?.length ? topRightBadges : [asset.status]).map((badgeStatus) => (
+                            <StatusBadge
+                                key={badgeStatus}
+                                status={badgeStatus}
+                                iconOnlyOnMobile
+                            />
+                        ))}
                     </div>
                     {asset.images.length > 1 && (
                         <div className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
                             +{asset.images.length - 1} foto
                         </div>
-                    )}
-                    {label && label !== asset.condition && (
-                        <span className="absolute bottom-3 left-3">
-                            <StatusBadge
-                                status={label}
-                                iconOnlyOnMobile
-                            />
-                        </span>
                     )}
                 </div>
                 <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
@@ -307,6 +305,7 @@ export default function PengaduanIndex() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [activeTab, setActiveTab] = useState<TabKey>('laporkan');
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
@@ -348,7 +347,7 @@ export default function PengaduanIndex() {
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
         setLoadError('');
 
         Promise.all([
@@ -396,13 +395,32 @@ export default function PengaduanIndex() {
     );
     const reportableAssets = useMemo(
         () =>
-            assets.filter(
-                (asset) =>
-                    asset.condition === 'Baik' &&
-                    asset.status === 'Tersedia' &&
-                    !activeAssetIds.has(asset.id),
-            ),
-        [assets, activeAssetIds],
+            assets
+                .map((asset) => {
+                    const activeQty = complaints
+                        .filter(
+                            (c) =>
+                                c.assetId === asset.id &&
+                                (c.status === 'Menunggu' ||
+                                    c.status === 'Diproses' ||
+                                    c.status === 'Dalam Pemeliharaan'),
+                        )
+                        .reduce(
+                            (sum, c) => sum + (c.quantity ?? asset.quantity),
+                            0,
+                        );
+                    const remaining = Math.max(0, asset.quantity - activeQty);
+                    return { asset, remaining };
+                })
+                .filter(
+                    ({ asset, remaining }) =>
+                        asset.condition === 'Baik' && remaining > 0,
+                )
+                .map(({ asset, remaining }) => ({
+                    ...asset,
+                    quantity: remaining,
+                })),
+        [assets, complaints],
     );
     const pendingComplaints = useMemo(
         () => complaints.filter((complaint) => complaint.status === 'Menunggu'),
@@ -860,21 +878,48 @@ export default function PengaduanIndex() {
                             <div
                                 className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(visibleReportable.length)}`}
                             >
-                                {visibleReportable.map((asset) => (
-                                    <CatalogStyleCard
-                                        key={asset.id}
-                                        asset={asset}
-                                        label={asset.condition}
-                                        action="Buat pengajuan"
-                                        className={getAdaptiveAssetCardClass(
-                                            visibleReportable.length,
-                                        )}
-                                        onAction={() => openReportForm(asset)}
-                                        onCardClick={() =>
-                                            setSelectedAsset(asset)
-                                        }
-                                    />
-                                ))}
+                                {visibleReportable.map((asset) => {
+                                    const maintQty = complaints
+                                        .filter(
+                                            (c) =>
+                                                c.assetId === asset.id &&
+                                                (c.status === 'Menunggu' ||
+                                                    c.status === 'Diproses' ||
+                                                    c.status ===
+                                                        'Dalam Pemeliharaan'),
+                                        )
+                                        .reduce(
+                                            (sum, c) =>
+                                                sum +
+                                                (c.quantity ?? asset.quantity),
+                                            0,
+                                        );
+                                    const badges =
+                                        maintQty > 0
+                                            ? [
+                                                  `Tersedia (${asset.quantity})`,
+                                                  `Dalam Pemeliharaan (${maintQty})`,
+                                              ]
+                                            : undefined;
+                                    return (
+                                        <CatalogStyleCard
+                                            key={asset.id}
+                                            asset={asset}
+                                            label={asset.condition}
+                                            topRightBadges={badges}
+                                            action="Buat pengajuan"
+                                            className={getAdaptiveAssetCardClass(
+                                                visibleReportable.length,
+                                            )}
+                                            onAction={() =>
+                                                openReportForm(asset)
+                                            }
+                                            onCardClick={() =>
+                                                setSelectedAsset(asset)
+                                            }
+                                        />
+                                    );
+                                })}
                             </div>
                         ) : (
                             <EmptyState
@@ -1746,6 +1791,16 @@ function ComplaintCard({
         <CatalogStyleCard
             asset={asset}
             label={complaint.status}
+            topRightBadges={
+                complaint.quantity
+                    ? asset.quantity - complaint.quantity > 0
+                        ? [
+                              `Tersedia (${asset.quantity - complaint.quantity})`,
+                              `Dalam Pemeliharaan (${complaint.quantity})`,
+                          ]
+                        : [`Dalam Pemeliharaan (${complaint.quantity})`]
+                    : undefined
+            }
             className={className}
             onCardClick={onOpen}
             cardLabel={`Buka pengajuan ${complaint.code}`}

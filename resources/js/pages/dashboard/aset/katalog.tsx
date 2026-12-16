@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -158,6 +159,7 @@ export default function KatalogAset() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('Semua');
     const [statusFilter, setStatusFilter] = useState('Semua');
@@ -213,7 +215,7 @@ export default function KatalogAset() {
         const endpoint = appliedAvailabilityPeriod
             ? `/api/catalog/assets?${query.toString()}`
             : '/api/catalog/assets';
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
         setLoadError('');
 
         managementRequest<{ assets: Asset[] }>(endpoint)
@@ -883,7 +885,7 @@ export default function KatalogAset() {
                         <button
                             type="button"
                             onClick={() => {
-                                setLoading(true);
+                                if (reloadKey === 0) setLoading(true);
                                 setLoadError('');
                                 setReloadKey((current) => current + 1);
                             }}

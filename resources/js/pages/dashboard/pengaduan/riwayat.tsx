@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { useEffect, useMemo, useState } from 'react';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
@@ -64,13 +65,14 @@ export default function PengaduanRiwayat() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('Semua');
     const [periodFilter, setPeriodFilter] = useState('Semua');
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
         setLoadError('');
 
         managementRequest<ComplaintResponse>('/api/complaints')

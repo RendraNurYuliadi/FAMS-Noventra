@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { useEffect, useRef, useState } from 'react';
 import DashboardLayout from '@/components/layouts/DashboardLayout';
 import DataViewToggle from '@/components/dashboard/DataViewToggle';
@@ -68,6 +69,7 @@ export default function BorrowingQrScanPage() {
     const [readyBorrowingsVisible, setReadyBorrowingsVisible] =
         useState(true);
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
     const videoRef = useRef<HTMLVideoElement>(null);
     const stopScannerRef = useRef<(() => void) | null>(null);

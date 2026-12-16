@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import {
     useEffect,
     useMemo,
@@ -150,6 +151,7 @@ export default function PengembalianPage() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [formOpen, setFormOpen] = useState(false);
     const [successModalOpen, setSuccessModalOpen] = useState(false);
     const [closeConfirmationOpen, setCloseConfirmationOpen] = useState(false);
@@ -176,7 +178,7 @@ export default function PengembalianPage() {
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
         setLoadError('');
 
         managementRequest<{

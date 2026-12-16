@@ -19,17 +19,22 @@ export default function StatusBadge({
     className = '',
     iconOnlyOnMobile = false,
 }: StatusBadgeProps) {
+    const rawBase = status.replace(/\s*\(\d+\)$/, '');
+    const baseStatus =
+        rawBase === 'Dalam Pemeliharaan' ? 'Maintenance' : rawBase;
+    const label = children ?? (rawBase === status ? getStatusLabel(baseStatus) : status);
+
     return (
         <span
-            title={getStatusLabel(status)}
-            aria-label={getStatusLabel(status)}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium ring-1 ${getStatusColorClass(status)} ${className}`}
+            title={typeof label === 'string' ? label : getStatusLabel(baseStatus)}
+            aria-label={typeof label === 'string' ? label : getStatusLabel(baseStatus)}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium ring-1 ${getStatusColorClass(baseStatus)} ${className}`}
         >
-            <Icon name={getStatusIconName(status)} size={14} />
+            <Icon name={getStatusIconName(baseStatus)} size={14} />
             <span
                 className={`status-badge-label ${iconOnlyOnMobile ? 'sr-only md:not-sr-only' : ''}`}
             >
-                {children ?? getStatusLabel(status)}
+                {label}
             </span>
         </span>
     );

@@ -763,6 +763,25 @@ body {
 
     .mobile-compact-card-image {
         height: 6rem;
+        width: 100%;
+    }
+
+    .mobile-compact-card-image img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    article.group > button,
+    button.group {
+        justify-content: flex-start;
+        align-items: stretch;
+    }
+
+    article.group > button:has(.mobile-compact-card-image),
+    button.group:has(.mobile-compact-card-image) {
+        padding: 0 !important;
     }
 
     .mobile-compact-card-content {
@@ -1922,11 +1941,18 @@ input:is(
     [type='time'],
     [type='datetime-local'],
     :not([type])
-),
-select {
+) {
     height: 2.5rem;
     min-height: 2.5rem;
     font-size: 0.875rem;
+}
+
+select {
+    height: 2.5rem;
+    min-height: 2.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 0.75rem;
 }
 
 button:not([class*='size-']):not([class*='h-6']):not([class*='h-7']):not(
@@ -1943,4 +1969,41 @@ button:not([class*='size-']):not([class*='h-6']):not([class*='h-7']):not(
     padding-top: 0;
     padding-bottom: 0;
     font-size: 0.75rem;
+}
+
+@media (max-width: 767px) {
+    /* Compact card grid spacing on mobile so 2-column cards aren't squished */
+    main .grid.gap-5,
+    main .grid.gap-4 {
+        gap: 0.5rem;
+    }
+
+    main .grid.p-5,
+    main .grid.p-4 {
+        padding: 0.75rem;
+    }
+}
+
+/* Replace all black buttons with FAMS primary orange */
+button:is(
+    [class*='bg-neutral-900'],
+    [class*='bg-neutral-950'],
+    [class*='bg-gray-900'],
+    [class*='bg-slate-900'],
+    [class*='bg-black']
+):not([class*='inset-0']) {
+    background-color: #f97316 !important;
+    border-color: #f97316 !important;
+    color: #ffffff !important;
+}
+
+button:is(
+    [class*='bg-neutral-900'],
+    [class*='bg-neutral-950'],
+    [class*='bg-gray-900'],
+    [class*='bg-slate-900'],
+    [class*='bg-black']
+):not([class*='inset-0']):hover {
+    background-color: #ea580c !important;
+    border-color: #ea580c !important;
 }

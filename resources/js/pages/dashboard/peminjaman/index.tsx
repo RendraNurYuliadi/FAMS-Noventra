@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import {
     useEffect,
     useMemo,
@@ -648,6 +649,7 @@ export default function PeminjamanIndex() {
     const [dataLoading, setDataLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [submitting, setSubmitting] = useState(false);
     const [successModalCode, setSuccessModalCode] = useState<string | null>(null);
     const [cancellingId, setCancellingId] = useState<string | null>(null);

@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import DashboardLayout from '@/components/layouts/DashboardLayout';
 import FallbackImage from '@/components/FallbackImage';
@@ -139,6 +140,7 @@ export default function PersetujuanPeminjaman() {
     const [actionError, setActionError] = useState('');
     const [notice, setNotice] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
 
     useEffect(() => {
         let active = true;

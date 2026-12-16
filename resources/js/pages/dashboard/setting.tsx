@@ -1,5 +1,7 @@
 'use client';
 
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
+
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import DashboardPageBanner from '../../components/dashboard/DashboardPageBanner';
@@ -62,6 +64,7 @@ export default function AssetDataSettings() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState<DeletedCounts | null>(null);
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
 
     useEffect(() => {
         let active = true;
@@ -72,7 +75,7 @@ export default function AssetDataSettings() {
             };
         }
 
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
         managementRequest<{ counts: ResetCounts }>(
             '/api/admin/asset-data-reset',
             { cacheDurationMs: 0 },

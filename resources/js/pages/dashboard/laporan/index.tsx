@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { useEffect, useMemo, useState } from 'react';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import DataViewToggle from '../../../components/dashboard/DataViewToggle';
@@ -789,6 +790,7 @@ export default function ReportDashboard({
     >({});
     const [loading, setLoading] = useState(true);
     const [reloadKey, setReloadKey] = useState(0);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
     const [dataScope, setDataScope] = useState<'mine' | 'all'>(
         isManager ? 'all' : 'mine',
     );
@@ -805,7 +807,7 @@ export default function ReportDashboard({
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
         setSourceIssues({});
 
         const scope = isManager && dataScope === 'all' ? '?scope=all' : '';
