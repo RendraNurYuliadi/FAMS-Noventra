@@ -313,6 +313,7 @@ export default function Navbar() {
                     </div>
 
                     {user ? (
+                        <>
                         <div className="relative hidden shrink-0 md:block">
                             <button
                                 type="button"
@@ -365,7 +366,28 @@ export default function Navbar() {
                                             size={15}
                                             className="shrink-0"
                                         />
-                                        Buka Dashboard
+                                        Buka Dasbor
+                                    </a>
+                                    <a
+                                        href={
+                                            user.role === 'admin' ||
+                                            user.role === 'pengelola'
+                                                ? '/dashboard/aset'
+                                                : '/dashboard/peminjaman'
+                                        }
+                                        role="menuitem"
+                                        onClick={() => setAccountOpen(false)}
+                                        className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-primary-50 hover:text-primary-700"
+                                    >
+                                        <Icon
+                                            name="arrow-up-right"
+                                            size={15}
+                                            className="shrink-0"
+                                        />
+                                        {user.role === 'admin' ||
+                                        user.role === 'pengelola'
+                                            ? 'Pantau Kondisi Aset'
+                                            : 'Pinjam Aset'}
                                     </a>
                                     <a
                                         href="/dashboard/pengaturan/profil"
@@ -399,10 +421,21 @@ export default function Navbar() {
                                 </div>
                             )}
                         </div>
+                        </>
                     ) : (
                         <>
-                            <div className="hidden shrink-0 xl:block">
-                                <Button href="/splash-login">
+                            <div className="hidden shrink-0 items-center gap-2 xl:flex">
+                                <a
+                                    href="/splash-login?next_url=/dashboard/peminjaman"
+                                    className="inline-flex h-11 items-center gap-2 rounded-pill border border-primary-200 bg-primary-50/75 px-5 text-sm font-semibold text-primary-700 transition hover:border-primary-300 hover:bg-primary-100"
+                                >
+                                    <Icon name="clipboard-list" size={16} />
+                                    Ajukan Peminjaman
+                                </a>
+                                <Button
+                                    href="/splash-login"
+                                    className="!h-11 !px-5 !text-sm"
+                                >
                                     Masuk
                                     <Icon
                                         name="arrow-up-right"
@@ -411,10 +444,17 @@ export default function Navbar() {
                                 </Button>
                             </div>
 
-                            <div className="hidden shrink-0 md:block xl:hidden">
+                            <div className="hidden shrink-0 items-center gap-2 md:flex xl:hidden">
+                                <a
+                                    href="/splash-login?next_url=/dashboard/peminjaman"
+                                    className="inline-flex h-10 items-center gap-1.5 rounded-pill border border-primary-200 bg-primary-50/75 px-4 text-xs font-semibold text-primary-700 transition hover:border-primary-300 hover:bg-primary-100"
+                                >
+                                    <Icon name="clipboard-list" size={14} />
+                                    Ajukan Peminjaman
+                                </a>
                                 <Button
                                     href="/splash-login"
-                                    className="!px-space-md text-caption"
+                                    className="!h-10 !px-4 !text-xs"
                                 >
                                     Masuk
                                     <Icon
@@ -537,17 +577,27 @@ export default function Navbar() {
                                         </div>
                                     </div>
                                 ) : (
-                                    <Button
-                                        href="/splash-login"
-                                        onClick={() => setOpen(false)}
-                                        className="w-full !rounded-xl"
-                                    >
-                                        Masuk ke Sistem{' '}
-                                        <Icon
-                                            name="arrow-up-right"
-                                            size={16}
-                                        />
-                                    </Button>
+                                    <div className="grid grid-cols-1 gap-2">
+                                        <a
+                                            href="/splash-login?next_url=/dashboard/peminjaman"
+                                            onClick={() => setOpen(false)}
+                                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary-200 bg-primary-50/80 px-4 text-sm font-semibold text-primary-700 transition hover:bg-primary-100"
+                                        >
+                                            <Icon name="clipboard-list" size={15} />
+                                            Ajukan Peminjaman
+                                        </a>
+                                        <Button
+                                            href="/splash-login"
+                                            onClick={() => setOpen(false)}
+                                            className="w-full !rounded-xl"
+                                        >
+                                            Masuk ke Sistem{' '}
+                                            <Icon
+                                                name="arrow-up-right"
+                                                size={16}
+                                            />
+                                        </Button>
+                                    </div>
                                 )}
                             </div>
                         </div>

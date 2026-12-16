@@ -731,11 +731,6 @@ export default function PengembalianPage() {
                                                                                 }
                                                                                 className="h-full w-full object-cover transition duration-500 hover:scale-105"
                                                                             />
-                                                                            <AssetClassificationBadge
-                                                                                value={asset.type}
-                                                                                iconOnlyOnMobile
-                                                                                className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold shadow-sm"
-                                                                            />
                                                                             <StatusBadge
                                                                                 status="Dipinjam"
                                                                                 iconOnlyOnMobile

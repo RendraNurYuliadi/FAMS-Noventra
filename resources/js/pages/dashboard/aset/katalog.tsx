@@ -916,13 +916,6 @@ export default function KatalogAset() {
                                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                     />
 
-                                    <div className="absolute left-3 top-3">
-                                        <AssetClassificationBadge
-                                            value={asset.category}
-                                            iconOnlyOnMobile
-                                        />
-                                    </div>
-
                                     <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
                                         {asset.statusBreakdown.length > 1 ? (
                                             asset.statusBreakdown.map(
@@ -953,9 +946,14 @@ export default function KatalogAset() {
 
                                 <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
                                     <div>
-                                        <p className="text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
-                                            {asset.code}
-                                        </p>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
+                                                {asset.code}
+                                            </p>
+                                            <span className="shrink-0 rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                                                {asset.category}
+                                            </span>
+                                        </div>
                                         <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
                                             {asset.name}
                                         </h3>

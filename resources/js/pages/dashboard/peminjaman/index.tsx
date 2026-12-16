@@ -1806,11 +1806,6 @@ export default function PeminjamanIndex() {
                                                 alt={asset.name}
                                                 className="h-full w-full object-cover transition duration-500 hover:scale-105"
                                             />
-                                            <AssetClassificationBadge
-                                                value={asset.type}
-                                                iconOnlyOnMobile
-                                                className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold shadow-sm"
-                                            />
                                             <StatusBadge
                                                 status="Tersedia"
                                                 iconOnlyOnMobile
@@ -3228,15 +3223,6 @@ export default function PeminjamanIndex() {
                                                     alt={item.asset}
                                                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                                 />
-                                                <div className="absolute left-3 top-3">
-                                                    <AssetClassificationBadge
-                                                        value={
-                                                            previewAsset?.type ??
-                                                            item.assetType
-                                                        }
-                                                        iconOnlyOnMobile
-                                                    />
-                                                </div>
                                                 <div className="absolute right-3 top-3">
                                                     <ApprovalStatusBadge
                                                         status={

@@ -27,6 +27,36 @@ export default function DashboardImageBanner({
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 size-72 rounded-full bg-orange-200/35 blur-3xl"
             />
+            {/* Subtle dotted & diagonal micro-textures for depth */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10 opacity-[0.14]"
+                style={{
+                    backgroundImage:
+                        'radial-gradient(#F97316 1px, transparent 1px)',
+                    backgroundSize: '18px 18px',
+                    maskImage:
+                        'radial-gradient(ellipse at 85% 35%, black 15%, transparent 72%)',
+                }}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] text-primary-600"
+                style={{
+                    backgroundImage:
+                        'repeating-linear-gradient(135deg, currentColor 0, currentColor 1px, transparent 1px, transparent 14px)',
+                    maskImage:
+                        'linear-gradient(135deg, transparent 45%, black 100%)',
+                }}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-14 -bottom-14 -z-10 size-44 rounded-full border border-orange-300/45"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-6 -bottom-6 -z-10 size-28 rounded-full border border-primary-300/40"
+            />
             <svg
                 aria-hidden="true"
                 viewBox="0 0 800 260"

@@ -57,11 +57,6 @@ export default function AboutSection() {
                         {/* IMAGE OVERLAY */}
                         <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/75 via-transparent to-transparent" />
 
-                        {/* IMAGE LABEL */}
-                        <div className="absolute top-6 left-6 rounded-full bg-white px-4 py-2 text-micro font-semibold tracking-wider text-[#171717] shadow-lg sm:top-8 sm:left-8">
-                            NOVENTRA PROJECT
-                        </div>
-
                         {/* IMAGE TEXT */}
                         <div className="absolute right-6 bottom-7 left-6 text-white sm:right-8 sm:bottom-9 sm:left-8">
                             <p className="text-micro font-semibold tracking-[0.2em] text-orange-300">
@@ -79,22 +74,8 @@ export default function AboutSection() {
                     </div>
 
                     {/* PROJECT INFORMATION */}
-                    <div className="relative z-10 mt-9 ml-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                        <div>
-                            <p className="text-micro font-semibold tracking-[0.2em] text-[#EA580C]">
-                                PROYEK KOLABORATIF
-                            </p>
-
-                            <p className="mt-2 text-body font-semibold text-[#171717]">
-                                Kelompok Noventra
-                            </p>
-
-                            <p className="mt-1 text-caption text-gray-500">
-                                Informatika 5A
-                            </p>
-                        </div>
-
-                        <div className="flex items-center gap-2 self-start rounded-full bg-[#FFF0E5] px-4 py-2 sm:self-auto">
+                    <div className="relative z-10 mt-6 ml-2 flex justify-end">
+                        <div className="flex items-center gap-2 rounded-full bg-[#FFF0E5] px-4 py-2">
                             <span className="h-2 w-2 rounded-full bg-[#F97316]" />
                             <span className="text-micro font-semibold text-[#C2410C]">
                                 FAMS · 2026

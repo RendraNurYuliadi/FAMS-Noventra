@@ -203,11 +203,13 @@ function AssetCard({
                     <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
                 )}
 
-                {/* Category */}
-                <AssetClassificationBadge
-                    value={asset.category}
-                    className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm"
-                />
+                {/* Availability Status */}
+                <span
+                    className={`absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm ${statusStyle.badge}`}
+                >
+                    <Icon name={getStatusIconName(asset.status)} size={12} />
+                    {getStatusLabel(asset.status)}
+                </span>
 
                 {/* Asset number */}
                 <span className="absolute right-4 bottom-4 text-[10px] font-bold tracking-[0.16em] text-white/90">
@@ -217,16 +219,12 @@ function AssetCard({
 
             {/* Content */}
             <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-bold tracking-[0.16em] text-orange-700 uppercase">
                         {asset.code}
                     </span>
-
-                    <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-semibold ${statusStyle.badge}`}
-                    >
-                        <Icon name={getStatusIconName(asset.status)} size={12} />
-                        {getStatusLabel(asset.status)}
+                    <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                        {asset.category}
                     </span>
                 </div>
 
