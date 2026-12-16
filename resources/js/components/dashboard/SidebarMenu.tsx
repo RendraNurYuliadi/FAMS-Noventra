@@ -59,7 +59,7 @@ export default function SidebarMenu({
                 title={collapsed ? item.title : undefined}
                 className={`dashboard-sidebar-menu-item group flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                     active
-                        ? 'border border-primary-100/90 bg-primary-50 font-semibold text-primary-600'
+                        ? 'border border-primary-600 bg-primary-50 font-semibold text-primary-600'
                         : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
                 } ${collapsed ? 'justify-center px-2' : ''} ${
                     badgeCount > 0 && collapsed ? 'relative' : ''
@@ -163,7 +163,7 @@ export default function SidebarMenu({
                                 onClick={onNavigate}
                                 className={`dashboard-sidebar-submenu-item group flex min-h-9 items-center gap-2 rounded-xl px-3 py-2 text-[13px] transition-colors ${
                                     childActive
-                                        ? 'border border-primary-100/90 bg-primary-50 font-semibold text-primary-600'
+                                        ? 'border border-primary-600 bg-primary-50 font-semibold text-primary-600'
                                         : 'text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900'
                                 }`}
                             >
