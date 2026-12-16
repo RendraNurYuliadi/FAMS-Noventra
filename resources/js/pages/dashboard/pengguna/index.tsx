@@ -1736,7 +1736,6 @@ export default function ManageUser() {
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="rounded-xl border border-neutral-200 px-4 py-2.5 text-sm font-semibold text-neutral-600 hover:bg-neutral-50"
                                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neutral-200 px-5 py-2.5 text-sm font-semibold text-neutral-600 hover:bg-neutral-50"
                             >
                                 <Icon name="x" size={14} />
