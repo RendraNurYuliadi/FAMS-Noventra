@@ -253,7 +253,7 @@ export default function BookingCalendarSection() {
                                 {loading
                                     ? 'Memuat jadwal...'
                                     : loadError
-                                      ? '—'
+                                      ? '-'
                                       : `${monthlyBookings.length} Peminjaman`}
                             </p>
                             <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-orange-700">

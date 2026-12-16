@@ -95,7 +95,7 @@ export default function DesktopDownloadSection() {
                     <p className="mt-5 max-w-xl text-body leading-8 text-gray-600">
                         Gunakan aplikasi desktop untuk membuka FAMS dalam
                         jendela khusus. Aplikasi tetap terhubung ke website
-                        yang sama—tanpa server atau database tambahan di
+                        yang sama-tanpa server atau database tambahan di
                         komputer Anda.
                     </p>
 

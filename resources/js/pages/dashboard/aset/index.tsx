@@ -1424,7 +1424,7 @@ export default function DataAset() {
                                                         key={item.id}
                                                         value={item.id}
                                                     >
-                                                        {item.code} — {item.name}
+                                                        {item.code} - {item.name}
                                                     </option>
                                                 ))}
                                             </select>
@@ -1453,7 +1453,7 @@ export default function DataAset() {
                                                         key={room.id}
                                                         value={room.id}
                                                     >
-                                                        {room.code} — {room.name}
+                                                        {room.code} - {room.name}
                                                     </option>
                                                 ))}
                                             </select>

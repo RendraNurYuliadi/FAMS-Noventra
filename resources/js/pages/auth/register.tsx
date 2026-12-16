@@ -285,7 +285,7 @@ export default function Register() {
 
     return (
         <>
-            <Head title="Daftar Akun — FAMS" />
+            <Head title="Daftar Akun - FAMS" />
 
             <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
                 {/* Background */}

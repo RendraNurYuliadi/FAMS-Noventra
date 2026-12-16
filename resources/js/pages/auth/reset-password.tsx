@@ -48,7 +48,7 @@ export default function ResetPassword({ email }: Props) {
 
     return (
         <>
-            <Head title="Reset Password — FAMS" />
+            <Head title="Reset Password - FAMS" />
 
             <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
                 {/* Background */}

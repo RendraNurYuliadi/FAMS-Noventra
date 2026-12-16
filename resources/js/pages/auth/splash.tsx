@@ -15,7 +15,7 @@ export default function Splash() {
 
     return (
         <>
-            <Head title="FAMS — Faculty Asset Management System" />
+            <Head title="FAMS - Faculty Asset Management System" />
 
             <main
                 className="auth-page-enter relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#F8F9FB] px-6 text-neutral-900"

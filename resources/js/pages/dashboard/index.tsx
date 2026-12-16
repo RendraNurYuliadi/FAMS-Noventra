@@ -830,7 +830,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                                 key={booking.id}
                                                 type="button"
                                                 tabIndex={cell.outside ? -1 : 0}
-                                                title={`${booking.asset} — ${booking.borrower}`}
+                                                title={`${booking.asset} - ${booking.borrower}`}
                                                 onClick={() =>
                                                     selectBooking(
                                                         booking,
@@ -2998,7 +2998,7 @@ export default function DashboardIndex() {
 
     return (
         <DashboardLayout>
-            <Head title="Dashboard — FAMS" />
+            <Head title="Dashboard - FAMS" />
             <div className="w-full min-w-0 space-y-6">
                 <AssetManagementBanner
                     title={`${greeting(currentJakartaDate.hour)}, ${

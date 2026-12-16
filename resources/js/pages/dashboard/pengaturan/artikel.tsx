@@ -578,7 +578,7 @@ export default function LandingArticles() {
                                                                 ))}
                                                             </div>
                                                         ) : (
-                                                            <span className="text-neutral-400">—</span>
+                                                            <span className="text-neutral-400">-</span>
                                                         )}
                                                     </td>
                                                     <td className="px-5 py-4">

@@ -138,7 +138,7 @@ export default function EmailSubscribers() {
                             label: 'Terbaru',
                             value: subscribers.length
                                 ? formatDate(subscribers[0].subscribedAt)
-                                : '—',
+                                : '-',
                             icon: 'clock',
                             description: 'Pendaftaran terakhir',
                         },

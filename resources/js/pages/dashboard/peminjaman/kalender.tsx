@@ -92,7 +92,7 @@ export default function BorrowingCalendarPage() {
 
     return (
         <DashboardLayout>
-            <Head title="Kalender Peminjaman — FAMS" />
+            <Head title="Kalender Peminjaman - FAMS" />
             <div className="w-full min-w-0 space-y-6">
                 <AssetManagementBanner
                     title="Kalender Peminjaman."

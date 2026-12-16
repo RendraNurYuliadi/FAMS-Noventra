@@ -22,7 +22,7 @@ export default function ForgotPassword({ status }: Props) {
 
     return (
         <>
-            <Head title="Lupa Password — FAMS" />
+            <Head title="Lupa Password - FAMS" />
 
             <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
                 {/* Background */}

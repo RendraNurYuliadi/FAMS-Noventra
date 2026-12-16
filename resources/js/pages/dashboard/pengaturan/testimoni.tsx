@@ -600,10 +600,10 @@ export default function LandingTestimonials() {
                                                         {item.name}
                                                     </td>
                                                     <td className="w-[150px] px-5 py-4 text-neutral-600">
-                                                        {item.position || '—'}
+                                                        {item.position || '-'}
                                                     </td>
                                                     <td className="w-[160px] px-5 py-4 text-neutral-600">
-                                                        {item.institution || '—'}
+                                                        {item.institution || '-'}
                                                     </td>
                                                     <td className="w-[250px] px-5 py-4">
                                                         <p className="line-clamp-3 whitespace-pre-wrap text-xs leading-5 text-neutral-600">
@@ -639,10 +639,10 @@ export default function LandingTestimonials() {
                                                         {formatDate(item.createdAt)}
                                                     </td>
                                                     <td className="px-5 py-4 text-xs text-neutral-600">
-                                                        {item.submittedByName || '—'}
+                                                        {item.submittedByName || '-'}
                                                     </td>
                                                     <td className="px-5 py-4 text-xs text-neutral-600">
-                                                        {item.submitterEmail || '—'}
+                                                        {item.submitterEmail || '-'}
                                                     </td>
                                                     <td className="px-5 py-4">
                                                         <div className="flex justify-end gap-1.5">

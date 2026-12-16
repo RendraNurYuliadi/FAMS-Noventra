@@ -61,7 +61,7 @@ export default function OverviewSection({
     loadError?: string;
 }) {
     const valueOrPlaceholder = (value?: number) =>
-        metrics ? String(value) : isLoading ? '...' : 'â€”';
+        metrics ? String(value) : isLoading ? '...' : '-';
     const stats = [
         {
             icon: 'box' as const,
@@ -232,7 +232,7 @@ export default function OverviewSection({
                                             <span
                                                 className={`text-caption ${tone.arrow}`}
                                             >
-                                                â†-
+                                                ï¿½-
                                             </span>
                                         </div>
 

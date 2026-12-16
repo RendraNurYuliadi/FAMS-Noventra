@@ -84,7 +84,7 @@ function DashboardShell({ children }: DashboardLayoutProps) {
                     </main>
 
                     <footer className="border-t border-neutral-200/70 bg-white/60 px-4 py-4 text-center text-xs text-neutral-400 sm:px-6 lg:px-8">
-                        © {new Date().getFullYear()} FAMS — Faculty Asset
+                        © {new Date().getFullYear()} FAMS - Faculty Asset
                         Management System.
                     </footer>
                 </div>

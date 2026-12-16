@@ -411,7 +411,7 @@ export default function ProfilePage() {
     const borrowerFieldsDisabled = profile.role !== 'peminjam';
     return (
         <DashboardLayout>
-            <Head title="Profil Saya — FAMS" />
+            <Head title="Profil Saya - FAMS" />
             <div className="w-full space-y-6">
                 <DashboardPageBanner
                     eyebrow="Akun & Preferensi"
@@ -852,7 +852,7 @@ export default function ProfilePage() {
                                           month: 'long',
                                           year: 'numeric',
                                       })
-                                    : '—'}
+                                    : '-'}
                             </p>
                             <button
                                 type="submit"

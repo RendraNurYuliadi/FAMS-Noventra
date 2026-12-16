@@ -568,7 +568,7 @@ async function requestPasswordReset(
                                             </tr>
                                             <tr>
                                                 <td style="background-color:#f9fafb;border-top:1px solid #f3f4f6;padding:16px 32px;">
-                                                    <p style="margin:0;color:#9ca3af;font-size:11px;line-height:1.5;">Email otomatis dari FAMS — Faculty Asset Management System.</p>
+                                                    <p style="margin:0;color:#9ca3af;font-size:11px;line-height:1.5;">Email otomatis dari FAMS - Faculty Asset Management System.</p>
                                                 </td>
                                             </tr>
                                         </table>

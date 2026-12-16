@@ -96,7 +96,7 @@ export default function AssetFlowSection() {
                     {/* Image Footer */}
                     <div className="mt-5 flex items-center justify-between px-1 text-micro tracking-[0.18em] text-gray-500">
                         <span>BUILDING BETTER FACILITIES</span>
-                        <span>FAMS — 2026</span>
+                        <span>FAMS - 2026</span>
                     </div>
                 </div>
             </div>

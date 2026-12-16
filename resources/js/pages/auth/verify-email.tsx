@@ -17,7 +17,7 @@ export default function VerifyEmail({ status }: Props) {
 
     return (
         <>
-            <Head title="Verifikasi Email — FAMS" />
+            <Head title="Verifikasi Email - FAMS" />
 
             <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
                 {/* Background */}

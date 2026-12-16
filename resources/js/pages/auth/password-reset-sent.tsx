@@ -31,7 +31,7 @@ export default function PasswordResetSent({ email, status }: Props) {
 
     return (
         <>
-            <Head title="Verifikasi Reset Password — FAMS" />
+            <Head title="Verifikasi Reset Password - FAMS" />
 
             <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
                 {/* Background */}

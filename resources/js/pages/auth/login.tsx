@@ -37,7 +37,7 @@ export default function Login({ status }: Props) {
 
     return (
         <>
-            <Head title="Masuk — FAMS" />
+            <Head title="Masuk - FAMS" />
 
             <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
                 {/* Background */}
