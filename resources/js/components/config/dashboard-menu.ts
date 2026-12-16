@@ -3,7 +3,7 @@ import type { DashboardMenuItem } from '../../types/dashboard';
 
 export const dashboardMenu: DashboardMenuItem[] = [
     {
-        title: 'Dashboard',
+        title: 'Dasbor',
         href: '/dashboard',
         icon: 'chart',
         section: 'main',
@@ -172,13 +172,13 @@ export const dashboardMenu: DashboardMenuItem[] = [
 
 export const settingsMenu: DashboardMenuItem[] = [
     {
-        title: 'Setting',
+        title: 'Pengaturan',
         href: '/dashboard/setting',
         icon: 'settings',
         section: 'settings',
     },
     {
-        title: 'Landing Page',
+        title: 'Halaman Utama',
         href: '/',
         icon: 'external',
         section: 'settings',
@@ -190,19 +190,19 @@ export const settingsMenu: DashboardMenuItem[] = [
         section: 'settings',
         children: [
             {
-                title: 'Manual Book',
+                title: 'Buku Panduan',
                 href: '/dashboard/pengaturan',
                 icon: 'book',
             },
             {
-                title: 'Overview',
+                title: 'Ringkasan',
                 href: '/dashboard/overview',
                 icon: 'workflow',
             },
         ],
     },
     {
-        title: 'Konten Landing Page',
+        title: 'Konten Halaman Utama',
         href: '/dashboard/pengaturan',
         icon: 'layers',
         section: 'settings',

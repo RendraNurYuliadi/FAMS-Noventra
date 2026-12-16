@@ -73,7 +73,7 @@ export default function AboutSection() {
                             </h3>
 
                             <p className="mt-3 text-caption text-gray-200">
-                                A smarter approach to faculty asset management.
+                                Pendekatan yang lebih cerdas untuk pengelolaan aset fakultas.
                             </p>
                         </div>
                     </div>

@@ -42,7 +42,7 @@ export default function AuthLayout({
                 </div>
 
                 <p className="mt-7 text-center text-xs text-neutral-400">
-                    © {new Date().getFullYear()} FAMS. All rights reserved.
+                    © {new Date().getFullYear()} FAMS. Hak cipta dilindungi.
                 </p>
             </div>
             <FloatingActions />

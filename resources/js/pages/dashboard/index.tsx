@@ -680,7 +680,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                 <div className="flex items-center gap-2">
                                     <span className="size-2 rounded-full bg-primary-500" />
                                     <p className="text-[9px] font-semibold tracking-[0.2em] text-primary-600 uppercase">
-                                        Calendar Overview
+                                        Ringkasan Kalender
                                     </p>
                                 </div>
                                 <h3 className="mt-3 text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
@@ -821,7 +821,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                     </button>
                                     {isToday && (
                                         <span className="absolute top-2 right-1 z-10 hidden rounded-full bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-[#C2410C] sm:inline">
-                                            TODAY
+                                            HARI INI
                                         </span>
                                     )}
                                     <div className="pointer-events-none relative z-10 mt-10 hidden space-y-1.5 sm:mt-12 md:block">

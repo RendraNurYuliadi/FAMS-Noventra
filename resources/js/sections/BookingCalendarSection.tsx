@@ -290,7 +290,7 @@ export default function BookingCalendarSection() {
                                     <div className="flex items-center gap-2">
                                         <span className="size-2 rounded-full bg-primary-500" />
                                         <p className="text-micro font-semibold tracking-[0.2em] text-primary-600 uppercase">
-                                            Calendar Overview
+                                            Ringkasan Kalender
                                         </p>
                                     </div>
 
