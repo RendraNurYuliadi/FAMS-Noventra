@@ -24,15 +24,15 @@ const tones = [
         texture: 'dots' as const,
     },
     {
-        surface: 'bg-gradient-to-br from-white via-[#FFF7ED] to-[#FFEDD5]/90',
-        border: 'border-orange-200/90 hover:border-primary-400',
-        label: 'text-primary-800/80',
-        value: 'text-neutral-900',
-        description: 'text-neutral-600',
-        icon: 'bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-sm shadow-primary-500/25',
-        badge: 'border-orange-200/80 bg-white/85 text-primary-700',
-        trend: 'border-orange-200 bg-white/90 text-primary-700',
-        accentGlow: 'bg-orange-200/55',
+        surface: 'bg-gradient-to-br from-[#F97316] via-[#EA580C] to-[#C2410C]',
+        border: 'border-[#EA580C] hover:border-[#C2410C]',
+        label: 'text-orange-100',
+        value: 'text-white',
+        description: 'text-orange-100/90',
+        icon: 'border border-white/25 bg-white/15 text-white backdrop-blur-sm',
+        badge: 'border-white/25 bg-white/15 text-white',
+        trend: 'border-white/25 bg-white/20 text-white',
+        accentGlow: 'bg-white/20',
         texture: 'stripes' as const,
     },
     {
@@ -92,7 +92,7 @@ export default function DashboardMetricCard({
             {tone.texture === 'stripes' && (
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] text-primary-600"
+                    className="pointer-events-none absolute inset-0 -z-10 opacity-[0.14] text-white"
                     style={{
                         backgroundImage:
                             'repeating-linear-gradient(135deg, currentColor 0, currentColor 1px, transparent 1px, transparent 12px)',
