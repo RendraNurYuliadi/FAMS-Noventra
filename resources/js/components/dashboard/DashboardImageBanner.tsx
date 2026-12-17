@@ -103,7 +103,7 @@ export default function DashboardImageBanner({
             {icon && !hideCornerIcon && (
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-3 right-3 z-0 flex size-10 items-center justify-center rounded-2xl border border-orange-200/80 bg-white/85 text-primary-500 shadow-xs backdrop-blur-sm md:top-6 md:right-6 md:size-12"
+                    className="pointer-events-none absolute top-3 right-3 z-0 flex size-10 items-center justify-center rounded-2xl border-2 border-orange-300 bg-white/85 text-primary-500 shadow-xs backdrop-blur-sm md:top-6 md:right-6 md:size-12"
                 >
                     <Icon name={icon} className="h-5 w-5 md:h-6 md:w-6" />
                 </div>

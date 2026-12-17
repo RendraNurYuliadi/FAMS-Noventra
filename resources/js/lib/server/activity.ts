@@ -637,7 +637,7 @@ export async function createMutationNotifications(
                             : ''),
                     severity:
                         complaint.status === 'Ditolak' ? 'warning' : 'info',
-                    href: '/dashboard/pengaduan/riwayat',
+                    href: '/dashboard/pengaduan?tab=history',
                     actorName: actor.name,
                     method: '',
                     path: eventPath,

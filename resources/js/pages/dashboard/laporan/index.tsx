@@ -1894,6 +1894,14 @@ export default function ReportDashboard({
                                 scopedData.borrowings.length +
                                 scopedData.returns.length,
                         },
+                        {
+                            label: 'Total laporan',
+                            value: scopedData.complaints.length,
+                        },
+                        {
+                            label: 'Total pengguna',
+                            value: scopedData.users.length,
+                        },
                     ]}
                 />
 

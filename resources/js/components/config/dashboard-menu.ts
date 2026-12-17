@@ -129,11 +129,6 @@ export const dashboardMenu: DashboardMenuItem[] = [
                 icon: 'alert-circle',
             },
             {
-                title: 'Riwayat Pengajuan',
-                href: '/dashboard/pengaduan/riwayat',
-                icon: 'clock',
-            },
-            {
                 title: 'Data Pemeliharaan',
                 href: '/dashboard/pemeliharaan',
                 icon: 'wrench',

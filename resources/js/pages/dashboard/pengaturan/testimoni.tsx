@@ -391,6 +391,12 @@ export default function LandingTestimonials() {
                             icon: 'list-checks',
                             description: 'Mengikuti urutan tampil',
                         },
+                        {
+                            label: 'Belum Dipilih',
+                            value: testimonials.length - selectedCount,
+                            icon: 'eye-off',
+                            description: 'Tidak ditampilkan di landing',
+                        },
                     ]}
                 />
 

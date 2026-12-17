@@ -430,6 +430,16 @@ export default function LandingArticles() {
                             icon: 'file',
                             description: 'Hanya terlihat pengelola',
                         },
+                        {
+                            label: 'Kategori',
+                            value: new Set(
+                                articles
+                                    .map((article) => article.category)
+                                    .filter(Boolean),
+                            ).size,
+                            icon: 'layers',
+                            description: 'Topik artikel tersimpan',
+                        },
                     ]}
                 />
 

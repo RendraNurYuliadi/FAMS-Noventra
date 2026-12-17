@@ -22,7 +22,6 @@ import ModalImageGallery from '@/components/ModalImageGallery';
 import DashboardMetricGrid from '@/components/dashboard/DashboardMetricGrid';
 import DataViewToggle from '@/components/dashboard/DataViewToggle';
 import StatusBadge from '@/components/dashboard/StatusBadge';
-import FilterModal from '@/components/dashboard/FilterModal';
 import SubmissionSuccessModal from '@/components/dashboard/SubmissionSuccessModal';
 import Pagination from '@/components/Pagination';
 import {
@@ -44,8 +43,43 @@ type BorrowingAsset = {
     location: string;
     condition: string;
     availableQuantity: number;
+    status?: string;
+    totalQuantity?: number;
+    statusBreakdown?: { status: string; quantity: number }[];
     summary: string;
     quantity: number;
+    images?: string[];
+    acquisitionDate?: string;
+    price?: number;
+    fundingSource?: string;
+    source?: {
+        category?: 'Barang' | 'Ruangan';
+        type?: string;
+        brand?: string;
+        model?: string;
+        specification?: string;
+        unit?: string;
+        floor?: string;
+        roomNumber?: string;
+        capacity?: number;
+        area?: number;
+        responsiblePerson?: string;
+        facilities?: string[];
+        status?: string;
+        description?: string;
+        createdAt?: string;
+        updatedAt?: string;
+    } | null;
+    locationDetails?: {
+        code?: string;
+        name?: string;
+        type?: string;
+        address?: string;
+        area?: string;
+        responsible?: string;
+        phone?: string;
+        description?: string;
+    } | null;
 };
 
 type ReturnAsset = BorrowingAsset & {
@@ -123,6 +157,153 @@ function assetSummary(assets: BorrowingAsset[]) {
         .join(', ');
 }
 
+function assetLocationSummary(assets: BorrowingAsset[]) {
+    const locations = Array.from(
+        new Set(
+            assets
+                .map(
+                    (asset) =>
+                        asset.location?.trim() ||
+                        asset.locationDetails?.name?.trim(),
+                )
+                .filter(Boolean),
+        ),
+    );
+
+    return locations.join(', ') || 'Lokasi tidak tersedia';
+}
+
+function getReturnAssetDetailSections(asset: ReturnAsset) {
+    const source = asset.source;
+    const location = asset.locationDetails;
+    const formatValue = (value: string | number | undefined | null) =>
+        typeof value === 'number'
+            ? value.toLocaleString('id-ID')
+            : value?.trim() ?? '';
+    const formatDetailDate = (value: string | undefined) =>
+        value ? formatDate(value.slice(0, 10)) : '';
+    const formatPrice = (value: number | undefined) =>
+        typeof value === 'number'
+            ? new Intl.NumberFormat('id-ID', {
+                  style: 'currency',
+                  currency: 'IDR',
+                  maximumFractionDigits: 0,
+              }).format(value)
+            : '';
+    const formatFacts = (
+        entries: [string, string | number | undefined | null][],
+    ) =>
+        entries
+            .map(([label, value]) => ({
+                label,
+                value: formatValue(value),
+            }))
+            .filter((fact) => fact.value.length > 0);
+
+    return [
+        {
+            title: 'Lihat status ketersediaan dan kondisi',
+            facts: formatFacts([
+                ['Status aset', asset.status ?? source?.status],
+                ['Kondisi saat dipinjam', asset.condition],
+                ['Kondisi saat dikembalikan', asset.inspectionCondition],
+                [
+                    'Ketersediaan saat peminjaman',
+                    `${asset.availableQuantity} dari ${asset.totalQuantity ?? asset.availableQuantity}`,
+                ],
+                [
+                    'Rincian jumlah berdasarkan status',
+                    asset.statusBreakdown
+                        ?.map(({ status, quantity }) => `${status}: ${quantity}`)
+                        .join(' · '),
+                ],
+                ['Tanggal pemeriksaan', formatDetailDate(asset.inspectedAt)],
+            ]),
+        },
+        {
+            title:
+                asset.type === 'Ruangan'
+                    ? 'Lihat data ruangan'
+                    : 'Lihat data barang',
+            facts: formatFacts(
+                asset.type === 'Ruangan'
+                    ? [
+                          ['Tipe ruangan', source?.type],
+                          ['Lantai', source?.floor],
+                          ['Nomor ruangan', source?.roomNumber],
+                          ['Kapasitas', source?.capacity],
+                          ['Luas ruangan (m²)', source?.area],
+                          ['Fasilitas', source?.facilities?.join(', ')],
+                          ['Penanggung jawab', source?.responsiblePerson],
+                      ]
+                    : [
+                          ['Kategori', source?.category ?? source?.type],
+                          ['Merek', source?.brand],
+                          ['Model', source?.model],
+                          ['Spesifikasi', source?.specification],
+                          ['Satuan', source?.unit],
+                          ['Penanggung jawab', source?.responsiblePerson],
+                      ],
+            ),
+        },
+        {
+            title: 'Lihat data lokasi',
+            facts: formatFacts([
+                ['Nama lokasi', location?.name ?? asset.location],
+                ['Kode lokasi', location?.code],
+                ['Tipe lokasi', location?.type],
+                ['Alamat', location?.address],
+                ['Area', location?.area],
+                ['Penanggung jawab lokasi', location?.responsible],
+                ['Telepon lokasi', location?.phone],
+                ['Deskripsi lokasi', location?.description],
+            ]),
+        },
+        {
+            title: 'Lihat informasi pengadaan',
+            facts: formatFacts([
+                ['Tanggal perolehan', formatDetailDate(asset.acquisitionDate)],
+                ['Harga perolehan', formatPrice(asset.price)],
+                ['Sumber dana', asset.fundingSource],
+            ]),
+        },
+        {
+            title: 'Lihat data aset lainnya',
+            facts: formatFacts([
+                ['Kode aset', asset.code],
+                ['Jenis aset', asset.type],
+                ['Deskripsi aset', source?.description ?? asset.summary],
+                ['Jumlah foto', asset.images?.length],
+                ['Dibuat', formatDetailDate(source?.createdAt)],
+                ['Diperbarui', formatDetailDate(source?.updatedAt)],
+            ]),
+        },
+        {
+            title: 'Lihat informasi peminjaman dan pemeliharaan',
+            facts: formatFacts([
+                ['Jumlah dipinjam', asset.quantity],
+                ['Catatan pemeriksaan', asset.inspectionNotes],
+                [
+                    'Pemrosesan pengembalian',
+                    asset.qrProcessedAt
+                        ? `QR · ${formatDate(asset.qrProcessedAt)}`
+                        : asset.availableAt
+                          ? `Tersedia · ${formatDate(asset.availableAt)}`
+                          : '',
+                ],
+                [
+                    'Status akhir',
+                    asset.availableAt
+                        ? 'Tersedia'
+                        : asset.qrProcessedAt
+                          ? 'Maintenance'
+                          : '',
+                ],
+            ]),
+        },
+    ].filter((section) => section.facts.length > 0);
+}
+
 function inspectionProgress(returnRequest: ReturnRequest) {
     const inspected = returnRequest.assets.filter(
         (asset) => asset.inspectedAt,
@@ -136,6 +317,14 @@ function isReturnProcessed(returnRequest: ReturnRequest) {
         returnRequest.assets.every(
             (asset) => Boolean(asset.qrProcessedAt || asset.availableAt),
         )
+    );
+}
+
+function isReturnReadyToScan(returnRequest: ReturnRequest) {
+    return (
+        returnRequest.assets.length > 0 &&
+        returnRequest.assets.every((asset) => Boolean(asset.inspectedAt)) &&
+        !isReturnProcessed(returnRequest)
     );
 }
 
@@ -167,7 +356,9 @@ export default function PengembalianPage() {
     const [submitting, setSubmitting] = useState(false);
     const [notice, setNotice] = useState('');
     const [search, setSearch] = useState('');
-    const [activeTab, setActiveTab] = useState<'data' | 'history'>('data');
+    const [activeTab, setActiveTab] = useState<
+        'inspection' | 'scan' | 'history'
+    >('inspection');
     const [dataScope, setDataScope] = useState<'mine' | 'all'>('mine');
     const [page, setPage] = useState(1);
     const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
@@ -207,15 +398,29 @@ export default function PengembalianPage() {
         (borrowing) => borrowing.id === borrowingId,
     );
 
-    const dataReturns = useMemo(
-        () => returns.filter((item) => !isReturnProcessed(item)),
+    const inspectionReturns = useMemo(
+        () =>
+            returns.filter(
+                (item) =>
+                    item.assets.some((asset) => !asset.inspectedAt) &&
+                    !isReturnProcessed(item),
+            ),
+        [returns],
+    );
+    const scanReturns = useMemo(
+        () => returns.filter(isReturnReadyToScan),
         [returns],
     );
     const historyReturns = useMemo(
         () => returns.filter(isReturnProcessed),
         [returns],
     );
-    const tabReturns = activeTab === 'data' ? dataReturns : historyReturns;
+    const tabReturns =
+        activeTab === 'inspection'
+            ? inspectionReturns
+            : activeTab === 'scan'
+              ? scanReturns
+              : historyReturns;
     const filteredReturns = useMemo(() => {
         const query = search.trim().toLowerCase();
         return tabReturns.filter(
@@ -243,12 +448,13 @@ export default function PengembalianPage() {
     );
     const emptyReturnsMessage = search.trim()
         ? 'Tidak ada data pengembalian yang cocok dengan pencarian.'
-        : activeTab === 'data'
-          ? 'Belum ada data pengembalian aset yang sedang diproses.'
-          : 'Belum ada riwayat pengembalian yang selesai diproses.';
-    const pendingReturns = returns.filter(
-        (item) => item.assets.some((asset) => !asset.inspectedAt),
-    ).length;
+        : activeTab === 'inspection'
+          ? 'Belum ada pengajuan yang menunggu pemeriksaan.'
+          : activeTab === 'scan'
+            ? 'Belum ada pengembalian yang siap di-scan.'
+            : 'Belum ada riwayat pengembalian yang selesai diproses.';
+    const pendingReturns = inspectionReturns.length;
+    const scanReadyReturns = scanReturns.length;
     const inspectedAssets = returns.reduce(
         (total, item) =>
             total +
@@ -298,7 +504,7 @@ export default function PengembalianPage() {
         setFormOpen(true);
     }
 
-    function selectReturnTab(tab: 'data' | 'history') {
+    function selectReturnTab(tab: 'inspection' | 'scan' | 'history') {
         setActiveTab(tab);
         setPage(1);
     }
@@ -306,16 +512,20 @@ export default function PengembalianPage() {
     function handleReturnTabKeyDown(
         event: ReactKeyboardEvent<HTMLButtonElement>,
     ) {
-        let nextTab: 'data' | 'history';
+        const tabs = ['inspection', 'scan', 'history'] as const;
+        let nextTab: (typeof tabs)[number] | undefined;
         if (event.key === 'Home') {
-            nextTab = 'data';
+            nextTab = tabs[0];
         } else if (event.key === 'End') {
-            nextTab = 'history';
+            nextTab = tabs[tabs.length - 1];
         } else if (
             event.key === 'ArrowLeft' ||
             event.key === 'ArrowRight'
         ) {
-            nextTab = activeTab === 'data' ? 'history' : 'data';
+            const currentIndex = tabs.indexOf(activeTab);
+            const direction = event.key === 'ArrowRight' ? 1 : -1;
+            nextTab =
+                tabs[(currentIndex + direction + tabs.length) % tabs.length];
         } else {
             return;
         }
@@ -324,9 +534,7 @@ export default function PengembalianPage() {
         selectReturnTab(nextTab);
         document
             .getElementById(
-                nextTab === 'data'
-                    ? 'returns-data-tab'
-                    : 'returns-history-tab',
+                `returns-${nextTab}-tab`,
             )
             ?.focus();
     }
@@ -382,7 +590,7 @@ export default function PengembalianPage() {
             setNotice(
                 'Pengajuan tersimpan. Status aset tetap Diproses Pengembalian sampai pengelola memeriksa kondisi dan memproses QR peminjaman.',
             );
-            setActiveTab('data');
+            setActiveTab('inspection');
             setSearch('');
             setPage(1);
             setReloadKey((value) => value + 1);
@@ -438,9 +646,11 @@ export default function PengembalianPage() {
                                 Pengembalian Aset
                             </h2>
                             <p className="mt-1 break-words text-sm text-neutral-500">
-                                {activeTab === 'data'
-                                    ? 'Pengajuan yang masih menunggu pemeriksaan atau pemrosesan QR.'
-                                    : 'Pengajuan pengembalian yang sudah selesai diproses.'}{' '}
+                                {activeTab === 'inspection'
+                                    ? 'Pengajuan yang menunggu pemeriksaan aset.'
+                                    : activeTab === 'scan'
+                                      ? 'Pengajuan yang sudah diperiksa dan siap diproses melalui QR.'
+                                      : 'Pengajuan pengembalian yang sudah selesai diproses.'}{' '}
                                 {dataScope === 'all'
                                     ? 'Data semua akun.'
                                     : 'Data akun Anda.'}
@@ -451,8 +661,9 @@ export default function PengembalianPage() {
                                 type="button"
                                 onClick={openForm}
                                 disabled={loading || borrowings.length === 0}
-                                className="inline-flex h-11 w-48 shrink-0 items-center justify-center self-end whitespace-nowrap rounded-xl bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+                                className="inline-flex h-11 min-w-[12rem] shrink-0 items-center justify-center gap-2 self-end whitespace-nowrap rounded-xl bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
                             >
+                                <Icon name="file-check" size={16} />
                                 Ajukan Pengembalian
                             </button>
                         )}
@@ -1080,16 +1291,70 @@ export default function PengembalianPage() {
                         )}
 
                     <div
+                        role="tablist"
+                        aria-label="Kategori pengembalian aset"
+                        className="flex gap-1 overflow-x-auto border-b border-neutral-200 p-2"
+                    >
+                        {[
+                            {
+                                key: 'inspection' as const,
+                                label: 'Menunggu Pemeriksaan',
+                                count: pendingReturns,
+                                icon: 'clock' as const,
+                            },
+                            {
+                                key: 'scan' as const,
+                                label: 'Siap Di-scan',
+                                count: scanReadyReturns,
+                                icon: 'qr-code' as const,
+                            },
+                            {
+                                key: 'history' as const,
+                                label: 'Riwayat',
+                                count: historyReturns.length,
+                                icon: 'history' as const,
+                            },
+                        ].map((tab) => (
+                            <button
+                                key={tab.key}
+                                id={`returns-${tab.key}-tab`}
+                                type="button"
+                                role="tab"
+                                aria-controls="returns-tab-panel"
+                                aria-selected={activeTab === tab.key}
+                                tabIndex={activeTab === tab.key ? 0 : -1}
+                                onClick={() => selectReturnTab(tab.key)}
+                                onKeyDown={handleReturnTabKeyDown}
+                                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                                    activeTab === tab.key
+                                        ? 'bg-primary-500 text-white shadow-sm shadow-primary-500/20'
+                                        : 'text-neutral-600 hover:bg-neutral-100'
+                                }`}
+                            >
+                                <Icon name={tab.icon} size={16} />
+                                {tab.label}
+                                <span
+                                    className={`rounded-full px-2 py-0.5 text-xs ${
+                                        activeTab === tab.key
+                                            ? 'bg-white/15 text-white'
+                                            : 'bg-neutral-100 text-neutral-600'
+                                    }`}
+                                >
+                                    {tab.count}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div
                         id="returns-tab-panel"
                         role="tabpanel"
                         tabIndex={0}
                         aria-labelledby={
-                            activeTab === 'data'
-                                ? 'returns-data-tab'
-                                : 'returns-history-tab'
+                            `returns-${activeTab}-tab`
                         }
                     >
-                    <div className="flex flex-col gap-3 p-5 sm:flex-row">
+                    <div className="flex flex-col gap-3 border-b border-neutral-100 p-5 lg:flex-row lg:items-center">
                         {canViewAllAccounts && (
                             <AccountScopeSelect
                                 value={dataScope}
@@ -1107,39 +1372,13 @@ export default function PengembalianPage() {
                                 setPage(1);
                             }}
                             placeholder="Cari kode, peminjam, atau aset"
-                            className={`${inputClass} h-10 w-full sm:w-72 sm:max-w-xs`}
+                            className={`${inputClass} h-10 w-full lg:max-w-xl lg:flex-1`}
                         />
-                        <FilterModal
-                            title="Filter Pengembalian Aset"
-                            activeCount={activeTab !== 'data' ? 1 : 0}
-                            onReset={() => selectReturnTab('data')}
-                        >
-                            <div>
-                                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
-                                    Kategori Data
-                                </label>
-                                <select
-                                    value={activeTab}
-                                    onChange={(event) =>
-                                        selectReturnTab(
-                                            event.target.value as
-                                                | 'data'
-                                                | 'history',
-                                        )
-                                    }
-                                    className={inputClass}
-                                >
-                                    <option value="data">
-                                        Data Pengembalian Aset (
-                                        {dataReturns.length})
-                                    </option>
-                                    <option value="history">
-                                        Riwayat Pengembalian (
-                                        {historyReturns.length})
-                                    </option>
-                                </select>
-                            </div>
-                        </FilterModal>
+                        <DataViewToggle
+                            value={viewMode}
+                            onChange={setViewMode}
+                            className="shrink-0 justify-end lg:ml-auto"
+                        />
                     </div>
 
                     {loadError && (
@@ -1158,10 +1397,6 @@ export default function PengembalianPage() {
                         </div>
                     )}
 
-                    <DataViewToggle
-                        value={viewMode}
-                        onChange={setViewMode}
-                    />
                     {viewMode === 'table' ? (
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[850px] text-left">
@@ -1260,9 +1495,12 @@ export default function PengembalianPage() {
                                 </p>
                             ) : visibleReturns.length ? (
                                 visibleReturns.map((item) => (
-                                    <article
+                                    <button
                                         key={item.id}
-                                        className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(visibleReturns.length)}`}
+                                        type="button"
+                                        onClick={() => setSelectedReturn(item)}
+                                        aria-label={`Buka detail pengembalian ${item.code} untuk ${item.borrower}`}
+                                        className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(visibleReturns.length)}`}
                                     >
                                         <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
                                             <FallbackImage
@@ -1321,16 +1559,26 @@ export default function PengembalianPage() {
                                                     </p>
                                                 </div>
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => setSelectedReturn(item)}
-                                                className="inline-flex items-center gap-2 text-xs font-semibold text-primary-600 transition hover:text-primary-700"
-                                            >
-                                                <Icon name="image" size={14} />
-                                                Lihat detail dan foto ({item.photos.length})
-                                            </button>
+                                            <div className="flex items-end justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                                                        Lokasi
+                                                    </p>
+                                                    <p className="mt-1 truncate text-xs font-medium text-neutral-700">
+                                                        {assetLocationSummary(
+                                                            item.assets,
+                                                        )}
+                                                    </p>
+                                                </div>
+                                                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                                    <Icon
+                                                        name="arrow-right"
+                                                        size={14}
+                                                    />
+                                                </span>
+                                            </div>
                                         </div>
-                                    </article>
+                                    </button>
                                 ))
                             ) : (
                                 <p className="col-span-full py-10 text-center text-sm text-neutral-500">
@@ -1494,6 +1742,100 @@ export default function PengembalianPage() {
                                                                 Jumlah{' '}
                                                                 {asset.quantity}
                                                             </span>
+                                                        </div>
+                                                        <div className="basis-full">
+                                                            <details className="rounded-xl border border-neutral-200 bg-neutral-50">
+                                                                <summary className="cursor-pointer px-3 py-2.5 text-xs font-semibold text-neutral-800">
+                                                                    Lihat detail
+                                                                    aset
+                                                                    selengkapnya
+                                                                </summary>
+                                                                <div className="space-y-3 border-t border-neutral-200 p-3">
+                                                                    {asset.summary && (
+                                                                        <div className="rounded-lg border border-neutral-200 bg-white p-3">
+                                                                            <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">
+                                                                                Deskripsi
+                                                                                aset
+                                                                            </p>
+                                                                            <p className="mt-1 text-xs leading-5 text-neutral-700">
+                                                                                {
+                                                                                    asset.summary
+                                                                                }
+                                                                            </p>
+                                                                        </div>
+                                                                    )}
+                                                                    {asset.images &&
+                                                                        asset.images
+                                                                            .length >
+                                                                            0 && (
+                                                                            <div className="flex gap-2 overflow-x-auto">
+                                                                                {asset.images.map(
+                                                                                    (
+                                                                                        image,
+                                                                                        index,
+                                                                                    ) => (
+                                                                                        <FallbackImage
+                                                                                            key={`${asset.id}-image-${index}`}
+                                                                                            src={
+                                                                                                image
+                                                                                            }
+                                                                                            fallback="asset"
+                                                                                            alt={`Foto ${asset.name} ${index + 1}`}
+                                                                                            className="h-16 w-20 shrink-0 rounded-lg border border-neutral-200 bg-white object-cover"
+                                                                                        />
+                                                                                    ),
+                                                                                )}
+                                                                            </div>
+                                                                        )}
+                                                                    <div className="space-y-2">
+                                                                        {getReturnAssetDetailSections(
+                                                                            asset,
+                                                                        ).map(
+                                                                            (
+                                                                                section,
+                                                                            ) => (
+                                                                                <details
+                                                                                    key={
+                                                                                        section.title
+                                                                                    }
+                                                                                    className="rounded-lg border border-neutral-200 bg-white"
+                                                                                >
+                                                                                    <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-neutral-700">
+                                                                                        {
+                                                                                            section.title
+                                                                                        }
+                                                                                    </summary>
+                                                                                    <dl className="grid gap-x-4 gap-y-2 border-t border-neutral-100 p-3 sm:grid-cols-2">
+                                                                                        {section.facts.map(
+                                                                                            (
+                                                                                                fact,
+                                                                                            ) => (
+                                                                                                <div
+                                                                                                    key={
+                                                                                                        fact.label
+                                                                                                    }
+                                                                                                    className="min-w-0"
+                                                                                                >
+                                                                                                    <dt className="text-[10px] text-neutral-400">
+                                                                                                        {
+                                                                                                            fact.label
+                                                                                                        }
+                                                                                                    </dt>
+                                                                                                    <dd className="mt-0.5 break-words text-xs font-medium text-neutral-700">
+                                                                                                        {
+                                                                                                            fact.value
+                                                                                                        }
+                                                                                                    </dd>
+                                                                                                </div>
+                                                                                            ),
+                                                                                        )}
+                                                                                    </dl>
+                                                                                </details>
+                                                                            ),
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            </details>
                                                         </div>
                                                     </li>
                                                 ),

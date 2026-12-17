@@ -32,7 +32,6 @@ import BorrowingQrScan from '../pages/dashboard/peminjaman/qr-scan';
 import Returns from '../pages/dashboard/pengembalian/index';
 import ReturnInspection from '../pages/dashboard/pengembalian/pemeriksaan';
 import Complaints from '../pages/dashboard/pengaduan/index';
-import ComplaintHistory from '../pages/dashboard/pengaduan/riwayat';
 import Maintenance from '../pages/dashboard/pemeliharaan/index';
 import Users from '../pages/dashboard/pengguna/index';
 import Organizations from '../pages/dashboard/pengguna/organisasi/index';
@@ -101,7 +100,7 @@ const pages: Record<string, ComponentType<PageProps>> = {
     '/dashboard/pengembalian/pemeriksaan': ReturnInspection,
     '/dashboard/pengembalian/testimoni': TestimonialSubmission,
     '/dashboard/pengaduan': Complaints,
-    '/dashboard/pengaduan/riwayat': ComplaintHistory,
+    '/dashboard/pengaduan/riwayat': Complaints,
     '/dashboard/pengguna': () => <Users />,
     '/dashboard/pengguna/organisasi': () => <Organizations />,
     '/dashboard/pengguna/fakultas': Faculties,

@@ -4,8 +4,6 @@ import DashboardLayout from '@/components/layouts/DashboardLayout';
 import DataViewToggle from '@/components/dashboard/DataViewToggle';
 import AssetManagementBanner from '@/components/dashboard/AssetManagementBanner';
 import Icon from '@/components/Icon';
-import DashboardMetricCard from '@/components/dashboard/DashboardMetricCard';
-import DashboardMetricVisibility from '@/components/dashboard/DashboardMetricVisibility';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import {
     managementErrorMessage,
@@ -216,7 +214,32 @@ export default function BorrowingQrScanPage() {
                     contextLabel="Proses peminjaman"
                     icon="qr-code"
                     statusLabel="QR peminjaman"
-                    metrics={[]}
+                    metrics={[
+                        {
+                            label: 'Formulir Siap Dipindai',
+                            value: readyBorrowings.length,
+                            icon: 'qr-code',
+                            description: 'Total antrean proses QR',
+                        },
+                        {
+                            label: 'Penyerahan Aset',
+                            value: pickupReadyCount,
+                            icon: 'package',
+                            description: 'Menunggu QR penyerahan',
+                        },
+                        {
+                            label: 'Pengembalian Aset',
+                            value: returnReadyCount,
+                            icon: 'rotate-ccw',
+                            description: 'Siap ditandai tersedia',
+                        },
+                        {
+                            label: 'Jumlah Aset',
+                            value: readyAssetQuantity,
+                            icon: 'box',
+                            description: 'Unit/ruangan dalam antrean',
+                        },
+                    ]}
                 />
 
                 <section className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
@@ -430,46 +453,6 @@ export default function BorrowingQrScanPage() {
                         </div>
                     </div>
                 </section>
-
-                <DashboardMetricVisibility>
-                    <section
-                        aria-label="Ringkasan peminjaman siap dipindai"
-                        className="grid grid-cols-2 gap-4 xl:grid-cols-4"
-                    >
-                        {([
-                            {
-                                label: 'Formulir Siap Dipindai',
-                                value: readyBorrowings.length,
-                                icon: 'qr-code',
-                                description: 'Total antrean proses QR',
-                            },
-                            {
-                                label: 'Penyerahan Aset',
-                                value: pickupReadyCount,
-                                icon: 'package',
-                                description: 'Menunggu QR penyerahan',
-                            },
-                            {
-                                label: 'Pengembalian Aset',
-                                value: returnReadyCount,
-                                icon: 'rotate-ccw',
-                                description: 'Siap ditandai tersedia',
-                            },
-                            {
-                                label: 'Jumlah Aset',
-                                value: readyAssetQuantity,
-                                icon: 'box',
-                                description: 'Unit/ruangan dalam antrean',
-                            },
-                        ] as const).map((metric, index) => (
-                            <DashboardMetricCard
-                                key={metric.label}
-                                {...metric}
-                                index={index}
-                            />
-                        ))}
-                    </section>
-                </DashboardMetricVisibility>
 
                 <section className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

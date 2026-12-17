@@ -18,6 +18,10 @@ import {
     ensureAssetDataModel,
     type AssetDocument,
 } from '@/lib/server/assets';
+import {
+    ensureReturnDataModel,
+    getQrProcessedReturnAssetKeys,
+} from '@/lib/server/returns';
 import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
 import {
     displayManagedUser,
@@ -156,8 +160,6 @@ async function getBorrowableAssets(
         )
         .map(
             ({
-                status,
-                totalQuantity,
                 reservedQuantity,
                 maintenanceQuantity,
                 ...asset
@@ -380,7 +382,10 @@ async function GETHandler(request: Request) {
         await ensureAssetDataModel(db);
         const borrowingCollection =
             db.collection<BorrowingDocument>('borrowings');
-        await ensureBorrowingApprovalStatuses(borrowingCollection);
+        await Promise.all([
+            ensureBorrowingApprovalStatuses(borrowingCollection),
+            ensureReturnDataModel(db),
+        ]);
         const userId = new ObjectId(user.id);
         const [profile, borrowings, borrowableAssets] = await Promise.all([
             db
@@ -417,6 +422,10 @@ async function GETHandler(request: Request) {
         }
 
         const account = borrowerAccountProfile(profile);
+        const processedReturnAssetKeys = await getQrProcessedReturnAssetKeys(
+            db,
+            borrowings.map((borrowing) => borrowing._id),
+        );
         return NextResponse.json({
             profile: {
                 name: account.name,
@@ -434,6 +443,13 @@ async function GETHandler(request: Request) {
             },
             borrowings: borrowings.map((borrowing) => ({
                 ...displayBorrowing(borrowing),
+                isReturned:
+                    borrowing.assets.length > 0 &&
+                    borrowing.assets.every((asset) =>
+                        processedReturnAssetKeys.has(
+                            `${borrowing._id.toString()}:${asset.id}`,
+                        ),
+                    ),
                 isCurrentUser: borrowing.userId.equals(userId),
             })),
             borrowableAssets,

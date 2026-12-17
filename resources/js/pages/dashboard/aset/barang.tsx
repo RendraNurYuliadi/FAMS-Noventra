@@ -605,14 +605,7 @@ export default function DataBarang() {
                     contextLabel="Data master barang"
                     icon="package"
                     statusLabel="Referensi inventaris"
-                    metrics={[
-                        { label: 'Total barang', value: items.length },
-                        {
-                            label: 'Kategori',
-                            value: new Set(items.map((item) => item.category))
-                                .size,
-                        },
-                    ]}
+                    metrics={stats}
                 />
 
                 {/* STATISTICS */}

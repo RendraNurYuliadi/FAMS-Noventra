@@ -6,6 +6,7 @@ import {
     type ReactNode,
     type ChangeEvent,
     type FormEvent,
+    type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import DashboardLayout from '@/components/layouts/DashboardLayout';
@@ -20,14 +21,12 @@ import CrudActionButton from '@/components/dashboard/CrudActionButton';
 import BorrowingQrCode from '@/components/dashboard/BorrowingQrCode';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import SubmissionSuccessModal from '@/components/dashboard/SubmissionSuccessModal';
-import StatusFilterSelect from '@/components/dashboard/StatusFilterSelect';
-import FilterModal from '@/components/dashboard/FilterModal';
-import ResponsiveIconSelect from '@/components/dashboard/ResponsiveIconSelect';
 import Pagination from '@/components/Pagination';
 import {
     managementErrorMessage,
     managementRequest,
 } from '@/lib/management-client';
+import { getStatusLabel } from '@/lib/status-colors';
 import {
     getAdaptiveAssetCardClass,
     getAdaptiveAssetGridClass,
@@ -43,6 +42,12 @@ type BorrowingApprovalStatus =
 type AssetType = 'Barang' | 'Ruangan';
 type AssetTypeFilter = 'Semua' | AssetType;
 type BorrowingAssetType = AssetType | 'Campuran';
+type BorrowingTabKey =
+    | 'apply'
+    | 'pending'
+    | 'ready-scan'
+    | 'borrowed'
+    | 'history';
 
 type Borrowing = {
     id: string;
@@ -73,6 +78,8 @@ type Borrowing = {
     approvalStatus: BorrowingApprovalStatus;
     submittedAt: string;
     reviewedAt: string;
+    pickedUpAt?: string;
+    isReturned?: boolean;
     notes: string;
     activityName: string;
     activityPosition: string;
@@ -92,6 +99,9 @@ type BorrowingAsset = {
     location: string;
     condition: string;
     availableQuantity: number;
+    status?: string;
+    totalQuantity?: number;
+    statusBreakdown?: { status: string; quantity: number }[];
     summary: string;
     quantity: number;
     images?: string[];
@@ -100,6 +110,10 @@ type BorrowingAsset = {
     fundingSource?: string;
     source?: {
         category?: AssetType;
+        type?: string;
+        code?: string;
+        name?: string;
+        locationId?: string;
         kind?: string;
         brand?: string;
         model?: string;
@@ -222,6 +236,22 @@ const getBorrowingQuantityLabel = (assets?: BorrowingAsset[]) => {
     ]
           .filter(Boolean)
           .join(' · ');
+};
+
+const getBorrowingLocationLabel = (assets?: BorrowingAsset[]) => {
+    const locations = Array.from(
+        new Set(
+            (assets ?? [])
+                .map(
+                    (asset) =>
+                        asset.location?.trim() ||
+                        asset.locationDetails?.name?.trim(),
+                )
+                .filter((location): location is string => Boolean(location)),
+        ),
+    );
+
+    return locations.join(', ') || 'Lokasi tidak tersedia';
 };
 
 const formatFileSize = (bytes: number) => {
@@ -489,6 +519,71 @@ function SectionHeading({
     );
 }
 
+function getBorrowingAssetFacts(asset: Omit<BorrowingAsset, 'quantity'>) {
+    const source = asset.source;
+    const location = asset.locationDetails;
+    const formatValue = (value: string | number | undefined | null) =>
+        typeof value === 'number'
+            ? value.toLocaleString('id-ID')
+            : value?.trim() ?? '';
+    const formatPrice = (value: number | undefined) =>
+        typeof value === 'number'
+            ? new Intl.NumberFormat('id-ID', {
+                  style: 'currency',
+                  currency: 'IDR',
+                  maximumFractionDigits: 0,
+              }).format(value)
+            : '';
+
+    const sourceFacts: [string, string | number | undefined][] =
+        asset.type === 'Ruangan'
+            ? [
+                  ['Tipe ruangan', source?.type],
+                  ['Lantai', source?.floor],
+                  ['Nomor ruangan', source?.roomNumber],
+                  ['Kapasitas', source?.capacity],
+                  ['Luas ruangan (m²)', source?.area],
+                  ['Fasilitas', source?.facilities?.join(', ')],
+              ]
+            : [
+                  ['Kategori', source?.category ?? source?.type],
+                  ['Merek', source?.brand],
+                  ['Model', source?.model],
+                  ['Spesifikasi', source?.specification],
+                  ['Satuan', source?.unit],
+              ];
+
+    const facts: [string, string | number | undefined][] = [
+        ...sourceFacts,
+        [
+            'Total jumlah',
+            asset.totalQuantity ??
+                (asset.type === 'Ruangan' ? 1 : asset.availableQuantity),
+        ],
+        ['Penanggung jawab aset', source?.responsiblePerson],
+        ['Status aset', asset.status ?? source?.status],
+        ['Tanggal perolehan', asset.acquisitionDate],
+        ['Harga perolehan', formatPrice(asset.price)],
+        ['Sumber dana', asset.fundingSource],
+        ['Kode lokasi', location?.code],
+        ['Tipe lokasi', location?.type],
+        ['Alamat lokasi', location?.address],
+        ['Area lokasi', location?.area],
+        ['Penanggung jawab lokasi', location?.responsible],
+        ['Telepon lokasi', location?.phone],
+        ['Deskripsi lokasi', location?.description],
+        ['Dibuat', source?.createdAt],
+        ['Diperbarui', source?.updatedAt],
+    ];
+
+    return facts
+        .map(([label, value]) => ({
+            label,
+            value: formatValue(value),
+        }))
+        .filter((fact) => fact.value.length > 0);
+}
+
 /**
  * File upload:
  * - Hanya menerima PDF, JPG, JPEG, PNG.
@@ -654,8 +749,8 @@ export default function PeminjamanIndex() {
     const [successModalCode, setSuccessModalCode] = useState<string | null>(null);
     const [cancellingId, setCancellingId] = useState<string | null>(null);
     const [search, setSearch] = useState('');
-    const [statusFilter, setStatusFilter] = useState('Semua Status');
-    const [typeFilter, setTypeFilter] = useState('Semua Tipe Aset');
+    const [catalogSearch, setCatalogSearch] = useState('');
+    const [activeTab, setActiveTab] = useState<BorrowingTabKey>('pending');
     const [dataScope, setDataScope] = useState<'mine' | 'all'>('mine');
     const [currentPage, setCurrentPage] = useState(1);
     const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
@@ -848,28 +943,70 @@ export default function PeminjamanIndex() {
         modalOpen,
     ]);
 
+    const pendingBorrowings = useMemo(
+        () =>
+            borrowings.filter(
+                (item) =>
+                    item.approvalStatus === 'Menunggu Persetujuan',
+            ),
+        [borrowings],
+    );
+    const readyToScanBorrowings = useMemo(
+        () =>
+            borrowings.filter(
+                (item) =>
+                    item.approvalStatus === 'Disetujui' &&
+                    !item.pickedUpAt &&
+                    !item.isReturned,
+            ),
+        [borrowings],
+    );
+    const activeBorrowings = useMemo(
+        () =>
+            borrowings.filter(
+                (item) =>
+                    item.approvalStatus === 'Disetujui' &&
+                    Boolean(item.pickedUpAt) &&
+                    !item.isReturned,
+            ),
+        [borrowings],
+    );
+    const historyBorrowings = useMemo(
+        () =>
+            borrowings.filter(
+                (item) =>
+                    item.approvalStatus !== 'Menunggu Persetujuan' &&
+                    (item.approvalStatus !== 'Disetujui' ||
+                        item.isReturned === true),
+            ),
+        [borrowings],
+    );
+    const tabBorrowings =
+        activeTab === 'pending'
+            ? pendingBorrowings
+            : activeTab === 'ready-scan'
+              ? readyToScanBorrowings
+              : activeTab === 'borrowed'
+                ? activeBorrowings
+                : activeTab === 'history'
+                  ? historyBorrowings
+                  : [];
     const filteredItems = useMemo(() => {
-        return borrowings.filter((item) => {
-            const keyword = search.toLowerCase().trim();
-
-            const matchesSearch =
-                item.code.toLowerCase().includes(keyword) ||
-                item.borrower.toLowerCase().includes(keyword) ||
-                item.asset.toLowerCase().includes(keyword) ||
-                item.identity.toLowerCase().includes(keyword);
-
-            const matchesStatus =
-                statusFilter === 'Semua Status' ||
-                item.approvalStatus === statusFilter;
-
-            const matchesType =
-                typeFilter === 'Semua Tipe Aset' ||
-                item.assetType === typeFilter ||
-                item.assets?.some((asset) => asset.type === typeFilter);
-
-            return matchesSearch && matchesStatus && matchesType;
-        });
-    }, [borrowings, search, statusFilter, typeFilter]);
+        const keyword = search.toLocaleLowerCase('id-ID').trim();
+        return tabBorrowings.filter(
+            (item) =>
+                !keyword ||
+                [
+                    item.code,
+                    item.borrower,
+                    item.asset,
+                    item.identity,
+                ]
+                    .join(' ')
+                    .toLocaleLowerCase('id-ID')
+                    .includes(keyword),
+        );
+    }, [search, tabBorrowings]);
 
     const totalPages = Math.max(1, Math.ceil(filteredItems.length / perPage));
     const safeCurrentPage = Math.min(currentPage, totalPages);
@@ -878,6 +1015,34 @@ export default function PeminjamanIndex() {
         (safeCurrentPage - 1) * perPage,
         safeCurrentPage * perPage,
     );
+    const emptyTabCopy: Partial<
+        Record<BorrowingTabKey, { title: string; description: string }>
+    > = {
+        pending: {
+            title: 'Belum ada pengajuan yang menunggu persetujuan',
+            description:
+                'Pengajuan yang menunggu pemeriksaan pengelola akan tampil di sini.',
+        },
+        'ready-scan': {
+            title: 'Belum ada peminjaman yang siap di-scan',
+            description:
+                'Pengajuan yang disetujui dan menunggu serah-terima QR akan tampil di sini.',
+        },
+        borrowed: {
+            title: 'Belum ada aset yang sedang dipinjam',
+            description:
+                'Peminjaman yang sudah diproses melalui QR akan tampil di sini sampai pengembalian selesai.',
+        },
+        history: {
+            title: 'Belum ada riwayat peminjaman',
+            description:
+                'Pengajuan yang ditolak, dibatalkan, atau telah selesai akan tampil di sini.',
+        },
+    };
+    const emptyTabMessage = emptyTabCopy[activeTab] ?? {
+        title: 'Belum ada pengajuan peminjaman',
+        description: 'Data pengajuan akan tampil di sini.',
+    };
 
     const borrowableAssets = useMemo(
         () =>
@@ -904,6 +1069,30 @@ export default function PeminjamanIndex() {
             ),
         );
     }, [assetSearch, borrowableAssets]);
+    const filteredCatalogAssets = useMemo(() => {
+        const query = catalogSearch.trim().toLocaleLowerCase('id-ID');
+        if (!query) return borrowableAssets;
+
+        return borrowableAssets.filter((asset) =>
+            [
+                asset.name,
+                asset.code,
+                asset.location,
+                asset.condition,
+                asset.summary,
+                asset.status,
+                ...(asset.statusBreakdown?.map(
+                ({ status }) => status,
+                ) ?? []),
+                ...getBorrowingAssetFacts(asset).map(
+                ({ label, value }) => `${label} ${value}`,
+                ),
+            ]
+                .join(' ')
+                .toLocaleLowerCase('id-ID')
+                .includes(query),
+        );
+    }, [borrowableAssets, catalogSearch]);
     const selectedAssetTypes = Array.from(
         new Set(form.selectedAssets.map((asset) => asset.type)),
     );
@@ -1043,11 +1232,19 @@ export default function PeminjamanIndex() {
         );
     };
 
-    const openCreateModal = () => {
+    const openCreateModal = (
+        selectedAsset?: Omit<BorrowingAsset, 'quantity'>,
+    ) => {
         if (isAdmin) return;
 
         setForm({
             ...emptyForm,
+            assetType: selectedAsset?.type ?? emptyForm.assetType,
+            asset: selectedAsset?.name ?? '',
+            quantity: selectedAsset ? 1 : emptyForm.quantity,
+            selectedAssets: selectedAsset
+                ? [{ ...selectedAsset, quantity: 1 }]
+                : [],
             borrower: profile?.name ?? '',
             borrowerType: profile?.borrowerType ?? 'Pihak Eksternal',
             identity: profile?.identity ?? '',
@@ -1363,10 +1560,43 @@ export default function PeminjamanIndex() {
         }
     };
 
+    const selectBorrowingTab = (tab: BorrowingTabKey) => {
+        setActiveTab(tab);
+        setSearch('');
+        setCatalogSearch('');
+        setCurrentPage(1);
+    };
+
+    const handleBorrowingTabKeyDown = (
+        event: ReactKeyboardEvent<HTMLButtonElement>,
+    ) => {
+        const tabs: BorrowingTabKey[] = [
+            'pending',
+            'ready-scan',
+            'borrowed',
+            'history',
+        ];
+        const currentIndex = tabs.indexOf(activeTab);
+        let nextTab: BorrowingTabKey | null = null;
+
+        if (event.key === 'Home') {
+            nextTab = tabs[0];
+        } else if (event.key === 'End') {
+            nextTab = tabs[tabs.length - 1];
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            const direction = event.key === 'ArrowRight' ? 1 : -1;
+            nextTab = tabs[(currentIndex + direction + tabs.length) % tabs.length];
+        }
+
+        if (!nextTab) return;
+        event.preventDefault();
+        selectBorrowingTab(nextTab);
+        document.getElementById(`borrowings-${nextTab}-tab`)?.focus();
+    };
+
     const resetFilters = () => {
         setSearch('');
-        setStatusFilter('Semua Status');
-        setTypeFilter('Semua Tipe Aset');
+        setCatalogSearch('');
         setCurrentPage(1);
     };
 
@@ -1796,6 +2026,16 @@ export default function PeminjamanIndex() {
                                             (selected) =>
                                                 selected.id === asset.id,
                                         );
+                                    const statusBreakdown =
+                                        asset.statusBreakdown?.length
+                                            ? asset.statusBreakdown
+                                            : [
+                                                  {
+                                                      status: 'Tersedia',
+                                                      quantity:
+                                                          asset.availableQuantity,
+                                                  },
+                                              ];
 
                                     return (
                                     <article
@@ -1813,11 +2053,33 @@ export default function PeminjamanIndex() {
                                                 alt={asset.name}
                                                 className="h-full w-full object-cover transition duration-500 hover:scale-105"
                                             />
-                                            <StatusBadge
-                                                status="Tersedia"
-                                                iconOnlyOnMobile
-                                                className="absolute top-3 right-3 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm"
-                                            />
+                                            <div className="absolute top-3 right-3 flex max-w-[75%] flex-col items-end gap-1">
+                                                {statusBreakdown.length > 1 ? (
+                                                    statusBreakdown.map(
+                                                        ({
+                                                            status,
+                                                            quantity,
+                                                        }) => (
+                                                            <StatusBadge
+                                                                key={status}
+                                                                status={status}
+                                                                className="max-w-full px-2 py-1 text-[10px]"
+                                                            >
+                                                                {`${getStatusLabel(status)} (${quantity})`}
+                                                            </StatusBadge>
+                                                        ),
+                                                    )
+                                                ) : (
+                                                    <StatusBadge
+                                                        status={
+                                                            statusBreakdown[0]
+                                                                ?.status ??
+                                                            'Tersedia'
+                                                        }
+                                                        iconOnlyOnMobile
+                                                    />
+                                                )}
+                                            </div>
                                         </div>
 
                                         <div className="mobile-compact-card-content space-y-2 p-2.5 sm:space-y-3 sm:p-4">
@@ -1854,19 +2116,48 @@ export default function PeminjamanIndex() {
                                                 </div>
                                                 <div className="col-span-2">
                                                     <p className="text-gray-400">
-                                                        {asset.type ===
-                                                        'Barang'
-                                                            ? 'Stok tersedia'
-                                                            : 'Kapasitas peminjaman'}
+                                                        Ketersediaan
                                                     </p>
                                                     <p className="mt-1 font-medium text-gray-700">
                                                         {asset.type ===
                                                         'Barang'
-                                                            ? `${asset.availableQuantity} unit`
-                                                            : '1 ruangan'}
+                                                            ? `${asset.availableQuantity} dari ${asset.totalQuantity ?? asset.availableQuantity} unit`
+                                                            : '1 ruangan tersedia'}
                                                     </p>
                                                 </div>
                                             </div>
+
+                                            {getBorrowingAssetFacts(asset).length >
+                                                0 && (
+                                                <details className="rounded-xl border border-gray-100">
+                                                    <summary className="cursor-pointer px-3 py-2 text-[10px] font-semibold text-gray-700">
+                                                        Data detail aset
+                                                    </summary>
+                                                    <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-gray-100 p-3">
+                                                        {getBorrowingAssetFacts(
+                                                            asset,
+                                                        ).map((fact) => (
+                                                            <div
+                                                                key={
+                                                                    fact.label
+                                                                }
+                                                                className="min-w-0"
+                                                            >
+                                                                <dt className="text-[10px] text-gray-400">
+                                                                    {
+                                                                        fact.label
+                                                                    }
+                                                                </dt>
+                                                                <dd className="mt-0.5 break-words text-[10px] font-medium text-gray-700">
+                                                                    {
+                                                                        fact.value
+                                                                    }
+                                                                </dd>
+                                                            </div>
+                                                        ))}
+                                                    </dl>
+                                                </details>
+                                            )}
 
                                             {selectedAsset ? (
                                                 <div className="borrowing-selected-asset-actions flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
@@ -2824,73 +3115,349 @@ export default function PeminjamanIndex() {
                     metrics={[]}
                 />
 
-                <DashboardMetricGrid
-                    metrics={stats}
-                    alignActionsOnMobile
-                    actions={
-                        <div className="dashboard-mobile-filter-tools">
-                            <ResponsiveIconSelect
-                                icon="layers"
-                                value={typeFilter}
-                                onChange={(value) => {
-                                    setTypeFilter(value);
-                                    setCurrentPage(1);
-                                }}
-                                ariaLabel="Filter tipe aset"
-                                active={typeFilter !== 'Semua Tipe Aset'}
-                                className={inputClass}
-                                mobileOnly
-                            >
-                                <option>Semua Tipe Aset</option>
-                                <option>Barang</option>
-                                <option>Ruangan</option>
-                            </ResponsiveIconSelect>
-                            <StatusFilterSelect
-                                value={statusFilter}
-                                onChange={(value) => {
-                                    setStatusFilter(value);
-                                    setCurrentPage(1);
-                                }}
-                                className={inputClass}
-                                allValue="Semua Status"
-                                mobileOnly
-                            >
-                                <option>Semua Status</option>
-                                <option>Menunggu Persetujuan</option>
-                                <option>Disetujui</option>
-                                <option>Tidak Disetujui</option>
-                                <option>Dibatalkan</option>
-                            </StatusFilterSelect>
-                            <button
-                                type="button"
-                                aria-label="Reset filter peminjaman"
-                                title="Reset filter peminjaman"
-                                onClick={resetFilters}
-                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 transition hover:bg-gray-50"
-                            >
-                                <Icon name="rotate-ccw" size={15} />
-                            </button>
-                        </div>
-                    }
-                />
+                <DashboardMetricGrid metrics={stats} />
 
                 {/* Table */}
                 <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                    <div className="flex justify-end border-b border-gray-100 p-5">
-                        {!isAdmin && (
+                    {!isAdmin && (
+                        <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h2 className="text-base font-semibold text-neutral-900">
+                                    Pengajuan Peminjaman
+                                </h2>
+                                <p className="mt-1 text-sm text-neutral-500">
+                                    Pantau persetujuan, pengambilan aset, dan riwayat pengajuan.
+                                </p>
+                            </div>
                             <button
                                 type="button"
-                                onClick={openCreateModal}
+                                onClick={() => openCreateModal()}
                                 disabled={dataLoading || Boolean(loadError)}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-primary-600"
+                                className="inline-flex h-11 min-w-[12rem] shrink-0 items-center justify-center gap-2 self-end whitespace-nowrap rounded-xl bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
                             >
                                 <Icon name="plus" size={15} />
                                 Ajukan Peminjaman
                             </button>
-                        )}
+                        </div>
+                    )}
+                    <div
+                        role="tablist"
+                        aria-label="Alur peminjaman aset"
+                        className="flex gap-1 overflow-x-auto border-b border-neutral-200 p-2"
+                    >
+                        {[
+                            {
+                                key: 'pending' as const,
+                                label: 'Menunggu Persetujuan',
+                                count: pendingBorrowings.length,
+                                icon: 'clock' as const,
+                            },
+                            {
+                                key: 'ready-scan' as const,
+                                label: 'Siap Di-scan',
+                                count: readyToScanBorrowings.length,
+                                icon: 'qr-code' as const,
+                            },
+                            {
+                                key: 'borrowed' as const,
+                                label: 'Dipinjam',
+                                count: activeBorrowings.length,
+                                icon: 'package' as const,
+                            },
+                            {
+                                key: 'history' as const,
+                                label: 'Riwayat',
+                                count: historyBorrowings.length,
+                                icon: 'history' as const,
+                            },
+                        ].map((tab) => (
+                            <button
+                                key={tab.key}
+                                id={`borrowings-${tab.key}-tab`}
+                                type="button"
+                                role="tab"
+                                aria-controls="borrowings-tab-panel"
+                                aria-selected={activeTab === tab.key}
+                                tabIndex={activeTab === tab.key ? 0 : -1}
+                                onClick={() => selectBorrowingTab(tab.key)}
+                                onKeyDown={handleBorrowingTabKeyDown}
+                                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                                    activeTab === tab.key
+                                        ? 'bg-primary-500 text-white shadow-sm shadow-primary-500/20'
+                                        : 'text-neutral-600 hover:bg-neutral-100'
+                                }`}
+                            >
+                                <Icon name={tab.icon} size={16} />
+                                {tab.label}
+                                <span
+                                    className={`rounded-full px-2 py-0.5 text-xs ${
+                                        activeTab === tab.key
+                                            ? 'bg-white/15 text-white'
+                                            : 'bg-neutral-100 text-neutral-600'
+                                    }`}
+                                >
+                                    {tab.count}
+                                </span>
+                            </button>
+                        ))}
                     </div>
 
-                    <div className="flex flex-col gap-3 border-b border-gray-100 p-5 lg:flex-row">
+                    <div
+                        id="borrowings-tab-panel"
+                        role="tabpanel"
+                        tabIndex={0}
+                        aria-labelledby={`borrowings-${activeTab}-tab`}
+                    >
+                    {activeTab === 'apply' ? (
+                        <div>
+                            <div className="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-end sm:justify-between">
+                                <div>
+                                    <h2 className="text-base font-semibold text-neutral-900">
+                                        Pilih aset untuk diajukan
+                                    </h2>
+                                    <p className="mt-1 text-sm text-neutral-500">
+                                        Ketersediaan mengikuti jumlah aset dan
+                                        dapat berubah sesuai jadwal peminjaman.
+                                    </p>
+                                </div>
+                                <label className="relative block w-full sm:w-72">
+                                    <span className="sr-only">
+                                        Cari aset yang tersedia
+                                    </span>
+                                    <Icon
+                                        name="search"
+                                        size={16}
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                    />
+                                    <input
+                                        type="search"
+                                        value={catalogSearch}
+                                        onChange={(event) =>
+                                            setCatalogSearch(event.target.value)
+                                        }
+                                        placeholder="Cari nama, kode, lokasi..."
+                                        className={`${inputClass} h-10 w-full pl-10`}
+                                    />
+                                </label>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 border-b border-gray-100 px-5 py-3">
+                                {assetTypeFilters.map(
+                                    ({ value, icon }) => (
+                                        <button
+                                            key={value}
+                                            type="button"
+                                            aria-pressed={assetTypeFilter === value}
+                                            onClick={() =>
+                                                setAssetTypeFilter(value)
+                                            }
+                                            className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                                                assetTypeFilter === value
+                                                    ? 'border-primary-500 bg-primary-50 text-primary-700'
+                                                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                                            }`}
+                                        >
+                                            <Icon name={icon} size={14} />
+                                            {value}
+                                        </button>
+                                    ),
+                                )}
+                            </div>
+
+                            {dataLoading ? (
+                                <p className="px-5 py-14 text-center text-sm text-neutral-500">
+                                    Memuat katalog aset...
+                                </p>
+                            ) : filteredCatalogAssets.length === 0 ? (
+                                <div className="px-5 py-14 text-center">
+                                    <Icon
+                                        name="inbox"
+                                        size={26}
+                                        className="mx-auto text-neutral-400"
+                                    />
+                                    <p className="mt-3 text-sm font-medium text-neutral-700">
+                                        {borrowableAssets.length
+                                            ? 'Tidak ada aset yang cocok dengan pencarian.'
+                                            : 'Belum ada aset yang tersedia untuk dipinjam.'}
+                                    </p>
+                                </div>
+                            ) : (
+                                <div
+                                    className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(filteredCatalogAssets.length)}`}
+                                >
+                                    {filteredCatalogAssets.map((asset) => {
+                                        const statusBreakdown =
+                                            asset.statusBreakdown?.length
+                                                ? asset.statusBreakdown
+                                                : [
+                                                      {
+                                                          status: 'Tersedia',
+                                                          quantity:
+                                                              asset.availableQuantity,
+                                                      },
+                                                  ];
+
+                                        return (
+                                            <article
+                                                key={asset.id}
+                                                className={`mobile-compact-card overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:border-neutral-400 hover:shadow-lg ${getAdaptiveAssetCardClass(filteredCatalogAssets.length)}`}
+                                            >
+                                                <div className="mobile-compact-card-image relative h-44 overflow-hidden bg-neutral-100">
+                                                    <FallbackImage
+                                                        src={asset.image}
+                                                        fallback="asset"
+                                                        alt={asset.name}
+                                                        className="h-full w-full object-cover"
+                                                    />
+                                                    <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
+                                                        {statusBreakdown.length >
+                                                        1 ? (
+                                                            statusBreakdown.map(
+                                                                ({
+                                                                    status,
+                                                                    quantity,
+                                                                }) => (
+                                                                    <StatusBadge
+                                                                        key={status}
+                                                                        status={status}
+                                                                        className="max-w-full px-2 py-1 text-[10px]"
+                                                                    >
+                                                                        {`${getStatusLabel(status)} (${quantity})`}
+                                                                    </StatusBadge>
+                                                                ),
+                                                            )
+                                                        ) : (
+                                                            <StatusBadge
+                                                                status={
+                                                                    statusBreakdown[0]
+                                                                        ?.status ??
+                                                                    'Tersedia'
+                                                                }
+                                                                iconOnlyOnMobile
+                                                            />
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="mobile-compact-card-content space-y-3 p-4">
+                                                    <div>
+                                                        <p className="text-[10px] font-medium tracking-wide text-neutral-400">
+                                                            {asset.code} ·{' '}
+                                                            {asset.type}
+                                                        </p>
+                                                        <h3 className="mt-1 line-clamp-1 text-base font-semibold text-neutral-900">
+                                                            {asset.name}
+                                                        </h3>
+                                                        {asset.summary && (
+                                                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500">
+                                                                {asset.summary}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-3 border-y border-neutral-100 py-3">
+                                                        <div className="min-w-0">
+                                                            <p className="text-[11px] text-neutral-400">
+                                                                Lokasi
+                                                            </p>
+                                                            <p className="mt-1 truncate text-xs font-medium text-neutral-700">
+                                                                {asset.location ||
+                                                                    'Lokasi tidak tersedia'}
+                                                            </p>
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-[11px] text-neutral-400">
+                                                                Kondisi
+                                                            </p>
+                                                            <StatusBadge
+                                                                status={
+                                                                    asset.condition
+                                                                }
+                                                                className="mt-1"
+                                                            />
+                                                        </div>
+                                                        <div className="col-span-2">
+                                                            <p className="text-[11px] text-neutral-400">
+                                                                Ketersediaan
+                                                            </p>
+                                                            <p className="mt-1 text-xs font-semibold text-neutral-700">
+                                                                {
+                                                                    asset.availableQuantity
+                                                                }{' '}
+                                                                dari{' '}
+                                                                {asset.totalQuantity ??
+                                                                    asset.availableQuantity}{' '}
+                                                                {asset.type ===
+                                                                'Barang'
+                                                                    ? 'unit tersedia'
+                                                                    : 'ruangan tersedia'}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    {getBorrowingAssetFacts(
+                                                        asset,
+                                                    ).length > 0 && (
+                                                        <details className="rounded-xl border border-neutral-100">
+                                                            <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-neutral-700">
+                                                                Data detail aset
+                                                            </summary>
+                                                            <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-neutral-100 p-3">
+                                                                {getBorrowingAssetFacts(
+                                                                    asset,
+                                                                ).map(
+                                                                    (fact) => (
+                                                                        <div
+                                                                            key={
+                                                                                fact.label
+                                                                            }
+                                                                            className="min-w-0"
+                                                                        >
+                                                                            <dt className="text-[10px] text-neutral-400">
+                                                                                {
+                                                                                    fact.label
+                                                                                }
+                                                                            </dt>
+                                                                            <dd className="mt-0.5 break-words text-[11px] font-medium text-neutral-700">
+                                                                                {
+                                                                                    fact.value
+                                                                                }
+                                                                            </dd>
+                                                                        </div>
+                                                                    ),
+                                                                )}
+                                                            </dl>
+                                                        </details>
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            openCreateModal(
+                                                                asset,
+                                                            )
+                                                        }
+                                                        disabled={
+                                                            isAdmin ||
+                                                            dataLoading ||
+                                                            Boolean(loadError)
+                                                        }
+                                                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 text-xs font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+                                                        <Icon
+                                                            name="plus"
+                                                            size={15}
+                                                        />
+                                                        {isAdmin
+                                                            ? 'Pengajuan tidak tersedia'
+                                                            : 'Ajukan aset ini'}
+                                                    </button>
+                                                </div>
+                                            </article>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <>
+                    <div className="flex flex-col gap-3 border-b border-gray-100 p-5 lg:flex-row lg:items-center">
                         {canViewAllAccounts && (
                             <AccountScopeSelect
                                 value={dataScope}
@@ -2901,101 +3468,61 @@ export default function PeminjamanIndex() {
                             />
                         )}
 
-                        <div className="relative w-full sm:w-72 sm:max-w-xs">
+                        <div className="relative w-full lg:max-w-xl lg:flex-1">
                             <Icon
                                 name="search"
                                 size={17}
                                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                             />
                             <input
+                                type="search"
                                 value={search}
                                 onChange={(event) => {
                                     setSearch(event.target.value);
                                     setCurrentPage(1);
                                 }}
                                 placeholder="Cari nama orang, aset, atau kode..."
+                                aria-label="Cari pengajuan peminjaman"
                                 className={`${inputClass} h-10 w-full pl-10`}
                             />
+                            {search && (
+                                <button
+                                    type="button"
+                                    onClick={resetFilters}
+                                    aria-label="Reset pencarian"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                                >
+                                    <Icon name="x" size={15} />
+                                </button>
+                            )}
                         </div>
-
-                        <div className="dashboard-mobile-filter-in-search">
-                            <FilterModal
-                                title="Filter Peminjaman"
-                                activeCount={
-                                    (typeFilter !== 'Semua Tipe Aset' ? 1 : 0) +
-                                    (statusFilter !== 'Semua Status' ? 1 : 0)
-                                }
-                                onReset={resetFilters}
-                            >
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
-                                            Tipe Aset
-                                        </label>
-                                        <select
-                                            value={typeFilter}
-                                            onChange={(event) => {
-                                                setTypeFilter(
-                                                    event.target.value,
-                                                );
-                                                setCurrentPage(1);
-                                            }}
-                                            className={inputClass}
-                                        >
-                                            <option>Semua Tipe Aset</option>
-                                            <option>Barang</option>
-                                            <option>Ruangan</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
-                                            Status Pengajuan
-                                        </label>
-                                        <StatusFilterSelect
-                                            value={statusFilter}
-                                            onChange={(value) => {
-                                                setStatusFilter(value);
-                                                setCurrentPage(1);
-                                            }}
-                                            className={inputClass}
-                                            allValue="Semua Status"
-                                        >
-                                            <option>Semua Status</option>
-                                            <option>
-                                                Menunggu Persetujuan
-                                            </option>
-                                            <option>Disetujui</option>
-                                            <option>Tidak Disetujui</option>
-                                            <option>Dibatalkan</option>
-                                        </StatusFilterSelect>
-                                    </div>
-                                </div>
-                            </FilterModal>
+                        <div className="flex shrink-0 justify-end gap-1 lg:ml-auto">
+                            {(['table', 'card'] as const).map((mode) => (
+                                <button
+                                    key={mode}
+                                    type="button"
+                                    aria-pressed={viewMode === mode}
+                                    onClick={() => setViewMode(mode)}
+                                    className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                                        viewMode === mode
+                                            ? 'bg-gray-900 text-white'
+                                            : 'text-gray-500 hover:bg-gray-100'
+                                    }`}
+                                >
+                                    <Icon
+                                        name={
+                                            mode === 'table'
+                                                ? 'list-checks'
+                                                : 'layers'
+                                        }
+                                        size={14}
+                                    />
+                                    {mode === 'table'
+                                        ? 'Tampilan Tabel'
+                                        : 'Tampilan Kartu'}
+                                </button>
+                            ))}
                         </div>
-                    </div>
-
-                    <div className="flex justify-end gap-1 border-b border-gray-100 px-4 py-3">
-                        {(['table', 'card'] as const).map((mode) => (
-                            <button
-                                key={mode}
-                                type="button"
-                                aria-pressed={viewMode === mode}
-                                onClick={() => setViewMode(mode)}
-                                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                                    viewMode === mode
-                                        ? 'bg-gray-900 text-white'
-                                        : 'text-gray-500 hover:bg-gray-100'
-                                }`}
-                            >
-                                <Icon
-                                    name={mode === 'table' ? 'list-checks' : 'layers'}
-                                    size={14}
-                                />
-                                {mode === 'table'
-                                    ? 'Tampilan Tabel'
-                                    : 'Tampilan Kartu'}
-                            </button>
-                        ))}
                     </div>
 
                     {viewMode === 'table' && (
@@ -3159,18 +3686,16 @@ export default function PeminjamanIndex() {
                                                 />
                                             </div>
                                             <p className="mt-3 text-sm font-medium text-gray-700">
-                                                {borrowings.length > 0
+                                                {search.trim()
                                                     ? 'Data peminjaman tidak ditemukan'
-                                                    : 'Belum ada pengajuan peminjaman'}
+                                                    : emptyTabMessage.title}
                                             </p>
                                             <p className="mt-1 text-xs text-gray-400">
-                                                {borrowings.length > 0
+                                                {search.trim()
                                                     ? 'Coba ubah kata kunci atau filter pencarian.'
-                                                    : isAdmin
-                                                      ? 'Belum ada pengajuan peminjaman untuk ditampilkan.'
-                                                      : 'Gunakan tombol Ajukan Peminjaman untuk membuat pengajuan pertama.'}
+                                                    : emptyTabMessage.description}
                                             </p>
-                                            {borrowings.length > 0 && (
+                                            {search.trim() && (
                                                 <button
                                                     onClick={resetFilters}
                                                     className="mt-3 text-xs font-medium text-gray-600 underline"
@@ -3197,18 +3722,16 @@ export default function PeminjamanIndex() {
                                     <Icon name="inbox" size={25} />
                                 </div>
                                 <p className="mt-3 text-sm font-medium text-gray-700">
-                                    {borrowings.length > 0
+                                    {search.trim()
                                         ? 'Data peminjaman tidak ditemukan'
-                                        : 'Belum ada pengajuan peminjaman'}
+                                        : emptyTabMessage.title}
                                 </p>
                                 <p className="mt-1 text-xs text-gray-400">
-                                    {borrowings.length > 0
+                                    {search.trim()
                                         ? 'Coba ubah kata kunci atau filter pencarian.'
-                                        : isAdmin
-                                          ? 'Belum ada pengajuan peminjaman untuk ditampilkan.'
-                                          : 'Gunakan tombol Ajukan Peminjaman untuk membuat pengajuan pertama.'}
+                                        : emptyTabMessage.description}
                                 </p>
-                                {borrowings.length > 0 && (
+                                {search.trim() && (
                                     <button
                                         type="button"
                                         onClick={resetFilters}
@@ -3232,7 +3755,7 @@ export default function PeminjamanIndex() {
                                             type="button"
                                             onClick={() => setDetailItem(item)}
                                             aria-label={`Buka detail peminjaman ${item.borrower}`}
-                                            className={`mobile-compact-card mobile-icon-only-badges group overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left transition duration-200 hover:-translate-y-1 hover:border-neutral-400 hover:shadow-lg ${getAdaptiveAssetCardClass(paginatedItems.length)}`}
+                                            className={`mobile-compact-card mobile-icon-only-badges group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(paginatedItems.length)}`}
                                         >
                                             <div className="mobile-compact-card-image relative h-56 overflow-hidden bg-neutral-100">
                                                 <FallbackImage
@@ -3289,7 +3812,25 @@ export default function PeminjamanIndex() {
                                                         </p>
                                                     </div>
                                                 </div>
-                                            </div>
+                                                <div className="flex items-end justify-between gap-3">
+                                                        <div className="min-w-0">
+                                                            <p className="text-[11px] text-neutral-400">
+                                                                Lokasi
+                                                            </p>
+                                                            <p className="mt-1 truncate text-xs font-medium text-neutral-700">
+                                                                {getBorrowingLocationLabel(
+                                                                    item.assets,
+                                                                )}
+                                                            </p>
+                                                        </div>
+                                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                                            <Icon
+                                                                name="arrow-right"
+                                                                size={14}
+                                                            />
+                                                        </span>
+                                                    </div>
+                                                </div>
                                         </button>
                                     );
                                 })}
@@ -3322,6 +3863,9 @@ export default function PeminjamanIndex() {
                             totalPages={totalPages}
                             onChange={setCurrentPage}
                         />
+                    </div>
+                        </>
+                    )}
                     </div>
                 </section>
 
@@ -3361,35 +3905,7 @@ export default function PeminjamanIndex() {
                                 </button>
 
                                 <div className="col-span-2 min-w-0 md:col-span-1 md:col-start-2 md:row-start-1">
-                                    <div className="flex items-center justify-between">
-                                        <p className="text-xs font-medium text-gray-500">
-                                            Tahap {currentStep + 1} dari{' '}
-                                            {steps.length}
-                                        </p>
-                                        <p className="text-xs font-semibold text-gray-700">
-                                            {Math.round(
-                                                (completedSteps.length /
-                                                    steps.length) *
-                                                    100,
-                                            )}
-                                            % selesai
-                                        </p>
-                                    </div>
-
-                                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
-                                        <div
-                                            className="h-full rounded-full bg-gray-900 transition-all duration-300"
-                                            style={{
-                                                width: `${
-                                                    (completedSteps.length /
-                                                        steps.length) *
-                                                    100
-                                                }%`,
-                                            }}
-                                        />
-                                    </div>
-
-                                    <div className="mt-1.5 grid grid-cols-6 gap-1 md:mt-2 md:gap-1.5">
+                                    <div className="relative mt-1.5 grid grid-cols-6">
                                         {steps.map((step, index) => (
                                             <button
                                                 type="button"
@@ -3409,10 +3925,34 @@ export default function PeminjamanIndex() {
                                                 disabled={index >= currentStep || !completedSteps.includes(index)}
                                                 title={step.title}
                                                 aria-label={`${step.title}${completedSteps.includes(index) ? ', selesai' : index === currentStep ? ', tahap aktif' : ', belum dimulai'}`}
-                                                className="mobile-stepper-button group flex min-w-0 flex-col items-center gap-1 disabled:cursor-not-allowed"
+                                                className="mobile-stepper-button group relative flex min-w-0 flex-col items-center gap-1 disabled:cursor-not-allowed"
                                             >
+                                                {index > 0 && (
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={`absolute left-0 right-1/2 top-3.5 z-0 h-0.5 transition-colors md:top-4 ${
+                                                            completedSteps.includes(
+                                                                index - 1,
+                                                            )
+                                                                ? 'bg-gray-900'
+                                                                : 'bg-gray-200'
+                                                        }`}
+                                                    />
+                                                )}
+                                                {index < steps.length - 1 && (
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={`absolute left-1/2 right-0 top-3.5 z-0 h-0.5 transition-colors md:top-4 ${
+                                                            completedSteps.includes(
+                                                                index,
+                                                            )
+                                                                ? 'bg-gray-900'
+                                                                : 'bg-gray-200'
+                                                        }`}
+                                                    />
+                                                )}
                                                 <span
-                                                    className={`flex h-7 w-7 items-center justify-center rounded-full text-xs transition md:h-8 md:w-8 ${
+                                                    className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full text-xs transition md:h-8 md:w-8 ${
                                                         index === currentStep
                                                             ? 'bg-gray-900 text-white'
                                                             : completedSteps.includes(index)
@@ -3848,6 +4388,65 @@ export default function PeminjamanIndex() {
                                                             <p className="mt-2 break-words text-xs leading-5 text-gray-500">
                                                                 {asset.summary}
                                                             </p>
+                                                        )}
+                                                        {asset.statusBreakdown &&
+                                                            asset.statusBreakdown
+                                                                .length > 0 && (
+                                                                <div className="mt-3 flex flex-wrap gap-1.5">
+                                                                    {asset.statusBreakdown.map(
+                                                                        (
+                                                                            item,
+                                                                        ) => (
+                                                                            <span
+                                                                                key={
+                                                                                    item.status
+                                                                                }
+                                                                                className="inline-flex items-center gap-1.5 rounded-full border border-gray-100 bg-gray-50 px-2.5 py-1 text-[10px] text-gray-600"
+                                                                            >
+                                                                                <StatusBadge
+                                                                                    status={
+                                                                                        item.status
+                                                                                    }
+                                                                                    className="border-0 bg-transparent p-0 text-[10px]"
+                                                                                />
+                                                                                <span className="font-semibold">
+                                                                                    {
+                                                                                        item.quantity
+                                                                                    }
+                                                                                </span>
+                                                                            </span>
+                                                                        ),
+                                                                    )}
+                                                                </div>
+                                                            )}
+                                                        {getBorrowingAssetFacts(
+                                                            asset,
+                                                        ).length > 0 && (
+                                                            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-gray-100 pt-3">
+                                                                {getBorrowingAssetFacts(
+                                                                    asset,
+                                                                ).map(
+                                                                    (fact) => (
+                                                                        <div
+                                                                            key={
+                                                                                fact.label
+                                                                            }
+                                                                            className="min-w-0"
+                                                                        >
+                                                                            <dt className="text-[10px] text-gray-400">
+                                                                                {
+                                                                                    fact.label
+                                                                                }
+                                                                            </dt>
+                                                                            <dd className="mt-0.5 break-words text-xs font-medium text-gray-700">
+                                                                                {
+                                                                                    fact.value
+                                                                                }
+                                                                            </dd>
+                                                                        </div>
+                                                                    ),
+                                                                )}
+                                                            </dl>
                                                         )}
                                                     </div>
                                                 </div>

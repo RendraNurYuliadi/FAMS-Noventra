@@ -643,15 +643,7 @@ export default function DataAset() {
                     contextLabel="Inventaris aset"
                     icon="package"
                     statusLabel="Status ketersediaan terpantau"
-                    metrics={[
-                        { label: 'Total aset', value: assets.length },
-                        {
-                            label: 'Aset tersedia',
-                            value: assets.filter(
-                                (asset) => asset.status === 'Tersedia',
-                            ).length,
-                        },
-                    ]}
+                    metrics={stats}
                 />
 
                 {/* STATISTICS */}

@@ -439,10 +439,7 @@ export default function KatalogAset() {
                     contextLabel="Katalog aset"
                     icon="layers"
                     statusLabel="Informasi aset terkini"
-                    metrics={[
-                        { label: 'Total aset', value: assets.length },
-                        { label: 'Unit tersedia', value: totalUnitTersedia },
-                    ]}
+                    metrics={stats}
                 />
 
                 {/* Statistics */}

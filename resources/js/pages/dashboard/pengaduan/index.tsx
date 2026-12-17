@@ -200,7 +200,7 @@ type ScheduleForm = {
     notes: string;
 };
 
-type TabKey = 'laporkan' | 'menunggu' | 'maintenance' | 'tersedia';
+type TabKey = 'menunggu' | 'maintenance' | 'history';
 
 const PAGE_SIZE = CARD_GRID_PAGE_SIZE;
 const inputClass =
@@ -379,9 +379,11 @@ export default function PengaduanIndex() {
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
     useAutoRefresh(() => setReloadKey((current) => current + 1));
-    const [activeTab, setActiveTab] = useState<TabKey>('laporkan');
+    const [activeTab, setActiveTab] = useState<TabKey>('menunggu');
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
+    const [reportFormOpen, setReportFormOpen] = useState(false);
+    const [assetSearch, setAssetSearch] = useState('');
     const [reportAsset, setReportAsset] = useState<CatalogAsset | null>(null);
     const [selectedAsset, setSelectedAsset] =
         useState<CatalogAsset | null>(null);
@@ -413,8 +415,16 @@ export default function PengaduanIndex() {
         const requestedTab = new URLSearchParams(window.location.search).get(
             'tab',
         );
-        if (requestedTab === 'menunggu') {
-            setActiveTab('menunggu');
+        if (
+            window.location.pathname === '/dashboard/pengaduan/riwayat' ||
+            requestedTab === 'history'
+        ) {
+            setActiveTab('history');
+        } else if (
+            requestedTab === 'menunggu' ||
+            requestedTab === 'maintenance'
+        ) {
+            setActiveTab(requestedTab);
         }
     }, []);
 
@@ -508,6 +518,15 @@ export default function PengaduanIndex() {
             ),
         [complaints],
     );
+    const historyComplaints = useMemo(
+        () =>
+            complaints.filter(
+                (complaint) =>
+                    complaint.status === 'Selesai' ||
+                    complaint.status === 'Ditolak',
+            ),
+        [complaints],
+    );
     const keyword = search.trim().toLowerCase();
     const matchesAsset = (asset: CatalogAsset) =>
         [
@@ -535,27 +554,32 @@ export default function PengaduanIndex() {
             .join(' ')
             .toLowerCase()
             .includes(keyword);
-    const filteredReportable = reportableAssets.filter(matchesAsset);
-    const filteredCatalog = assets.filter(matchesAsset);
+    const filteredReportableAssets = reportableAssets.filter((asset) =>
+        [
+            asset.code,
+            asset.name,
+            asset.category,
+            asset.location?.name ?? '',
+            asset.source?.name ?? '',
+        ]
+            .join(' ')
+            .toLowerCase()
+            .includes(assetSearch.trim().toLowerCase()),
+    );
     const filteredPending = pendingComplaints.filter(matchesComplaint);
     const filteredMaintenance = maintenanceComplaints.filter(
         matchesComplaint,
     );
+    const filteredHistory = historyComplaints.filter(matchesComplaint);
     const filteredCount =
-        activeTab === 'laporkan'
-            ? filteredReportable.length
-            : activeTab === 'menunggu'
-              ? filteredPending.length
-              : activeTab === 'maintenance'
-                ? filteredMaintenance.length
-                : filteredCatalog.length;
+        activeTab === 'menunggu'
+            ? filteredPending.length
+            : activeTab === 'maintenance'
+              ? filteredMaintenance.length
+              : filteredHistory.length;
     const totalPages = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE));
     const currentPage = Math.min(page, totalPages);
     const startIndex = (currentPage - 1) * PAGE_SIZE;
-    const visibleReportable = filteredReportable.slice(
-        startIndex,
-        startIndex + PAGE_SIZE,
-    );
     const visiblePending = filteredPending.slice(
         startIndex,
         startIndex + PAGE_SIZE,
@@ -564,7 +588,7 @@ export default function PengaduanIndex() {
         startIndex,
         startIndex + PAGE_SIZE,
     );
-    const visibleCatalog = filteredCatalog.slice(
+    const visibleHistory = filteredHistory.slice(
         startIndex,
         startIndex + PAGE_SIZE,
     );
@@ -596,8 +620,10 @@ export default function PengaduanIndex() {
         },
     ];
 
-    function openReportForm(asset: CatalogAsset) {
-        setReportAsset(asset);
+    function openReportForm(asset?: CatalogAsset) {
+        setReportAsset(asset ?? null);
+        setReportFormOpen(true);
+        setAssetSearch('');
         setReportTitle('');
         setReportDescription('');
         setReportQuantity('1');
@@ -607,14 +633,19 @@ export default function PengaduanIndex() {
     }
 
     function closeReportForm() {
+        setReportFormOpen(false);
         setReportAsset(null);
+        setAssetSearch('');
         setReportPhotos([]);
         setError('');
     }
 
     async function submitReport(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!reportAsset) return;
+        if (!reportAsset) {
+            setError('Pilih aset yang akan diajukan untuk pemeliharaan.');
+            return;
+        }
         setSaving(true);
         setError('');
         setNotice('');
@@ -805,16 +836,15 @@ export default function PengaduanIndex() {
         }
     }
 
-    const tabs: { key: TabKey; label: string; count: number; icon: 'alert-circle' | 'clock' | 'wrench' | 'layers' }[] = [
-        {
-            key: 'laporkan',
-            label: 'Laporkan',
-            count: reportableAssets.length,
-            icon: 'alert-circle',
-        },
+    const tabs: {
+        key: TabKey;
+        label: string;
+        count: number;
+        icon: 'clock' | 'wrench' | 'history';
+    }[] = [
         {
             key: 'menunggu',
-            label: 'Menunggu',
+            label: 'Menunggu Persetujuan',
             count: pendingComplaints.length,
             icon: 'clock',
         },
@@ -824,6 +854,12 @@ export default function PengaduanIndex() {
             count: maintenanceComplaints.length,
             icon: 'wrench',
         },
+        {
+            key: 'history',
+            label: 'Riwayat',
+            count: historyComplaints.length,
+            icon: 'history',
+        },
     ];
 
     return (
@@ -831,7 +867,11 @@ export default function PengaduanIndex() {
             <div className="w-full min-w-0 space-y-6">
                 <AssetManagementBanner
                     title="Laporan Kerusakan."
-                    description="Lihat seluruh laporan dari semua akun, ajukan kerusakan aset, dan ikuti proses persetujuan hingga pemeliharaan."
+                    description={
+                        canManage
+                            ? 'Tinjau laporan kerusakan, persetujuan, dan proses pemeliharaan aset.'
+                            : 'Ajukan pemeliharaan aset dan pantau proses persetujuan hingga selesai.'
+                    }
                     contextLabel="Alur pengajuan aset"
                     icon="wrench"
                     statusLabel="Pengajuan dan tindak lanjut"
@@ -871,6 +911,25 @@ export default function PengaduanIndex() {
                 )}
 
                 <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+                    <div className="flex flex-col gap-4 border-b border-neutral-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 className="text-base font-semibold text-neutral-900">
+                                Laporan Kerusakan
+                            </h2>
+                            <p className="mt-1 text-sm text-neutral-500">
+                                Pantau persetujuan, pemeliharaan, dan riwayat laporan aset.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => openReportForm()}
+                            disabled={loading || Boolean(loadError)}
+                            className="inline-flex h-11 min-w-[12rem] shrink-0 items-center justify-center gap-2 self-end whitespace-nowrap rounded-xl bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+                        >
+                            <Icon name="plus" size={16} />
+                            Ajukan Pemeliharaan
+                        </button>
+                    </div>
                     <div
                         role="tablist"
                         aria-label="Alur pengaduan kerusakan"
@@ -911,24 +970,20 @@ export default function PengaduanIndex() {
                     <div className="flex flex-col gap-3 border-b border-neutral-100 p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h2 className="text-base font-semibold text-neutral-900">
-                                {activeTab === 'laporkan'
-                                    ? 'Pilih aset yang rusak'
-                                    : activeTab === 'menunggu'
-                                      ? 'Pengajuan menunggu persetujuan'
-                                      : activeTab === 'maintenance'
-                                        ? 'Aset dalam pemeliharaan'
-                                        : 'Seluruh katalog aset'}
+                                {activeTab === 'menunggu'
+                                    ? 'Pengajuan menunggu persetujuan'
+                                    : activeTab === 'maintenance'
+                                      ? 'Aset dalam pemeliharaan'
+                                      : 'Riwayat pengajuan pemeliharaan'}
                             </h2>
                             <p className="mt-1 text-sm text-neutral-500">
-                                {activeTab === 'laporkan'
-                                    ? 'Hanya aset berkondisi Baik dan berstatus Tersedia yang dapat diajukan.'
-                                    : activeTab === 'menunggu'
-                                      ? canManage
-                                          ? 'Periksa detail dan jadwal sebelum menyetujui pengajuan.'
-                                          : 'Pengajuan yang sudah dikirim dan menunggu tindak lanjut.'
-                                      : activeTab === 'maintenance'
-                                        ? 'Aset yang pengajuannya disetujui dan sedang diperbaiki.'
-                                        : 'Semua aset katalog ditampilkan, termasuk status dan kondisinya.'}
+                                {activeTab === 'menunggu'
+                                    ? canManage
+                                        ? 'Periksa detail dan jadwal sebelum menyetujui pengajuan.'
+                                        : 'Pengajuan yang sudah dikirim dan menunggu tindak lanjut.'
+                                    : activeTab === 'maintenance'
+                                      ? 'Aset yang pengajuannya disetujui dan sedang diperbaiki.'
+                                      : 'Pengajuan yang telah selesai atau ditolak.'}
                             </p>
                         </div>
                         <input
@@ -948,40 +1003,6 @@ export default function PengaduanIndex() {
                         <p className="px-5 py-14 text-center text-sm text-neutral-500">
                             Memuat aset dan pengajuan...
                         </p>
-                    ) : activeTab === 'laporkan' ? (
-                        filteredReportable.length ? (
-                            <div
-                                className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(visibleReportable.length)}`}
-                            >
-                                {visibleReportable.map((asset) => {
-                                    return (
-                                        <CatalogStyleCard
-                                            key={asset.id}
-                                            asset={asset}
-                                            topRightBadges={getAvailabilityBadges(
-                                                asset,
-                                            )}
-                                            action="Buat pengajuan"
-                                            className={getAdaptiveAssetCardClass(
-                                                visibleReportable.length,
-                                            )}
-                                            onAction={() =>
-                                                openReportForm(asset)
-                                            }
-                                            onCardClick={() =>
-                                                setSelectedAsset(asset)
-                                            }
-                                        />
-                                    );
-                                })}
-                            </div>
-                        ) : (
-                            <EmptyState
-                                icon="check-circle"
-                                title="Tidak ada aset yang dapat dilaporkan"
-                                description="Tab ini hanya menampilkan aset berkondisi Baik yang memiliki minimal 1 unit tersedia."
-                            />
-                        )
                     ) : activeTab === 'menunggu' ? (
                         filteredPending.length ? (
                             <div
@@ -1059,28 +1080,43 @@ export default function PengaduanIndex() {
                                 description="Aset akan muncul di sini setelah pengajuannya disetujui."
                             />
                         )
-                    ) : filteredCatalog.length ? (
+                    ) : filteredHistory.length ? (
                         <div
-                            className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(visibleCatalog.length)}`}
+                            className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(visibleHistory.length)}`}
                         >
-                            {visibleCatalog.map((asset) => (
-                                <CatalogStyleCard
-                                    key={asset.id}
-                                    asset={asset}
-                                    className={getAdaptiveAssetCardClass(
-                                        visibleCatalog.length,
-                                    )}
-                                    onCardClick={() =>
-                                        setSelectedAsset(asset)
-                                    }
-                                />
-                            ))}
+                            {visibleHistory.map((complaint) => {
+                                const asset = assets.find(
+                                    (item) =>
+                                        item.id === complaint.assetId,
+                                );
+                                return (
+                                    <ComplaintCard
+                                        key={complaint.id}
+                                        complaint={complaint}
+                                        asset={asset}
+                                        topRightBadges={
+                                            asset
+                                                ? getComplaintBadges(
+                                                      complaint,
+                                                      asset,
+                                                  )
+                                                : undefined
+                                        }
+                                        className={getAdaptiveAssetCardClass(
+                                            visibleHistory.length,
+                                        )}
+                                        onOpen={() =>
+                                            openComplaint(complaint)
+                                        }
+                                    />
+                                );
+                            })}
                         </div>
                     ) : (
                         <EmptyState
-                            icon="layers"
-                            title="Katalog aset masih kosong"
-                            description="Aset yang tersedia di katalog akan muncul di sini."
+                            icon="clock"
+                            title="Belum ada riwayat pengajuan"
+                            description="Pengajuan yang telah selesai atau ditolak akan tampil di sini."
                         />
                     )}
                     {!loading && filteredCount > 0 && (
@@ -1103,39 +1139,75 @@ export default function PengaduanIndex() {
                 </section>
             </div>
 
-            {reportAsset && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-6">
+            {reportFormOpen && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-6"
+                    onMouseDown={(event) => {
+                        if (
+                            event.target === event.currentTarget &&
+                            !saving
+                        ) {
+                            closeReportForm();
+                        }
+                    }}
+                >
                     <form
                         onSubmit={submitReport}
-                        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+                        className="mobile-roomy-dialog flex min-h-0 max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                        role="dialog"
+                        aria-modal="true"
                         aria-labelledby="create-complaint-title"
                     >
-                        <div className="flex items-start justify-between border-b border-neutral-100 px-5 py-4">
+                        <div className="flex shrink-0 items-start justify-between border-b border-neutral-100 px-5 py-4 sm:px-7">
                             <div>
                                 <h2
                                     id="create-complaint-title"
                                     className="text-lg font-bold text-neutral-900"
                                 >
-                                    Ajukan Kerusakan Aset
+                                    Ajukan Pemeliharaan
                                 </h2>
                                 <p className="mt-1 text-sm text-neutral-500">
-                                    {reportAsset.name} · {reportAsset.code}
-                                </p>
-                                <p className="mt-1 text-xs leading-5 text-neutral-500">
-                                    Stok unit yang dilaporkan baru berkurang
-                                    setelah pengajuan disetujui.
+                                    {reportAsset
+                                        ? `${reportAsset.name} · ${reportAsset.code}`
+                                        : 'Pilih aset yang kondisinya perlu ditangani.'}
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={closeReportForm}
+                                disabled={saving}
                                 aria-label="Tutup form pengajuan"
-                                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 text-neutral-500 transition hover:bg-neutral-100"
+                                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 text-neutral-500 transition hover:bg-neutral-100 disabled:opacity-50"
                             >
                                 <Icon name="x" size={18} />
                             </button>
                         </div>
-                        <div className="space-y-4 p-5">
+                        {reportAsset ? (
+                            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-medium text-neutral-500">
+                                            Aset yang dipilih
+                                        </p>
+                                        <p className="mt-1 truncate text-sm font-semibold text-neutral-900">
+                                            {reportAsset.name} · {reportAsset.code}
+                                        </p>
+                                        <p className="mt-1 text-xs text-neutral-500">
+                                            Stok unit berkurang setelah pengajuan disetujui.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setReportAsset(null);
+                                            setError('');
+                                        }}
+                                        className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100"
+                                    >
+                                        <Icon name="refresh-cw" size={14} />
+                                        Ganti aset
+                                    </button>
+                                </div>
                             <label className="block space-y-2">
                                 <span className="text-sm font-medium text-neutral-700">
                                     Jumlah unit yang perlu maintenance
@@ -1260,7 +1332,74 @@ export default function PengaduanIndex() {
                                 </p>
                             )}
                         </div>
-                        <div className="flex flex-col-reverse gap-2 border-t border-neutral-100 p-5 sm:flex-row sm:justify-end">
+                        ) : (
+                            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                                    <div>
+                                        <h3 className="text-sm font-semibold text-neutral-900">
+                                            Pilih aset untuk diajukan
+                                        </h3>
+                                        <p className="mt-1 text-xs text-neutral-500">
+                                            Hanya aset berkondisi baik dan memiliki unit tersedia yang dapat dipilih.
+                                        </p>
+                                    </div>
+                                    <input
+                                        type="search"
+                                        value={assetSearch}
+                                        onChange={(event) =>
+                                            setAssetSearch(event.target.value)
+                                        }
+                                        placeholder="Cari nama, kode, lokasi..."
+                                        aria-label="Cari aset yang dapat diajukan"
+                                        className={`${inputClass} h-10 w-full sm:max-w-xs`}
+                                    />
+                                </div>
+                                {filteredReportableAssets.length ? (
+                                    <div
+                                        className={`grid gap-4 ${getAdaptiveAssetGridClass(filteredReportableAssets.length)}`}
+                                    >
+                                        {filteredReportableAssets.map(
+                                            (asset) => (
+                                                <CatalogStyleCard
+                                                    key={asset.id}
+                                                    asset={asset}
+                                                    topRightBadges={getAvailabilityBadges(
+                                                        asset,
+                                                    )}
+                                                    action="Pilih aset"
+                                                    className={getAdaptiveAssetCardClass(
+                                                        filteredReportableAssets.length,
+                                                    )}
+                                                    onAction={() => {
+                                                        setReportAsset(asset);
+                                                        setReportQuantity('1');
+                                                        setError('');
+                                                    }}
+                                                    onCardClick={() =>
+                                                        setSelectedAsset(asset)
+                                                    }
+                                                />
+                                            ),
+                                        )}
+                                    </div>
+                                ) : (
+                                    <EmptyState
+                                        icon="check-circle"
+                                        title={
+                                            reportableAssets.length
+                                                ? 'Aset tidak ditemukan'
+                                                : 'Tidak ada aset yang dapat diajukan'
+                                        }
+                                        description={
+                                            reportableAssets.length
+                                                ? 'Coba ubah kata kunci pencarian.'
+                                                : 'Aset yang bisa diajukan harus berkondisi baik dan memiliki unit tersedia.'
+                                        }
+                                    />
+                                )}
+                            </div>
+                        )}
+                        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-neutral-100 p-5 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
                                 onClick={closeReportForm}
@@ -1272,8 +1411,8 @@ export default function PengaduanIndex() {
                             </button>
                             <button
                                 type="submit"
-                                disabled={saving}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-50"
+                                disabled={saving || !reportAsset}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Icon name="send" size={16} />
                                 {saving ? 'Mengirim...' : 'Kirim Pengajuan'}
@@ -1846,15 +1985,6 @@ function ComplaintCard({
                 <p className="mt-3 font-semibold text-neutral-900">
                     {complaint.assetName} · {complaint.assetCode}
                 </p>
-                <p className="mt-2 line-clamp-2 text-sm text-neutral-600">
-                    {complaint.title}
-                </p>
-                <p className="mt-2 text-xs text-neutral-500">
-                    Jumlah:{' '}
-                    {complaint.quantity
-                        ? `${complaint.quantity} unit`
-                        : 'seluruh unit'}
-                </p>
             </button>
         );
     }
@@ -1866,35 +1996,7 @@ function ComplaintCard({
             className={className}
             onCardClick={onOpen}
             cardLabel={`Buka pengajuan ${complaint.code}`}
-        >
-            <div className="max-h-36 overflow-hidden border-t border-neutral-100 px-5 py-3">
-                <ComplaintSourceBadge complaint={complaint} />
-                <p className="line-clamp-1 text-sm font-semibold text-neutral-800">
-                    {complaint.title}
-                </p>
-                <p className="mt-1 line-clamp-1 text-xs text-neutral-500">
-                    {complaint.code} · {complaint.reporter} ·{' '}
-                    {formatDate(complaint.reportedAt)} ·{' '}
-                    {complaint.quantity
-                        ? `${complaint.quantity} unit`
-                        : 'seluruh unit'}
-                </p>
-                {complaint.maintenanceSchedule && (
-                    <p className="mt-2 line-clamp-2 text-xs text-neutral-600">
-                        Jadwal:{' '}
-                        {formatDate(
-                            complaint.maintenanceSchedule.startDate,
-                        )}{' '}
-                        {complaint.maintenanceSchedule.startTime}–
-                        {formatDate(
-                            complaint.maintenanceSchedule.endDate,
-                        )}{' '}
-                        {complaint.maintenanceSchedule.endTime} · Teknisi{' '}
-                        {complaint.maintenanceSchedule.technician}
-                    </p>
-                )}
-            </div>
-        </CatalogStyleCard>
+        />
     );
 }
 

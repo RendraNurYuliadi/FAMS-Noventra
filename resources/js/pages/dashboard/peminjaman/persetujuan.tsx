@@ -262,6 +262,20 @@ export default function PersetujuanPeminjaman() {
             value: pendingAssetQuantity,
             icon: 'package' as const,
         },
+        {
+            label: 'Disetujui',
+            value: requests.filter(
+                (request) => request.approvalStatus === 'Disetujui',
+            ).length,
+            icon: 'check-circle' as const,
+        },
+        {
+            label: 'Tidak Disetujui',
+            value: requests.filter(
+                (request) => request.approvalStatus === 'Tidak Disetujui',
+            ).length,
+            icon: 'x-circle' as const,
+        },
     ];
 
     return (
@@ -273,16 +287,7 @@ export default function PersetujuanPeminjaman() {
                     contextLabel="Administrasi peminjaman"
                     icon="clipboard-check"
                     statusLabel="Data seluruh pengguna terpantau"
-                    metrics={[
-                        {
-                            label: 'Menunggu keputusan',
-                            value: pendingRequests.length,
-                        },
-                        {
-                            label: 'Aset menunggu persetujuan',
-                            value: pendingAssetQuantity,
-                        },
-                    ]}
+                    metrics={metrics}
                 />
 
                 <DashboardMetricVisibility

@@ -581,16 +581,7 @@ export default function DataRuangan() {
                     contextLabel="Data ruangan"
                     icon="building"
                     statusLabel="Fasilitas terorganisir"
-                    metrics={[
-                        { label: 'Total ruangan', value: rooms.length },
-                        {
-                            label: 'Total kapasitas',
-                            value: rooms.reduce(
-                                (total, room) => total + room.capacity,
-                                0,
-                            ),
-                        },
-                    ]}
+                    metrics={stats}
                 />
 
                 {/* STATISTICS */}

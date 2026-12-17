@@ -135,12 +135,22 @@ export default function EmailSubscribers() {
                             description: 'Alamat email terdaftar',
                         },
                         {
-                            label: 'Terbaru',
-                            value: subscribers.length
-                                ? formatDate(subscribers[0].subscribedAt)
-                                : '-',
-                            icon: 'clock',
-                            description: 'Pendaftaran terakhir',
+                            label: 'Halaman ini',
+                            value: subscribers.length,
+                            icon: 'mail',
+                            description: 'Alamat yang dimuat',
+                        },
+                        {
+                            label: 'Hasil pencarian',
+                            value: filteredSubscribers.length,
+                            icon: 'search',
+                            description: 'Sesuai pencarian saat ini',
+                        },
+                        {
+                            label: 'Halaman data',
+                            value: totalPages,
+                            icon: 'layers',
+                            description: 'Total halaman subscriber',
                         },
                     ]}
                 />

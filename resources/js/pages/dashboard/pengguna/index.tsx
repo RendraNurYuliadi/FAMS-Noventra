@@ -680,15 +680,7 @@ export default function ManageUser() {
                     contextLabel="Manajemen pengguna"
                     icon="users"
                     statusLabel="Akses pengguna terorganisir"
-                    metrics={[
-                        { label: 'Total pengguna', value: users.length },
-                        {
-                            label: 'Total administrator',
-                            value: users.filter(
-                                (user) => user.role === 'admin',
-                            ).length,
-                        },
-                    ]}
+                    metrics={stats}
                 />
 
                 {/* STATISTICS */}

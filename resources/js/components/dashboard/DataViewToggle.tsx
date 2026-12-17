@@ -5,15 +5,17 @@ export type DataViewMode = 'table' | 'card';
 export default function DataViewToggle({
     value,
     onChange,
+    className = 'justify-end border-b border-gray-100 px-4 py-3',
 }: {
     value: DataViewMode;
     onChange: (mode: DataViewMode) => void;
+    className?: string;
 }) {
     return (
         <div
             role="group"
             aria-label="Pilih tampilan data"
-            className="flex justify-end gap-1 border-b border-gray-100 px-4 py-3"
+            className={`flex gap-1 ${className}`}
         >
             {(['table', 'card'] as const).map((mode) => (
                 <button

@@ -199,7 +199,7 @@ const flows: Record<RoleKey, Flow> = {
                     'Laporkan kerusakan bila ditemukan atau kirim testimoni setelah proses selesai.',
                 icon: 'message',
                 label: 'Buka riwayat',
-                href: '/dashboard/pengaduan/riwayat',
+                href: '/dashboard/pengaduan?tab=history',
             },
         ],
     },

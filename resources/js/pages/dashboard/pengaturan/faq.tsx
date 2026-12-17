@@ -284,6 +284,12 @@ export default function LandingFAQs() {
                             icon: 'list-checks',
                             description: 'Mengikuti urutan FAQ',
                         },
+                        {
+                            label: 'Belum Dipilih',
+                            value: faqs.length - visibleCount,
+                            icon: 'eye-off',
+                            description: 'Tidak ditampilkan di landing',
+                        },
                     ]}
                 />
 

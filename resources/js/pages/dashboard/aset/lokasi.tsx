@@ -494,17 +494,7 @@ export default function DataLokasi() {
                     contextLabel="Data lokasi"
                     icon="map-pin"
                     statusLabel="Lokasi terorganisir"
-                    metrics={[
-                        { label: 'Total lokasi', value: locations.length },
-                        {
-                            label: 'Total foto',
-                            value: locations.reduce(
-                                (total, location) =>
-                                    total + location.images.length,
-                                0,
-                            ),
-                        },
-                    ]}
+                    metrics={stats}
                 />
 
                 {/* STATISTICS */}

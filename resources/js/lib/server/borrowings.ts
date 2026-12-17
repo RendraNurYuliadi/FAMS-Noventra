@@ -66,6 +66,9 @@ export type BorrowingAssetSnapshot = {
     location: string;
     condition: string;
     availableQuantity: number;
+    status?: string;
+    totalQuantity?: number;
+    statusBreakdown?: { status: string; quantity: number }[];
     summary: string;
     quantity: number;
     images?: string[];
@@ -352,6 +355,7 @@ export function displayBorrowing(borrowing: BorrowingDocument) {
         activityPosition: borrowing.activityPosition ?? '',
         responsiblePerson: borrowing.responsiblePerson,
         responsiblePhone: borrowing.responsiblePhone,
+        pickedUpAt: dateOnly(borrowing.pickedUpAt),
         reviewedAt: dateOnly(borrowing.reviewedAt),
         documents,
         imageUrls,

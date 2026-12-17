@@ -73,7 +73,7 @@ export default function DashboardMetricCard({
 
     return (
         <article
-            className={`dashboard-metric-card group relative isolate overflow-hidden rounded-2xl border ${tone.surface} ${tone.border} p-3 shadow-[0_3px_14px_rgba(15,23,42,0.04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(249,115,22,0.12)] sm:p-5`}
+            className={`dashboard-metric-card group relative isolate overflow-hidden rounded-2xl border ${tone.surface} ${tone.border} p-3 shadow-[0_3px_14px_rgba(15,23,42,0.04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(249,115,22,0.12)] md:p-5`}
         >
             {tone.texture === 'dots' && (
                 <div
@@ -135,25 +135,25 @@ export default function DashboardMetricCard({
             />
 
             <div className="flex items-start justify-between gap-2">
-                <p className={`dashboard-metric-card-label text-xs font-medium sm:text-sm ${tone.label}`}>
+                <p className={`dashboard-metric-card-label text-[11px] font-medium md:text-sm ${tone.label}`}>
                     {label}
                 </p>
-                <span className={`dashboard-metric-card-icon flex size-8 shrink-0 items-center justify-center rounded-xl sm:size-9 ${tone.icon}`}>
+                <span className={`dashboard-metric-card-icon flex size-7 shrink-0 items-center justify-center rounded-xl md:size-9 ${tone.icon}`}>
                     <Icon name={icon} size={17} />
                 </span>
             </div>
 
-            <p className={`dashboard-metric-card-value mt-2 text-xl font-bold tracking-tight sm:mt-2.5 sm:text-3xl ${tone.value}`}>
+            <p className={`dashboard-metric-card-value mt-2 text-lg font-bold tracking-tight md:mt-2.5 md:text-3xl ${tone.value}`}>
                 {typeof value === 'number' ? value.toLocaleString('id-ID') : value}
             </p>
 
             {description && (
-                <p className={`dashboard-metric-card-description mt-1 text-xs ${tone.description}`}>
+                <p className={`dashboard-metric-card-description mt-1 text-[11px] md:text-xs ${tone.description}`}>
                     {description}
                 </p>
             )}
 
-            <div className="dashboard-metric-card-footer mt-3 flex items-center justify-between gap-2 sm:mt-4">
+            <div className="dashboard-metric-card-footer mt-2 flex items-center justify-between gap-2 md:mt-4">
                 <span className={`dashboard-metric-card-badge rounded-full border px-2.5 py-1 text-[9px] font-semibold tracking-wide ${tone.badge}`}>
                     FAMS
                 </span>

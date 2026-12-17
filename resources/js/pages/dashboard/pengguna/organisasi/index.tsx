@@ -465,8 +465,16 @@ export default function DataOrganisasi() {
                     metrics={[
                         { label: 'Total organisasi', value: organizations.length },
                         {
+                            label: 'Jenis Organisasi',
+                            value: new Set(organizations.map((item) => item.type)).size,
+                        },
+                        {
                             label: 'Organisasi aktif',
                             value: organizations.filter((item) => item.status === 'Aktif').length,
+                        },
+                        {
+                            label: 'Tidak Aktif',
+                            value: organizations.filter((item) => item.status === 'Tidak Aktif').length,
                         },
                     ]}
                 />

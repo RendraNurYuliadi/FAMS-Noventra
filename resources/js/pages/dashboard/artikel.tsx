@@ -114,6 +114,12 @@ export default function ArticleLibrary() {
             icon: 'eye' as const,
             description: 'Artikel per halaman',
         },
+        {
+            label: 'Hasil filter',
+            value: filteredArticles.length,
+            icon: 'search' as const,
+            description: 'Sesuai pencarian dan kategori',
+        },
     ];
 
     function resetFilters() {
@@ -132,6 +138,7 @@ export default function ArticleLibrary() {
                     contextLabel="Artikel & Edukasi"
                     icon="file-text"
                     statusLabel={`${articles.length} artikel diterbitkan`}
+                    metrics={stats}
                 />
 
                 <DashboardMetricVisibility

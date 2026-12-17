@@ -2146,7 +2146,7 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
                       status: event.status,
                       color: '#C2410C',
                       icon: 'wrench' as const,
-                      href: '/dashboard/pengaduan/riwayat',
+                      href: '/dashboard/pengaduan?tab=history',
                   }))
                 : [
                       {
@@ -2158,7 +2158,7 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
                           status: complaint.status,
                           color: '#C2410C',
                           icon: 'wrench' as const,
-                          href: '/dashboard/pengaduan/riwayat',
+                          href: '/dashboard/pengaduan?tab=history',
                       },
                   ],
         ),
@@ -2979,7 +2979,7 @@ export default function DashboardIndex() {
             description: 'laporan kerusakan yang dikirim.',
             value: data.complaints.length,
             icon: 'wrench' as const,
-            href: '/dashboard/pengaduan/riwayat',
+            href: '/dashboard/pengaduan?tab=history',
         },
         {
             title: 'Notifikasi Belum Dibaca',
@@ -2995,6 +2995,19 @@ export default function DashboardIndex() {
             : role === 'pengelola'
               ? managerCards
               : adminCards;
+    const activeBorrowingJourneyItems = data.borrowings.filter(
+        (item) => item.approvalStatus === 'Disetujui',
+    );
+    const activeMaintenanceJourneyItems = data.complaints.filter(
+        (item) =>
+            item.status !== 'Ditolak' &&
+            item.status !== 'Tidak Disetujui',
+    );
+    const hasBorrowingJourney =
+        role === 'peminjam' && activeBorrowingJourneyItems.length > 0;
+    const hasMaintenanceJourney = activeMaintenanceJourneyItems.length > 0;
+    const hasBothJourneyPanels =
+        hasBorrowingJourney && hasMaintenanceJourney;
 
     return (
         <DashboardLayout>
@@ -3013,26 +3026,6 @@ export default function DashboardIndex() {
                     }
                     icon="chart"
                     contextLabel="Manajemen Aset"
-                    actionsClassName="min-[560px]:flex-nowrap min-[560px]:gap-1"
-                    actions={
-                        <>
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setRefreshKey((key) => key + 1)
-                                }
-                                disabled={loading}
-                                className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-orange-200/80 bg-white/90 px-3 py-2 text-[10px] font-semibold text-neutral-700 shadow-2xs transition hover:border-primary-300 hover:bg-white hover:text-primary-600 disabled:opacity-50"
-                            >
-                                <Icon
-                                    name="refresh-cw"
-                                    size={13}
-                                    className={loading ? 'animate-spin' : ''}
-                                />
-                                {loading ? 'Memuat data' : 'Perbarui data'}
-                            </button>
-                        </>
-                    }
                 />
 
                 {error && (
@@ -3131,10 +3124,11 @@ export default function DashboardIndex() {
                     </DashboardMetricVisibility>
                 </section>
 
-                {role === 'peminjam' &&
-                    data.borrowings.some(
-                        (item) => item.approvalStatus === 'Disetujui',
-                    ) && (
+                {(hasBorrowingJourney || hasMaintenanceJourney) && (
+                    <div
+                        className={`grid grid-cols-1 gap-4 ${hasBothJourneyPanels ? 'xl:grid-cols-2' : ''}`}
+                    >
+                    {hasBorrowingJourney && (
                         <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
                             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                                 <div>
@@ -3160,7 +3154,7 @@ export default function DashboardIndex() {
                                     peminjaman aktif
                                 </span>
                             </div>
-                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-4">
                                 {data.borrowings
                                     .filter(
                                         (item) =>
@@ -3211,11 +3205,7 @@ export default function DashboardIndex() {
                         </section>
                     )}
 
-                {data.complaints.some(
-                    (item) =>
-                        item.status !== 'Ditolak' &&
-                        item.status !== 'Tidak Disetujui',
-                ) && (
+                {hasMaintenanceJourney && (
                     <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                             <div>
@@ -3244,15 +3234,11 @@ export default function DashboardIndex() {
                                 laporan aktif
                             </span>
                         </div>
-                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                            {data.complaints
-                                .filter(
-                                    (item) =>
-                                        item.status !== 'Ditolak' &&
-                                        item.status !== 'Tidak Disetujui',
-                                )
+                        <div className="grid grid-cols-1 gap-4">
+                            {activeMaintenanceJourneyItems
                                 .map((complaint) => {
                                     const step2Active =
+                                        complaint.status === 'Diproses' ||
                                         complaint.status === 'Disetujui' ||
                                         complaint.status === 'Dalam Proses' ||
                                         complaint.status ===
@@ -3346,6 +3332,8 @@ export default function DashboardIndex() {
                                 })}
                         </div>
                     </section>
+                )}
+                    </div>
                 )}
 
                 {role !== 'admin' && (

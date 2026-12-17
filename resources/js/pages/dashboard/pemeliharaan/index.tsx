@@ -197,26 +197,6 @@ function MaintenanceWorkCard({
                 </div>
             </div>
 
-            <div className="space-y-2 border-t border-neutral-100 px-3 py-3 sm:px-5">
-                <div className="flex flex-wrap items-center gap-2">
-                    <MaintenanceSourceBadge complaint={complaint} />
-                    <StatusBadge status={complaint.priority} />
-                </div>
-                <p className="line-clamp-1 text-sm font-semibold text-neutral-800">
-                    {complaint.title}
-                </p>
-                <p className="line-clamp-2 text-xs text-neutral-500">
-                    {complaint.code} · {complaint.reporter} ·{' '}
-                    {formatDate(complaint.reportedAt)}
-                </p>
-                <p className="line-clamp-2 text-xs text-neutral-600">
-                    Jadwal:{' '}
-                    {complaint.maintenanceSchedule
-                        ? `${formatDate(complaint.maintenanceSchedule.startDate)} ${complaint.maintenanceSchedule.startTime}–${formatDate(complaint.maintenanceSchedule.endDate)} ${complaint.maintenanceSchedule.endTime} · Teknisi ${complaint.maintenanceSchedule.technician}`
-                        : 'Belum ditentukan'}
-                </p>
-            </div>
-
             <div className="grid gap-2 p-3 pt-1 sm:px-5 sm:pb-5">
                 <button
                     type="button"
@@ -460,6 +440,12 @@ export default function DataPemeliharaan() {
             icon: 'alert-circle' as const,
             description: 'Butuh prioritas',
         },
+        {
+            label: 'Total Pengaduan',
+            value: complaints.length,
+            icon: 'file-text' as const,
+            description: 'Semua laporan kerusakan',
+        },
     ];
 
     return (
@@ -628,6 +614,11 @@ export default function DataPemeliharaan() {
                                         </button>
                                     </header>
                                     <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
+                                        <div className="mb-4">
+                                            <MaintenanceSourceBadge
+                                                complaint={selected}
+                                            />
+                                        </div>
                                         <MaintenanceDetails
                                             complaint={selected}
                                         />
