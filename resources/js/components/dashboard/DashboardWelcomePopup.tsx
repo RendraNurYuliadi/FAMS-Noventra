@@ -56,6 +56,18 @@ export default function DashboardWelcomePopup({
             '',
             `${url.pathname}${url.search}${url.hash}`,
         );
+
+        const today = new Date();
+        const localDate = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, '0'),
+            String(today.getDate()).padStart(2, '0'),
+        ].join('-');
+        const storageKey = `fams-dashboard-welcome:${user.id}`;
+
+        if (window.localStorage.getItem(storageKey) === localDate) return;
+
+        window.localStorage.setItem(storageKey, localDate);
         setOpen(true);
     }, [user?.id, userOverride]);
 

@@ -5,7 +5,6 @@ const groups = [
         title: 'Navigasi',
         links: [
             { label: 'Beranda', href: '#beranda' },
-            { label: 'Tentang FAMS', href: '#tentang' },
             { label: 'Fitur', href: '#fitur' },
             { label: 'Katalog Aset', href: '#aset' },
         ],

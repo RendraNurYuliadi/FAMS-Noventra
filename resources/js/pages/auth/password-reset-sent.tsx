@@ -59,16 +59,16 @@ export default function PasswordResetSent({ email, status }: Props) {
 
                         {/* Heading */}
                         <div className="mt-5 mb-0">
-                            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
-                                <span className="rounded-full border border-primary-200 bg-primary-50 px-2.5 py-1 text-primary-600">
+                            <div className="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold">
+                                <span className="rounded-full border border-primary-200 bg-primary-50 px-2.5 py-1.5 text-primary-600">
                                     1. Email
                                 </span>
                                 <span className="text-neutral-300">→</span>
-                                <span className="rounded-full bg-primary-500 px-2.5 py-1 text-white">
+                                <span className="rounded-full bg-primary-500 px-2.5 py-1.5 text-white">
                                     2. Kode OTP
                                 </span>
                                 <span className="text-neutral-300">→</span>
-                                <span className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-neutral-400">
+                                <span className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-neutral-400">
                                     3. Password Baru
                                 </span>
                             </div>

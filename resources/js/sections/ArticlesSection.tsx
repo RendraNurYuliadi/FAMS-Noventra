@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import SectionHeading from '../components/SectionHeading';
-import Icon from '../components/Icon';
+import Pagination from '../components/Pagination';
 import LandingArticleCard from '../components/landing/LandingArticleCard';
 import LandingArticleModal from '../components/landing/LandingArticleModal';
 import {
@@ -13,12 +13,17 @@ export default function ArticlesSection() {
     const [articles, setArticles] = useState<LandingArticle[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
-    const [active, setActive] = useState(0);
+    const [page, setPage] = useState(1);
     const [selectedArticle, setSelectedArticle] =
         useState<LandingArticle | null>(null);
 
-    const visibleCount = 3;
+    const pageSize = 3;
     const total = articles.length;
+    const totalPages = Math.ceil(total / pageSize);
+    const visibleArticles = articles.slice(
+        (page - 1) * pageSize,
+        page * pageSize,
+    );
 
     useEffect(() => {
         let current = true;
@@ -42,16 +47,6 @@ export default function ArticlesSection() {
         };
     }, []);
 
-    function move(direction: number) {
-        if (total === 0) return;
-
-        setActive((current) => (current + direction + total) % total);
-    }
-
-    function getArticle(index: number) {
-        return articles[(active + index) % total];
-    }
-
     return (
         <>
             <section
@@ -69,38 +64,15 @@ export default function ArticlesSection() {
                             description="Materi edukasi seputar pengelolaan dan pemanfaatan fasilitas fakultas."
                             centered={false}
                         />
-
-                        <div className="flex gap-space-sm">
-                            <button
-                                type="button"
-                                onClick={() => move(-1)}
-                                aria-label="Artikel sebelumnya"
-                                className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-100 bg-white text-[#171717] shadow-sm transition-all duration-300 hover:border-[#F97316] hover:bg-[#FFF0E3] hover:text-[#EA580C]"
-                            >
-                                <Icon name="chevron-left" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => move(1)}
-                                aria-label="Artikel berikutnya"
-                                className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-100 bg-white text-[#171717] shadow-sm transition-all duration-300 hover:border-[#F97316] hover:bg-[#FFF0E3] hover:text-[#EA580C]"
-                            >
-                                <Icon name="chevron-right" />
-                            </button>
-                        </div>
                     </div>
 
                     <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
-                        {Array.from({
-                            length: Math.min(visibleCount, total),
-                        }).map((_, index) => {
-                            const article = getArticle(index);
-
+                        {visibleArticles.map((article, index) => {
                             return (
                                 <LandingArticleCard
                                     key={article.id}
                                     article={article}
-                                    number={((active + index) % total) + 1}
+                                    number={(page - 1) * pageSize + index + 1}
                                     onClick={() =>
                                         setSelectedArticle(article)
                                     }
@@ -121,26 +93,12 @@ export default function ArticlesSection() {
                         </div>
                     )}
 
-                    <div
-                        className="mt-space-2xl flex justify-center gap-space-sm"
-                        aria-label="Posisi carousel artikel"
-                    >
-                        {Array.from({ length: total }).map(
-                            (_, index) => (
-                                <button
-                                    key={index}
-                                    type="button"
-                                    onClick={() => setActive(index)}
-                                    aria-label={`Tampilkan artikel mulai dari urutan ${index + 1}`}
-                                    aria-current={active === index}
-                                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                                        active === index
-                                            ? 'w-8 bg-[#F97316]'
-                                            : 'w-2 bg-orange-200 hover:bg-[#EA580C]'
-                                    }`}
-                                />
-                            ),
-                        )}
+                    <div className="mt-space-2xl">
+                        <Pagination
+                            page={page}
+                            totalPages={totalPages}
+                            onChange={setPage}
+                        />
                     </div>
 
                     {loadError && articles.length > 0 && (

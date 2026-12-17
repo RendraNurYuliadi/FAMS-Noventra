@@ -7,7 +7,6 @@ import SplashScreen from '../components/SplashScreen';
 import HeroSection from '../sections/HeroSection';
 import OverviewSection from '../sections/OverviewSection';
 import DesktopDownloadSection from '../sections/DesktopDownloadSection';
-import AboutSection from '../sections/AboutSection';
 import FeaturesSection from '../sections/FeaturesSection';
 import HowItWorksSection from '../sections/HowItWorksSection';
 import BookingCalendarSection from '../sections/BookingCalendarSection';
@@ -390,7 +389,6 @@ export default function Welcome() {
             />
             <DesktopDownloadSection />
             <AssetFlowSection />
-            <AboutSection />
             <FacultiesSection />
             <FeaturesSection />
             <HowItWorksSection />

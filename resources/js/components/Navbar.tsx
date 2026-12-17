@@ -8,7 +8,6 @@ import { usePage } from '../lib/next-compat';
 const links = [
     { label: 'Beranda', href: '#beranda' },
     { label: 'Ringkasan', href: '#overview' },
-    { label: 'Tentang', href: '#tentang' },
     { label: 'Fitur', href: '#fitur' },
     { label: 'Kalender', href: '#kalender' },
     { label: 'Katalog Aset', href: '#aset' },
@@ -427,7 +426,7 @@ export default function Navbar() {
                             <div className="hidden shrink-0 items-center gap-2 xl:flex">
                                 <a
                                     href="/splash-login?next_url=/dashboard/peminjaman"
-                                    className="inline-flex h-10 items-center gap-2 rounded-pill border border-primary-200 bg-primary-50/75 px-5 text-sm font-semibold text-primary-700 transition hover:border-primary-300 hover:bg-primary-100"
+                                    className="inline-flex h-10 items-center gap-2 rounded-pill bg-primary-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                 >
                                     <Icon name="clipboard-list" size={16} />
                                     Ajukan Peminjaman
@@ -447,7 +446,7 @@ export default function Navbar() {
                             <div className="hidden shrink-0 items-center gap-2 md:flex xl:hidden">
                                 <a
                                     href="/splash-login?next_url=/dashboard/peminjaman"
-                                    className="inline-flex h-10 items-center gap-1.5 rounded-pill border border-primary-200 bg-primary-50/75 px-4 text-xs font-semibold text-primary-700 transition hover:border-primary-300 hover:bg-primary-100"
+                                    className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-primary-500 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                 >
                                     <Icon name="clipboard-list" size={14} />
                                     Ajukan Peminjaman
@@ -581,7 +580,7 @@ export default function Navbar() {
                                         <a
                                             href="/splash-login?next_url=/dashboard/peminjaman"
                                             onClick={() => setOpen(false)}
-                                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary-200 bg-primary-50/80 px-4 text-sm font-semibold text-primary-700 transition hover:bg-primary-100"
+                                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                         >
                                             <Icon name="clipboard-list" size={15} />
                                             Ajukan Peminjaman

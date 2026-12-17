@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import SectionHeading from '../components/SectionHeading';
 import FallbackImage from '../components/FallbackImage';
 import Icon from '../components/Icon';
+import Pagination from '../components/Pagination';
 import {
     managementErrorMessage,
     managementRequest,
@@ -45,7 +46,7 @@ const testimonialTones = [
 ];
 
 export default function TestimonialsSection() {
-    const [active, setActive] = useState(0);
+    const [page, setPage] = useState(1);
     const [testimonials, setTestimonials] = useState<
         PublicLandingTestimonial[]
     >([]);
@@ -60,7 +61,7 @@ export default function TestimonialsSection() {
             .then((result) => {
                 if (!current) return;
                 setTestimonials(result.testimonials);
-                setActive(0);
+                setPage(1);
                 setLoadError('');
             })
             .catch((error: unknown) => {
@@ -76,16 +77,12 @@ export default function TestimonialsSection() {
     }, []);
 
     const total = testimonials.length;
-
-    function change(direction: number) {
-        if (total === 0) return;
-
-        setActive((current) => (current + direction + total) % total);
-    }
-
-    function getTestimonial(index: number) {
-        return testimonials[(active + index) % total];
-    }
+    const pageSize = 3;
+    const totalPages = Math.ceil(total / pageSize);
+    const visibleTestimonials = testimonials.slice(
+        (page - 1) * pageSize,
+        page * pageSize,
+    );
 
     if (loading) return null;
 
@@ -134,10 +131,7 @@ export default function TestimonialsSection() {
                 {/* Carousel */}
                 <div className="mt-12">
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                        {Array.from({
-                            length: Math.min(3, total),
-                        }).map((_, index) => {
-                            const item = getTestimonial(index);
+                        {visibleTestimonials.map((item, index) => {
                             const tone = testimonialTones[index];
 
                             return (
@@ -179,7 +173,9 @@ export default function TestimonialsSection() {
                                             className={`text-caption font-semibold tracking-[0.2em] ${tone.number}`}
                                         >
                                             {String(
-                                                ((active + index) % total) + 1,
+                                                (page - 1) * pageSize +
+                                                    index +
+                                                    1,
                                             ).padStart(2, '0')}
                                         </span>
                                     </div>
@@ -255,50 +251,12 @@ export default function TestimonialsSection() {
                         })}
                     </div>
 
-                    {/* Navigation */}
-                    <div className="mt-space-2xl flex flex-wrap items-center justify-between gap-5">
-                        <div className="flex items-center gap-space-sm">
-                            {testimonials.map((_, index) => (
-                                <button
-                                    key={index}
-                                    type="button"
-                                    onClick={() => setActive(index)}
-                                    aria-label={`Tampilkan testimoni ${index + 1}`}
-                                    aria-current={
-                                        active === index ? 'true' : undefined
-                                    }
-                                    className={`h-2 rounded-full transition-all duration-300 ${
-                                        active === index
-                                            ? 'w-8 bg-[#F97316]'
-                                            : 'w-2 bg-orange-200 hover:bg-[#FB923C]'
-                                    }`}
-                                />
-                            ))}
-
-                            <span className="ml-space-sm text-caption font-medium text-gray-400">
-                                {active + 1} / {total}
-                            </span>
-                        </div>
-
-                        <div className="flex gap-space-sm">
-                            <button
-                                type="button"
-                                onClick={() => change(-1)}
-                                aria-label="Testimoni sebelumnya"
-                                className="flex h-11 w-11 items-center justify-center rounded-full border border-orange-200 bg-white text-[#171717] transition-all hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white"
-                            >
-                                <Icon name="chevron-left" size={18} />
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => change(1)}
-                                aria-label="Testimoni berikutnya"
-                                className="flex h-11 w-11 items-center justify-center rounded-full border border-orange-200 bg-white text-[#171717] transition-all hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white"
-                            >
-                                <Icon name="chevron-right" size={18} />
-                            </button>
-                        </div>
+                    <div className="mt-space-2xl">
+                        <Pagination
+                            page={page}
+                            totalPages={totalPages}
+                            onChange={setPage}
+                        />
                     </div>
                 </div>
 

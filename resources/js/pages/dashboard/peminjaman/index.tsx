@@ -3340,13 +3340,13 @@ export default function PeminjamanIndex() {
                         }}
                     >
                         <div className="mobile-roomy-dialog flex max-h-[96dvh] w-full max-w-[1800px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-                            {/* Modal Header */}
-                            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-3 py-2 md:px-7 md:py-4">
-                                <div>
+                            {/* Modal Header and Stepper */}
+                            <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-gray-100 px-3 py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] md:gap-x-5 md:px-7 md:py-2">
+                                <div className="min-w-0">
                                     <h2 className="text-base font-semibold text-gray-900 md:text-lg">
                                         Pengajuan Peminjaman
                                     </h2>
-                                    <p className="mt-1 text-xs text-gray-400">
+                                    <p className="mt-0.5 text-xs text-gray-400">
                                         Lengkapi tahapan berikut untuk
                                         mengajukan peminjaman aset.
                                     </p>
@@ -3355,98 +3355,97 @@ export default function PeminjamanIndex() {
                                 <button
                                     onClick={requestCloseModal}
                                     aria-label="Tutup formulir peminjaman"
-                                    className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                                    className="col-start-2 row-start-1 self-start rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 md:col-start-3 md:row-start-1"
                                 >
                                     <Icon name="x" size={19} />
                                 </button>
-                            </div>
 
-                            {/* Stepper */}
-                            <div className="shrink-0 border-b border-gray-100 px-3 py-2 md:px-7 md:py-4">
-                                <div className="flex items-center justify-between">
-                                    <p className="text-xs font-medium text-gray-500">
-                                        Tahap {currentStep + 1} dari{' '}
-                                        {steps.length}
-                                    </p>
-                                    <p className="text-xs font-semibold text-gray-700">
-                                        {Math.round(
-                                            (completedSteps.length /
-                                                steps.length) *
-                                                100,
-                                        )}
-                                        % selesai
-                                    </p>
-                                </div>
-
-                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
-                                    <div
-                                        className="h-full rounded-full bg-gray-900 transition-all duration-300"
-                                        style={{
-                                            width: `${
+                                <div className="col-span-2 min-w-0 md:col-span-1 md:col-start-2 md:row-start-1">
+                                    <div className="flex items-center justify-between">
+                                        <p className="text-xs font-medium text-gray-500">
+                                            Tahap {currentStep + 1} dari{' '}
+                                            {steps.length}
+                                        </p>
+                                        <p className="text-xs font-semibold text-gray-700">
+                                            {Math.round(
                                                 (completedSteps.length /
                                                     steps.length) *
-                                                100
-                                            }%`,
-                                        }}
-                                    />
-                                </div>
+                                                    100,
+                                            )}
+                                            % selesai
+                                        </p>
+                                    </div>
 
-                                <div className="mt-2 grid grid-cols-6 gap-1 md:mt-4 md:gap-1.5">
-                                    {steps.map((step, index) => (
-                                        <button
-                                            type="button"
-                                            key={step.title}
-                                            onClick={() => {
-                                                if (index < currentStep && completedSteps.includes(index)) {
-                                                    setCompletedSteps((completed) =>
-                                                        completed.filter(
-                                                            (stepIndex) =>
-                                                                stepIndex < index,
-                                                        ),
-                                                    );
-                                                    setCurrentStep(index);
-                                                    setFormError('');
-                                                }
+                                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                                        <div
+                                            className="h-full rounded-full bg-gray-900 transition-all duration-300"
+                                            style={{
+                                                width: `${
+                                                    (completedSteps.length /
+                                                        steps.length) *
+                                                    100
+                                                }%`,
                                             }}
-                                            disabled={index >= currentStep || !completedSteps.includes(index)}
-                                            title={step.title}
-                                            aria-label={`${step.title}${completedSteps.includes(index) ? ', selesai' : index === currentStep ? ', tahap aktif' : ', belum dimulai'}`}
-                                            className="mobile-stepper-button group flex min-w-0 flex-col items-center gap-1 disabled:cursor-not-allowed"
-                                        >
-                                            <span
-                                                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs transition md:h-8 md:w-8 ${
-                                                    index === currentStep
-                                                        ? 'bg-gray-900 text-white'
-                                                        : completedSteps.includes(index)
-                                                          ? 'bg-gray-700 text-white shadow-sm ring-2 ring-gray-200'
-                                                          : 'bg-gray-100 text-gray-400'
-                                                }`}
-                                            >
-                                                {completedSteps.includes(index) ? (
-                                                    <Icon
-                                                        name="check"
-                                                        size={16}
-                                                        strokeWidth={3}
-                                                    />
-                                                ) : (
-                                                    <Icon
-                                                        name={step.icon}
-                                                        size={15}
-                                                    />
-                                                )}
-                                            </span>
+                                        />
+                                    </div>
 
-                                            <span
-                                                className={`hidden text-center text-[10px] leading-tight md:block ${
-                                                    index === currentStep
-                                                        ? 'font-semibold text-gray-900'
-                                                        : 'text-gray-400'
-                                                }`}
+                                    <div className="mt-1.5 grid grid-cols-6 gap-1 md:mt-2 md:gap-1.5">
+                                        {steps.map((step, index) => (
+                                            <button
+                                                type="button"
+                                                key={step.title}
+                                                onClick={() => {
+                                                    if (index < currentStep && completedSteps.includes(index)) {
+                                                        setCompletedSteps((completed) =>
+                                                            completed.filter(
+                                                                (stepIndex) =>
+                                                                    stepIndex < index,
+                                                            ),
+                                                        );
+                                                        setCurrentStep(index);
+                                                        setFormError('');
+                                                    }
+                                                }}
+                                                disabled={index >= currentStep || !completedSteps.includes(index)}
+                                                title={step.title}
+                                                aria-label={`${step.title}${completedSteps.includes(index) ? ', selesai' : index === currentStep ? ', tahap aktif' : ', belum dimulai'}`}
+                                                className="mobile-stepper-button group flex min-w-0 flex-col items-center gap-1 disabled:cursor-not-allowed"
                                             >
-                                                {step.title}
-                                            </span>
-                                        </button>
-                                    ))}
+                                                <span
+                                                    className={`flex h-7 w-7 items-center justify-center rounded-full text-xs transition md:h-8 md:w-8 ${
+                                                        index === currentStep
+                                                            ? 'bg-gray-900 text-white'
+                                                            : completedSteps.includes(index)
+                                                              ? 'bg-gray-700 text-white shadow-sm ring-2 ring-gray-200'
+                                                              : 'bg-gray-100 text-gray-400'
+                                                    }`}
+                                                >
+                                                    {completedSteps.includes(index) ? (
+                                                        <Icon
+                                                            name="check"
+                                                            size={16}
+                                                            strokeWidth={3}
+                                                        />
+                                                    ) : (
+                                                        <Icon
+                                                            name={step.icon}
+                                                            size={15}
+                                                        />
+                                                    )}
+                                                </span>
+
+                                                <span
+                                                    className={`hidden text-center text-[10px] leading-tight md:block ${
+                                                        index === currentStep
+                                                            ? 'font-semibold text-gray-900'
+                                                            : 'text-gray-400'
+                                                    }`}
+                                                >
+                                                    {step.title}
+                                                </span>
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
 
