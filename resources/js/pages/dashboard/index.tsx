@@ -2510,6 +2510,8 @@ export default function DashboardIndex() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [refreshKey, setRefreshKey] = useState(0);
+    const [borrowingJourneyPage, setBorrowingJourneyPage] = useState(1);
+    const [maintenanceJourneyPage, setMaintenanceJourneyPage] = useState(1);
 
     const refresh = useCallback(async () => {
         setLoading(true);
@@ -3003,6 +3005,32 @@ export default function DashboardIndex() {
             item.status !== 'Ditolak' &&
             item.status !== 'Tidak Disetujui',
     );
+    const journeyItemsPerPage = 2;
+    const borrowingJourneyTotalPages = Math.max(
+        1,
+        Math.ceil(activeBorrowingJourneyItems.length / journeyItemsPerPage),
+    );
+    const safeBorrowingJourneyPage = Math.min(
+        borrowingJourneyPage,
+        borrowingJourneyTotalPages,
+    );
+    const visibleBorrowingJourneyItems = activeBorrowingJourneyItems.slice(
+        (safeBorrowingJourneyPage - 1) * journeyItemsPerPage,
+        safeBorrowingJourneyPage * journeyItemsPerPage,
+    );
+    const maintenanceJourneyTotalPages = Math.max(
+        1,
+        Math.ceil(activeMaintenanceJourneyItems.length / journeyItemsPerPage),
+    );
+    const safeMaintenanceJourneyPage = Math.min(
+        maintenanceJourneyPage,
+        maintenanceJourneyTotalPages,
+    );
+    const visibleMaintenanceJourneyItems =
+        activeMaintenanceJourneyItems.slice(
+            (safeMaintenanceJourneyPage - 1) * journeyItemsPerPage,
+            safeMaintenanceJourneyPage * journeyItemsPerPage,
+        );
     const hasBorrowingJourney =
         role === 'peminjam' && activeBorrowingJourneyItems.length > 0;
     const hasMaintenanceJourney = activeMaintenanceJourneyItems.length > 0;
@@ -3155,12 +3183,7 @@ export default function DashboardIndex() {
                                 </span>
                             </div>
                             <div className="grid grid-cols-1 gap-4">
-                                {data.borrowings
-                                    .filter(
-                                        (item) =>
-                                            item.approvalStatus === 'Disetujui',
-                                    )
-                                    .map((item) => {
+                                {visibleBorrowingJourneyItems.map((item) => {
                                         const isReturned = returnCodes.has(
                                             item.code,
                                         );
@@ -3202,6 +3225,16 @@ export default function DashboardIndex() {
                                         );
                                     })}
                             </div>
+                            {activeBorrowingJourneyItems.length >
+                                journeyItemsPerPage && (
+                                <div className="mt-4 border-t border-neutral-100 pt-4">
+                                    <Pagination
+                                        page={safeBorrowingJourneyPage}
+                                        totalPages={borrowingJourneyTotalPages}
+                                        onChange={setBorrowingJourneyPage}
+                                    />
+                                </div>
+                            )}
                         </section>
                     )}
 
@@ -3235,8 +3268,7 @@ export default function DashboardIndex() {
                             </span>
                         </div>
                         <div className="grid grid-cols-1 gap-4">
-                            {activeMaintenanceJourneyItems
-                                .map((complaint) => {
+                            {visibleMaintenanceJourneyItems.map((complaint) => {
                                     const step2Active =
                                         complaint.status === 'Diproses' ||
                                         complaint.status === 'Disetujui' ||
@@ -3331,6 +3363,16 @@ export default function DashboardIndex() {
                                     );
                                 })}
                         </div>
+                        {activeMaintenanceJourneyItems.length >
+                            journeyItemsPerPage && (
+                            <div className="mt-4 border-t border-neutral-100 pt-4">
+                                <Pagination
+                                    page={safeMaintenanceJourneyPage}
+                                    totalPages={maintenanceJourneyTotalPages}
+                                    onChange={setMaintenanceJourneyPage}
+                                />
+                            </div>
+                        )}
                     </section>
                 )}
                     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Button from '../components/Button';
 import Icon from '../components/Icon';
+import LandingSectionBadge from '../components/LandingSectionBadge';
 import famsHeroImage from '../../images/fams-hero.jpg';
 
 const heroMessages = [
@@ -85,13 +86,7 @@ export default function HeroSection() {
             <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 py-20 sm:py-28 lg:grid-cols-2 lg:gap-20 lg:px-space-2xl lg:py-32">
                 {/* Left Content */}
                 <div className="relative z-10">
-                    <div className="mb-7 inline-flex items-center gap-space-sm rounded-pill border border-orange-200 bg-white px-space-lg py-space-sm shadow-sm">
-                        <span className="h-2 w-2 rounded-pill bg-[#F97316]" />
-
-                        <span className="text-caption font-medium text-gray-700">
-                            Sistem Pengelolaan Aset Fakultas
-                        </span>
-                    </div>
+                    <LandingSectionBadge className="mb-7" />
 
                     <h1
                         aria-label={heroMessages[messageIndex]}

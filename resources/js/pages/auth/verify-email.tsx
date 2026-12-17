@@ -1,4 +1,5 @@
 import FloatingActions from '../../components/FloatingActions';
+import { useState } from 'react';
 import { Head, Link, useForm } from '@/lib/next-compat';
 import AuthBrand from '../../components/auth/AuthBrand';
 import AuthFooter from '../../components/auth/AuthFooter';
@@ -6,14 +7,24 @@ import Icon from '../../components/Icon';
 import AuthVisualPanel from '../../components/auth/AuthVisualPanel';
 
 type Props = {
+    email: string;
     status?: string;
 };
 
-export default function VerifyEmail({ status }: Props) {
-    const { post, processing } = useForm({});
+export default function VerifyEmail({ email, status }: Props) {
+    const { data, setData, post, processing, errors } = useForm({
+        email,
+        code: '',
+    });
+    const [codeFocused, setCodeFocused] = useState(false);
 
     function resend() {
-        post('/email/verification-notification');
+        post('/email/verification-notification', { preserveScroll: true });
+    }
+
+    function verify(event: React.FormEvent) {
+        event.preventDefault();
+        post('/email/verification-verify');
     }
 
     return (
@@ -50,9 +61,9 @@ export default function VerifyEmail({ status }: Props) {
                             </h1>
 
                             <p className="mt-1.5 max-w-[350px] text-[13px] leading-6 text-neutral-500">
-                                Satu langkah lagi. Silakan verifikasi alamat
-                                email Anda melalui tautan yang telah kami
-                                kirimkan sebelum melanjutkan ke FAMS.
+                                Masukkan kode 6 digit yang dikirim ke email
+                                Anda untuk memastikan alamat tersebut benar
+                                milik Anda.
                             </p>
                         </div>
                         </div>
@@ -64,73 +75,155 @@ export default function VerifyEmail({ status }: Props) {
                                 <Icon name="mail" size={20} />
                             </div>
 
-                            <div>
-                                <p className="text-sm font-semibold text-neutral-900">
-                                    Periksa kotak masuk email
-                                </p>
-
-                                <p className="mt-1 text-xs leading-5 text-neutral-500">
-                                    Cari email verifikasi dari FAMS, lalu klik
-                                    tautan yang tersedia.
-                                </p>
+                            <div className="min-w-0 flex-1">
+                                <label
+                                    htmlFor="verification-email"
+                                    className="text-[10px] font-semibold tracking-wider text-neutral-600"
+                                >
+                                    EMAIL YANG DIDAFTARKAN
+                                </label>
+                                <input
+                                    id="verification-email"
+                                    type="email"
+                                    autoComplete="email"
+                                    required
+                                    readOnly={Boolean(email)}
+                                    value={data.email}
+                                    onChange={(event) =>
+                                        setData('email', event.target.value)
+                                    }
+                                    className="mt-1 h-9 w-full border-0 bg-transparent p-0 text-sm font-medium text-neutral-900 outline-none placeholder:text-neutral-400 read-only:cursor-default"
+                                    placeholder="nama@email.com"
+                                />
                             </div>
                         </div>
+                        {errors.email && (
+                            <p className="-mt-4 mb-5 text-xs text-red-600">
+                                {errors.email}
+                            </p>
+                        )}
 
                         {/* Status */}
-                        {status === 'verification-link-sent' && (
-                            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 p-4 text-xs leading-5 text-green-800">
+                        {status && (
+                            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-primary-200 bg-primary-50/70 p-4 text-xs leading-5 text-primary-800">
                                 <Icon
-                                    name="check-circle"
+                                    name="info"
                                     size={16}
-                                    className="mt-0.5 shrink-0"
+                                    className="mt-0.5 shrink-0 text-primary-600"
                                 />
-                                <span>
-                                    Tautan verifikasi baru berhasil dikirim ke
-                                    email Anda.
-                                </span>
+                                <span>{status}</span>
                             </div>
                         )}
 
-                        {/* Help */}
-                        <p className="mt-4 text-center text-xs leading-5 text-neutral-400">
-                            Tidak menerima email? Periksa folder spam atau coba
-                            kirim ulang tautan verifikasi.
-                        </p>
+                        <form
+                            id="email-verification-form"
+                            onSubmit={verify}
+                            className="space-y-4"
+                        >
+                            <label
+                                htmlFor="verification-code"
+                                className="block text-[11px] font-semibold tracking-wider text-neutral-600"
+                            >
+                                KODE VERIFIKASI
+                            </label>
+                            <div
+                                className={`relative flex h-[62px] items-center justify-center rounded-2xl border bg-neutral-50/60 transition ${
+                                    codeFocused
+                                        ? 'border-primary-400 bg-white ring-2 ring-primary-100'
+                                        : 'border-neutral-200'
+                                }`}
+                            >
+                                <div
+                                    aria-hidden="true"
+                                    className="flex gap-2 sm:gap-2.5"
+                                >
+                                    {Array.from({ length: 6 }, (_, index) => (
+                                        <span
+                                            key={index}
+                                            className={`flex h-10 w-9 items-center justify-center rounded-xl border text-lg font-bold transition sm:w-10 ${
+                                                data.code[index]
+                                                    ? 'border-primary-400 bg-primary-50 text-primary-600 shadow-2xs'
+                                                    : 'border-neutral-200 bg-white text-neutral-300'
+                                            }`}
+                                        >
+                                            {data.code[index] || '•'}
+                                        </span>
+                                    ))}
+                                </div>
+                                <input
+                                    id="verification-code"
+                                    aria-label="Masukkan kode verifikasi 6 digit"
+                                    autoComplete="one-time-code"
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
+                                    maxLength={6}
+                                    value={data.code}
+                                    onChange={(event) =>
+                                        setData(
+                                            'code',
+                                            event.target.value
+                                                .replace(/\D/g, '')
+                                                .slice(0, 6),
+                                        )
+                                    }
+                                    onFocus={() => setCodeFocused(true)}
+                                    onBlur={() => setCodeFocused(false)}
+                                    className="absolute inset-0 h-full w-full cursor-text opacity-0"
+                                />
+                            </div>
+                            {errors.code && (
+                                <p className="text-xs text-red-600">
+                                    {errors.code}
+                                </p>
+                            )}
+                            <p className="text-center text-[11px] leading-5 text-neutral-400">
+                                Kode berlaku 10 menit. Periksa folder spam jika
+                                belum menerima email.
+                            </p>
+                            <div className="auth-form-actions pt-1">
+                                <button
+                                    type="submit"
+                                    disabled={
+                                        data.code.length !== 6 ||
+                                        !data.email ||
+                                        processing
+                                    }
+                                    className="group flex h-12 w-full items-center justify-between rounded-xl bg-primary-500 px-5 text-sm font-semibold text-white shadow-sm shadow-primary-500/25 transition-all duration-300 hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <span>
+                                        {processing
+                                            ? 'Memverifikasi...'
+                                            : 'Verifikasi email'}
+                                    </span>
+                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
+                                        <Icon name="arrow-right" size={16} />
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
 
-                        <div className="auth-form-actions mt-5">
-                            {/* Resend Button */}
+                        <div className="auth-form-actions mt-3">
                             <button
                                 type="button"
                                 onClick={resend}
-                                disabled={processing}
-                                className="group flex h-12 w-full items-center justify-between rounded-xl bg-primary-500 px-5 text-sm font-semibold text-white shadow-sm shadow-primary-500/25 transition-all duration-300 hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                disabled={!data.email || processing}
+                                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-700 transition hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                <span>
-                                    {processing
-                                        ? 'Mengirim...'
-                                        : 'Kirim Ulang Email Verifikasi'}
-                                </span>
-
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 transition-all duration-300 group-hover:translate-x-1 group-hover:bg-white/25">
-                                    {processing ? (
-                                        <Icon name="clock" size={16} />
-                                    ) : (
-                                        <Icon name="arrow-right" size={16} />
-                                    )}
-                                </span>
+                                <Icon
+                                    name={processing ? 'clock' : 'refresh-cw'}
+                                    size={15}
+                                />
+                                Kirim ulang kode
                             </button>
                         </div>
 
-                        {/* Logout */}
                         <div className="mt-6 border-t border-neutral-100 pt-5">
                             <Link
-                                href="/logout"
-                                method="post"
-                                as="button"
+                                href="/login"
                                 className="group mx-auto flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white text-sm font-semibold text-neutral-700 transition-all duration-300 hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-600"
                             >
                                 <Icon name="arrow-left" size={15} />
-                                <span>Keluar dari akun</span>
+                                <span>Kembali ke halaman masuk</span>
                             </Link>
                         </div>
 

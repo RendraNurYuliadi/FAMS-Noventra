@@ -13,6 +13,7 @@ import {
     publicManagedUserAvatar,
     type ManagedUserDocument,
 } from '@/lib/server/user-management';
+import { safeExternalImageUrls } from '@/lib/server/image-url';
 import { reportManagementError } from '@/lib/server/management';
 
 export const runtime = 'nodejs';
@@ -42,9 +43,18 @@ function dateOnly(value: string | undefined) {
 }
 
 function safeImages(images: string[] | undefined) {
-    return (images ?? []).filter(
-        (image): image is string =>
-            typeof image === 'string' && allowedImage.test(image),
+    const externalImages = new Set(safeExternalImageUrls(images));
+    return Array.from(
+        new Set(
+            (images ?? []).flatMap((image) => {
+                if (typeof image !== 'string') return [];
+                const normalized = image.trim();
+                return allowedImage.test(normalized) ||
+                    externalImages.has(normalized)
+                    ? [normalized]
+                    : [];
+            }),
+        ),
     );
 }
 

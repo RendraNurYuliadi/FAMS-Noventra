@@ -51,10 +51,10 @@ export default function EmailSubscriptionSection() {
             <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1fr_1fr] lg:gap-16">
                 <div>
                     <SectionHeading
-                        eyebrow="Info FAMS"
                         title="Berlangganan informasi FAMS."
                         description="Daftarkan email agar tercatat sebagai penerima informasi dan pengumuman FAMS."
                         centered={false}
+                        landingBadge
                     />
                     <div className="mt-7 flex items-center gap-3 text-sm text-neutral-600">
                         <span className="flex size-10 items-center justify-center rounded-xl bg-orange-100 text-orange-700">

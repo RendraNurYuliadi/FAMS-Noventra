@@ -1,4 +1,5 @@
 import Icon from '../components/Icon';
+import LandingSectionBadge from '../components/LandingSectionBadge';
 
 const DEFAULT_DOWNLOAD_URL =
     'https://raw.githubusercontent.com/RendraNurYuliadi/FacultyAssetManagementSystemDesktopInstaler/refs/heads/main/FAMS%20Setup%201.0.1.exe';
@@ -83,10 +84,7 @@ export default function DesktopDownloadSection() {
                 </div>
 
                 <div>
-                    <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 text-micro font-semibold tracking-[0.18em] text-orange-700">
-                        <Icon name="hard-drive" size={15} />
-                        FAMS DESKTOP · WINDOWS
-                    </span>
+                    <LandingSectionBadge />
 
                     <h2 className="mt-6 max-w-2xl text-display-sm leading-tight font-semibold tracking-tight text-[#171717] sm:text-display-md lg:text-display-lg">
                         Akses FAMS lebih praktis dari komputer Anda.

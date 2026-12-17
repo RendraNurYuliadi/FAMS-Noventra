@@ -110,10 +110,10 @@ export default function HowItWorksSection() {
                 <div className="flex flex-col gap-space-2xl lg:flex-row lg:items-end lg:justify-between">
                     <div className="max-w-2xl">
                         <SectionHeading
-                            eyebrow="Alur Penggunaan"
                             title="Dari pengajuan hingga pengembalian."
                             description="Proses peminjaman aset dirancang lebih terstruktur, transparan, dan mudah dipantau melalui satu sistem terintegrasi."
                             centered={false}
+                            landingBadge
                         />
                     </div>
 

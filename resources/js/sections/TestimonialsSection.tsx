@@ -123,9 +123,9 @@ export default function TestimonialsSection() {
 
             <div className="mx-auto max-w-7xl">
                 <SectionHeading
-                    eyebrow="Perspektif Pengguna"
                     title="Pengelolaan yang lebih mudah dipahami."
                     description="FAMS dirancang berdasarkan kebutuhan pengelola, peminjam, dan petugas perawatan."
+                    landingBadge
                 />
 
                 {/* Carousel */}

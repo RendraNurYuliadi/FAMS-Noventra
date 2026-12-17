@@ -111,6 +111,7 @@ const apiPaths: Record<string, string> = {
     '/reset-password': '/api/auth/password-reset',
     '/email/verification-notification':
         '/api/auth/verification-notification',
+    '/email/verification-verify': '/api/auth/verification-verify',
     '/logout': '/api/auth/logout',
 };
 

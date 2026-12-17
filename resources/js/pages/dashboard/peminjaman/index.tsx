@@ -733,7 +733,8 @@ export default function PeminjamanIndex() {
     const { auth } = usePage<{
         auth: { user: { role: string } | null };
     }>().props;
-    const isAdmin = auth.user?.role?.trim().toLowerCase() === 'admin';
+    const isBorrower =
+        auth.user?.role?.trim().toLowerCase() === 'peminjam';
     const canViewAllAccounts =
         auth.user?.role === 'admin' || auth.user?.role === 'pengelola';
     const [borrowings, setBorrowings] = useState<Borrowing[]>([]);
@@ -1235,7 +1236,7 @@ export default function PeminjamanIndex() {
     const openCreateModal = (
         selectedAsset?: Omit<BorrowingAsset, 'quantity'>,
     ) => {
-        if (isAdmin) return;
+        if (!isBorrower) return;
 
         setForm({
             ...emptyForm,
@@ -3097,13 +3098,13 @@ export default function PeminjamanIndex() {
                             : 'Peminjaman Saya.'
                     }
                     description={
-                        isAdmin
+                        isBorrower
                             ? dataScope === 'all'
-                                ? 'Lihat pengajuan peminjaman seluruh pengguna.'
-                                : 'Lihat pengajuan peminjaman dan pantau status permohonan.'
+                                ? 'Lihat pengajuan peminjaman seluruh pengguna; pengajuan baru tetap dibuat atas nama akun Anda.'
+                                : 'Ajukan peminjaman barang atau ruangan dan pantau status permohonan dari akun Anda.'
                             : dataScope === 'all'
-                              ? 'Lihat pengajuan peminjaman seluruh pengguna; pengajuan baru tetap dibuat atas nama akun Anda.'
-                              : 'Ajukan peminjaman barang atau ruangan dan pantau status permohonan dari akun Anda.'
+                              ? 'Lihat pengajuan peminjaman seluruh pengguna.'
+                              : 'Lihat pengajuan peminjaman dan pantau status permohonan.'
                     }
                     contextLabel="Data peminjaman"
                     icon="clipboard-list"
@@ -3119,7 +3120,7 @@ export default function PeminjamanIndex() {
 
                 {/* Table */}
                 <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                    {!isAdmin && (
+                    {isBorrower && (
                         <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <h2 className="text-base font-semibold text-neutral-900">
@@ -3426,28 +3427,27 @@ export default function PeminjamanIndex() {
                                                             </dl>
                                                         </details>
                                                     )}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            openCreateModal(
-                                                                asset,
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            isAdmin ||
-                                                            dataLoading ||
-                                                            Boolean(loadError)
-                                                        }
-                                                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 text-xs font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
-                                                    >
-                                                        <Icon
-                                                            name="plus"
-                                                            size={15}
-                                                        />
-                                                        {isAdmin
-                                                            ? 'Pengajuan tidak tersedia'
-                                                            : 'Ajukan aset ini'}
-                                                    </button>
+                                                    {isBorrower && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                openCreateModal(
+                                                                    asset,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                dataLoading ||
+                                                                Boolean(loadError)
+                                                            }
+                                                            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 text-xs font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        >
+                                                            <Icon
+                                                                name="plus"
+                                                                size={15}
+                                                            />
+                                                            Ajukan aset ini
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </article>
                                         );
@@ -3873,7 +3873,7 @@ export default function PeminjamanIndex() {
 
             {/* Multi-step Create Modal */}
             {modalOpen &&
-                !isAdmin &&
+                isBorrower &&
                 createPortal(
                     <div
                         className="fixed inset-0 z-[100] flex items-center justify-center bg-gray-950/50 p-2 backdrop-blur-sm sm:p-3"

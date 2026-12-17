@@ -214,6 +214,8 @@ export default function DataAset() {
         auth: { user: { role: string } | null };
     }>().props;
     const isAdmin = auth.user?.role?.trim().toLowerCase() === 'admin';
+    const isBorrower =
+        auth.user?.role?.trim().toLowerCase() === 'peminjam';
     const [assets, setAssets] = useState<Asset[]>([]);
     const [items, setItems] = useState<MasterRecord[]>([]);
     const [rooms, setRooms] = useState<MasterRecord[]>([]);
@@ -2070,7 +2072,7 @@ export default function DataAset() {
                         </div>
 
                         <div className="flex shrink-0 flex-col gap-2 border-t border-neutral-100 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-                            {!isAdmin &&
+                            {isBorrower &&
                                 detailAsset.status === 'Tersedia' && (
                                     <a
                                         href={`/dashboard/peminjaman?assetId=${encodeURIComponent(detailAsset.id)}`}

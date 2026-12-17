@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import SectionHeading from '../components/SectionHeading';
+import LandingSectionBadge from '../components/LandingSectionBadge';
 import Icon from '../components/Icon';
 import FallbackImage from '../components/FallbackImage';
 import ModalImageGallery from '../components/ModalImageGallery';
@@ -268,13 +269,13 @@ function AssetDetailModal({
     asset,
     onClose,
     isLive,
-    isAdmin,
+    canRequestBorrowing,
     isAuthenticated,
 }: {
     asset: Asset | null;
     onClose: () => void;
     isLive: boolean;
-    isAdmin: boolean;
+    canRequestBorrowing: boolean;
     isAuthenticated: boolean;
 }) {
     const [maintenanceComplaint, setMaintenanceComplaint] =
@@ -844,7 +845,7 @@ function AssetDetailModal({
                 </div>
 
                 {/* Footer */}
-                {!isAdmin &&
+                {canRequestBorrowing &&
                     asset.status === 'Tersedia' &&
                     asset.borrowingAssetId && (
                         <div className="flex shrink-0 flex-col gap-2 border-t border-orange-100 bg-[#FFFCF8] px-4 py-3 sm:flex-row sm:justify-end sm:gap-2 sm:px-8 sm:py-4">
@@ -991,8 +992,10 @@ export default function AssetCatalogSection({
 }) {
     const { props } = usePage();
     const isAuthenticated = Boolean(props.auth.user);
-    const isAdmin =
-        props.auth.user?.role?.trim().toLowerCase() === 'admin';
+    const role = props.auth.user?.role?.trim().toLowerCase();
+    const isAdmin = role === 'admin';
+    const isBorrower = role === 'peminjam';
+    const canRequestBorrowing = !isAuthenticated || isBorrower;
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState('Semua Kategori');
     const [status, setStatus] = useState('Semua Status');
@@ -1073,15 +1076,9 @@ export default function AssetCatalogSection({
                 {/* Header */}
                 <div className="grid gap-8 lg:grid-cols-[1fr_300px] lg:items-end">
                     <div>
-                        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2">
-                            <span className="size-2 rounded-full bg-orange-500" />
-                            <span className="text-[10px] font-bold tracking-[0.18em] text-orange-800 uppercase">
-                                Katalog Aset FAMS
-                            </span>
-                        </div>
+                        <LandingSectionBadge className="mb-5" />
 
                         <SectionHeading
-                            eyebrow=""
                             title="Temukan fasilitas yang kamu butuhkan."
                             description="Jelajahi katalog aset FAMS untuk melihat informasi fasilitas, lokasi, dan status ketersediaannya."
                             centered={false}
@@ -1415,51 +1412,53 @@ export default function AssetCatalogSection({
                 </div>
 
                 {/* Role-aware catalog call to action */}
-                <div className="relative mt-16 overflow-hidden rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[#FFF7F0] to-[#FFE7D3] px-6 py-6 shadow-xs sm:px-8">
-                    <div className="pointer-events-none absolute -top-20 -right-10 size-52 rounded-full bg-orange-200/40 blur-3xl" />
+                {(isAdmin || canRequestBorrowing) && (
+                    <div className="relative mt-16 overflow-hidden rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[#FFF7F0] to-[#FFE7D3] px-6 py-6 shadow-xs sm:px-8">
+                        <div className="pointer-events-none absolute -top-20 -right-10 size-52 rounded-full bg-orange-200/40 blur-3xl" />
 
-                    <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
-                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-500 text-white shadow-xs shadow-primary-500/25">
-                            <Icon name="clipboard-list" size={20} />
+                        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
+                            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-500 text-white shadow-xs shadow-primary-500/25">
+                                <Icon name="clipboard-list" size={20} />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                                <p className="text-sm font-bold text-neutral-900">
+                                    {isAdmin
+                                        ? 'Pantau kondisi aset fakultas'
+                                        : 'Butuh aset untuk kegiatan?'}
+                                </p>
+
+                                <p className="mt-1 max-w-3xl text-xs leading-6 text-neutral-600">
+                                    {isAdmin
+                                        ? 'Tinjau status ketersediaan dan kondisi aset melalui dashboard admin.'
+                                        : isAuthenticated
+                                          ? 'Ajukan peminjaman aset melalui akun FAMS. Formulir pengajuan akan langsung dibuka.'
+                                          : 'Masuk ke akun FAMS untuk mengisi formulir dan mengajukan peminjaman aset.'}
+                                </p>
+                            </div>
+
+                            {isAdmin ? (
+                                <button
+                                    type="button"
+                                    onClick={() => router.visit('/dashboard')}
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400"
+                                >
+                                    Pantau Kondisi Aset
+                                    <Icon name="arrow-right" size={16} />
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={startBorrowing}
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400"
+                                >
+                                    Ajukan Peminjaman
+                                    <Icon name="arrow-right" size={16} />
+                                </button>
+                            )}
                         </div>
-
-                        <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold text-neutral-900">
-                                {isAdmin
-                                    ? 'Pantau kondisi aset fakultas'
-                                    : 'Butuh aset untuk kegiatan?'}
-                            </p>
-
-                            <p className="mt-1 max-w-3xl text-xs leading-6 text-neutral-600">
-                                {isAdmin
-                                    ? 'Tinjau status ketersediaan dan kondisi aset melalui dashboard admin.'
-                                    : isAuthenticated
-                                      ? 'Ajukan peminjaman aset melalui akun FAMS. Formulir pengajuan akan langsung dibuka.'
-                                      : 'Masuk ke akun FAMS untuk mengisi formulir dan mengajukan peminjaman aset.'}
-                            </p>
-                        </div>
-
-                        {isAdmin ? (
-                            <button
-                                type="button"
-                                onClick={() => router.visit('/dashboard')}
-                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400"
-                            >
-                                Pantau Kondisi Aset
-                                <Icon name="arrow-right" size={16} />
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={startBorrowing}
-                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400"
-                            >
-                                Ajukan Peminjaman
-                                <Icon name="arrow-right" size={16} />
-                            </button>
-                        )}
                     </div>
-                </div>
+                )}
             </div>
 
             {/* Asset detail modal */}
@@ -1467,7 +1466,7 @@ export default function AssetCatalogSection({
                 asset={selectedAsset}
                 onClose={() => setSelectedAsset(null)}
                 isLive={isLive}
-                isAdmin={isAdmin}
+                canRequestBorrowing={canRequestBorrowing}
                 isAuthenticated={isAuthenticated}
             />
         </section>

@@ -243,6 +243,12 @@ async function POSTHandler(request: Request) {
                 401,
             );
         }
+        if (user.role.trim().toLowerCase() !== 'peminjam') {
+            return errorResponse(
+                'Pengajuan pengembalian hanya dapat dibuat oleh peminjam.',
+                403,
+            );
+        }
         if (!ObjectId.isValid(user.id)) {
             return errorResponse('Identitas akun tidak valid.', 401);
         }

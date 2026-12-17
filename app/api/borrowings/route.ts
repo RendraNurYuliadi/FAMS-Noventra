@@ -469,6 +469,12 @@ async function POSTHandler(request: Request) {
                 401,
             );
         }
+        if (user.role.trim().toLowerCase() !== 'peminjam') {
+            return errorResponse(
+                'Pengajuan peminjaman hanya dapat dibuat oleh peminjam.',
+                403,
+            );
+        }
 
         const form = await request.formData();
         const imageUrls: Record<string, string[]> = {};

@@ -15,6 +15,7 @@ type MongoCache = typeof globalThis & {
     famsAssetIndexPromise?: Promise<void>;
     famsActivityIndexPromise?: Promise<void>;
     famsLandingContentIndexPromise?: Promise<void>;
+    famsEmailVerificationIndexPromise?: Promise<void>;
 };
 
 const cache = globalThis as MongoCache;
@@ -185,6 +186,25 @@ function ensureLandingContentIndexes(db: Db) {
     return cache.famsLandingContentIndexPromise;
 }
 
+function ensureEmailVerificationIndexes(db: Db) {
+    cache.famsEmailVerificationIndexPromise ??= Promise.all([
+        db.collection('email_verification_codes').createIndex(
+            { email: 1 },
+            { unique: true, name: 'email_verification_email_unique' },
+        ),
+        db.collection('email_verification_codes').createIndex(
+            { expiresAt: 1 },
+            { expireAfterSeconds: 0, name: 'email_verification_expiry' },
+        ),
+    ])
+        .then(() => undefined)
+        .catch((error: unknown) => {
+            cache.famsEmailVerificationIndexPromise = undefined;
+            throw error;
+        });
+    return cache.famsEmailVerificationIndexPromise;
+}
+
 export async function getDb(): Promise<Db> {
     if (cache.famsMongoDb) {
         await Promise.all([
@@ -195,6 +215,7 @@ export async function getDb(): Promise<Db> {
             ensureAssetIndexes(cache.famsMongoDb),
             ensureActivityIndexes(cache.famsMongoDb),
             ensureLandingContentIndexes(cache.famsMongoDb),
+            ensureEmailVerificationIndexes(cache.famsMongoDb),
         ]);
         return cache.famsMongoDb;
     }
@@ -242,6 +263,14 @@ export async function getDb(): Promise<Db> {
         db.collection('password_reset_codes').createIndex(
             { expiresAt: 1 },
             { expireAfterSeconds: 0, name: 'password_reset_expiry' },
+        ),
+        db.collection('email_verification_codes').createIndex(
+            { email: 1 },
+            { unique: true, name: 'email_verification_email_unique' },
+        ),
+        db.collection('email_verification_codes').createIndex(
+            { expiresAt: 1 },
+            { expireAfterSeconds: 0, name: 'email_verification_expiry' },
         ),
         db.collection('auth_sessions').createIndex(
             { expiresAt: 1 },
@@ -343,5 +372,6 @@ export async function getDb(): Promise<Db> {
     cache.famsAssetIndexPromise = Promise.resolve();
     cache.famsActivityIndexPromise = Promise.resolve();
     cache.famsLandingContentIndexPromise = Promise.resolve();
+    cache.famsEmailVerificationIndexPromise = Promise.resolve();
     return db;
 }

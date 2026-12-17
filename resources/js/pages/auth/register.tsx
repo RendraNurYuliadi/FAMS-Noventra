@@ -397,7 +397,7 @@ export default function Register() {
 
                                 {/* Foto Profil */}
                                 <div className="flex flex-col gap-4 rounded-2xl border border-orange-100/90 bg-gradient-to-br from-white to-primary-50/45 p-4 sm:flex-row sm:items-center">
-                                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-2xs">
+                                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-white shadow-2xs">
                                         {photoPreview ? (
                                             <button
                                                 type="button"

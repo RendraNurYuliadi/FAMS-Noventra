@@ -332,7 +332,8 @@ export default function PengembalianPage() {
     const { auth } = usePage<{
         auth: { user: { role: string } | null };
     }>().props;
-    const isAdmin = auth.user?.role === 'admin';
+    const isBorrower =
+        auth.user?.role?.trim().toLowerCase() === 'peminjam';
     const canViewAllAccounts =
         auth.user?.role === 'admin' || auth.user?.role === 'pengelola';
     const [borrowings, setBorrowings] = useState<OngoingBorrowing[]>([]);
@@ -489,7 +490,7 @@ export default function PengembalianPage() {
     ];
 
     function openForm() {
-        if (isAdmin) return;
+        if (!isBorrower) return;
 
         setBorrowingId(borrowings[0]?.id ?? '');
         setAssetListExpanded(true);
@@ -656,7 +657,7 @@ export default function PengembalianPage() {
                                     : 'Data akun Anda.'}
                             </p>
                         </div>
-                        {!isAdmin && (
+                        {isBorrower && (
                             <button
                                 type="button"
                                 onClick={openForm}
@@ -670,7 +671,7 @@ export default function PengembalianPage() {
                     </div>
 
                     {formOpen &&
-                        !isAdmin &&
+                        isBorrower &&
                         createPortal(
                             <div
                                 className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-6"
@@ -1240,7 +1241,7 @@ export default function PengembalianPage() {
                         )}
 
                     {formOpen &&
-                        !isAdmin &&
+                        isBorrower &&
                         closeConfirmationOpen &&
                         createPortal(
                             <div className="fixed inset-0 z-[120] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm">

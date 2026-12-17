@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from '../components/Icon';
+import LandingSectionBadge from '../components/LandingSectionBadge';
 import {
     managementErrorMessage,
     managementRequest,
@@ -86,15 +87,7 @@ export default function FacultiesSection() {
                 {/* Section Heading */}
                 <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                     <div className="max-w-2xl">
-                        <div className="inline-flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-sm">
-                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F97316] text-white">
-                                <Icon name="building" size={14} />
-                            </span>
-
-                            <span className="text-micro font-semibold tracking-[0.16em] text-gray-600">
-                                UNIVERSITAS SEBELAS APRIL
-                            </span>
-                        </div>
+                        <LandingSectionBadge />
 
                         <h2 className="mt-6 text-display-sm leading-tight font-semibold tracking-tight text-[#171717] sm:text-display-md lg:text-display-lg">
                             Mengenal Fakultas

@@ -146,12 +146,6 @@ export default function BookingDetailsModal({
                         </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                        <StatusBadge
-                            status={booking.status}
-                            className="rounded-full px-3 py-1.5"
-                        >
-                            {booking.status}
-                        </StatusBadge>
                         <button
                             type="button"
                             onClick={onClose}

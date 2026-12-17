@@ -1,4 +1,5 @@
 import famsHeroImage from '../../images/fams-hero.jpg';
+import LandingSectionBadge from '../components/LandingSectionBadge';
 
 export default function AssetFlowSection() {
     return (
@@ -10,10 +11,7 @@ export default function AssetFlowSection() {
             <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-space-xl lg:grid-cols-2 lg:gap-20">
                 {/* LEFT: CONTENT */}
                 <div>
-                    <span className="mb-space-xl inline-flex items-center gap-space-sm rounded-full border border-orange-200/80 bg-primary-50 px-space-lg py-space-sm text-micro font-semibold tracking-[0.2em] text-primary-600">
-                        <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
-                        SMART FACILITY MANAGEMENT
-                    </span>
+                    <LandingSectionBadge className="mb-space-xl" />
 
                     <h2 className="max-w-xl text-display-md leading-[1.15] font-bold tracking-tight text-neutral-900 md:text-display-lg lg:text-display-xl">
                         Membangun pengelolaan aset
@@ -50,20 +48,6 @@ export default function AssetFlowSection() {
 
                         {/* Image Overlay */}
                         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/85" />
-
-                        {/* Top Labels - Inside Image */}
-                        <div className="absolute top-5 right-5 left-5 z-10 flex items-center justify-between sm:top-7 sm:right-7 sm:left-7">
-                            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-4 py-2 backdrop-blur-sm">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" />
-                                <span className="text-micro font-semibold tracking-[0.18em] text-white">
-                                    FAMS SYSTEM
-                                </span>
-                            </div>
-
-                            <span className="rounded-full border border-white/20 bg-black/40 px-3 py-2 text-micro tracking-widest text-white backdrop-blur-sm">
-                                01 / 03
-                            </span>
-                        </div>
 
                         {/* Bottom Image Label */}
                         <div className="absolute right-0 bottom-0 left-0 z-10 p-6 sm:p-8">

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '../components/Icon';
 import FallbackImage from '../components/FallbackImage';
+import LandingSectionBadge from '../components/LandingSectionBadge';
 import BookingDetailsModal, {
     type BookingDetails,
 } from '../components/dashboard/BookingDetailsModal';
@@ -78,6 +79,7 @@ export default function BookingCalendarSection() {
     const [today] = useState(() => getLocalDateString(new Date()));
     const [currentDate, setCurrentDate] = useState(() => new Date());
     const [selectedDate, setSelectedDate] = useState(today);
+    const [selectedBookingsPage, setSelectedBookingsPage] = useState(1);
     const [selectedBooking, setSelectedBooking] =
         useState<BookingCalendarEntry | null>(null);
 
@@ -173,6 +175,19 @@ export default function BookingCalendarSection() {
         (booking) =>
             selectedDate >= booking.start && selectedDate <= booking.end,
     );
+    const bookingsPerPage = 3;
+    const selectedBookingsTotalPages = Math.max(
+        1,
+        Math.ceil(selectedBookings.length / bookingsPerPage),
+    );
+    const safeSelectedBookingsPage = Math.min(
+        selectedBookingsPage,
+        selectedBookingsTotalPages,
+    );
+    const visibleSelectedBookings = selectedBookings.slice(
+        (safeSelectedBookingsPage - 1) * bookingsPerPage,
+        safeSelectedBookingsPage * bookingsPerPage,
+    );
     const monthlyBookings = bookings.filter((booking) => {
         const bookingStart = new Date(`${booking.start}T00:00:00`);
         const bookingEnd = new Date(`${booking.end}T00:00:00`);
@@ -195,6 +210,7 @@ export default function BookingCalendarSection() {
 
         setCurrentDate(new Date(now.getFullYear(), now.getMonth(), 1));
         setSelectedDate(getLocalDateString(now));
+        setSelectedBookingsPage(1);
     };
 
     return (
@@ -222,12 +238,7 @@ export default function BookingCalendarSection() {
                 {/* SECTION HEADING */}
                 <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                     <div className="max-w-2xl">
-                        <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-orange-200 bg-white px-4 py-2">
-                            <span className="size-2 rounded-full bg-[#F97316]" />
-                            <span className="text-caption font-semibold tracking-widest text-[#C2410C] uppercase">
-                                Jadwal Peminjaman
-                            </span>
-                        </div>
+                        <LandingSectionBadge className="mb-5" />
 
                         <h2 className="text-display-sm font-bold tracking-tight text-[#171717] sm:text-display-md lg:text-display-lg">
                             Kalender Peminjaman{' '}
@@ -277,7 +288,7 @@ export default function BookingCalendarSection() {
                 )}
 
                 {/* CALENDAR AND DETAILS */}
-                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_350px]">
+                <div className="space-y-6">
                     {/* CALENDAR CARD */}
                     <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_rgba(194,65,12,0.07)]">
                         {/* CALENDAR TOP HEADER */}
@@ -421,6 +432,7 @@ export default function BookingCalendarSection() {
                                             disabled={cell.outside}
                                             onClick={() => {
                                                 setSelectedDate(cell.date);
+                                                setSelectedBookingsPage(1);
                                             }}
                                             aria-pressed={isSelected}
                                             aria-label={
@@ -575,11 +587,74 @@ export default function BookingCalendarSection() {
                         </div>
 
                         <div className="flex flex-1 flex-col p-4 sm:p-5">
+                            {selectedBookings.length > bookingsPerPage && (
+                                <div className="mb-4 flex items-center justify-between gap-3">
+                                    <p className="text-micro text-gray-500">
+                                        Slide {safeSelectedBookingsPage} dari{' '}
+                                        {selectedBookingsTotalPages}
+                                    </p>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedBookingsPage(
+                                                    Math.max(
+                                                        1,
+                                                        safeSelectedBookingsPage -
+                                                            1,
+                                                    ),
+                                                )
+                                            }
+                                            disabled={
+                                                safeSelectedBookingsPage === 1
+                                            }
+                                            aria-label="Peminjaman sebelumnya"
+                                            className="flex size-9 items-center justify-center rounded-lg border border-orange-200 bg-white text-neutral-700 transition hover:border-primary-400 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                        >
+                                            <Icon
+                                                name="chevron-left"
+                                                size={16}
+                                            />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedBookingsPage(
+                                                    Math.min(
+                                                        selectedBookingsTotalPages,
+                                                        safeSelectedBookingsPage +
+                                                            1,
+                                                    ),
+                                                )
+                                            }
+                                            disabled={
+                                                safeSelectedBookingsPage ===
+                                                selectedBookingsTotalPages
+                                            }
+                                            aria-label="Peminjaman berikutnya"
+                                            className="flex size-9 items-center justify-center rounded-lg border border-orange-200 bg-white text-neutral-700 transition hover:border-primary-400 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                        >
+                                            <Icon
+                                                name="chevron-right"
+                                                size={16}
+                                            />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                             {selectedBookings.length > 0 ? (
-                                <div className="space-y-4">
-                                    {selectedBookings.map((booking) => (
+                                <div
+                                    role="region"
+                                    aria-roledescription="carousel"
+                                    aria-label={`Peminjaman tanggal ${formatDate(selectedDate)}`}
+                                    className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+                                >
+                                    {visibleSelectedBookings.map((booking, index) => (
                                         <div
                                             key={booking.id}
+                                            role="group"
+                                            aria-roledescription="slide"
+                                            aria-label={`Peminjaman ${(safeSelectedBookingsPage - 1) * bookingsPerPage + index + 1} dari ${selectedBookings.length}`}
                                             className="overflow-hidden rounded-2xl border border-orange-100 bg-white transition duration-300 hover:border-orange-300 hover:shadow-[0_6px_20px_rgba(194,65,12,0.07)]"
                                         >
                                             {/* ASSET INFO */}
@@ -784,6 +859,22 @@ export default function BookingCalendarSection() {
                                                         </div>
                                                     </div>
                                                 </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setSelectedBooking(
+                                                            booking,
+                                                        )
+                                                    }
+                                                    className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-micro font-bold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                                                >
+                                                    Lihat detail peminjaman
+                                                    <Icon
+                                                        name="arrow-right"
+                                                        size={14}
+                                                    />
+                                                </button>
 
                                                 {/* PURPOSE */}
                                                 {!booking.publicView && (

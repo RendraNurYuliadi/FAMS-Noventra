@@ -1,5 +1,5 @@
-import SectionHeading from '../components/SectionHeading';
 import Icon from '../components/Icon';
+import LandingSectionBadge from '../components/LandingSectionBadge';
 
 const features = [
     {
@@ -52,19 +52,14 @@ export default function FeaturesSection() {
         >
             <div className="mx-auto max-w-7xl">
                 <div className="max-w-3xl">
-                        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-4 py-2">
-                            <span className="h-2 w-2 rounded-full bg-[#F97316]" />
-                            <span className="text-xs font-semibold tracking-[0.18em] text-orange-700 uppercase">
-                                Fitur Sistem
-                            </span>
-                        </div>
+                    <LandingSectionBadge className="mb-5" />
 
-                        <h2 className="text-3xl leading-tight font-bold tracking-tight text-[#171717] sm:text-4xl lg:text-5xl">
-                            Dirancang mengikuti kebutuhan{' '}
-                            <span className="text-[#F97316]">
-                                pengelolaan aset.
-                            </span>
-                        </h2>
+                    <h2 className="text-3xl leading-tight font-bold tracking-tight text-[#171717] sm:text-4xl lg:text-5xl">
+                        Dirancang mengikuti kebutuhan{' '}
+                        <span className="text-[#F97316]">
+                            pengelolaan aset.
+                        </span>
+                    </h2>
                     <p className="mt-5 max-w-2xl text-sm leading-7 text-neutral-600 sm:text-base">
                         Fungsi utama FAMS disusun berdasarkan alur kerja
                         pengelola dan peminjam, bukan sekadar kumpulan menu.

@@ -60,10 +60,10 @@ export default function FAQSection() {
                 {/* Left information */}
                 <div className="flex flex-col items-start">
                     <SectionHeading
-                        eyebrow="FAQ"
                         title="Pertanyaan yang sering diajukan."
                         description="Informasi dasar tentang tujuan, proses, dan rancangan sistem FAMS."
                         centered={false}
+                        landingBadge
                     />
 
                     {/* Additional information */}

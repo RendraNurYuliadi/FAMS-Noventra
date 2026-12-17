@@ -34,6 +34,7 @@ type UserDocument = {
     email: string;
     passwordHash: string;
     role: 'admin' | 'pengelola' | 'peminjam';
+    emailVerified?: boolean;
     avatar?: string;
     imageUrls?: string[];
 };
@@ -50,6 +51,15 @@ type ResetCode = {
     codeHash: string;
     attempts: number;
     expiresAt: Date;
+};
+
+type EmailVerificationCode = {
+    email: string;
+    userId: ObjectId;
+    codeHash: string;
+    attempts: number;
+    expiresAt: Date;
+    createdAt: Date;
 };
 
 type ProfilePhotoChunk = {
@@ -134,6 +144,56 @@ function configuredTransport() {
     });
 }
 
+async function sendEmailVerificationCode(
+    transporter: NonNullable<ReturnType<typeof configuredTransport>>,
+    email: string,
+    code: string,
+) {
+    const result = await transporter.sendMail({
+        from: process.env.SMTP_FROM,
+        to: email,
+        subject: 'Kode verifikasi email FAMS',
+        text: `Kode verifikasi email FAMS Anda adalah ${code}. Kode berlaku selama 10 menit. Jangan bagikan kode ini kepada siapa pun.`,
+        html: `
+            <!doctype html>
+            <html lang="id">
+                <head>
+                    <meta charset="utf-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <title>Kode verifikasi email FAMS</title>
+                </head>
+                <body style="margin:0;padding:32px 16px;background:#f8f9fb;font-family:Arial,sans-serif;color:#111827;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td align="center">
+                                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;">
+                                    <tr>
+                                        <td style="padding:28px 32px 12px;">
+                                            <p style="margin:0;color:#f97316;font-size:12px;font-weight:700;letter-spacing:2px;">FAMS</p>
+                                            <h1 style="margin:14px 0 8px;font-size:20px;">Verifikasi alamat email</h1>
+                                            <p style="margin:0;color:#4b5563;font-size:14px;line-height:1.6;">Masukkan kode berikut di halaman pendaftaran untuk memastikan email ini milik Anda.</p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:16px 32px 24px;">
+                                            <div style="padding:18px;border:1px solid #fed7aa;border-radius:12px;background:#fff7ed;text-align:center;color:#ea580c;font-size:30px;font-weight:700;letter-spacing:10px;">${code}</div>
+                                            <p style="margin:16px 0 0;color:#6b7280;font-size:12px;line-height:1.6;">Kode berlaku selama 10 menit. Jangan bagikan kode ini kepada siapa pun. Jika Anda tidak mendaftar ke FAMS, abaikan email ini.</p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </body>
+            </html>
+        `,
+    });
+    if (result.accepted.length === 0) {
+        throw new Error('SMTP did not accept the email verification message.');
+    }
+    return result;
+}
+
 async function login(request: NextRequest, fields: FormFields) {
     if (!(await consumeRateLimit('login', rateKey(request), 5, 60_000))) {
         return fieldErrors(
@@ -163,6 +223,12 @@ async function login(request: NextRequest, fields: FormFields) {
         return fieldErrors({
             email: 'Email atau password yang Anda masukkan tidak sesuai.',
         });
+    }
+    if (user.emailVerified === false) {
+        return redirectResponse(
+            `/verify-email?email=${encodeURIComponent(email)}`,
+            'Email belum diverifikasi. Masukkan kode yang dikirim ke email Anda atau kirim ulang kode.',
+        );
     }
 
     const response = redirectResponse(
@@ -339,6 +405,20 @@ async function register(
     }
     if (Object.keys(duplicateErrors).length) return fieldErrors(duplicateErrors);
 
+    const transporter = configuredTransport();
+    if (!transporter) {
+        return fieldErrors(
+            {
+                email: 'Kode verifikasi belum dapat dikirim. Silakan hubungi administrator.',
+            },
+            503,
+        );
+    }
+
+    const verificationCode = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const verificationCodeHash = await hashSecret(verificationCode);
+    const verificationExpiresAt = new Date(Date.now() + 10 * 60_000);
+
     if (photoBytes && photoMime) {
         avatar = await storeManagementImageBuffer(
             photoBytes,
@@ -352,6 +432,7 @@ async function register(
         email,
         phone,
         role: 'peminjam',
+        emailVerified: false,
         borrower_type: storedBorrowerType(borrowerType),
         passwordHash: await hashSecret(password),
         createdAt: new Date(),
@@ -374,8 +455,9 @@ async function register(
         if (value) user[key] = value;
     }
 
+    let insertedUser: Awaited<ReturnType<typeof users.insertOne>>;
     try {
-        await users.insertOne(user);
+        insertedUser = await users.insertOne(user);
     } catch (error) {
         if (avatar) await removeOldManagementImage(avatar);
         if (
@@ -400,9 +482,218 @@ async function register(
         }
         throw error;
     }
+
+    const verificationCodes =
+        db.collection<EmailVerificationCode>('email_verification_codes');
+    try {
+        await verificationCodes.updateOne(
+            { email },
+            {
+                $set: {
+                    email,
+                    userId: insertedUser.insertedId,
+                    codeHash: verificationCodeHash,
+                    attempts: 0,
+                    expiresAt: verificationExpiresAt,
+                    createdAt: new Date(),
+                },
+            },
+            { upsert: true },
+        );
+        const mailResult = await sendEmailVerificationCode(
+            transporter,
+            email,
+            verificationCode,
+        );
+        console.info('FAMS email verification code accepted by SMTP.', {
+            messageId: mailResult.messageId,
+        });
+    } catch (error) {
+        await verificationCodes.deleteOne({ email });
+        await users.deleteOne({
+            _id: insertedUser.insertedId,
+            emailVerified: false,
+        });
+        if (avatar) await removeOldManagementImage(avatar);
+        throw error;
+    }
+
+    return redirectResponse(
+        `/verify-email?email=${encodeURIComponent(email)}`,
+        'Kode verifikasi telah dikirim ke email Anda.',
+    );
+}
+
+async function requestEmailVerification(
+    request: NextRequest,
+    fields: FormFields,
+) {
+    const email = emailValue(fields);
+    if (
+        !(await consumeRateLimit(
+            'email-verification-request:ip',
+            rateKey(request),
+            3,
+            60_000,
+        )) ||
+        !(await consumeRateLimit(
+            'email-verification-request:email',
+            email,
+            3,
+            60_000,
+        ))
+    ) {
+        return fieldErrors(
+            { email: 'Terlalu banyak permintaan kode. Coba lagi dalam 60 detik.' },
+            429,
+        );
+    }
+    if (!emailPattern.test(email) || email.length > 255) {
+        return fieldErrors({ email: 'Masukkan alamat email yang valid.' });
+    }
+
+    const transporter = configuredTransport();
+    if (!transporter) {
+        return fieldErrors(
+            {
+                email: 'Kode verifikasi belum dapat dikirim. Silakan hubungi administrator.',
+            },
+            503,
+        );
+    }
+
+    const db = await getDb();
+    const user = await db
+        .collection<UserDocument>('users')
+        .findOne({ email, emailVerified: false });
+    if (user) {
+        const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+        const verificationCodes =
+            db.collection<EmailVerificationCode>(
+                'email_verification_codes',
+            );
+        await verificationCodes.updateOne(
+            { email },
+            {
+                $set: {
+                    email,
+                    userId: user._id,
+                    codeHash: await hashSecret(code),
+                    attempts: 0,
+                    expiresAt: new Date(Date.now() + 10 * 60_000),
+                    createdAt: new Date(),
+                },
+            },
+            { upsert: true },
+        );
+        try {
+            const result = await sendEmailVerificationCode(
+                transporter,
+                email,
+                code,
+            );
+            console.info('FAMS email verification code accepted by SMTP.', {
+                messageId: result.messageId,
+            });
+        } catch (error) {
+            await verificationCodes.deleteOne({ email, userId: user._id });
+            throw error;
+        }
+    }
+
+    return redirectResponse(
+        `/verify-email?email=${encodeURIComponent(email)}`,
+        'Jika akun belum diverifikasi, kode verifikasi telah dikirim ke email Anda.',
+    );
+}
+
+async function verifyEmailCode(
+    request: NextRequest,
+    fields: FormFields,
+) {
+    if (
+        !(await consumeRateLimit(
+            'email-verification-verify',
+            rateKey(request),
+            10,
+            60_000,
+        ))
+    ) {
+        return fieldErrors(
+            { code: 'Terlalu banyak percobaan. Coba lagi dalam satu menit.' },
+            429,
+        );
+    }
+
+    const email = emailValue(fields);
+    const code = text(fields, 'code');
+    if (!emailPattern.test(email) || email.length > 255) {
+        return fieldErrors({ email: 'Masukkan alamat email yang valid.' });
+    }
+    if (!/^\d{6}$/.test(code)) {
+        return fieldErrors({ code: 'Masukkan kode verifikasi 6 digit.' });
+    }
+
+    const db = await getDb();
+    const verificationCodes =
+        db.collection<EmailVerificationCode>('email_verification_codes');
+    const record = await verificationCodes.findOne({
+        email,
+        attempts: { $lt: 5 },
+        expiresAt: { $gt: new Date() },
+    });
+    if (!record || !(await verifySecret(code, record.codeHash))) {
+        if (record) {
+            await verificationCodes.updateOne(
+                {
+                    _id: record._id,
+                    attempts: { $lt: 5 },
+                    expiresAt: { $gt: new Date() },
+                },
+                { $inc: { attempts: 1 } },
+            );
+        }
+        return fieldErrors({
+            code: 'Kode tidak valid atau sudah kedaluwarsa. Minta kode baru untuk mencoba lagi.',
+        });
+    }
+
+    const verifiedAt = new Date();
+    const result = await db.collection<UserDocument>('users').updateOne(
+        {
+            _id: record.userId,
+            email,
+            emailVerified: false,
+        },
+        {
+            $set: {
+                emailVerified: true,
+                emailVerifiedAt: verifiedAt,
+                updatedAt: verifiedAt,
+            },
+        },
+    );
+    await verificationCodes.deleteOne({
+        _id: record._id,
+        email,
+        userId: record.userId,
+    });
+
+    if (result.matchedCount === 0) {
+        const user = await db
+            .collection<UserDocument>('users')
+            .findOne({ _id: record.userId, email });
+        if (user?.emailVerified) {
+            return redirectResponse('/login', 'Email sudah diverifikasi. Silakan masuk.');
+        }
+        return fieldErrors({
+            code: 'Akun verifikasi tidak ditemukan. Daftar kembali atau hubungi administrator.',
+        });
+    }
+
     return redirectResponse(
         '/login',
-        'Akun berhasil dibuat. Silakan masuk dengan email dan password Anda.',
+        'Email berhasil diverifikasi. Silakan masuk.',
     );
 }
 
@@ -777,10 +1068,6 @@ async function POSTHandler(
             return response;
         }
 
-        if (action === 'verification-notification') {
-            return redirectResponse('/verify-email');
-        }
-
         const formData = await request.formData();
         const fields = Object.fromEntries(formData.entries());
         switch (action) {
@@ -796,6 +1083,10 @@ async function POSTHandler(
                 return await verifyPasswordReset(request, fields);
             case 'password-reset':
                 return await resetPassword(request, fields);
+            case 'verification-notification':
+                return await requestEmailVerification(request, fields);
+            case 'verification-verify':
+                return await verifyEmailCode(request, fields);
             default:
                 return NextResponse.json(
                     { message: 'Aksi tidak ditemukan.' },

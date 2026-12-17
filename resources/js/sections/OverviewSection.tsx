@@ -1,4 +1,5 @@
 import Icon from '../components/Icon';
+import LandingSectionBadge from '../components/LandingSectionBadge';
 
 export type OverviewMetrics = {
     totalAssets: number;
@@ -129,9 +130,7 @@ export default function OverviewSection({
                 {/* Section Introduction */}
                 <div className="grid gap-space-2xl lg:grid-cols-[0.7fr_1.3fr] lg:items-end">
                     <div>
-                        <p className="text-caption font-semibold tracking-[0.2em] text-orange-600 uppercase">
-                            Satu sistem terintegrasi
-                        </p>
+                        <LandingSectionBadge />
 
                         <h2 className="mt-space-lg text-heading leading-snug font-semibold tracking-tight text-[#171717] sm:text-display-sm">
                             Lebih dari sekadar daftar inventaris.
@@ -232,7 +231,10 @@ export default function OverviewSection({
                                             <span
                                                 className={`text-caption ${tone.arrow}`}
                                             >
-                                                �-
+                                                <Icon
+                                                    name="arrow-up-right"
+                                                    size={14}
+                                                />
                                             </span>
                                         </div>
 

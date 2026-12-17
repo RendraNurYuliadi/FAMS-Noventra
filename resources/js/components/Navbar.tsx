@@ -270,7 +270,7 @@ export default function Navbar() {
                 <header
             className={`landing-navbar sticky top-0 z-50 transition-all duration-300 ${
                 scrolled
-                    ? 'landing-navbar--scrolled bg-transparent px-space-md pt-space-md sm:px-space-xl lg:px-space-2xl'
+                    ? 'landing-navbar--scrolled bg-white/70 px-space-md pt-space-md backdrop-blur-md sm:px-space-xl lg:px-space-2xl'
                     : 'border-b border-neutral-200/70 bg-white/90 backdrop-blur-md'
             }`}
         >

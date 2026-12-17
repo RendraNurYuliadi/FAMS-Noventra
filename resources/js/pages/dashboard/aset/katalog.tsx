@@ -155,6 +155,8 @@ export default function KatalogAset() {
         auth: { user: { role: string } | null };
     }>().props;
     const isAdmin = auth.user?.role?.trim().toLowerCase() === 'admin';
+    const isBorrower =
+        auth.user?.role?.trim().toLowerCase() === 'peminjam';
     const [assets, setAssets] = useState<Asset[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -1352,7 +1354,7 @@ export default function KatalogAset() {
                                 FAMS · Faculty Asset Management System
                             </p>
                             <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row">
-                                {!isAdmin &&
+                                {isBorrower &&
                                     selectedAsset.status === 'Tersedia' && (
                                         <a
                                             href={`/dashboard/peminjaman?assetId=${encodeURIComponent(selectedAsset.id)}`}

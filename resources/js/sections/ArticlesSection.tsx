@@ -59,10 +59,10 @@ export default function ArticlesSection() {
                 <div className="relative mx-auto max-w-7xl">
                     <div className="flex flex-col gap-space-xl sm:flex-row sm:items-end sm:justify-between">
                         <SectionHeading
-                            eyebrow="Wawasan & Panduan"
                             title="Memahami pengelolaan aset lebih jauh."
                             description="Materi edukasi seputar pengelolaan dan pemanfaatan fasilitas fakultas."
                             centered={false}
+                            landingBadge
                         />
                     </div>
 
