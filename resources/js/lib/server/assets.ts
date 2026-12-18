@@ -76,6 +76,7 @@ export type AssetDocument = {
     responsiblePerson?: string;
     images?: string[];
     units?: AssetUnitDocument[];
+    unitTrackingVersion?: number;
     quantity: number;
     condition: AssetCondition;
     status: AssetStatus;
@@ -199,24 +200,34 @@ function makeAssetUnits(
 async function ensureLegacyAssetUnits(db: Db) {
     const assets = await db
         .collection<AssetDocument>('assets')
-        .find({ units: { $exists: false } })
+        .find({
+            $or: [
+                { units: { $exists: false } },
+                { unitTrackingVersion: { $exists: false } },
+            ],
+        })
         .toArray();
     await Promise.all(
-        assets.map((asset) =>
-            db.collection<AssetDocument>('assets').updateOne(
-                { _id: asset._id, units: { $exists: false } },
+        assets.map((asset) => {
+            const units = Array.isArray(asset.units)
+                ? asset.units.map((unit) => ({
+                      ...unit,
+                      status: 'Tersedia' as const,
+                  }))
+                : makeAssetUnits(
+                      asset.code,
+                      asset.quantity,
+                      asset.condition,
+                      'Tersedia',
+                  );
+            return db.collection<AssetDocument>('assets').updateOne(
                 {
-                    $set: {
-                        units: makeAssetUnits(
-                            asset.code,
-                            asset.quantity,
-                            asset.condition,
-                            asset.status,
-                        ),
-                    },
+                    _id: asset._id,
+                    unitTrackingVersion: { $exists: false },
                 },
-            ),
-        ),
+                { $set: { units } },
+            );
+        }),
     );
 }
 
@@ -318,7 +329,17 @@ export function generateAssetUnits(
     status: AssetStatus,
     existing: AssetUnitDocument[] = [],
 ) {
-    return makeAssetUnits(code, quantity, condition, status, existing);
+    return makeAssetUnits(
+        code,
+        quantity,
+        condition,
+        status,
+        existing.map((unit) =>
+            unit.status === 'Tersedia'
+                ? { ...unit, status, condition }
+                : unit,
+        ),
+    );
 }
 
 function readText(form: FormData, key: string) {
@@ -414,7 +435,7 @@ export function parseAssetForm(form: FormData):
             specification: specification.slice(0, 2000),
             unit: unit.slice(0, 40),
             responsiblePerson: responsiblePerson.slice(0, 150),
-            quantity: categoryValue === 'Ruangan' ? 1 : quantity,
+            quantity,
             condition: conditionValue,
             status: statusValue,
             acquisitionDate,

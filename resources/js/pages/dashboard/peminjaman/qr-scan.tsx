@@ -22,6 +22,8 @@ type QrReadyBorrowing = {
         type: 'Barang' | 'Ruangan';
         quantity: number;
         unit?: string;
+        unitIds?: string[];
+        unitCodes?: string[];
     }[];
     borrowDate: string;
     returnDate: string;
@@ -49,6 +51,9 @@ type ScanResult = {
         name: string;
         previousStatus: string;
         status: string;
+        unitIds: string[];
+        unitCodes: string[];
+        quantity: number;
     }[];
 };
 
@@ -388,7 +393,7 @@ export default function BorrowingQrScanPage() {
                                         <ul className="mt-3 max-h-64 space-y-2.5 overflow-y-auto">
                                             {scanResult.assets.map((asset) => (
                                                 <li
-                                                    key={asset.id}
+                                                    key={`${asset.id}:${asset.unitCodes.join(',')}`}
                                                     className={`rounded-xl border p-3.5 ${
                                                         scanResult.operation ===
                                                         'pickup'
@@ -406,6 +411,18 @@ export default function BorrowingQrScanPage() {
                                                                 <span className="font-medium text-neutral-800">
                                                                     {asset.code}
                                                                 </span>
+                                                            </p>
+                                                            {asset.unitCodes.length ? (
+                                                                <p className="mt-1 break-words text-xs text-neutral-600">
+                                                                    QR unit:{' '}
+                                                                    {asset.unitCodes.join(
+                                                                        ', ',
+                                                                    )}
+                                                                </p>
+                                                            ) : null}
+                                                            <p className="mt-1 text-xs text-neutral-600">
+                                                                Jumlah unit:{' '}
+                                                                {asset.quantity}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -572,9 +589,7 @@ export default function BorrowingQrScanPage() {
                                                         {borrowing.assets.map(
                                                             (asset) => (
                                                                 <li
-                                                                    key={
-                                                                        asset.id
-                                                                    }
+                                                                    key={`${asset.id}:${asset.unitCodes?.join(',') ?? ''}`}
                                                                 >
                                                                     <span className="font-medium text-neutral-900">
                                                                         {
@@ -591,6 +606,14 @@ export default function BorrowingQrScanPage() {
                                                                         {asset.unit || 'unit'}
                                                                         )
                                                                     </span>
+                                                                    {asset.unitCodes?.length ? (
+                                                                        <span className="block text-xs text-neutral-500">
+                                                                            QR:{' '}
+                                                                            {asset.unitCodes.join(
+                                                                                ', ',
+                                                                            )}
+                                                                        </span>
+                                                                    ) : null}
                                                                 </li>
                                                             ),
                                                         )}
@@ -647,7 +670,7 @@ export default function BorrowingQrScanPage() {
                                                     </p>
                                                     <ul className="mt-2 space-y-2 text-sm">
                                                         {borrowing.assets.map((asset) => (
-                                                            <li key={asset.id}>
+                                                            <li key={`${asset.id}:${asset.unitCodes?.join(',') ?? ''}`}>
                                                                 <span className="font-medium text-neutral-900">
                                                                     {asset.name}
                                                                 </span>
@@ -655,6 +678,14 @@ export default function BorrowingQrScanPage() {
                                                                     {asset.code} · {asset.quantity}{' '}
                                                                     {asset.unit || 'unit'}
                                                                 </span>
+                                                                {asset.unitCodes?.length ? (
+                                                                    <span className="block text-xs text-neutral-500">
+                                                                        QR:{' '}
+                                                                        {asset.unitCodes.join(
+                                                                            ', ',
+                                                                        )}
+                                                                    </span>
+                                                                ) : null}
                                                             </li>
                                                         ))}
                                                     </ul>

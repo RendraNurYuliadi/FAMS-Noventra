@@ -68,6 +68,8 @@ type Complaint = {
     title: string;
     description: string;
     quantity?: number;
+    unitIds?: string[];
+    unitCodes?: string[];
     photos: string[];
     reportedAt: string;
     updatedAt: string;
@@ -1510,6 +1512,13 @@ export default function PengaduanIndex() {
                                         ? `${selectedComplaint.quantity} unit`
                                         : 'Seluruh unit (data lama)'}
                                 </Detail>
+                                {selectedComplaint.unitCodes?.length ? (
+                                    <Detail label="QR unit">
+                                        {selectedComplaint.unitCodes.join(
+                                            ', ',
+                                        )}
+                                    </Detail>
+                                ) : null}
                             </div>
                             <details className="group rounded-xl border border-neutral-200">
                                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-neutral-800 [&::-webkit-details-marker]:hidden">

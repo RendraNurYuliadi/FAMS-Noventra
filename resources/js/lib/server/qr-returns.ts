@@ -13,6 +13,7 @@ export async function markQrReturnProcessed(
     condition: AssetCondition,
     now: Date,
     processedBy: ObjectId,
+    unitId?: string,
 ) {
     try {
             const result = await db
@@ -23,6 +24,7 @@ export async function markQrReturnProcessed(
                         assets: {
                             $elemMatch: {
                                 id: assetId,
+                                ...(unitId ? { unitIds: unitId } : {}),
                                 availableAt: { $exists: false },
                                 qrProcessedAt: { $exists: false },
                                 inspectedAt: {
@@ -58,6 +60,7 @@ export async function markQrReturnProcessed(
                     now,
                     processedBy,
                     false,
+                    unitId,
                 );
             } catch (rollbackError) {
                 throw new Error(
@@ -76,6 +79,7 @@ export async function rollbackQrReturnProcessed(
     now: Date,
     processedBy: ObjectId,
     requireMatch: boolean,
+    unitId?: string,
 ) {
     const result = await db
         .collection<ReturnDocument>('returns')
@@ -85,6 +89,7 @@ export async function rollbackQrReturnProcessed(
                 assets: {
                     $elemMatch: {
                         id: assetId,
+                        ...(unitId ? { unitIds: unitId } : {}),
                         qrProcessedAt: now,
                         qrProcessedBy: processedBy,
                     },
@@ -114,7 +119,7 @@ export async function markReturnAssetAvailable(
     now: Date,
     availableBy: ObjectId,
 ) {
-    const [returnId, assetId] = sourceReturnAssetKey.split(':');
+    const [returnId, assetId, unitId] = sourceReturnAssetKey.split(':');
     if (!ObjectId.isValid(returnId) || !ObjectId.isValid(assetId)) {
         return false;
     }
@@ -127,6 +132,7 @@ export async function markReturnAssetAvailable(
                 assets: {
                     $elemMatch: {
                         id: assetId,
+                        ...(unitId ? { unitIds: unitId } : {}),
                         qrProcessedAt: { $exists: true, $nin: [null, ''] },
                         availableAt: { $in: [null, ''] },
                     },
@@ -150,7 +156,7 @@ export async function rollbackReturnAssetAvailable(
     now: Date,
     availableBy: ObjectId,
 ) {
-    const [returnId, assetId] = sourceReturnAssetKey.split(':');
+    const [returnId, assetId, unitId] = sourceReturnAssetKey.split(':');
     if (!ObjectId.isValid(returnId) || !ObjectId.isValid(assetId)) {
         return false;
     }
@@ -163,6 +169,7 @@ export async function rollbackReturnAssetAvailable(
                 assets: {
                     $elemMatch: {
                         id: assetId,
+                        ...(unitId ? { unitIds: unitId } : {}),
                         availableAt: now,
                         availableBy,
                     },

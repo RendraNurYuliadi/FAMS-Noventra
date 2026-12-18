@@ -24,6 +24,8 @@ export type QrReadyBorrowing = {
         name: string;
         type: 'Barang' | 'Ruangan';
         quantity: number;
+        unitIds?: string[];
+        unitCodes?: string[];
     }[];
     borrowDate: string;
     returnDate: string;
@@ -115,10 +117,17 @@ export async function getQrReadyBorrowings(
                 .map((returnAsset) => ({ returnRequest, returnAsset })),
         );
         let action: QrReadyBorrowing['action'];
-        let readyAssetIds: string[];
+        let readyAssetRecords: {
+            id: string;
+            quantity: number;
+            unitIds?: string[];
+            unitCodes?: string[];
+        }[];
         if (pendingReturns.length) {
-            const uniquePendingAssetIds = new Set(
-                pendingReturns.map(({ returnAsset }) => returnAsset.id),
+            const uniquePendingReturnUnits = new Set(
+                pendingReturns.map(({ returnAsset }) =>
+                    `${returnAsset.id}:${returnAsset.unitIds?.[0] ?? ''}`,
+                ),
             );
             const allReturnsInspected = pendingReturns.every(
                 ({ returnAsset }) =>
@@ -129,37 +138,46 @@ export async function getQrReadyBorrowings(
             );
             if (
                 !allReturnsInspected ||
-                uniquePendingAssetIds.size !== pendingReturns.length
+                uniquePendingReturnUnits.size !== pendingReturns.length
             ) {
                 continue;
             }
             action = 'return';
-            readyAssetIds = Array.from(uniquePendingAssetIds);
+            readyAssetRecords = pendingReturns.map(({ returnAsset }) => ({
+                id: returnAsset.id,
+                quantity: returnAsset.quantity,
+                unitIds: returnAsset.unitIds,
+                unitCodes: returnAsset.unitCodes,
+            }));
         } else if (
             !borrowing.pickedUpAt &&
             currentAssets.every((asset) => asset.status !== 'Tidak Aktif')
         ) {
             action = 'pickup';
-            readyAssetIds = uniqueAssetIds;
+            readyAssetRecords = borrowingAssets;
         } else {
             continue;
         }
 
-        const readyAssets = readyAssetIds.flatMap((id) => {
-            const snapshot = borrowingAssets.find((asset) => asset.id === id);
-            const asset = assetsById.get(id);
+        const readyAssets = readyAssetRecords.flatMap((record) => {
+            const snapshot = borrowingAssets.find(
+                (asset) => asset.id === record.id,
+            );
+            const asset = assetsById.get(record.id);
             if (!asset) return [];
             return [
                 {
-                    id,
+                    id: record.id,
                     code: snapshot?.code || asset.code,
                     name: snapshot?.name || asset.name || asset.code,
                     type: snapshot?.type ?? asset.category,
-                    quantity: snapshot?.quantity ?? 1,
+                    quantity: record.quantity ?? snapshot?.quantity ?? 1,
+                    unitIds: record.unitIds ?? snapshot?.unitIds,
+                    unitCodes: record.unitCodes ?? snapshot?.unitCodes,
                 },
             ];
         });
-        if (readyAssets.length !== readyAssetIds.length) continue;
+        if (readyAssets.length !== readyAssetRecords.length) continue;
         readyBorrowings.push({
             id: borrowing._id.toString(),
             code: borrowing.code,

@@ -146,6 +146,7 @@ async function POSTHandler(request: Request) {
                 input.condition,
                 input.status,
             ),
+            unitTrackingVersion: 1,
             condition: input.condition,
             status: input.status,
             acquisitionDate: input.acquisitionDate,

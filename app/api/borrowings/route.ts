@@ -23,6 +23,7 @@ import {
     getQrProcessedReturnAssetKeys,
 } from '@/lib/server/returns';
 import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
+import { transitionAssetUnits } from '@/lib/server/asset-units';
 import {
     displayManagedUser,
     type ManagedUserDocument,
@@ -42,8 +43,14 @@ const documentFields = [
 ] as const;
 const maxSupportingDocuments = 10;
 
-type BorrowingAssetOption = Omit<BorrowingAssetSnapshot, 'quantity'>;
-type SelectedBorrowingAsset = { id: string; quantity: number };
+type BorrowingAssetOption = Omit<BorrowingAssetSnapshot, 'quantity'> & {
+    availableUnits: { id: string; code: string }[];
+};
+type SelectedBorrowingAsset = {
+    id: string;
+    quantity: number;
+    unitIds: string[];
+};
 type ValidatedRequest =
     | { ok: false; error: string }
     | {
@@ -85,6 +92,8 @@ type BorrowerAccountProfile = {
     photo: string;
     hasAvatar: boolean;
 };
+
+class BorrowingUnitConflictError extends Error {}
 
 function errorResponse(message: string, status = 422) {
     return NextResponse.json({ message }, { status });
@@ -187,11 +196,24 @@ function parseSelectedAssets(form: FormData) {
                 !('quantity' in item) ||
                 typeof item.quantity !== 'number' ||
                 !Number.isSafeInteger(item.quantity) ||
-                item.quantity < 1
+                item.quantity < 1 ||
+                !('unitIds' in item) ||
+                !Array.isArray(item.unitIds) ||
+                item.unitIds.length !== item.quantity ||
+                !item.unitIds.every(
+                    (unitId: unknown): unitId is string =>
+                        typeof unitId === 'string' &&
+                        unitId.length <= 100,
+                ) ||
+                new Set(item.unitIds).size !== item.unitIds.length
             ) {
                 return null;
             }
-            return { id: item.id, quantity: item.quantity };
+            return {
+                id: item.id,
+                quantity: item.quantity,
+                unitIds: item.unitIds,
+            };
         });
 
         if (selections.some((item) => item === null)) return null;
@@ -446,9 +468,15 @@ async function GETHandler(request: Request) {
                 isReturned:
                     borrowing.assets.length > 0 &&
                     borrowing.assets.every((asset) =>
-                        processedReturnAssetKeys.has(
-                            `${borrowing._id.toString()}:${asset.id}`,
-                        ),
+                        asset.unitIds?.length
+                            ? asset.unitIds.every((unitId) =>
+                                  processedReturnAssetKeys.has(
+                                      `${borrowing._id.toString()}:${asset.id}:${unitId}`,
+                                  ),
+                              )
+                            : processedReturnAssetKeys.has(
+                                  `${borrowing._id.toString()}:${asset.id}`,
+                              ),
                     ),
                 isCurrentUser: borrowing.userId.equals(userId),
             })),
@@ -461,6 +489,7 @@ async function GETHandler(request: Request) {
 
 async function POSTHandler(request: Request) {
     const storedUploads: string[] = [];
+    const reservedUnitGroups: { assetId: ObjectId; unitIds: string[] }[] = [];
     try {
         const user = await getSessionUser();
         if (!user) {
@@ -580,9 +609,30 @@ async function POSTHandler(request: Request) {
                     409,
                 );
             }
+            const availableUnitIds = new Set(
+                availableAsset.availableUnits.map((unit) => unit.id),
+            );
+            if (
+                selection.unitIds.some(
+                    (unitId) => !availableUnitIds.has(unitId),
+                )
+            ) {
+                return errorResponse(
+                    `Kode unit ${availableAsset.name} berubah atau sudah digunakan. Pilih ulang unit yang tersedia.`,
+                    409,
+                );
+            }
+            const { availableUnits, ...assetSnapshot } = availableAsset;
             selectedAssets.push({
-                ...availableAsset,
+                ...assetSnapshot,
                 quantity: selection.quantity,
+                unitIds: selection.unitIds,
+                unitCodes: selection.unitIds.map(
+                    (unitId) =>
+                        availableUnits.find(
+                            (unit) => unit.id === unitId,
+                        )?.code ?? '',
+                ),
             });
         }
 
@@ -677,6 +727,25 @@ async function POSTHandler(request: Request) {
             updatedAt: now,
         };
 
+        for (const asset of selectedAssets) {
+            const transitioned = await transitionAssetUnits(
+                db,
+                new ObjectId(asset.id),
+                asset.unitIds ?? [],
+                ['Tersedia'],
+                'Diproses Peminjam',
+            );
+            if (!transitioned) {
+                throw new BorrowingUnitConflictError(
+                    `Unit aset ${asset.code} berubah saat pengajuan disimpan.`,
+                );
+            }
+            reservedUnitGroups.push({
+                assetId: new ObjectId(asset.id),
+                unitIds: asset.unitIds ?? [],
+            });
+        }
+
         await borrowings.insertOne(document);
         storedUploads.length = 0;
         return NextResponse.json(
@@ -689,6 +758,29 @@ async function POSTHandler(request: Request) {
             { status: 201 },
         );
     } catch (error) {
+        const rollbackErrors: unknown[] = [];
+        for (const group of [...reservedUnitGroups].reverse()) {
+            try {
+                const rolledBack = await transitionAssetUnits(
+                    await getDb(),
+                    group.assetId,
+                    group.unitIds,
+                    ['Diproses Peminjam'],
+                    'Tersedia',
+                );
+                if (!rolledBack) {
+                    throw new Error(
+                        'Unit aset tidak dapat dilepas setelah pengajuan gagal.',
+                    );
+                }
+            } catch (rollbackError) {
+                rollbackErrors.push(rollbackError);
+                console.error(
+                    'FAMS could not release reserved borrowing units:',
+                    rollbackError,
+                );
+            }
+        }
         await Promise.all(
             storedUploads.map(async (path) => {
                 try {
@@ -703,6 +795,20 @@ async function POSTHandler(request: Request) {
         );
         if (error instanceof InvalidBorrowingUploadError) {
             return errorResponse(error.message);
+        }
+        if (
+            error instanceof BorrowingUnitConflictError &&
+            rollbackErrors.length === 0
+        ) {
+            return errorResponse(error.message, 409);
+        }
+        if (rollbackErrors.length) {
+            throw new Error(
+                'Pengajuan peminjaman gagal dan status unit tidak dapat dipulihkan.',
+                {
+                    cause: new AggregateError([error, ...rollbackErrors]),
+                },
+            );
         }
         return reportManagementError('borrowing submission', error);
     }

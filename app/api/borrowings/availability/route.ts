@@ -108,6 +108,7 @@ async function GETHandler(request: Request) {
                         totalQuantity: 0,
                         reservedQuantity: 0,
                         availableQuantity: 0,
+                        availableUnits: [],
                         canBorrow: false,
                     };
                 }
@@ -123,6 +124,7 @@ async function GETHandler(request: Request) {
                     reservedQuantity: asset.reservedQuantity,
                     maintenanceQuantity: asset.maintenanceQuantity,
                     availableQuantity: asset.availableQuantity,
+                    availableUnits: asset.availableUnits,
                     canBorrow:
                         asset.status !== 'Tidak Aktif' &&
                         asset.availableQuantity >= selection.quantity,

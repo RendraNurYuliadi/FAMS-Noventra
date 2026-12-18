@@ -162,6 +162,7 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     locationImages: nextLocationImages,
                     quantity,
                     units,
+                    unitTrackingVersion: 1,
                     condition: input.condition,
                     status: input.status,
                     acquisitionDate: input.acquisitionDate,

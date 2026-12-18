@@ -1944,3 +1944,14 @@ button:is(
     --tw-backdrop-blur: blur(8px);
     backdrop-filter: blur(8px);
 }
+
+:is(
+    .dashboard-theme[data-theme='dark'],
+    body[data-fams-theme-scope='dark']
+) :is(
+    .asset-create-category-option[aria-pressed='true'],
+    .borrowing-asset-type-option[aria-pressed='true']
+) {
+    border-color: #ffffff !important;
+    --tw-ring-color: #ffffff !important;
+}

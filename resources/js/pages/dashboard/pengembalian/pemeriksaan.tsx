@@ -33,6 +33,8 @@ type ReturnAsset = {
     availableQuantity: number;
     summary: string;
     quantity: number;
+    unitIds?: string[];
+    unitCodes?: string[];
     inspectionCondition?: AssetCondition;
     inspectionNotes?: string;
     inspectedAt?: string;
@@ -237,6 +239,7 @@ export default function PemeriksaanPengembalian() {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         assetId: selectedAsset.id,
+                        unitId: selectedAsset.unitIds?.[0],
                         condition,
                         notes,
                     }),
@@ -254,7 +257,9 @@ export default function PemeriksaanPengembalian() {
                     ? {
                           ...item,
                           assets: item.assets.map((asset) =>
-                              asset.id === selectedAsset.id
+                              asset.id === selectedAsset.id &&
+                              asset.unitIds?.[0] ===
+                                  selectedAsset.unitIds?.[0]
                                   ? updatedAsset
                                   : asset,
                           ),
@@ -666,7 +671,7 @@ export default function PemeriksaanPengembalian() {
                                 <div className="space-y-3">
                                     {selectedReturn.assets.map((asset) => (
                                         <div
-                                            key={asset.id}
+                                            key={`${asset.id}:${asset.unitIds?.[0] ?? ''}`}
                                             className="flex flex-col gap-3 rounded-xl border border-neutral-200 p-4 sm:flex-row sm:items-center sm:justify-between"
                                         >
                                             <div>
@@ -674,7 +679,11 @@ export default function PemeriksaanPengembalian() {
                                                     {asset.name}
                                                 </p>
                                                 <p className="mt-1 text-xs text-neutral-500">
-                                                    {asset.code} · {asset.type} ·{' '}
+                                                    {asset.code}
+                                                    {asset.unitCodes?.[0]
+                                                        ? ` · QR ${asset.unitCodes[0]}`
+                                                        : ''}{' '}
+                                                    · {asset.type} ·{' '}
                                                     {asset.location ||
                                                         'Lokasi tidak tersedia'}{' '}
                                                     · Jumlah {asset.quantity}

@@ -91,6 +91,8 @@ export type ComplaintDocument = {
     title: string;
     description: string;
     quantity?: number;
+    unitIds?: string[];
+    unitCodes?: string[];
     photos?: string[];
     imageUrls?: string[];
     reportedAt: Date;
@@ -176,6 +178,12 @@ function displayComplaint(
         description: complaint.description,
         ...(complaint.quantity !== undefined
             ? { quantity: complaint.quantity }
+            : {}),
+        ...(complaint.unitIds?.length
+            ? {
+                  unitIds: complaint.unitIds,
+                  unitCodes: complaint.unitCodes ?? [],
+              }
             : {}),
         photos: includePhotos
             ? [...storedPhotos, ...safeExternalImageUrls(complaint.imageUrls)]
@@ -294,6 +302,16 @@ async function GETHandler(request: Request) {
                         imageUrls: returnRequest.imageUrls ?? [],
                     },
                 );
+                returnedAsset.unitIds?.forEach((unitId) => {
+                    sourceReturnEvidence.set(
+                        `${returnRequest._id.toString()}:${returnedAsset.id}:${unitId}`,
+                        {
+                            quantity: 1,
+                            photos: returnRequest.photos ?? [],
+                            imageUrls: returnRequest.imageUrls ?? [],
+                        },
+                    );
+                });
             }
         }
         const reporterIds = Array.from(

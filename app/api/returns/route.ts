@@ -9,6 +9,7 @@ import {
     ensureAssetDataModel,
     type AssetDocument,
 } from '@/lib/server/assets';
+import { transitionAssetUnits } from '@/lib/server/asset-units';
 import {
     handleManagementImageError,
     reportManagementError,
@@ -32,6 +33,8 @@ export const dynamic = 'force-dynamic';
 function errorResponse(message: string, status = 422) {
     return NextResponse.json({ message }, { status });
 }
+
+class ReturnUnitConflictError extends Error {}
 
 function isValidDate(value: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -157,21 +160,42 @@ async function GETHandler(request: Request) {
                 asset,
             ]),
         );
-        const returnedAssetIdsByBorrowingId = new Map<string, Set<string>>();
+        const returnedUnitIdsByBorrowingId = new Map<string, Set<string>>();
+        const returnedLegacyAssetIdsByBorrowingId = new Map<
+            string,
+            Set<string>
+        >();
         for (const returnRequest of returnRequests) {
             const borrowingKey = returnRequest.borrowingId.toString();
-            const returnedIds =
-                returnedAssetIdsByBorrowingId.get(borrowingKey) ??
+            const returnedUnitIds =
+                returnedUnitIdsByBorrowingId.get(borrowingKey) ??
+                new Set<string>();
+            const returnedLegacyAssetIds =
+                returnedLegacyAssetIdsByBorrowingId.get(borrowingKey) ??
                 new Set<string>();
             for (const asset of returnRequest.assets ?? []) {
-                returnedIds.add(asset.id);
+                if (asset.unitIds?.length) {
+                    asset.unitIds.forEach((unitId) =>
+                        returnedUnitIds.add(unitId),
+                    );
+                } else {
+                    returnedLegacyAssetIds.add(asset.id);
+                }
             }
-            returnedAssetIdsByBorrowingId.set(borrowingKey, returnedIds);
+            returnedUnitIdsByBorrowingId.set(borrowingKey, returnedUnitIds);
+            returnedLegacyAssetIdsByBorrowingId.set(
+                borrowingKey,
+                returnedLegacyAssetIds,
+            );
         }
         const ongoingBorrowings: OngoingBorrowingReturn[] =
             approvedBorrowings.flatMap((borrowing) => {
-                const previouslyReturned =
-                    returnedAssetIdsByBorrowingId.get(
+                const previouslyReturnedUnits =
+                    returnedUnitIdsByBorrowingId.get(
+                        borrowing._id.toString(),
+                    ) ?? new Set<string>();
+                const previouslyReturnedLegacyAssets =
+                    returnedLegacyAssetIdsByBorrowingId.get(
                         borrowing._id.toString(),
                     ) ?? new Set<string>();
                 const eligibleAssets = (borrowing.assets ?? []).filter(
@@ -179,11 +203,38 @@ async function GETHandler(request: Request) {
                         const currentAsset = assetsById.get(asset.id);
                         return (
                             Boolean(currentAsset) &&
-                            !previouslyReturned.has(asset.id) &&
+                            (asset.unitIds?.length
+                                ? !previouslyReturnedLegacyAssets.has(
+                                      asset.id,
+                                  ) &&
+                                  asset.unitIds.some(
+                                      (unitId) =>
+                                          !previouslyReturnedUnits.has(unitId),
+                                  )
+                                : !previouslyReturnedLegacyAssets.has(
+                                      asset.id,
+                                  )) &&
                             Boolean(borrowing.pickedUpAt)
                         );
                     },
-                );
+                ).flatMap((asset) => {
+                    if (!asset.unitIds?.length) return [asset];
+                    const remainingUnits = asset.unitIds
+                        .map((unitId, index) => ({
+                            id: unitId,
+                            code: asset.unitCodes?.[index] ?? '',
+                        }))
+                        .filter(
+                            (unit) =>
+                                !previouslyReturnedUnits.has(unit.id),
+                        );
+                    return remainingUnits.map((unit) => ({
+                        ...asset,
+                        quantity: 1,
+                        unitIds: [unit.id],
+                        unitCodes: [unit.code],
+                    }));
+                });
                 if (!eligibleAssets.length) return [];
 
                 return [
@@ -235,6 +286,7 @@ async function GETHandler(request: Request) {
 
 async function POSTHandler(request: Request) {
     const storedPhotos: string[] = [];
+    const markedUnitGroups: { assetId: ObjectId; unitIds: string[] }[] = [];
     try {
         const user = await getSessionUser();
         if (!user) {
@@ -353,18 +405,47 @@ async function POSTHandler(request: Request) {
                 { projection: { assets: 1 } },
             )
             .toArray();
-        const previouslyReturnedAssetIds = new Set(
+        const previouslyReturnedUnitIds = new Set(
             previousReturns.flatMap((returnRequest) =>
-                (returnRequest.assets ?? []).map((asset) => asset.id),
+                (returnRequest.assets ?? []).flatMap(
+                    (asset) => asset.unitIds ?? [],
+                ),
+            ),
+        );
+        const previouslyReturnedLegacyAssetIds = new Set(
+            previousReturns.flatMap((returnRequest) =>
+                (returnRequest.assets ?? [])
+                    .filter((asset) => !asset.unitIds?.length)
+                    .map((asset) => asset.id),
             ),
         );
         const existingAssetIds = new Set(
             assetDocuments.map((asset) => asset._id.toString()),
         );
-        const returnAssets = requestedAssets.filter((asset) =>
-            existingAssetIds.has(asset.id) &&
-                !previouslyReturnedAssetIds.has(asset.id),
-        );
+        const returnAssets = requestedAssets.flatMap((asset) => {
+            if (!existingAssetIds.has(asset.id)) return [];
+            if (!asset.unitIds?.length) {
+                return previouslyReturnedLegacyAssetIds.has(asset.id)
+                    ? []
+                    : [asset];
+            }
+            if (previouslyReturnedLegacyAssetIds.has(asset.id)) return [];
+            const remainingUnits = asset.unitIds
+                .map((unitId, index) => ({
+                    id: unitId,
+                    code: asset.unitCodes?.[index] ?? '',
+                }))
+                .filter(
+                    (unit) => !previouslyReturnedUnitIds.has(unit.id),
+                );
+            if (!remainingUnits.length) return [];
+            return remainingUnits.map((unit) => ({
+                ...asset,
+                quantity: 1,
+                unitIds: [unit.id],
+                unitCodes: [unit.code],
+            }));
+        });
         if (!returnAssets.length) {
             return errorResponse(
                 'Tidak ada aset pada peminjaman ini yang dapat dikembalikan.',
@@ -402,6 +483,25 @@ async function POSTHandler(request: Request) {
             submittedAt: now,
             updatedAt: now,
         };
+        for (const asset of returnAssets) {
+            if (!asset.unitIds?.length) continue;
+            const marked = await transitionAssetUnits(
+                db,
+                new ObjectId(asset.id),
+                asset.unitIds,
+                ['Dipinjam'],
+                'Diproses Pengembalian',
+            );
+            if (!marked) {
+                throw new ReturnUnitConflictError(
+                    `Status unit ${asset.code} berubah sebelum pengembalian diproses.`,
+                );
+            }
+            markedUnitGroups.push({
+                assetId: new ObjectId(asset.id),
+                unitIds: asset.unitIds,
+            });
+        }
         await returnCollection.insertOne(returnRequest);
 
         return NextResponse.json(
@@ -409,7 +509,41 @@ async function POSTHandler(request: Request) {
             { status: 201 },
         );
     } catch (error) {
+        const rollbackErrors: unknown[] = [];
+        for (const group of [...markedUnitGroups].reverse()) {
+            try {
+                const rolledBack = await transitionAssetUnits(
+                    await getDb(),
+                    group.assetId,
+                    group.unitIds,
+                    ['Diproses Pengembalian'],
+                    'Dipinjam',
+                );
+                if (!rolledBack) {
+                    throw new Error(
+                        'Status unit tidak dapat dipulihkan setelah pengajuan pengembalian gagal.',
+                    );
+                }
+            } catch (rollbackError) {
+                rollbackErrors.push(rollbackError);
+                console.error(
+                    'FAMS could not restore unit statuses after return submission failed:',
+                    rollbackError,
+                );
+            }
+        }
         await removeStoredPhotos(storedPhotos);
+        if (error instanceof ReturnUnitConflictError && !rollbackErrors.length) {
+            return errorResponse(error.message, 409);
+        }
+        if (rollbackErrors.length) {
+            throw new Error(
+                'Pengajuan pengembalian gagal dan status unit tidak dapat dipulihkan.',
+                {
+                    cause: new AggregateError([error, ...rollbackErrors]),
+                },
+            );
+        }
         const imageError = handleManagementImageError(error);
         if (imageError) return imageError;
         return reportManagementError('return submission', error);

@@ -21,6 +21,7 @@ export type MaintenanceComplaint = {
     title: string;
     description: string;
     quantity?: number;
+    unitCodes?: string[];
     photos?: string[];
     reportedAt: string;
     updatedAt: string;
@@ -194,6 +195,12 @@ export default function MaintenanceDetails({
                                         : 'Seluruh unit (data lama)'
                                 }
                             />
+                            {complaint.unitCodes?.length ? (
+                                <InfoRow
+                                    label="QR unit"
+                                    value={complaint.unitCodes.join(', ')}
+                                />
+                            ) : null}
                         </div>
                     </div>
 

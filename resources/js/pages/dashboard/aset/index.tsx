@@ -1367,6 +1367,9 @@ export default function DataAset() {
                                             <button
                                                 key={category}
                                                 type="button"
+                                                aria-pressed={
+                                                    form.category === category
+                                                }
                                                 onClick={() =>
                                                     handleCategoryChange(category)
                                                 }

@@ -64,6 +64,12 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             'condition' in payload
                 ? payload.condition
                 : undefined;
+        const unitIdValue =
+            typeof payload === 'object' &&
+            payload !== null &&
+            'unitId' in payload
+                ? payload.unitId
+                : undefined;
         const notesValue =
             typeof payload === 'object' &&
             payload !== null &&
@@ -75,6 +81,9 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             payload === null ||
             typeof assetIdValue !== 'string' ||
             !ObjectId.isValid(assetIdValue) ||
+            (unitIdValue !== undefined &&
+                (typeof unitIdValue !== 'string' ||
+                    unitIdValue.length > 100)) ||
             !isAssetCondition(conditionValue) ||
             (notesValue !== undefined &&
                 (typeof notesValue !== 'string' ||
@@ -84,6 +93,8 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
         }
 
         const assetIdString = assetIdValue;
+        const unitId =
+            typeof unitIdValue === 'string' ? unitIdValue : undefined;
         const inspectionCondition = conditionValue;
         const notes = typeof notesValue === 'string' ? notesValue.trim() : '';
         const db = await getDb();
@@ -98,12 +109,20 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             return errorResponse('Data pengembalian tidak ditemukan.', 404);
         }
         const returnAsset = returnRequest.assets.find(
-            (asset) => asset.id === assetIdString,
+            (asset) =>
+                asset.id === assetIdString &&
+                (!unitId || asset.unitIds?.includes(unitId)),
         );
         if (!returnAsset) {
             return errorResponse(
                 'Aset tersebut tidak tercatat pada pengembalian ini.',
                 404,
+            );
+        }
+        if (returnAsset.unitIds?.length && !unitId) {
+            return errorResponse(
+                'Identitas QR unit wajib disertakan untuk pemeriksaan aset ini.',
+                400,
             );
         }
         if (returnAsset.availableAt || returnAsset.qrProcessedAt) {
@@ -123,7 +142,7 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
 
         const now = new Date();
         const assetUpdate =
-            asset.quantity === 1
+            !unitId && asset.quantity === 1
                 ? await assetCollection.updateOne(
                       {
                           _id: asset._id,
@@ -174,6 +193,7 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     assets: {
                         $elemMatch: {
                             id: assetIdString,
+                            ...(unitId ? { unitIds: unitId } : {}),
                             availableAt: { $exists: false },
                             qrProcessedAt: { $exists: false },
                         },

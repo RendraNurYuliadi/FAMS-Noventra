@@ -42,6 +42,7 @@ type BorrowingApprovalStatus =
 type AssetType = 'Barang' | 'Ruangan';
 type AssetTypeFilter = 'Semua' | AssetType;
 type BorrowingAssetType = AssetType | 'Campuran';
+type BorrowingUnit = { id: string; code: string };
 type BorrowingTabKey =
     | 'apply'
     | 'pending'
@@ -99,6 +100,9 @@ type BorrowingAsset = {
     location: string;
     condition: string;
     availableQuantity: number;
+    unitIds?: string[];
+    unitCodes?: string[];
+    availableUnits?: BorrowingUnit[];
     status?: string;
     totalQuantity?: number;
     statusBreakdown?: { status: string; quantity: number }[];
@@ -151,6 +155,7 @@ type BorrowingAvailability = {
     totalQuantity: number;
     reservedQuantity: number;
     availableQuantity: number;
+    availableUnits: BorrowingUnit[];
     canBorrow: boolean;
 };
 
@@ -173,6 +178,18 @@ type BorrowerProfile = {
     address: string;
     avatar: string;
 };
+
+function randomUnits(units: BorrowingUnit[], quantity: number) {
+    const shuffled = [...units];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [
+            shuffled[swapIndex],
+            shuffled[index],
+        ];
+    }
+    return shuffled.slice(0, quantity);
+}
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_SUPPORTING_DOCUMENTS = 10;
@@ -891,6 +908,60 @@ export default function PeminjamanIndex() {
                         state: 'ready',
                         items: response.availability,
                     });
+                    setForm((previous) => {
+                        let changed = false;
+                        const selectedAssets = previous.selectedAssets.map(
+                            (selected) => {
+                                const availability =
+                                    response.availability.find(
+                                        (asset) => asset.id === selected.id,
+                                    );
+                                if (!availability?.canBorrow) return selected;
+
+                                const availableUnitIds = new Set(
+                                    availability.availableUnits.map(
+                                        (unit) => unit.id,
+                                    ),
+                                );
+                                const currentUnitIds =
+                                    selected.unitIds?.filter((unitId) =>
+                                        availableUnitIds.has(unitId),
+                                    ) ?? [];
+                                const selectedUnits =
+                                    currentUnitIds.length === selected.quantity
+                                        ? availability.availableUnits.filter(
+                                              (unit) =>
+                                                  currentUnitIds.includes(
+                                                      unit.id,
+                                                  ),
+                                          )
+                                        : randomUnits(
+                                              availability.availableUnits,
+                                              selected.quantity,
+                                          );
+                                const unitIds = selectedUnits.map(
+                                    (unit) => unit.id,
+                                );
+                                const unitCodes = selectedUnits.map(
+                                    (unit) => unit.code,
+                                );
+                                if (
+                                    unitIds.length !== selected.quantity ||
+                                    (selected.unitIds?.join('|') ===
+                                        unitIds.join('|') &&
+                                        selected.unitCodes?.join('|') ===
+                                            unitCodes.join('|'))
+                                ) {
+                                    return selected;
+                                }
+                                changed = true;
+                                return { ...selected, unitIds, unitCodes };
+                            },
+                        );
+                        return changed
+                            ? { ...previous, selectedAssets }
+                            : previous;
+                    });
                 }
             })
             .catch((error: unknown) => {
@@ -1170,11 +1241,14 @@ export default function PeminjamanIndex() {
             return;
         }
 
+        const selectedUnits = randomUnits(asset.availableUnits ?? [], 1);
         updateSelectedAssets([
             ...form.selectedAssets,
             {
                 ...asset,
                 quantity: 1,
+                unitIds: selectedUnits.map((unit) => unit.id),
+                unitCodes: selectedUnits.map((unit) => unit.code),
             },
         ]);
         setFormError('');
@@ -1193,13 +1267,42 @@ export default function PeminjamanIndex() {
         updateSelectedAssets(
             form.selectedAssets.map((asset) =>
                 asset.id === assetId
-                    ? {
-                          ...asset,
-                          quantity: Math.max(
+                    ? (() => {
+                          const nextQuantity = Math.max(
                               1,
                               Math.min(quantity, asset.availableQuantity),
-                          ),
-                      }
+                          );
+                          const availableUnits = asset.availableUnits ?? [];
+                          const availableUnitIds = new Set(
+                              availableUnits.map((unit) => unit.id),
+                          );
+                          const retainedIds =
+                              asset.unitIds
+                                  ?.filter((unitId) =>
+                                      availableUnitIds.has(unitId),
+                                  )
+                                  .slice(0, nextQuantity) ?? [];
+                          const selectedUnits = [
+                              ...availableUnits.filter((unit) =>
+                                  retainedIds.includes(unit.id),
+                              ),
+                              ...randomUnits(
+                                  availableUnits.filter(
+                                      (unit) =>
+                                          !retainedIds.includes(unit.id),
+                                  ),
+                                  nextQuantity - retainedIds.length,
+                              ),
+                          ];
+                          return {
+                              ...asset,
+                              quantity: nextQuantity,
+                              unitIds: selectedUnits.map((unit) => unit.id),
+                              unitCodes: selectedUnits.map(
+                                  (unit) => unit.code,
+                              ),
+                          };
+                      })()
                     : asset,
             ),
         );
@@ -1373,9 +1476,34 @@ export default function PeminjamanIndex() {
             }
         }
 
-        if (validationStep === 5 && !form.agreement) {
-            message =
-                'Sebelum mengirim pengajuan, setujui pernyataan tanggung jawab.';
+        if (validationStep === 5) {
+            if (!form.agreement) {
+                message =
+                    'Sebelum mengirim pengajuan, setujui pernyataan tanggung jawab.';
+            } else if (availabilityCheck.state !== 'ready') {
+                message =
+                    'Tunggu sampai pemeriksaan ketersediaan aset selesai.';
+            } else if (
+                form.selectedAssets.some((asset) => {
+                    const availability = availabilityCheck.items.find(
+                        (item) => item.id === asset.id,
+                    );
+                    const availableUnitIds = new Set(
+                        availability?.availableUnits.map((unit) => unit.id) ??
+                            [],
+                    );
+                    return (
+                        !availability?.canBorrow ||
+                        asset.unitIds?.length !== asset.quantity ||
+                        asset.unitIds.some(
+                            (unitId) => !availableUnitIds.has(unitId),
+                        )
+                    );
+                })
+            ) {
+                message =
+                    'QR unit yang dipilih sudah berubah atau tidak tersedia. Periksa kembali jumlah dan jadwal peminjaman.';
+            }
         }
 
         setFormError(message);
@@ -1455,9 +1583,10 @@ export default function PeminjamanIndex() {
         requestData.append(
             'assets',
             JSON.stringify(
-                form.selectedAssets.map(({ id, quantity }) => ({
+                form.selectedAssets.map(({ id, quantity, unitIds }) => ({
                     id,
                     quantity,
+                    unitIds,
                 })),
             ),
         );
@@ -2262,8 +2391,23 @@ export default function PeminjamanIndex() {
                                                         key={asset.id}
                                                         className="flex items-center justify-between gap-3 text-xs text-gray-600"
                                                     >
-                                                        <span className="min-w-0 truncate">
-                                                            {asset.name}
+                                                        <span className="min-w-0">
+                                                            <span className="block truncate">
+                                                                {asset.name}
+                                                            </span>
+                                                            {asset.unitCodes?.length ? (
+                                                                <span className="mt-1 block break-words text-[10px] text-gray-500">
+                                                                    QR unit:{' '}
+                                                                    {asset.unitCodes.join(
+                                                                        ', ',
+                                                                    )}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="mt-1 block text-[10px] text-gray-500">
+                                                                    Memilih QR
+                                                                    unit...
+                                                                </span>
+                                                            )}
                                                         </span>
                                                         <span className="shrink-0 font-semibold text-gray-800">
                                                             {asset.quantity}{' '}
@@ -4296,6 +4440,14 @@ export default function PeminjamanIndex() {
                                                             {asset.code} ·{' '}
                                                             {asset.type}
                                                         </p>
+                                                        {asset.unitCodes?.length ? (
+                                                            <p className="mt-1 break-words text-xs text-gray-600">
+                                                                QR unit:{' '}
+                                                                {asset.unitCodes.join(
+                                                                    ', ',
+                                                                )}
+                                                            </p>
+                                                        ) : null}
                                                         <p className="mt-1 break-words text-xs text-gray-600">
                                                             Lokasi:{' '}
                                                             {asset.location ||

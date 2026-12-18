@@ -9,6 +9,8 @@ import {
     type BorrowingDocument,
 } from '@/lib/server/borrowings';
 import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
+import { transitionAssetUnits } from '@/lib/server/asset-units';
+import type { AssetDocument } from '@/lib/server/assets';
 import {
     reportManagementError,
     requireBorrowingManager,
@@ -149,6 +151,56 @@ async function DELETEHandler(_request: Request, { params }: RouteContext) {
                 { status: 409 },
             );
         }
+        const releasedAssets: { id: string; unitIds: string[] }[] = [];
+        for (const asset of borrowing.assets ?? []) {
+            if (!asset.unitIds?.length) continue;
+            const released = await transitionAssetUnits(
+                db,
+                new ObjectId(asset.id),
+                asset.unitIds,
+                ['Diproses Peminjam'],
+                'Tersedia',
+            );
+            if (!released) {
+                for (const releasedAsset of releasedAssets.reverse()) {
+                    const restored = await transitionAssetUnits(
+                        db,
+                        new ObjectId(releasedAsset.id),
+                        releasedAsset.unitIds,
+                        ['Tersedia'],
+                        'Diproses Peminjam',
+                    );
+                    if (!restored) {
+                        throw new Error(
+                            'Unit yang sudah dilepas tidak dapat dipulihkan setelah pembatalan gagal.',
+                        );
+                    }
+                }
+                await borrowings.updateOne(
+                    {
+                        _id: borrowing._id,
+                        approvalStatus: 'Dibatalkan',
+                    },
+                    {
+                        $set: {
+                            approvalStatus: 'Menunggu Persetujuan',
+                            updatedAt: new Date(),
+                        },
+                    },
+                );
+                return NextResponse.json(
+                    {
+                        message:
+                            'Unit aset berubah dan tidak dapat dilepas. Pengajuan tetap menunggu persetujuan.',
+                    },
+                    { status: 409 },
+                );
+            }
+            releasedAssets.push({
+                id: asset.id,
+                unitIds: asset.unitIds,
+            });
+        }
 
         return NextResponse.json({
             borrowing: displayBorrowing({
@@ -263,7 +315,43 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                 const availabilityById = new Map(
                     availability.map((asset) => [asset.id, asset]),
                 );
+                const unitTrackingAssets = requestedAssets.filter(
+                    (asset) => asset.unitIds?.length === asset.quantity,
+                );
+                const trackedAssetDocuments = unitTrackingAssets.length
+                    ? await db
+                          .collection<AssetDocument>('assets')
+                          .find({
+                              _id: {
+                                  $in: unitTrackingAssets.map(
+                                      (asset) => new ObjectId(asset.id),
+                                  ),
+                              },
+                          })
+                          .toArray()
+                    : [];
+                const trackedUnitsByAssetId = new Map(
+                    trackedAssetDocuments.map((asset) => [
+                        asset._id.toString(),
+                        new Map(
+                            (asset.units ?? []).map((unit) => [
+                                unit.id,
+                                unit.status,
+                            ]),
+                        ),
+                    ]),
+                );
                 const unavailableAsset = requestedAssets.find((asset) => {
+                    if (asset.unitIds?.length === asset.quantity) {
+                        const units = trackedUnitsByAssetId.get(asset.id);
+                        return (
+                            !units ||
+                            asset.unitIds.some(
+                                (unitId) =>
+                                    units.get(unitId) !== 'Diproses Peminjam',
+                            )
+                        );
+                    }
                     const current = availabilityById.get(asset.id);
                     return (
                         !current ||
@@ -305,6 +393,66 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     },
                     { status: 409 },
                 );
+            }
+
+            if (approvalStatus === 'Tidak Disetujui') {
+                const releasedAssets: {
+                    id: string;
+                    unitIds: string[];
+                }[] = [];
+                for (const asset of borrowing.assets ?? []) {
+                    if (!asset.unitIds?.length) continue;
+                    const released = await transitionAssetUnits(
+                        db,
+                        new ObjectId(asset.id),
+                        asset.unitIds,
+                        ['Diproses Peminjam'],
+                        'Tersedia',
+                    );
+                    if (!released) {
+                        for (const releasedAsset of releasedAssets.reverse()) {
+                            const restored = await transitionAssetUnits(
+                                db,
+                                new ObjectId(releasedAsset.id),
+                                releasedAsset.unitIds,
+                                ['Tersedia'],
+                                'Diproses Peminjam',
+                            );
+                            if (!restored) {
+                                throw new Error(
+                                    'Unit yang sudah dilepas tidak dapat dipulihkan setelah penolakan gagal.',
+                                );
+                            }
+                        }
+                        await borrowings.updateOne(
+                            {
+                                _id: borrowing._id,
+                                approvalStatus: 'Tidak Disetujui',
+                            },
+                            {
+                                $set: {
+                                    approvalStatus: 'Menunggu Persetujuan',
+                                    updatedAt: new Date(),
+                                },
+                                $unset: {
+                                    reviewedBy: '',
+                                    reviewedAt: '',
+                                },
+                            },
+                        );
+                        return NextResponse.json(
+                            {
+                                message:
+                                    'Unit aset berubah dan tidak dapat dilepas. Pengajuan tetap menunggu persetujuan.',
+                            },
+                            { status: 409 },
+                        );
+                    }
+                    releasedAssets.push({
+                        id: asset.id,
+                        unitIds: asset.unitIds,
+                    });
+                }
             }
 
             return NextResponse.json({

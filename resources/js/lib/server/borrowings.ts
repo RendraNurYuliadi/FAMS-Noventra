@@ -71,6 +71,8 @@ export type BorrowingAssetSnapshot = {
     statusBreakdown?: { status: string; quantity: number }[];
     summary: string;
     quantity: number;
+    unitIds?: string[];
+    unitCodes?: string[];
     images?: string[];
     locationName?: string;
     locationImages?: string[];

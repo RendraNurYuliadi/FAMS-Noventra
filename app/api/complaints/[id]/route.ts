@@ -13,6 +13,7 @@ import {
     type AssetDocument,
     type AssetStatus,
 } from '@/lib/server/assets';
+import { transitionAssetUnits } from '@/lib/server/asset-units';
 import {
     reportManagementError,
     requireBorrowingManager,
@@ -75,6 +76,12 @@ function displayComplaint(complaint: ComplaintDocument) {
         description: complaint.description,
         ...(complaint.quantity !== undefined
             ? { quantity: complaint.quantity }
+            : {}),
+        ...(complaint.unitIds?.length
+            ? {
+                  unitIds: complaint.unitIds,
+                  unitCodes: complaint.unitCodes ?? [],
+              }
             : {}),
         photos: [
             ...(complaint.photos ?? []).filter(
@@ -259,12 +266,15 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
         let nextAssetStatus: AssetStatus | null = null;
         let nextAssetCondition: AssetCondition = asset.condition;
         const isReturnDamageCase = Boolean(complaint.sourceReturnAssetKey);
+        const hasTrackedUnits =
+            Boolean(complaint.unitIds?.length) &&
+            complaint.unitIds?.length === (complaint.quantity ?? 0);
         const totalAssetQuantity = asset.quantity;
         let maintenanceQuantity =
             complaint.quantity ?? totalAssetQuantity;
         let returnEvidence: ReturnDocument | null = null;
         if (complaint.sourceReturnAssetKey) {
-            const [returnId, returnAssetId] =
+            const [returnId, returnAssetId, returnUnitId] =
                 complaint.sourceReturnAssetKey.split(':');
             if (ObjectId.isValid(returnId)) {
                 returnEvidence = await db
@@ -280,7 +290,10 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                         },
                     );
                 const returnedAsset = returnEvidence?.assets.find(
-                    (item) => item.id === returnAssetId,
+                    (item) =>
+                        item.id === returnAssetId &&
+                        (!returnUnitId ||
+                            item.unitIds?.includes(returnUnitId)),
                 );
                 maintenanceQuantity =
                     returnedAsset?.quantity ??
@@ -316,15 +329,17 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     409,
                 );
             }
-            if (isReturnDamageCase) {
-                nextAssetStatus = 'Tersedia';
-            } else if (otherInProgressMaintenance) {
-                nextAssetStatus = 'Maintenance';
-            } else if (
-                asset.status === 'Maintenance' ||
-                asset.status === 'Diproses Maintenance'
-            ) {
-                nextAssetStatus = 'Tersedia';
+            if (!hasTrackedUnits) {
+                if (isReturnDamageCase) {
+                    nextAssetStatus = 'Tersedia';
+                } else if (otherInProgressMaintenance) {
+                    nextAssetStatus = 'Maintenance';
+                } else if (
+                    asset.status === 'Maintenance' ||
+                    asset.status === 'Diproses Maintenance'
+                ) {
+                    nextAssetStatus = 'Tersedia';
+                }
             }
             if (isReturnDamageCase) {
                 if (condition !== 'Baik') {
@@ -332,12 +347,14 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                         'Kondisi aset wajib dikonfirmasi menjadi Baik sebelum pengajuan QR ditolak.',
                     );
                 }
-                if (maintenanceCoversWholeAsset) {
+                if (maintenanceCoversWholeAsset && !hasTrackedUnits) {
                     nextAssetCondition = 'Baik';
                 }
             }
         } else if (isStartingMaintenance) {
-            const canStartMaintenance = isReturnDamageCase
+            const canStartMaintenance = hasTrackedUnits
+                ? asset.status !== 'Tidak Aktif'
+                : isReturnDamageCase
                 ? [
                       'Diproses Maintenance',
                       'Diproses Pengembalian',
@@ -360,19 +377,40 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     409,
                 );
             }
-            const [availability] = await getBorrowingAssetAvailability(
-                db,
-                undefined,
-                [assetId],
-            );
-            if (
-                !availability ||
-                availability.availableQuantity < maintenanceQuantity
-            ) {
-                return errorResponse(
-                    `Jumlah unit yang akan di-maintenance melebihi stok tersedia saat ini${availability ? ` (${availability.availableQuantity} unit tersedia)` : ''}.`,
-                    409,
+            if (hasTrackedUnits) {
+                const unitStatuses = new Map(
+                    (asset.units ?? []).map((unit) => [
+                        unit.id,
+                        unit.status,
+                    ]),
                 );
+                if (
+                    complaint.unitIds?.some(
+                        (unitId) =>
+                            unitStatuses.get(unitId) !==
+                            'Diproses Maintenance',
+                    )
+                ) {
+                    return errorResponse(
+                        'Status unit berubah sebelum maintenance disetujui. Muat ulang data sebelum mencoba lagi.',
+                        409,
+                    );
+                }
+            } else {
+                const [availability] = await getBorrowingAssetAvailability(
+                    db,
+                    undefined,
+                    [assetId],
+                );
+                if (
+                    !availability ||
+                    availability.availableQuantity < maintenanceQuantity
+                ) {
+                    return errorResponse(
+                        `Jumlah unit yang akan di-maintenance melebihi stok tersedia saat ini${availability ? ` (${availability.availableQuantity} unit tersedia)` : ''}.`,
+                        409,
+                    );
+                }
             }
             if (
                 !isValidDate(scheduleStartDate) ||
@@ -401,7 +439,7 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                 scheduledBy: new ObjectId(access.user.id),
                 updatedAt: new Date(),
             };
-            nextAssetStatus = 'Maintenance';
+            if (!hasTrackedUnits) nextAssetStatus = 'Maintenance';
         } else if (
             updatingProgress &&
             !isReturnDamageCase &&
@@ -418,10 +456,12 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     409,
                 );
             }
-            nextAssetStatus = otherInProgressMaintenance
-                ? 'Maintenance'
-                : 'Tersedia';
-            if (maintenanceCoversWholeAsset) {
+            if (!hasTrackedUnits) {
+                nextAssetStatus = otherInProgressMaintenance
+                    ? 'Maintenance'
+                    : 'Tersedia';
+            }
+            if (maintenanceCoversWholeAsset && !hasTrackedUnits) {
                 nextAssetCondition = 'Baik';
             }
         }
@@ -516,6 +556,76 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                 );
             }
         };
+        let transitionedUnitStatus:
+            | {
+                  from: AssetStatus;
+                  to: AssetStatus;
+                  condition?: AssetCondition;
+                  previousCondition?: AssetCondition;
+              }
+            | undefined;
+        const rollbackUnitStatuses = async () => {
+            if (!transitionedUnitStatus || !complaint.unitIds?.length) return;
+            const rolledBack = await transitionAssetUnits(
+                db,
+                assetId,
+                complaint.unitIds,
+                [transitionedUnitStatus.to],
+                transitionedUnitStatus.from,
+                transitionedUnitStatus.previousCondition,
+            );
+            if (!rolledBack) {
+                throw new Error(
+                    'Status unit tidak dapat dipulihkan setelah keputusan pemeliharaan gagal.',
+                );
+            }
+        };
+        if (hasTrackedUnits) {
+            const transition =
+                status === 'Diproses' && isStartingMaintenance
+                    ? {
+                          from: 'Diproses Maintenance' as const,
+                          to: 'Maintenance' as const,
+                      }
+                    : status === 'Ditolak'
+                      ? {
+                            from: 'Diproses Maintenance' as const,
+                            to: 'Tersedia' as const,
+                            condition: 'Baik' as const,
+                        }
+                      : status === 'Selesai'
+                        ? {
+                              from: 'Maintenance' as const,
+                              to: 'Tersedia' as const,
+                              condition: 'Baik' as const,
+                          }
+                        : null;
+            if (transition) {
+                const transitionWithPreviousCondition = {
+                    ...transition,
+                    previousCondition: transition.condition
+                        ? complaint.conditionAtReport
+                        : undefined,
+                };
+                const transitioned = await transitionAssetUnits(
+                    db,
+                    assetId,
+                    complaint.unitIds ?? [],
+                    [transition.from],
+                    transition.to,
+                    transition.condition,
+                );
+                if (!transitioned) {
+                    await rollbackAsset();
+                    return errorResponse(
+                        'Status unit berubah sebelum keputusan disimpan. Muat ulang data.',
+                        409,
+                    );
+                }
+                transitionedUnitStatus =
+                    transitionWithPreviousCondition;
+            }
+        }
         const releasesQrAsset =
             isReturnDamageCase &&
             (status === 'Ditolak' || status === 'Selesai');
@@ -551,6 +661,11 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             } catch (error) {
                 rollbackErrors.push(error);
             }
+            try {
+                await rollbackUnitStatuses();
+            } catch (error) {
+                rollbackErrors.push(error);
+            }
             if (rollbackErrors.length) {
                 throw new Error(
                     'Keputusan pengaduan gagal dan sebagian data tidak dapat dipulihkan.',
@@ -573,7 +688,7 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     new ObjectId(access.user.id),
                 );
                 if (!markedAvailable) {
-                    await rollbackAsset();
+                    await rollbackDecisionState();
                     return errorResponse(
                         'Waktu ketersediaan pengembalian sudah berubah. Muat ulang data sebelum mencoba lagi.',
                         409,

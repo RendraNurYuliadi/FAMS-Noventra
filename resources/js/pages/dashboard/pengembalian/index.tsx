@@ -48,6 +48,8 @@ type BorrowingAsset = {
     statusBreakdown?: { status: string; quantity: number }[];
     summary: string;
     quantity: number;
+    unitIds?: string[];
+    unitCodes?: string[];
     images?: string[];
     locationName?: string;
     locationImages?: string[];
@@ -202,6 +204,8 @@ function getReturnAssetDetailSections(asset: ReturnAsset) {
             title: 'Lihat status ketersediaan dan kondisi',
             facts: formatFacts([
                 ['Status aset', asset.status ?? source?.status],
+                ['QR unit', asset.unitCodes?.join(', ')],
+                ['QR unit yang dipinjam', asset.unitCodes?.join(', ')],
                 ['Kondisi saat dipinjam', asset.condition],
                 ['Kondisi saat dikembalikan', asset.inspectionCondition],
                 [
@@ -899,6 +903,14 @@ export default function PengembalianPage() {
                                                                                         asset.name
                                                                                     }
                                                                                 </h5>
+                                                                                {asset.unitCodes?.length ? (
+                                                                                    <p className="mt-1 break-words text-[10px] text-gray-600">
+                                                                                        QR unit:{' '}
+                                                                                        {asset.unitCodes.join(
+                                                                                            ', ',
+                                                                                        )}
+                                                                                    </p>
+                                                                                ) : null}
                                                                                 <p className="mt-1 line-clamp-1 text-xs leading-4 text-gray-500 sm:line-clamp-2 sm:leading-5">
                                                                                     {
                                                                                         asset.summary
@@ -1656,7 +1668,7 @@ export default function PengembalianPage() {
                                             {selectedReturn.assets.map(
                                                 (asset) => (
                                                     <li
-                                                        key={asset.id}
+                                                        key={`${asset.id}:${asset.unitIds?.join(',') ?? ''}`}
                                                         className="flex flex-wrap items-center justify-between gap-3 py-3"
                                                     >
                                                         <div className="min-w-0 flex-1">
@@ -1669,6 +1681,12 @@ export default function PengembalianPage() {
                                                                 {asset.location ||
                                                                     'Lokasi tidak tersedia'}
                                                             </p>
+                                                            {asset.unitCodes?.[0] && (
+                                                                <p className="mt-1 break-all text-xs text-neutral-600">
+                                                                    QR unit:{' '}
+                                                                    {asset.unitCodes[0]}
+                                                                </p>
+                                                            )}
                                                             <p className="mt-1 text-xs text-neutral-500">
                                                                 Pemeriksaan
                                                                 kondisi:{' '}

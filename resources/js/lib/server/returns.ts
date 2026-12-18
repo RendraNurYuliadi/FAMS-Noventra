@@ -80,9 +80,17 @@ export async function getQrProcessedReturnAssetKeys(
             if (!asset.id || (!asset.qrProcessedAt && !asset.availableAt)) {
                 continue;
             }
-            processedAssetKeys.add(
-                `${returnRequest.borrowingId.toString()}:${asset.id}`,
-            );
+            if (asset.unitIds?.length) {
+                asset.unitIds.forEach((unitId) =>
+                    processedAssetKeys.add(
+                        `${returnRequest.borrowingId.toString()}:${asset.id}:${unitId}`,
+                    ),
+                );
+            } else {
+                processedAssetKeys.add(
+                    `${returnRequest.borrowingId.toString()}:${asset.id}`,
+                );
+            }
         }
     }
 

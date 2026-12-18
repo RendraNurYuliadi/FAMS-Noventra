@@ -8,6 +8,7 @@ import {
     type AssetStatus,
     type AssetDocument,
 } from '@/lib/server/assets';
+import { transitionAssetUnits } from '@/lib/server/asset-units';
 import {
     ensureBorrowingApprovalStatuses,
     type BorrowingDocument,
@@ -34,6 +35,7 @@ export const dynamic = 'force-dynamic';
 
 type ScanTarget = {
     asset: AssetDocument;
+    unitIds?: string[];
     returnRequest?: ReturnDocument;
     inspectionCondition?: AssetCondition;
     nextStatus: AssetStatus;
@@ -195,6 +197,7 @@ async function POSTHandler(request: Request) {
                 }
                 returnTargets.push({
                     asset,
+                    unitIds: returnAsset.unitIds,
                     returnRequest,
                     inspectionCondition,
                     nextStatus:
@@ -234,11 +237,28 @@ async function POSTHandler(request: Request) {
             const availabilityById = new Map(
                 availability.map((asset) => [asset.id, asset]),
             );
+            const trackedUnitsByAssetId = new Map(
+                assets.map((asset) => [
+                    asset._id.toString(),
+                    new Map(
+                        (asset.units ?? []).map((unit) => [
+                            unit.id,
+                            unit.status,
+                        ]),
+                    ),
+                ]),
+            );
             if (
-                requestedAssets.some(
-                    (requested) =>
-                        (availabilityById.get(requested.id)
-                            ?.availableQuantity ?? 0) < requested.quantity,
+                requestedAssets.some((requested) =>
+                    requested.unitIds?.length === requested.quantity
+                        ? requested.unitIds.some(
+                              (unitId) =>
+                                  trackedUnitsByAssetId
+                                      .get(requested.id)
+                                      ?.get(unitId) !== 'Diproses Peminjam',
+                          )
+                        : (availabilityById.get(requested.id)
+                              ?.availableQuantity ?? 0) < requested.quantity,
                 )
             ) {
                 return errorResponse(
@@ -247,16 +267,25 @@ async function POSTHandler(request: Request) {
                 );
             }
             operation = 'pickup';
-            targets = assets.map((asset) => ({
-                asset,
+            targets = requestedAssets.map((requested) => ({
+                asset: assetsById.get(requested.id)!,
+                unitIds: requested.unitIds,
                 nextStatus: 'Dipinjam',
             }));
         }
 
         const updatedAssets: ScanTarget[] = [];
+        const updatedUnits: {
+            assetId: ObjectId;
+            unitId: string;
+            fromStatus: AssetStatus;
+            toStatus: AssetStatus;
+            previousCondition: AssetCondition;
+        }[] = [];
         const updatedReturns: {
             asset: AssetDocument;
             returnRequest: ReturnDocument;
+            unitId?: string;
         }[] = [];
         const insertedMaintenanceComplaintIds: ObjectId[] = [];
         const complaintCollection = db.collection('complaints');
@@ -287,7 +316,47 @@ async function POSTHandler(request: Request) {
             }
 
             for (const target of targets) {
+                if (target.unitIds?.length) {
+                    const targetUnits = target.unitIds.map((unitId) =>
+                        target.asset.units?.find(
+                            (item) => item.id === unitId,
+                        ),
+                    );
+                    if (targetUnits.some((unit) => !unit)) {
+                        throw new ScanConflictError(
+                            'Identitas unit aset tidak ditemukan.',
+                        );
+                    }
+                    const fromStatus =
+                        operation === 'pickup'
+                            ? 'Diproses Peminjam'
+                            : 'Diproses Pengembalian';
+                    const transitioned = await transitionAssetUnits(
+                        db,
+                        target.asset._id,
+                        target.unitIds,
+                        [fromStatus],
+                        target.nextStatus,
+                        target.inspectionCondition,
+                    );
+                    if (!transitioned) {
+                        throw new ScanConflictError(
+                            'Status unit aset berubah. Muat ulang data sebelum memindai kembali.',
+                        );
+                    }
+                    for (const [index, unitId] of target.unitIds.entries()) {
+                        const unit = targetUnits[index]!;
+                        updatedUnits.push({
+                            assetId: target.asset._id,
+                            unitId,
+                            fromStatus: target.nextStatus,
+                            toStatus: fromStatus,
+                            previousCondition: unit.condition,
+                        });
+                    }
+                }
                 const updateAssetStatus =
+                    !target.unitIds?.length &&
                     borrowing.quantityTrackingVersion !== 1;
                 if (updateAssetStatus) {
                     const result = await assetCollection.updateOne(
@@ -318,6 +387,7 @@ async function POSTHandler(request: Request) {
                         target.inspectionCondition,
                         now,
                         new ObjectId(access.user.id),
+                        target.unitIds?.[0],
                     );
                     if (!markedProcessed) {
                         throw new ScanConflictError(
@@ -327,6 +397,7 @@ async function POSTHandler(request: Request) {
                     updatedReturns.push({
                         asset: target.asset,
                         returnRequest: target.returnRequest,
+                        unitId: target.unitIds?.[0],
                     });
                 }
             }
@@ -378,6 +449,7 @@ async function POSTHandler(request: Request) {
                         now,
                         new ObjectId(access.user.id),
                         true,
+                        target.unitId,
                     );
                 } catch (rollbackError) {
                     rollbackErrors.push(rollbackError);
@@ -401,6 +473,25 @@ async function POSTHandler(request: Request) {
                     if (rollback.modifiedCount !== 1) {
                         throw new Error(
                             'Status aset tidak dapat dipulihkan setelah pemindaian QR gagal.',
+                        );
+                    }
+                } catch (rollbackError) {
+                    rollbackErrors.push(rollbackError);
+                }
+            }
+            for (const unit of [...updatedUnits].reverse()) {
+                try {
+                    const rolledBack = await transitionAssetUnits(
+                        db,
+                        unit.assetId,
+                        [unit.unitId],
+                        [unit.fromStatus],
+                        unit.toStatus,
+                        unit.previousCondition,
+                    );
+                    if (!rolledBack) {
+                        throw new Error(
+                            'Status unit tidak dapat dipulihkan setelah pemindaian QR gagal.',
                         );
                     }
                 } catch (rollbackError) {
@@ -471,6 +562,22 @@ async function POSTHandler(request: Request) {
                         ? 'Diproses Peminjam'
                         : 'Diproses Pengembalian',
                 status: target.nextStatus,
+                unitIds: target.unitIds ?? [],
+                unitCodes:
+                    target.unitIds?.map(
+                        (unitId) =>
+                            target.asset.units?.find(
+                                (unit) => unit.id === unitId,
+                            )?.code ?? '',
+                    ) ??
+                    snapshotsByAssetId.get(target.asset._id.toString())
+                        ?.unitCodes ??
+                    [],
+                quantity:
+                    target.unitIds?.length ??
+                    snapshotsByAssetId.get(target.asset._id.toString())
+                        ?.quantity ??
+                    1,
             })),
         });
     } catch (error) {

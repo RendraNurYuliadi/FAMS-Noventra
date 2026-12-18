@@ -134,7 +134,7 @@ export async function ensureReturnMaintenanceCases(
     const approvedMaintenanceAssetIds = new Set(
         processingComplaints.map(
             (complaint) =>
-                complaint.sourceReturnAssetKey?.split(':').pop() ??
+                complaint.sourceReturnAssetKey?.split(':')[1] ??
                 complaint.assetId,
         ),
     );
@@ -144,7 +144,7 @@ export async function ensureReturnMaintenanceCases(
     }>('assets');
     for (const complaint of pendingComplaints) {
         const assetId =
-            complaint.sourceReturnAssetKey?.split(':').pop() ??
+            complaint.sourceReturnAssetKey?.split(':')[1] ??
             complaint.assetId;
         if (
             !assetId ||
@@ -187,7 +187,7 @@ export async function ensureReturnMaintenanceCases(
             }
 
             const sourceReturnAssetKey =
-                `${returnRequest._id.toString()}:${returnAsset.id}`;
+                `${returnRequest._id.toString()}:${returnAsset.id}${returnAsset.unitIds?.[0] ? `:${returnAsset.unitIds[0]}` : ''}`;
             if (
                 await complaintCollection.findOne(
                     { sourceReturnAssetKey },
@@ -233,6 +233,8 @@ export async function ensureReturnMaintenanceCases(
                     condition === 'Rusak Berat' ? 'Darurat' : 'Sedang',
                 status: 'Menunggu',
                 quantity: returnAsset.quantity,
+                unitIds: returnAsset.unitIds,
+                unitCodes: returnAsset.unitCodes,
                 photos: (returnRequest.photos ?? [])
                     .filter((photo) => isManagementImageUrl(photo, 'returns'))
                     .slice(0, 10),

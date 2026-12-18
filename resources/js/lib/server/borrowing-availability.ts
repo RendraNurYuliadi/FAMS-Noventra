@@ -32,6 +32,7 @@ export type BorrowingAssetAvailability = Omit<
     returnPendingQuantity: number;
     maintenanceQuantity: number;
     statusBreakdown: { status: string; quantity: number }[];
+    availableUnits: { id: string; code: string }[];
 };
 
 function jakartaDateTime(value: Date | string | undefined) {
@@ -98,6 +99,11 @@ export async function getBorrowingAssetAvailability(
             asset._id.toString(),
             asset.status,
         ]),
+    );
+    const unitTrackingAssetIds = new Set(
+        assetDocuments
+            .filter((asset) => asset.unitTrackingVersion === 1)
+            .map((asset) => asset._id.toString()),
     );
     const legacyCheckedOutAssetIds = assetDocuments
         .filter(
@@ -267,6 +273,7 @@ export async function getBorrowingAssetAvailability(
             jakartaDateTime(reservation.pickedUpAt) <= rangeEnd;
 
         for (const asset of reservation.assets ?? []) {
+            if (asset.unitIds?.length) continue;
             const status = assetStatusById.get(asset.id);
             const isLegacyCheckedOut =
                 reservation.approvalStatus === 'Disetujui' &&
@@ -358,6 +365,7 @@ export async function getBorrowingAssetAvailability(
                           sourceReturnAssetKey: 1,
                           status: 1,
                           quantity: 1,
+                          unitIds: 1,
                       },
                   },
               )
@@ -402,6 +410,7 @@ export async function getBorrowingAssetAvailability(
     );
     for (const complaint of complaints) {
         if (complaint.status !== 'Diproses') continue;
+        if (complaint.unitIds?.length) continue;
         const sourceKey = complaint.sourceReturnAssetKey;
         const sourceQuantity = sourceKey
             ? returnedQuantityByAsset.get(sourceKey)
@@ -426,33 +435,45 @@ export async function getBorrowingAssetAvailability(
 
     return displayedAssets.map((asset) => {
         const totalQuantity = asset.quantity;
-        const reserved = reservedQuantity.get(asset.id) ?? 0;
-        const borrowed = borrowedQuantity.get(asset.id) ?? 0;
-        const pendingBorrowing =
+        const legacyReserved = reservedQuantity.get(asset.id) ?? 0;
+        const legacyBorrowed = borrowedQuantity.get(asset.id) ?? 0;
+        const legacyPendingBorrowing =
             pendingBorrowingQuantity.get(asset.id) ?? 0;
-        const returnPending = returnPendingQuantity.get(asset.id) ?? 0;
-        const classifiedReserved = borrowed + pendingBorrowing + returnPending;
+        const legacyReturnPending =
+            returnPendingQuantity.get(asset.id) ?? 0;
+        const classifiedReserved =
+            legacyBorrowed +
+            legacyPendingBorrowing +
+            legacyReturnPending;
         const unclassifiedReserved = Math.max(
             0,
-            reserved - classifiedReserved,
+            legacyReserved - classifiedReserved,
         );
         if (unclassifiedReserved > 0) {
             if (asset.status === 'Diproses Pengembalian') {
                 returnPendingQuantity.set(
                     asset.id,
-                    returnPending + unclassifiedReserved,
+                    legacyReturnPending + unclassifiedReserved,
                 );
             } else if (asset.status === 'Dipinjam') {
                 borrowedQuantity.set(
                     asset.id,
-                    borrowed + unclassifiedReserved,
+                    legacyBorrowed + unclassifiedReserved,
                 );
             } else {
                 pendingBorrowingQuantity.set(
                     asset.id,
-                    pendingBorrowing + unclassifiedReserved,
+                    legacyPendingBorrowing + unclassifiedReserved,
                 );
             }
+        }
+        const trackedUnits = unitTrackingAssetIds.has(asset.id);
+        const unitCounts = new Map<string, number>();
+        for (const unit of asset.units) {
+            unitCounts.set(
+                unit.status,
+                (unitCounts.get(unit.status) ?? 0) + 1,
+            );
         }
         const hasMaintenanceComplaint = maintenanceQuantity.has(asset.id);
         const statusBlocksAllUnits =
@@ -461,17 +482,59 @@ export async function getBorrowingAssetAvailability(
                 !pendingMaintenanceAssetIds.has(asset.id) &&
                 (asset.status === 'Diproses Maintenance' ||
                     asset.status === 'Maintenance'));
+        const legacyMaintenance = statusBlocksAllUnits
+            ? Math.max(0, totalQuantity - legacyReserved)
+            : maintenanceQuantity.get(asset.id) ?? 0;
+        const trackedAvailableUnits = trackedUnits
+            ? asset.units.filter((unit) => unit.status === 'Tersedia')
+            : [];
+        const availableUnitCandidates = trackedUnits
+            ? trackedAvailableUnits
+            : asset.units.filter((unit) => unit.status === 'Tersedia');
+        const availableUnits = availableUnitCandidates.slice(
+            Math.min(
+                legacyReserved + legacyMaintenance,
+                availableUnitCandidates.length,
+            ),
+        );
+        const reserved = trackedUnits
+            ? Math.min(
+                  totalQuantity,
+                  legacyReserved +
+                      (unitCounts.get('Diproses Peminjam') ?? 0) +
+                      (unitCounts.get('Dipinjam') ?? 0) +
+                      (unitCounts.get('Diproses Pengembalian') ?? 0),
+              )
+            : legacyReserved;
+        const borrowed = trackedUnits
+            ? (unitCounts.get('Dipinjam') ?? 0) + legacyBorrowed
+            : legacyBorrowed;
+        const pendingBorrowing = trackedUnits
+            ? (unitCounts.get('Diproses Peminjam') ?? 0) +
+              legacyPendingBorrowing
+            : legacyPendingBorrowing;
+        const returnPending = trackedUnits
+            ? (unitCounts.get('Diproses Pengembalian') ?? 0) +
+              legacyReturnPending
+            : legacyReturnPending;
+        const trackedMaintenance =
+            trackedUnits
+                ? (unitCounts.get('Diproses Maintenance') ?? 0) +
+                  (unitCounts.get('Maintenance') ?? 0) +
+                  legacyMaintenance
+                : 0;
         const maintenanceCapacity = Math.max(0, totalQuantity - reserved);
         const maintenance = Math.min(
             maintenanceCapacity,
-            statusBlocksAllUnits
-                ? maintenanceCapacity
-                : maintenanceQuantity.get(asset.id) ?? 0,
+            trackedUnits
+                ? trackedMaintenance
+                : legacyMaintenance,
         );
-        const available =
-            asset.status === 'Tidak Aktif'
-                ? 0
-                : Math.max(0, totalQuantity - reserved - maintenance);
+        const available = asset.status === 'Tidak Aktif'
+            ? 0
+            : trackedUnits
+              ? availableUnits.length
+              : Math.max(0, totalQuantity - reserved - maintenance);
         const statusBreakdown: { status: string; quantity: number }[] = [];
         if (asset.status === 'Tidak Aktif') {
             statusBreakdown.push({
@@ -485,30 +548,58 @@ export async function getBorrowingAssetAvailability(
                     quantity: available,
                 });
             }
-            const pendingBorrowingCount =
-                pendingBorrowingQuantity.get(asset.id) ?? 0;
+            const pendingBorrowingCount = pendingBorrowing;
             if (pendingBorrowingCount > 0) {
                 statusBreakdown.push({
                     status: 'Diproses Peminjam',
                     quantity: pendingBorrowingCount,
                 });
             }
-            const borrowedCount = borrowedQuantity.get(asset.id) ?? 0;
+            const borrowedCount = borrowed;
             if (borrowedCount > 0) {
                 statusBreakdown.push({
                     status: 'Dipinjam',
                     quantity: borrowedCount,
                 });
             }
-            const returnPendingCount =
-                returnPendingQuantity.get(asset.id) ?? 0;
+            const returnPendingCount = returnPending;
             if (returnPendingCount > 0) {
                 statusBreakdown.push({
                     status: 'Diproses Pengembalian',
                     quantity: returnPendingCount,
                 });
             }
-            if (maintenance > 0) {
+            if (trackedUnits) {
+                const pendingMaintenanceCount =
+                    unitCounts.get('Diproses Maintenance') ?? 0;
+                const inMaintenanceCount =
+                    unitCounts.get('Maintenance') ?? 0;
+                if (pendingMaintenanceCount > 0) {
+                    statusBreakdown.push({
+                        status: 'Diproses Maintenance',
+                        quantity: pendingMaintenanceCount,
+                    });
+                }
+                if (inMaintenanceCount > 0) {
+                    statusBreakdown.push({
+                        status: 'Maintenance',
+                        quantity: inMaintenanceCount,
+                    });
+                }
+                const legacyMaintenanceCount = Math.max(
+                    0,
+                    maintenance - pendingMaintenanceCount - inMaintenanceCount,
+                );
+                if (legacyMaintenanceCount > 0) {
+                    statusBreakdown.push({
+                        status:
+                            asset.status === 'Diproses Maintenance'
+                                ? 'Diproses Maintenance'
+                                : 'Maintenance',
+                        quantity: legacyMaintenanceCount,
+                    });
+                }
+            } else if (maintenance > 0) {
                 statusBreakdown.push({
                     status:
                         asset.status === 'Diproses Maintenance'
@@ -543,13 +634,15 @@ export async function getBorrowingAssetAvailability(
             status: asset.status,
             totalQuantity,
             reservedQuantity: reserved,
-            borrowedQuantity: borrowedQuantity.get(asset.id) ?? 0,
-            pendingBorrowingQuantity:
-                pendingBorrowingQuantity.get(asset.id) ?? 0,
-            returnPendingQuantity:
-                returnPendingQuantity.get(asset.id) ?? 0,
+            borrowedQuantity: borrowed,
+            pendingBorrowingQuantity: pendingBorrowing,
+            returnPendingQuantity: returnPending,
             maintenanceQuantity: maintenance,
             statusBreakdown,
+            availableUnits: availableUnits.map(({ id, code }) => ({
+                id,
+                code,
+            })),
         };
     });
 }
