@@ -1,4 +1,4 @@
-import famsHeroImage from '../../images/fams-hero.jpg';
+import aboutInventoryIllustration from '../../images/about-inventory-illustration.png';
 import LandingSectionBadge from '../components/LandingSectionBadge';
 
 export default function AssetFlowSection() {
@@ -38,40 +38,13 @@ export default function AssetFlowSection() {
 
                 {/* RIGHT: IMAGE */}
                 <div className="mx-auto w-full max-w-xl">
-                    <div className="relative aspect-square overflow-hidden rounded-2xl border border-neutral-200/85 bg-neutral-100 shadow-[0_18px_45px_var(--palette-primary-500-alpha-12)] sm:rounded-3xl">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-200/85 bg-[var(--palette-surface-subtle)] shadow-[0_18px_45px_var(--palette-primary-500-alpha-12)] sm:rounded-3xl">
                         {/* Main Image */}
                         <img
-                            src={famsHeroImage.src}
-                            alt="Ilustrasi pengelolaan aset dan fasilitas FAMS"
-                            className="absolute inset-0 h-full w-full object-cover object-center"
+                            src={aboutInventoryIllustration.src}
+                            alt="Ilustrasi inventaris aset, pemindaian, dan pengelolaan fasilitas"
+                            className="absolute inset-0 h-full w-full object-contain p-2 sm:p-4"
                         />
-
-                        {/* Image Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/85" />
-
-                        {/* Bottom Image Label */}
-                        <div className="absolute right-0 bottom-0 left-0 z-10 p-6 sm:p-8">
-                            <span className="text-micro font-semibold tracking-[0.22em] text-[var(--palette-primary-400)]">
-                                FACULTY ASSET MANAGEMENT SYSTEM
-                            </span>
-
-                            <h3 className="mt-3 max-w-md text-heading leading-tight font-semibold text-white sm:text-display-sm">
-                                Satu sistem untuk pengelolaan aset yang lebih
-                                baik.
-                            </h3>
-
-                            <p className="mt-3 max-w-sm text-caption leading-6 text-white/75">
-                                Mendukung pengelolaan fasilitas fakultas melalui
-                                proses digital yang terstruktur.
-                            </p>
-
-                            <div className="mt-5 flex items-center gap-3">
-                                <div className="h-[2px] w-9 bg-[var(--palette-primary-500)]" />
-                                <span className="text-micro tracking-[0.2em] text-white/70">
-                                    MANAGE SMARTER
-                                </span>
-                            </div>
-                        </div>
 
                         {/* Orange Bottom Accent */}
                         <div className="absolute bottom-0 left-0 z-20 h-1 w-full bg-[var(--palette-primary-500)]" />

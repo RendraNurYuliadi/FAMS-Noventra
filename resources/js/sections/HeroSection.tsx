@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Button from '../components/Button';
 import Icon from '../components/Icon';
 import LandingSectionBadge from '../components/LandingSectionBadge';
-import famsHeroImage from '../../images/fams-hero.jpg';
+import landingHeroIllustration from '../../images/landing page v2.png';
 
 const heroMessages = [
     'Kelola Aset Lebih Mudah.',
@@ -83,7 +83,7 @@ export default function HeroSection() {
                 />
             </div>
 
-            <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 py-20 sm:py-28 lg:grid-cols-2 lg:gap-20 lg:px-space-2xl lg:py-32">
+            <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 py-20 sm:py-28 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:px-space-2xl lg:py-32">
                 {/* Left Content */}
                 <div className="relative z-10">
                     <LandingSectionBadge className="mb-7" />
@@ -149,35 +149,13 @@ export default function HeroSection() {
                     {/* Main Image Frame - Minimalist */}
                     <div className="relative rounded-[1.5rem] border border-orange-200 bg-white p-2 shadow-[0_15px_40px_var(--palette-text-primary-alpha-10)] sm:rounded-[1.8rem] sm:p-2.5">
                         {/* Inner Image */}
-                        <div className="relative overflow-hidden rounded-[1.1rem] bg-[var(--palette-surface-stone-light)] sm:rounded-[1.4rem]">
-                            <div className="relative aspect-[4/4.2] overflow-hidden">
+                        <div className="relative overflow-hidden rounded-[1.1rem] bg-[var(--palette-surface-subtle)] sm:rounded-[1.4rem]">
+                            <div className="relative aspect-[3/2] overflow-hidden">
                                 <img
-                                    src={famsHeroImage.src}
-                                    alt="Ilustrasi aset dan fasilitas FAMS"
-                                    className="h-full w-full object-cover transition duration-700 hover:scale-105"
+                                    src={landingHeroIllustration.src}
+                                    alt="Ilustrasi alur peminjaman, pengelolaan, dan pengembalian aset FAMS"
+                                    className="h-full w-full object-contain p-2 transition duration-700 hover:scale-[1.03] sm:p-4"
                                 />
-
-                                {/* Image Overlay */}
-                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-
-                                {/* Image Label */}
-                                <div className="absolute right-5 bottom-5 left-5 flex items-end justify-between gap-space-md sm:right-6 sm:bottom-6 sm:left-6">
-                                    <div className="text-white">
-                                        <p className="text-micro font-medium tracking-[0.2em] text-orange-200">
-                                            FACULTY ASSET MANAGEMENT SYSTEM
-                                        </p>
-
-                                        <h2 className="mt-space-sm text-card-title font-semibold tracking-tight sm:text-heading">
-                                            Manage Better.
-                                            <br />
-                                            Work Smarter.
-                                        </h2>
-                                    </div>
-
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--palette-primary-500)] text-lg text-white shadow-md sm:h-10 sm:w-10">
-                                        <Icon name='arrow-up-right' size={18} />
-                                    </div>
-                                </div>
                             </div>
                         </div>
 

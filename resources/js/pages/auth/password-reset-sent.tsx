@@ -5,6 +5,7 @@ import AuthBrand from '../../components/auth/AuthBrand';
 import AuthFooter from '../../components/auth/AuthFooter';
 import Icon from '../../components/Icon';
 import AuthVisualPanel from '../../components/auth/AuthVisualPanel';
+import verificationCodeThumbnail from '../../../images/verification-code-thumbnail.png';
 
 type Props = {
     email: string;
@@ -254,7 +255,10 @@ export default function PasswordResetSent({ email, status }: Props) {
                     </div>
 
                     {/* RIGHT: Visual Panel */}
-                    <AuthVisualPanel />
+                    <AuthVisualPanel
+                        image={verificationCodeThumbnail}
+                        imageAlt="Ilustrasi verifikasi kode OTP melalui email"
+                    />
                 </section>
 
                 {/* Animation */}

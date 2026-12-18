@@ -5,6 +5,7 @@ import AuthBrand from '../../components/auth/AuthBrand';
 import AuthFooter from '../../components/auth/AuthFooter';
 import Icon from '../../components/Icon';
 import AuthVisualPanel from '../../components/auth/AuthVisualPanel';
+import emailVerificationThumbnail from '../../../images/email-verification-thumbnail.png';
 
 type Props = {
     status?: string;
@@ -151,7 +152,10 @@ export default function ForgotPassword({ status }: Props) {
                     </div>
 
                     {/* RIGHT: Visual Panel */}
-                    <AuthVisualPanel />
+                    <AuthVisualPanel
+                        image={emailVerificationThumbnail}
+                        imageAlt="Ilustrasi pengiriman kode verifikasi ke email"
+                    />
                 </section>
 
                 {/* Animation */}

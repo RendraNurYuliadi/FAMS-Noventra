@@ -12,6 +12,7 @@ import FallbackImage from '../../components/FallbackImage';
 import ProfileImageCropDialog from '../../components/dashboard/ProfileImageCropDialog';
 import ImageUrlInputList from '../../components/dashboard/ImageUrlInputList';
 import { managementErrorMessage, managementRequest } from '../../lib/management-client';
+import registerThumbnail from '../../../images/register-thumbnail.png';
 
 type BorrowerType = 'mahasiswa' | 'dosen' | 'staf' | 'eksternal';
 type AcademicCatalog = {
@@ -1101,7 +1102,10 @@ export default function Register() {
                     </div>
 
                     {/* RIGHT - Visual Panel */}
-                    <AuthVisualPanel />
+                    <AuthVisualPanel
+                        image={registerThumbnail}
+                        imageAlt="Ilustrasi pendaftaran akun FAMS"
+                    />
                 </section>
 
                 {/* Photo Preview Modal */}

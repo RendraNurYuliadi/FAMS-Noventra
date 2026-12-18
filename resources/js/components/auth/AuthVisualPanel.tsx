@@ -3,10 +3,14 @@ import Icon from '../Icon';
 
 type AuthVisualPanelProps = {
     className?: string;
+    image?: typeof loginThumbnail;
+    imageAlt?: string;
 };
 
 export default function AuthVisualPanel({
     className = '',
+    image = loginThumbnail,
+    imageAlt = 'Ilustrasi login aman FAMS',
 }: AuthVisualPanelProps) {
     return (
         <aside
@@ -15,8 +19,8 @@ export default function AuthVisualPanel({
             {/* Hero image card */}
             <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden rounded-2xl border border-neutral-200/80 bg-[var(--palette-surface-subtle)] shadow-xs">
                 <img
-                    src={loginThumbnail.src}
-                    alt="Ilustrasi login aman FAMS"
+                    src={image.src}
+                    alt={imageAlt}
                     className="absolute inset-0 h-full w-full object-contain"
                 />
             </div>

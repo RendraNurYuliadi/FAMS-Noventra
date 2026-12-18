@@ -8,6 +8,7 @@ import AuthFooter from '../../components/auth/AuthFooter';
 import Icon from '../../components/Icon';
 import AuthVisualPanel from '../../components/auth/AuthVisualPanel';
 import DashboardWelcomePopup from '../../components/dashboard/DashboardWelcomePopup';
+import updatePasswordThumbnail from '../../../images/update-password-thumbnail.png';
 
 type ResetUser = {
     id: string;
@@ -202,7 +203,10 @@ export default function ResetPassword({ email }: Props) {
                     </div>
 
                     {/* RIGHT: Visual Panel */}
-                    <AuthVisualPanel />
+                    <AuthVisualPanel
+                        image={updatePasswordThumbnail}
+                        imageAlt="Ilustrasi pembaruan password akun"
+                    />
                 </section>
 
                 <DashboardWelcomePopup
