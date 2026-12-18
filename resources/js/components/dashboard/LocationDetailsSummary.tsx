@@ -22,7 +22,7 @@ export default function LocationDetailsSummary({
     onImageClick,
 }: Props) {
     return (
-        <section className="space-y-4 rounded-xl border border-orange-100 bg-[#FFFCF8] p-4 text-xs text-neutral-600 sm:col-span-2">
+        <section className="space-y-4 rounded-xl border border-orange-100 bg-[var(--palette-surface-warm-muted)] p-4 text-xs text-neutral-600 sm:col-span-2">
             <header className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">

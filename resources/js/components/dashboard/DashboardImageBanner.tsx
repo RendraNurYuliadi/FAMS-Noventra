@@ -17,7 +17,7 @@ export default function DashboardImageBanner({
 }: Props) {
     return (
         <section
-            className={`relative isolate overflow-hidden border border-orange-200/70 bg-gradient-to-br from-white via-[#FFF7F0] to-[#FFE7D3] text-neutral-900 shadow-[0_6px_24px_rgba(249,115,22,0.06)] ${className}`}
+            className={`relative isolate overflow-hidden border border-orange-200/70 bg-gradient-to-br from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] text-neutral-900 shadow-[0_6px_24px_var(--palette-primary-500-alpha-06)] ${className}`}
         >
             <div
                 aria-hidden="true"
@@ -33,7 +33,7 @@ export default function DashboardImageBanner({
                 className="pointer-events-none absolute inset-0 -z-10 opacity-[0.14]"
                 style={{
                     backgroundImage:
-                        'radial-gradient(#F97316 1px, transparent 1px)',
+                        'radial-gradient(var(--palette-primary-500) 1px, transparent 1px)',
                     backgroundSize: '18px 18px',
                     maskImage:
                         'radial-gradient(ellipse at 85% 35%, black 15%, transparent 72%)',
@@ -71,9 +71,9 @@ export default function DashboardImageBanner({
                         x2="100%"
                         y2="100%"
                     >
-                        <stop offset="0%" stopColor="#FFF7ED" stopOpacity="0" />
-                        <stop offset="55%" stopColor="#FED7AA" stopOpacity="0.4" />
-                        <stop offset="100%" stopColor="#FB923C" stopOpacity="0.32" />
+                        <stop offset="0%" stopColor="var(--palette-primary-50)" stopOpacity="0" />
+                        <stop offset="55%" stopColor="var(--palette-primary-200)" stopOpacity="0.4" />
+                        <stop offset="100%" stopColor="var(--palette-primary-400)" stopOpacity="0.32" />
                     </linearGradient>
                     <linearGradient
                         id="famsBannerWaveB"
@@ -82,9 +82,9 @@ export default function DashboardImageBanner({
                         x2="100%"
                         y2="0%"
                     >
-                        <stop offset="0%" stopColor="#FFEDD5" stopOpacity="0" />
-                        <stop offset="60%" stopColor="#FDBA74" stopOpacity="0.32" />
-                        <stop offset="100%" stopColor="#F97316" stopOpacity="0.22" />
+                        <stop offset="0%" stopColor="var(--palette-primary-100)" stopOpacity="0" />
+                        <stop offset="60%" stopColor="var(--palette-primary-300)" stopOpacity="0.32" />
+                        <stop offset="100%" stopColor="var(--palette-primary-500)" stopOpacity="0.22" />
                     </linearGradient>
                 </defs>
                 <path

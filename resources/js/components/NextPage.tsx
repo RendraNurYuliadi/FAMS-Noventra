@@ -1,8 +1,10 @@
 'use client';
 
 import type { ComponentType } from 'react';
+import { useEffect } from 'react';
 import { LegacyPageContext } from '../lib/next-compat';
 import DashboardLayout from './layouts/DashboardLayout';
+import { useTheme } from './ThemeProvider';
 import Welcome from '../pages/welcome';
 import InclusiveDesign from '../pages/inclusive-design';
 import ResponsiveDesign from '../pages/responsive-design';
@@ -151,6 +153,16 @@ const placeholderTitles: Record<string, string> = {
     '/dashboard/log-aktivitas': 'Log Aktivitas',
 };
 
+const authPaths = new Set([
+    '/splash-login',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/forgot-password/verify',
+    '/reset-password',
+    '/verify-email',
+]);
+
 export default function NextPage({
     pathname,
     email,
@@ -162,6 +174,23 @@ export default function NextPage({
     status: string;
     user: SessionUser | null;
 }) {
+    const { theme } = useTheme();
+    const isDashboardPage =
+        pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+    const isThemeScopedPage = isDashboardPage || authPaths.has(pathname);
+
+    useEffect(() => {
+        if (isThemeScopedPage && theme === 'dark') {
+            document.body.dataset.famsThemeScope = 'dark';
+        } else {
+            delete document.body.dataset.famsThemeScope;
+        }
+
+        return () => {
+            delete document.body.dataset.famsThemeScope;
+        };
+    }, [isThemeScopedPage, theme]);
+
     const PageComponent = pages[pathname];
     const publicAssetMatch = pathname.match(/^\/aset\/([^/]+)$/);
     const PublicPageComponent = publicAssetMatch
@@ -191,8 +220,7 @@ export default function NextPage({
                     email={email}
                     status={status || undefined}
                 />
-            ) : pathname === '/dashboard' ||
-            pathname.startsWith('/dashboard/') ? (
+            ) : isDashboardPage ? (
                 <DashboardLayout>
                     <PageComponent
                         email={email}
@@ -200,6 +228,14 @@ export default function NextPage({
                         title={placeholderTitles[pathname]}
                     />
                 </DashboardLayout>
+            ) : authPaths.has(pathname) ? (
+                <div className="auth-theme" data-theme={theme}>
+                    <PageComponent
+                        email={email}
+                        status={status || undefined}
+                        title={placeholderTitles[pathname]}
+                    />
+                </div>
             ) : (
                 <PageComponent
                     email={email}

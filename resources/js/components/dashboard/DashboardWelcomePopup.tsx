@@ -57,17 +57,7 @@ export default function DashboardWelcomePopup({
             `${url.pathname}${url.search}${url.hash}`,
         );
 
-        const today = new Date();
-        const localDate = [
-            today.getFullYear(),
-            String(today.getMonth() + 1).padStart(2, '0'),
-            String(today.getDate()).padStart(2, '0'),
-        ].join('-');
-        const storageKey = `fams-dashboard-welcome:${user.id}`;
-
-        if (window.localStorage.getItem(storageKey) === localDate) return;
-
-        window.localStorage.setItem(storageKey, localDate);
+        setCountdown(WELCOME_DURATION_SECONDS);
         setOpen(true);
     }, [user?.id, userOverride]);
 
@@ -140,7 +130,7 @@ export default function DashboardWelcomePopup({
                 aria-modal="true"
                 aria-labelledby="dashboard-welcome-title"
                 aria-describedby="dashboard-welcome-description"
-                className="relative w-full max-w-md overflow-hidden rounded-2xl border border-primary-200 bg-white shadow-[0_24px_70px_rgba(23,23,23,0.18)]"
+                className="relative w-full max-w-md overflow-hidden rounded-2xl border border-primary-200 bg-white shadow-[0_24px_70px_var(--palette-text-primary-alpha-18)]"
             >
                 <button
                     type="button"
@@ -152,7 +142,7 @@ export default function DashboardWelcomePopup({
                 </button>
 
                 <div className="relative px-6 pb-6 pt-10 text-center sm:px-8 sm:pb-7">
-                    <div className="relative mx-auto flex size-[96px] items-center justify-center overflow-hidden rounded-full border-4 border-white bg-primary-50 shadow-[0_0_0_1px_rgba(234,88,12,0.22)]">
+                    <div className="relative mx-auto flex size-[96px] items-center justify-center overflow-hidden rounded-full border-4 border-white bg-primary-50 shadow-[0_0_0_1px_var(--palette-primary-600-alpha-22)]">
                         <FallbackImage
                             src={user.avatar}
                             fallback="profile"

@@ -3,6 +3,7 @@ import Button from './Button';
 import Icon from './Icon';
 import FallbackImage from './FallbackImage';
 import LogoutAction from './dashboard/LogoutAction';
+import { useTheme } from './ThemeProvider';
 import { usePage } from '../lib/next-compat';
 
 const links = [
@@ -152,6 +153,8 @@ function SectionNavigation({
 }
 
 export default function Navbar() {
+    const { theme, setTheme } = useTheme();
+    const isDark = theme === 'dark';
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState('#beranda');
@@ -277,7 +280,7 @@ export default function Navbar() {
             <div
                 className={`mx-auto max-w-7xl transition-all duration-300 ${
                     scrolled
-                        ? 'rounded-2xl border border-neutral-200/85 bg-white/95 text-neutral-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-md'
+                        ? 'rounded-2xl border border-neutral-200/85 bg-white/95 text-neutral-900 shadow-[0_8px_30px_var(--palette-slate-900-alpha-06)] backdrop-blur-md'
                         : 'text-neutral-900'
                 }`}
             >
@@ -307,10 +310,11 @@ export default function Navbar() {
                         <SectionNavigation
                             activeSection={activeSection}
                             variant="desktop"
-                            dark={false}
+                            dark={isDark}
                         />
                     </div>
 
+                    <div className="flex shrink-0 items-center gap-2">
                     {user ? (
                         <>
                         <div className="relative hidden shrink-0 md:block">
@@ -465,6 +469,27 @@ export default function Navbar() {
                         </>
                     )}
 
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setTheme(isDark ? 'light' : 'dark')
+                        }
+                        aria-label={
+                            isDark
+                                ? 'Aktifkan tema terang'
+                                : 'Aktifkan tema gelap'
+                        }
+                        aria-pressed={isDark}
+                        title={
+                            isDark
+                                ? 'Aktifkan tema terang'
+                                : 'Aktifkan tema gelap'
+                        }
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-transparent text-neutral-700 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
+                    >
+                        <Icon name={isDark ? 'sun' : 'moon'} size={18} />
+                    </button>
+
                     {/* MOBILE MENU BUTTON */}
                     <button
                         ref={mobileMenuButtonRef}
@@ -477,6 +502,7 @@ export default function Navbar() {
                     >
                         <Icon name={open ? 'close' : 'menu'} />
                     </button>
+                    </div>
                 </nav>
 
                 {/* TABLET NAVIGATION */}
@@ -488,7 +514,7 @@ export default function Navbar() {
                         <SectionNavigation
                             activeSection={activeSection}
                             variant="tablet"
-                            dark={false}
+                            dark={isDark}
                         />
                     </div>
                 </nav>

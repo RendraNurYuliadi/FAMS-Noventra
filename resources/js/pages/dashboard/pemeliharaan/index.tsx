@@ -170,8 +170,8 @@ function MaintenanceWorkCard({
                         <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
                             {asset
                                 ? asset.category === 'Barang'
-                                    ? `${asset.availableQuantity} dari ${asset.totalQuantity} unit`
-                                    : `${asset.availableQuantity} dari 1 ruangan`
+                                    ? `${asset.availableQuantity} unit`
+                                    : `${asset.availableQuantity} ruangan`
                                 : 'Stok tidak tersedia'}
                         </p>
                     </div>

@@ -25,8 +25,8 @@ const cardPalettes = {
         dark: false,
     },
     last: {
-        card: 'bg-[#F97316]',
-        border: 'border-[#F97316]',
+        card: 'bg-[var(--palette-primary-500)]',
+        border: 'border-[var(--palette-primary-500)]',
         dark: false,
     },
 } as const;
@@ -89,10 +89,10 @@ export default function FacultiesSection() {
                     <div className="max-w-2xl">
                         <LandingSectionBadge />
 
-                        <h2 className="mt-6 text-display-sm leading-tight font-semibold tracking-tight text-[#171717] sm:text-display-md lg:text-display-lg">
+                        <h2 className="mt-6 text-display-sm leading-tight font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
                             Mengenal Fakultas
                             <br />
-                            <span className="text-[#F97316]">
+                            <span className="text-[var(--palette-primary-500)]">
                                 di lingkungan UNSAP.
                             </span>
                         </h2>
@@ -106,12 +106,12 @@ export default function FacultiesSection() {
 
                     {/* Faculty Count */}
                     <div className="flex items-center gap-4 self-start rounded-2xl border border-orange-100 bg-white px-6 py-4 shadow-sm lg:self-auto">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFF0E3] text-[#EA580C]">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--palette-surface-warm-soft)] text-[var(--palette-primary-600)]">
                             <Icon name="building" size={23} />
                         </div>
 
                         <div>
-                            <p className="text-2xl font-bold tracking-tight text-[#171717]">
+                            <p className="text-2xl font-bold tracking-tight text-[var(--palette-text-primary)]">
                                 {String(faculties.length).padStart(2, '0')}
                             </p>
                             <p className="text-caption text-gray-500">
@@ -135,9 +135,9 @@ export default function FacultiesSection() {
                         return (
                             <article
                                 key={faculty.id}
-                                className={`group relative flex min-h-[310px] flex-col overflow-hidden rounded-2xl border p-6 text-[#171717] shadow-[0_8px_25px_rgba(23,23,23,0.06)] transition-all duration-300 hover:-translate-y-1 sm:p-7 ${
+                                className={`group relative flex min-h-[310px] flex-col overflow-hidden rounded-2xl border p-6 text-[var(--palette-text-primary)] shadow-[0_8px_25px_var(--palette-text-primary-alpha-06)] transition-all duration-300 hover:-translate-y-1 sm:p-7 ${
                                     dark
-                                        ? `${palette.card} ${palette.border} text-white shadow-[0_15px_35px_rgba(23,23,23,0.16)]`
+                                        ? `${palette.card} ${palette.border} text-white shadow-[0_15px_35px_var(--palette-text-primary-alpha-16)]`
                                         : `${palette.card} ${palette.border}`
                                 }`}
                             >
@@ -146,8 +146,8 @@ export default function FacultiesSection() {
                                     className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
                                     style={{
                                         backgroundImage: dark
-                                            ? 'repeating-linear-gradient(135deg, rgba(255,255,255,0.055) 0, rgba(255,255,255,0.055) 1px, transparent 1px, transparent 13px), radial-gradient(circle at 88% 16%, rgba(255,255,255,0.14), transparent 34%), radial-gradient(circle at 5% 95%, rgba(255,255,255,0.08), transparent 38%)'
-                                            : 'repeating-linear-gradient(135deg, rgba(120,53,15,0.07) 0, rgba(120,53,15,0.07) 1px, transparent 1px, transparent 13px), radial-gradient(circle at 88% 16%, rgba(255,255,255,0.48), transparent 34%), radial-gradient(circle at 5% 95%, rgba(120,53,15,0.10), transparent 38%)',
+                                            ? 'repeating-linear-gradient(135deg, rgb(255 255 255 / 7%) 0, rgb(255 255 255 / 7%) 1px, transparent 1px, transparent 13px), radial-gradient(circle at 88% 16%, rgb(255 255 255 / 14%), transparent 34%), radial-gradient(circle at 5% 95%, rgb(255 255 255 / 8%), transparent 38%)'
+                                            : 'repeating-linear-gradient(135deg, var(--palette-warning-900-alpha-07) 0, var(--palette-warning-900-alpha-07) 1px, transparent 1px, transparent 13px), radial-gradient(circle at 88% 16%, var(--palette-white-alpha-48), transparent 34%), radial-gradient(circle at 5% 95%, var(--palette-warning-900-alpha-10), transparent 38%)',
                                     }}
                                 >
                                     <span
@@ -177,8 +177,8 @@ export default function FacultiesSection() {
                                         <span
                                             className={`flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 ${
                                                 dark
-                                                    ? 'bg-white/15 text-white group-hover:bg-white group-hover:text-[#EA580C]'
-                                                    : 'bg-white/70 text-[#92400E] group-hover:bg-[#171717] group-hover:text-white'
+                                                    ? 'bg-white/15 text-white group-hover:bg-white group-hover:text-[var(--palette-primary-600)]'
+                                                    : 'bg-white/70 text-[var(--palette-text-brown)] group-hover:bg-[var(--palette-text-primary)] group-hover:text-white'
                                             }`}
                                         >
                                             <Icon
@@ -194,7 +194,7 @@ export default function FacultiesSection() {
                                             className={`text-display-md font-bold tracking-tight sm:text-display-lg ${
                                                 dark
                                                     ? 'text-white'
-                                                    : 'text-[#171717]'
+                                                    : 'text-[var(--palette-text-primary)]'
                                             }`}
                                         >
                                             {faculty.code}
@@ -202,7 +202,7 @@ export default function FacultiesSection() {
                                                 className={
                                                     dark
                                                         ? 'text-orange-200'
-                                                        : 'text-[#92400E]'
+                                                        : 'text-[var(--palette-text-brown)]'
                                                 }
                                             >
                                                 .
@@ -213,7 +213,7 @@ export default function FacultiesSection() {
                                             className={`mt-4 h-1 w-10 rounded-full transition-all duration-300 group-hover:w-16 ${
                                                 dark
                                                     ? 'bg-white'
-                                                    : 'bg-[#92400E]'
+                                                    : 'bg-[var(--palette-text-brown)]'
                                             }`}
                                         />
                                     </div>
@@ -294,7 +294,7 @@ export default function FacultiesSection() {
                 )}
 
                 {/* Bottom Information */}
-                <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[#FFF7F0] to-[#FFE7D3] p-6 text-neutral-900 shadow-xs sm:flex-row sm:items-center sm:p-8">
+                <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] p-6 text-neutral-900 shadow-xs sm:flex-row sm:items-center sm:p-8">
                     <div>
                         <p className="text-body font-bold text-neutral-900">
                             Satu universitas, beragam bidang keilmuan.

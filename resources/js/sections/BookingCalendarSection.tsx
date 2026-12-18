@@ -223,7 +223,7 @@ export default function BookingCalendarSection() {
                 className="pointer-events-none absolute inset-0 -z-10 opacity-[0.045]"
                 style={{
                     backgroundImage:
-                        'radial-gradient(#C2410C 0.8px, transparent 0.8px)',
+                        'radial-gradient(var(--palette-primary-700) 0.8px, transparent 0.8px)',
                     backgroundSize: '22px 22px',
                     maskImage:
                         'linear-gradient(to bottom right, black, transparent 85%)',
@@ -240,9 +240,9 @@ export default function BookingCalendarSection() {
                     <div className="max-w-2xl">
                         <LandingSectionBadge className="mb-5" />
 
-                        <h2 className="text-display-sm font-bold tracking-tight text-[#171717] sm:text-display-md lg:text-display-lg">
+                        <h2 className="text-display-sm font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
                             Kalender Peminjaman{' '}
-                            <span className="text-[#EA580C]">Aset.</span>
+                            <span className="text-[var(--palette-primary-600)]">Aset.</span>
                         </h2>
 
                         <p className="mt-5 max-w-xl text-body leading-7 text-gray-600">
@@ -253,14 +253,14 @@ export default function BookingCalendarSection() {
                     </div>
 
                     <div className="flex items-center gap-3 rounded-2xl border border-orange-200/80 bg-white px-5 py-4 shadow-sm">
-                        <div className="flex size-11 items-center justify-center rounded-xl bg-[#FFF0E5] text-[#EA580C]">
+                        <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--palette-primary-soft)] text-[var(--palette-primary-600)]">
                             <Icon name="calendar-days" size={22} />
                         </div>
                         <div>
                             <p className="text-micro font-medium text-gray-400">
                                 Jadwal bulan ini
                             </p>
-                            <p className="text-subheading font-bold text-[#171717]">
+                            <p className="text-subheading font-bold text-[var(--palette-text-primary)]">
                                 {loading
                                     ? 'Memuat jadwal...'
                                     : loadError
@@ -290,9 +290,9 @@ export default function BookingCalendarSection() {
                 {/* CALENDAR AND DETAILS */}
                 <div className="space-y-6">
                     {/* CALENDAR CARD */}
-                    <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_rgba(194,65,12,0.07)]">
+                    <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_var(--palette-primary-700-alpha-07)]">
                         {/* CALENDAR TOP HEADER */}
-                        <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] via-[#FFFAF5] to-[#FFEDE0] px-5 py-6 text-neutral-900 sm:px-7">
+                        <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] via-[var(--palette-surface-warm-canvas)] to-[var(--palette-surface-warm-deep)] px-5 py-6 text-neutral-900 sm:px-7">
                             <div className="pointer-events-none absolute -top-24 -right-10 size-64 rounded-full bg-orange-200/40 blur-3xl" />
                             <div className="pointer-events-none absolute right-1/3 -bottom-20 size-40 rounded-full bg-orange-100/60 blur-2xl" />
 
@@ -358,7 +358,7 @@ export default function BookingCalendarSection() {
                                     <button
                                         type="button"
                                         onClick={goToToday}
-                                        className="ml-1 inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2.5 text-micro font-bold text-white transition hover:bg-[#EA580C]"
+                                        className="ml-1 inline-flex items-center gap-2 rounded-xl bg-[var(--palette-primary-500)] px-4 py-2.5 text-micro font-bold text-white transition hover:bg-[var(--palette-primary-600)]"
                                     >
                                         <Icon name="calendar" size={14} />
                                         Hari ini
@@ -369,23 +369,23 @@ export default function BookingCalendarSection() {
 
                         <div className="p-3 sm:p-6">
                             {/* CALENDAR GUIDE */}
-                            <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-[#FFF7ED] px-4 py-3">
+                            <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-[var(--palette-primary-50)] px-4 py-3">
                                 <div className="flex items-center gap-2">
-                                    <span className="size-3 rounded-full bg-[#F97316]" />
+                                    <span className="size-3 rounded-full bg-[var(--palette-primary-500)]" />
                                     <span className="text-micro font-medium text-gray-700">
                                         Tanggal dipilih
                                     </span>
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                    <span className="size-3 rounded-full border-2 border-[#EA580C] bg-white" />
+                                    <span className="size-3 rounded-full border-2 border-[var(--palette-primary-600)] bg-white" />
                                     <span className="text-micro font-medium text-gray-700">
                                         Hari ini
                                     </span>
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                    <span className="size-3 rounded-sm bg-[#C2410C]" />
+                                    <span className="size-3 rounded-sm bg-[var(--palette-primary-700)]" />
                                     <span className="text-micro font-medium text-gray-700">
                                         Ada peminjaman
                                     </span>
@@ -399,7 +399,7 @@ export default function BookingCalendarSection() {
                                         key={day}
                                         className={`text-center text-micro font-bold sm:text-caption ${
                                             index === 0 || index === 6
-                                                ? 'text-[#EA580C]'
+                                                ? 'text-[var(--palette-primary-600)]'
                                                 : 'text-gray-500'
                                         }`}
                                     >
@@ -444,7 +444,7 @@ export default function BookingCalendarSection() {
                                                 cell.outside
                                                     ? 'cursor-default bg-gray-50/40'
                                                     : isSelected
-                                                      ? 'z-10 bg-orange-50 ring-2 ring-[#F97316] ring-inset'
+                                                      ? 'z-10 bg-orange-50 ring-2 ring-[var(--palette-primary-500)] ring-inset'
                                                       : 'cursor-pointer bg-white hover:bg-orange-50/60'
                                             }`}
                                         >
@@ -453,14 +453,14 @@ export default function BookingCalendarSection() {
                                                 <span
                                                     className={`flex size-7 items-center justify-center rounded-full text-caption font-bold transition sm:size-8 sm:text-body ${
                                                         isSelected
-                                                            ? 'bg-[#F97316] text-white shadow-md shadow-orange-200'
+                                                            ? 'bg-[var(--palette-primary-500)] text-white shadow-md shadow-orange-200'
                                                             : isToday
-                                                              ? 'border-2 border-[#EA580C] bg-white text-[#C2410C]'
+                                                              ? 'border-2 border-[var(--palette-primary-600)] bg-white text-[var(--palette-primary-700)]'
                                                               : weekdayIndex ===
                                                                       0 ||
                                                                   weekdayIndex ===
                                                                       6
-                                                                ? 'text-[#C2410C] group-hover:bg-orange-100'
+                                                                ? 'text-[var(--palette-primary-700)] group-hover:bg-orange-100'
                                                                 : 'text-gray-700 group-hover:bg-orange-100'
                                                     }`}
                                                 >
@@ -468,7 +468,7 @@ export default function BookingCalendarSection() {
                                                 </span>
 
                                                 {isToday && (
-                                                    <span className="hidden rounded-full bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-[#C2410C] sm:inline">
+                                                    <span className="hidden rounded-full bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-[var(--palette-primary-700)] sm:inline">
                                                         TODAY
                                                     </span>
                                                 )}
@@ -510,7 +510,7 @@ export default function BookingCalendarSection() {
                                                     ))}
 
                                                 {dayBookings.length > 1 && (
-                                                    <p className="px-1 text-[9px] font-bold text-[#C2410C]">
+                                                    <p className="px-1 text-[9px] font-bold text-[var(--palette-primary-700)]">
                                                         +
                                                         {dayBookings.length - 1}{' '}
                                                         lainnya
@@ -550,9 +550,9 @@ export default function BookingCalendarSection() {
                     </div>
 
                     {/* BOOKING DETAILS */}
-                    <aside className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_rgba(194,65,12,0.06)]">
+                    <aside className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_var(--palette-primary-700-alpha-06)]">
                         {/* DETAIL HEADER */}
-                        <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] to-[#FFE7D3] px-5 py-6 text-neutral-900">
+                        <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-5 py-6 text-neutral-900">
                             <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full bg-orange-200/40 blur-3xl" />
 
                             <div className="relative">
@@ -655,7 +655,7 @@ export default function BookingCalendarSection() {
                                             role="group"
                                             aria-roledescription="slide"
                                             aria-label={`Peminjaman ${(safeSelectedBookingsPage - 1) * bookingsPerPage + index + 1} dari ${selectedBookings.length}`}
-                                            className="overflow-hidden rounded-2xl border border-orange-100 bg-white transition duration-300 hover:border-orange-300 hover:shadow-[0_6px_20px_rgba(194,65,12,0.07)]"
+                                            className="overflow-hidden rounded-2xl border border-orange-100 bg-white transition duration-300 hover:border-orange-300 hover:shadow-[0_6px_20px_var(--palette-primary-700-alpha-07)]"
                                         >
                                             {/* ASSET INFO */}
                                             <button
@@ -664,7 +664,7 @@ export default function BookingCalendarSection() {
                                                     setSelectedBooking(booking)
                                                 }
                                                 aria-label={`Buka peminjaman ${booking.asset}`}
-                                                className="block w-full border-b border-orange-100 bg-[#FFFAF5] p-4 text-left transition hover:bg-[#FFF6ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+                                                className="block w-full border-b border-orange-100 bg-[var(--palette-surface-warm-canvas)] p-4 text-left transition hover:bg-[var(--palette-surface-warm-pale)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
                                             >
                                                 <div className="mb-3 flex items-center justify-between gap-2">
                                                     <span
@@ -673,19 +673,19 @@ export default function BookingCalendarSection() {
                                                             backgroundColor:
                                                                 booking.status ===
                                                                 'Berlangsung'
-                                                                    ? '#FFF0E5'
+                                                                    ? 'var(--palette-primary-soft)'
                                                                     : booking.status ===
                                                                         'Menunggu'
-                                                                      ? '#FEF3C7'
-                                                                      : '#F0FDF4',
+                                                                      ? 'var(--palette-warning-100)'
+                                                                      : 'var(--palette-success-50)',
                                                             color:
                                                                 booking.status ===
                                                                 'Berlangsung'
-                                                                    ? '#C2410C'
+                                                                    ? 'var(--palette-primary-700)'
                                                                     : booking.status ===
                                                                         'Menunggu'
-                                                                      ? '#A16207'
-                                                                      : '#15803D',
+                                                                      ? 'var(--palette-warning-text)'
+                                                                      : 'var(--palette-success-700)',
                                                         }}
                                                     >
                                                         <Icon
@@ -704,7 +704,7 @@ export default function BookingCalendarSection() {
                                                     </span>
                                                 </div>
 
-                                                <h4 className="text-body font-bold text-[#171717]">
+                                                <h4 className="text-body font-bold text-[var(--palette-text-primary)]">
                                                     {booking.asset}
                                                 </h4>
                                                 <p className="mt-1 text-micro text-gray-500">
@@ -756,7 +756,7 @@ export default function BookingCalendarSection() {
                                                         </p>
                                                     </div>
 
-                                                    <span className="mt-2 inline-flex rounded-full bg-orange-50 px-3 py-1 text-[10px] font-semibold text-[#C2410C]">
+                                                    <span className="mt-2 inline-flex rounded-full bg-orange-50 px-3 py-1 text-[10px] font-semibold text-[var(--palette-primary-700)]">
                                                         {booking.borrowerType}
                                                     </span>
                                                 </div>
@@ -794,9 +794,9 @@ export default function BookingCalendarSection() {
 
                                                     <a
                                                         href={`tel:${booking.phone}`}
-                                                        className="flex items-center gap-3 text-micro text-gray-600 transition hover:text-[#EA580C]"
+                                                        className="flex items-center gap-3 text-micro text-gray-600 transition hover:text-[var(--palette-primary-600)]"
                                                     >
-                                                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#EA580C]">
+                                                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[var(--palette-primary-600)]">
                                                             <Icon
                                                                 name="phone"
                                                                 size={14}
@@ -807,9 +807,9 @@ export default function BookingCalendarSection() {
 
                                                     <a
                                                         href={`mailto:${booking.email}`}
-                                                        className="mt-2 flex min-w-0 items-center gap-3 text-micro text-gray-600 transition hover:text-[#EA580C]"
+                                                        className="mt-2 flex min-w-0 items-center gap-3 text-micro text-gray-600 transition hover:text-[var(--palette-primary-600)]"
                                                     >
-                                                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#EA580C]">
+                                                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[var(--palette-primary-600)]">
                                                             <Icon
                                                                 name="mail"
                                                                 size={14}
@@ -824,8 +824,8 @@ export default function BookingCalendarSection() {
                                                 )}
 
                                                 {/* PERIOD */}
-                                                <div className="rounded-xl border border-orange-100 bg-[#FFF7ED] p-3">
-                                                    <p className="mb-3 text-[10px] font-bold tracking-widest text-[#C2410C] uppercase">
+                                                <div className="rounded-xl border border-orange-100 bg-[var(--palette-primary-50)] p-3">
+                                                    <p className="mb-3 text-[10px] font-bold tracking-widest text-[var(--palette-primary-700)] uppercase">
                                                         Periode Peminjaman
                                                     </p>
 
@@ -844,7 +844,7 @@ export default function BookingCalendarSection() {
                                                         <Icon
                                                             name="arrow-right"
                                                             size={16}
-                                                            color="#EA580C"
+                                                            color="var(--palette-primary-600)"
                                                         />
 
                                                         <div className="text-right">
@@ -893,7 +893,7 @@ export default function BookingCalendarSection() {
                                                 <div className="grid grid-cols-2 gap-2 border-t border-gray-100 pt-4">
                                                     <a
                                                         href={`tel:${booking.phone}`}
-                                                        className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-3 text-micro font-bold text-gray-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-[#C2410C]"
+                                                        className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-3 text-micro font-bold text-gray-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-[var(--palette-primary-700)]"
                                                     >
                                                         <Icon
                                                             name="phone"
@@ -919,8 +919,8 @@ export default function BookingCalendarSection() {
                                     ))}
                                 </div>
                             ) : (
-                                <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-orange-200 bg-[#FFFAF5] px-5 py-12 text-center">
-                                    <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-orange-100 text-[#EA580C]">
+                                <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-orange-200 bg-[var(--palette-surface-warm-canvas)] px-5 py-12 text-center">
+                                    <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-orange-100 text-[var(--palette-primary-600)]">
                                         <Icon name="calendar" size={25} />
                                     </div>
 
@@ -942,7 +942,7 @@ export default function BookingCalendarSection() {
                                     <Icon
                                         name="info"
                                         size={14}
-                                        color="#EA580C"
+                                        color="var(--palette-primary-600)"
                                     />
                                     <p className="text-micro leading-5 text-gray-400">
                                         {selectedBookings.some(

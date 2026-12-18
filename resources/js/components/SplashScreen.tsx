@@ -24,7 +24,7 @@ export default function SplashScreen() {
 
     return (
         <div
-            className={`fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[#F8F9FB] transition-all duration-700 ${
+            className={`auth-splash-screen fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[var(--palette-surface-subtle)] transition-all duration-700 ${
                 isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
             }`}
             aria-label="Memuat FAMS"
@@ -33,14 +33,17 @@ export default function SplashScreen() {
             {/* Background Decoration */}
             <div className="pointer-events-none absolute inset-0">
                 {/* Soft Background */}
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.98)_0%,rgba(255,247,237,0.85)_50%,rgba(254,215,170,0.35)_100%)]" />
+                <div
+                    className="auth-splash-glow absolute inset-0"
+                    style={{ backgroundImage: 'var(--gradient-auth-glow)' }}
+                />
 
                 {/* Grid Pattern */}
                 <div
                     className="absolute inset-0 opacity-30"
                     style={{
                         backgroundImage:
-                            'radial-gradient(rgba(249,115,22,0.22) 1px, transparent 1px)',
+                            'radial-gradient(var(--palette-primary-500-alpha-22) 1px, transparent 1px)',
                         backgroundSize: '28px 28px',
                         maskImage:
                             'radial-gradient(ellipse at center, black 10%, transparent 74%)',
@@ -48,15 +51,15 @@ export default function SplashScreen() {
                 />
 
                 {/* Orange Blur */}
-                <div className="absolute top-1/4 -left-32 h-80 w-80 rounded-full bg-orange-200/40 blur-3xl" />
-                <div className="absolute -right-32 -bottom-20 h-96 w-96 rounded-full bg-primary-200/35 blur-3xl" />
+                <div className="auth-splash-orb absolute top-1/4 -left-32 h-80 w-80 rounded-full bg-orange-200/40 blur-3xl" />
+                <div className="auth-splash-orb absolute -right-32 -bottom-20 h-96 w-96 rounded-full bg-primary-200/35 blur-3xl" />
 
                 {/* Center Rings */}
-                <div className="absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 animate-[pulse_3s_ease-in-out_infinite] rounded-full border border-orange-200/70" />
+                <div className="auth-splash-ring absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 animate-[pulse_3s_ease-in-out_infinite] rounded-full border border-orange-200/70" />
 
-                <div className="absolute top-1/2 left-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 animate-[spin_25s_linear_infinite] rounded-full border border-dashed border-orange-300/60" />
+                <div className="auth-splash-ring absolute top-1/2 left-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 animate-[spin_25s_linear_infinite] rounded-full border border-dashed border-orange-300/60" />
 
-                <div className="absolute top-1/2 left-1/2 h-[230px] w-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/90 bg-white/40 shadow-[0_0_70px_rgba(249,115,22,0.12)]" />
+                <div className="auth-splash-center absolute top-1/2 left-1/2 h-[230px] w-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/90 bg-white/40 shadow-[0_0_70px_var(--palette-primary-500-alpha-12)]" />
             </div>
 
             {/* Main Content */}
@@ -75,12 +78,12 @@ export default function SplashScreen() {
                     <div className="absolute -inset-3 animate-[spin_12s_linear_infinite_reverse] rounded-[2.5rem] border border-dashed border-orange-300" />
 
                     {/* Orbit Dot */}
-                    <span className="absolute top-5 -right-2 h-3 w-3 animate-pulse rounded-full bg-[#F97316] shadow-[0_0_15px_rgba(249,115,22,0.5)]" />
+                    <span className="absolute top-5 -right-2 h-3 w-3 animate-pulse rounded-full bg-[var(--palette-primary-500)] shadow-[0_0_15px_var(--palette-primary-500-alpha-50)]" />
 
                     <span className="absolute -bottom-1 left-4 h-2 w-2 animate-pulse rounded-full bg-gray-400" />
 
                     {/* Logo Box */}
-                    <div className="relative flex h-20 w-20 animate-[splash-logo_1.2s_ease-out_both] items-center justify-center rounded-2xl border border-white/80 bg-gradient-to-br from-primary-500 to-primary-600 shadow-[0_18px_40px_rgba(249,115,22,0.3)]">
+                    <div className="relative flex h-20 w-20 animate-[splash-logo_1.2s_ease-out_both] items-center justify-center rounded-2xl border border-white/80 bg-gradient-to-br from-primary-500 to-primary-600 shadow-[0_18px_40px_var(--palette-primary-500-alpha-30)]">
                         <Icon name="box" size={38} className="text-white" />
                     </div>
                 </div>
@@ -105,7 +108,7 @@ export default function SplashScreen() {
                     aria-valuemax={100}
                 >
                     <div className="h-1.5 overflow-hidden rounded-full bg-orange-200/80">
-                        <div className="h-full w-full origin-left animate-[splash-loading_3.2s_0.2s_ease-in-out_both] rounded-full bg-[#F97316]" />
+                        <div className="h-full w-full origin-left animate-[splash-loading_3.2s_0.2s_ease-in-out_both] rounded-full bg-[var(--palette-primary-500)]" />
                     </div>
 
                     <div className="mt-space-lg flex items-center justify-between">
@@ -114,8 +117,8 @@ export default function SplashScreen() {
                         </p>
 
                         <div className="flex gap-space-xs">
-                            <span className="h-1 w-1 animate-pulse rounded-full bg-[#171717]" />
-                            <span className="h-1 w-1 animate-pulse rounded-full bg-[#F97316] [animation-delay:150ms]" />
+                            <span className="h-1 w-1 animate-pulse rounded-full bg-[var(--palette-text-primary)]" />
+                            <span className="h-1 w-1 animate-pulse rounded-full bg-[var(--palette-primary-500)] [animation-delay:150ms]" />
                             <span className="h-1 w-1 animate-pulse rounded-full bg-orange-300 [animation-delay:300ms]" />
                         </div>
                     </div>

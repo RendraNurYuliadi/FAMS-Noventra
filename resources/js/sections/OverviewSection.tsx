@@ -15,7 +15,7 @@ export type OverviewMetrics = {
 
 const statTones = [
     {
-        card: 'from-[#F97316] via-[#EA580C] to-[#C2410C] text-white',
+        card: 'from-[var(--palette-primary-500)] via-[var(--palette-primary-600)] to-[var(--palette-primary-700)] text-white',
         value: 'text-white',
         label: 'text-white',
         icon: 'bg-white/15 text-white ring-1 ring-white/20',
@@ -24,7 +24,7 @@ const statTones = [
         motif: 'text-white',
     },
     {
-        card: 'from-white via-white to-[#FFF7ED] text-neutral-900 border border-orange-200/80',
+        card: 'from-white via-white to-[var(--palette-primary-50)] text-neutral-900 border border-orange-200/80',
         value: 'text-neutral-900',
         label: 'text-neutral-900',
         icon: 'bg-primary-500 text-white shadow-xs shadow-primary-500/20',
@@ -33,7 +33,7 @@ const statTones = [
         motif: 'text-primary-500',
     },
     {
-        card: 'from-[#FFF7ED] via-white to-[#FFEDD5] text-neutral-900 border border-orange-200/80',
+        card: 'from-[var(--palette-primary-50)] via-white to-[var(--palette-primary-100)] text-neutral-900 border border-orange-200/80',
         value: 'text-neutral-900',
         label: 'text-neutral-900',
         icon: 'bg-primary-500 text-white shadow-xs shadow-primary-500/20',
@@ -42,7 +42,7 @@ const statTones = [
         motif: 'text-orange-500',
     },
     {
-        card: 'from-white via-[#FFFBF7] to-[#FFE8D6] text-neutral-900 border border-orange-200/80',
+        card: 'from-white via-[var(--palette-surface-warm-light)] to-[var(--palette-surface-warm-highlight)] text-neutral-900 border border-orange-200/80',
         value: 'text-neutral-900',
         label: 'text-neutral-900',
         icon: 'bg-primary-50 text-primary-600 ring-1 ring-primary-200',
@@ -132,7 +132,7 @@ export default function OverviewSection({
                     <div>
                         <LandingSectionBadge />
 
-                        <h2 className="mt-space-lg text-heading leading-snug font-semibold tracking-tight text-[#171717] sm:text-display-sm">
+                        <h2 className="mt-space-lg text-heading leading-snug font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-sm">
                             Lebih dari sekadar daftar inventaris.
                         </h2>
                     </div>
@@ -147,11 +147,11 @@ export default function OverviewSection({
                 </div>
 
                 {/* Asset Dashboard */}
-                <div className="mt-12 overflow-hidden rounded-panel border border-orange-100 bg-[#FAFAF9] shadow-[0_15px_45px_rgba(23,23,23,0.07)]">
+                <div className="mt-12 overflow-hidden rounded-panel border border-orange-100 bg-[var(--palette-surface-stone-soft)] shadow-[0_15px_45px_var(--palette-text-primary-alpha-07)]">
                     {/* Dashboard Header */}
                     <div className="flex flex-col gap-5 border-b border-orange-100 bg-white px-5 py-space-xl sm:flex-row sm:items-center sm:justify-between sm:px-space-2xl">
                         <div className="flex items-center gap-space-lg">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-card bg-[#F97316] text-white shadow-[0_6px_15px_rgba(249,115,22,0.25)]">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-card bg-[var(--palette-primary-500)] text-white shadow-[0_6px_15px_var(--palette-primary-500-alpha-25)]">
                                 <Icon name="chart" size={23} />
                             </div>
 
@@ -160,14 +160,14 @@ export default function OverviewSection({
                                     FAMS WORKSPACE
                                 </p>
 
-                                <h3 className="mt-space-xs text-subheading font-semibold tracking-tight text-[#171717]">
+                                <h3 className="mt-space-xs text-subheading font-semibold tracking-tight text-[var(--palette-text-primary)]">
                                     Ringkasan Aset
                                 </h3>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-space-sm self-start rounded-pill border border-orange-200 bg-orange-50 px-space-md py-space-sm sm:self-center">
-                            <span className="h-2 w-2 rounded-pill bg-[#F97316]" />
+                            <span className="h-2 w-2 rounded-pill bg-[var(--palette-primary-500)]" />
 
                             <span className="text-micro font-medium text-orange-700">
                                 {isLoading
@@ -202,7 +202,7 @@ export default function OverviewSection({
                                 return (
                                     <article
                                         key={stat.label}
-                                        className={`group relative isolate overflow-hidden rounded-card border border-white/50 bg-gradient-to-br ${tone.card} p-5 shadow-[0_12px_35px_rgba(23,23,23,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(23,23,23,0.16)]`}
+                                        className={`group relative isolate overflow-hidden rounded-card border border-white/50 bg-gradient-to-br ${tone.card} p-5 shadow-[0_12px_35px_var(--palette-text-primary-alpha-08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_var(--palette-text-primary-alpha-16)]`}
                                     >
                                         <div
                                             className={`pointer-events-none absolute inset-0 -z-10 opacity-[0.12] transition-opacity duration-300 group-hover:opacity-20 ${tone.motif}`}
@@ -263,7 +263,7 @@ export default function OverviewSection({
                         {/* Additional Statistics */}
                         <div className="mt-space-2xl">
                             <div className="mb-space-lg flex items-center justify-between">
-                                <h4 className="text-body font-semibold text-[#171717]">
+                                <h4 className="text-body font-semibold text-[var(--palette-text-primary)]">
                                     Informasi Lainnya
                                 </h4>
 
@@ -276,14 +276,14 @@ export default function OverviewSection({
                                 {additionalStats.map((stat) => (
                                     <div
                                         key={stat.label}
-                                        className="flex items-center gap-space-md rounded-card border border-gray-200 bg-white p-space-lg transition duration-300 hover:border-orange-300 hover:shadow-[0_8px_25px_rgba(249,115,22,0.08)]"
+                                        className="flex items-center gap-space-md rounded-card border border-gray-200 bg-white p-space-lg transition duration-300 hover:border-orange-300 hover:shadow-[0_8px_25px_var(--palette-primary-500-alpha-08)]"
                                     >
                                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-orange-100 bg-orange-50 text-orange-600">
                                             <Icon name={stat.icon} size={18} />
                                         </div>
 
                                         <div className="min-w-0">
-                                            <p className="text-card-title font-semibold text-[#171717]">
+                                            <p className="text-card-title font-semibold text-[var(--palette-text-primary)]">
                                                 {stat.value}
                                             </p>
 

@@ -3,7 +3,7 @@ import Button from '../components/Button';
 export default function CTASection() {
     return (
         <section className="landing-section bg-white px-space-lg py-space-section-sm lg:px-space-2xl">
-            <div className="mx-auto max-w-7xl overflow-hidden rounded-panel border border-orange-200/80 bg-gradient-to-br from-white via-[#FFF7F0] to-[#FFE7D3] px-space-xl py-14 text-center shadow-[0_12px_36px_rgba(249,115,22,0.08)] sm:px-12 sm:py-20">
+            <div className="mx-auto max-w-7xl overflow-hidden rounded-panel border border-orange-200/80 bg-gradient-to-br from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-space-xl py-14 text-center shadow-[0_12px_36px_var(--palette-primary-500-alpha-08)] sm:px-12 sm:py-20">
                 <p className="text-caption font-bold tracking-[0.25em] text-primary-600 uppercase">
                     Mulai dari sini
                 </p>

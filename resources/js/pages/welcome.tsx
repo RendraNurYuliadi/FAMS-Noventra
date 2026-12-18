@@ -366,7 +366,7 @@ export default function Welcome() {
                 aria-hidden="true"
             >
                 <div
-                    className="h-full origin-left bg-primary-500 shadow-[0_0_12px_rgba(249,115,22,0.45)] transition-[width] duration-150 ease-out"
+                    className="h-full origin-left bg-primary-500 shadow-[0_0_12px_var(--palette-primary-500-alpha-45)] transition-[width] duration-150 ease-out"
                     style={{ width: `${scrollProgress}%` }}
                 />
             </div>

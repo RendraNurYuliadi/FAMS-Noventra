@@ -27,7 +27,7 @@ export default function BorrowingQrCode({
             width: 320,
             margin: 3,
             errorCorrectionLevel: 'M',
-            color: { dark: '#171717', light: '#FFFFFF' },
+            color: { dark: 'var(--palette-text-primary)', light: 'var(--palette-white)' },
         })
             .then((value) => {
                 if (active) setDataUrl(value);
@@ -70,11 +70,11 @@ export default function BorrowingQrCode({
         const style = printDocument.createElement('style');
         style.textContent = `
             @page { size: A4; margin: 20mm; }
-            body { margin: 0; color: #171717; font-family: 'Poppins', sans-serif; }
+            body { margin: 0; color: var(--palette-text-primary); font-family: 'Poppins', sans-serif; }
             main { min-height: calc(100vh - 40mm); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-            img { width: 280px; height: 280px; border: 1px solid #d4d4d4; padding: 16px; }
+            img { width: 280px; height: 280px; border: 1px solid var(--palette-neutral-300); padding: 16px; }
             h1 { margin: 20px 0 6px; font-size: 20px; }
-            p { margin: 0; color: #525252; font-size: 12px; }
+            p { margin: 0; color: var(--palette-neutral-600); font-size: 12px; }
         `;
         printDocument.head.append(style);
 

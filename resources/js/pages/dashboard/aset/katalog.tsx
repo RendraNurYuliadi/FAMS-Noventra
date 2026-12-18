@@ -547,7 +547,7 @@ export default function KatalogAset() {
                 </DashboardMetricVisibility>
 
                 {/* Filter */}
-                <div className="rounded-2xl border border-neutral-200/85 bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
+                <div className="rounded-2xl border border-neutral-200/85 bg-white p-4 shadow-[0_2px_12px_var(--palette-slate-900-alpha-03)]">
                     <div className="asset-catalog-filters flex flex-col gap-2 sm:flex-row sm:items-center">
                         <div className="relative w-full sm:w-72 sm:max-w-xs">
                             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400">
@@ -892,7 +892,7 @@ export default function KatalogAset() {
                                 key={asset.id}
                                 aria-label={`Lihat detail aset ${asset.name}`}
                                 onClick={() => setSelectedAsset(asset)}
-                                className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(paginatedAssets.length)}`}
+                                className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(paginatedAssets.length)}`}
                             >
                                 <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
                                     <FallbackImage
@@ -954,8 +954,8 @@ export default function KatalogAset() {
                                             </p>
                                             <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
                                                 {asset.category === 'Barang'
-                                                    ? `${asset.availableQuantity} dari ${asset.totalQuantity} unit`
-                                                    : `${asset.availableQuantity} dari 1 ruangan`}
+                                                    ? `${asset.availableQuantity} unit`
+                                                    : `${asset.availableQuantity} ruangan`}
                                             </p>
                                         </div>
 
@@ -1096,8 +1096,8 @@ export default function KatalogAset() {
                                             </p>
                                             <p className="mt-1 text-lg font-bold text-neutral-900">
                                                 {selectedAsset.category === 'Barang'
-                                                    ? `${selectedAsset.availableQuantity} dari ${selectedAsset.totalQuantity} unit`
-                                                    : `${selectedAsset.availableQuantity} dari 1 ruangan`}
+                                                    ? `${selectedAsset.availableQuantity} unit`
+                                                    : `${selectedAsset.availableQuantity} ruangan`}
                                             </p>
                                         </div>
                                         <div className="rounded-xl border border-neutral-200 p-3">

@@ -142,7 +142,7 @@ export default function Sidebar({
             )}
 
             <aside
-                className={`dashboard-mobile-sidebar fixed inset-y-3 left-3 z-50 flex h-[calc(100dvh-1.5rem)] w-[min(86vw,272px)] flex-col rounded-2xl border border-neutral-200/85 bg-white text-neutral-800 shadow-[0_12px_36px_rgba(15,23,42,0.08)] transition-[width,transform] duration-300 ease-in-out lg:sticky lg:inset-y-auto lg:top-4 lg:left-auto lg:z-40 lg:my-4 lg:mr-0 lg:ml-4 lg:h-[calc(100dvh-2rem)] lg:translate-x-0 lg:shadow-[0_4px_24px_rgba(15,23,42,0.04)] ${isCollapsed ? 'lg:w-[82px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-[calc(100%_+_1rem)] lg:translate-x-0'} `}
+                className={`dashboard-mobile-sidebar fixed inset-y-3 left-3 z-50 flex h-[calc(100dvh-1.5rem)] w-[min(86vw,272px)] flex-col rounded-2xl border border-neutral-200/85 bg-white text-neutral-800 shadow-[0_12px_36px_var(--palette-slate-900-alpha-08)] transition-[width,transform] duration-300 ease-in-out lg:sticky lg:inset-y-auto lg:top-4 lg:left-auto lg:z-40 lg:my-4 lg:mr-0 lg:ml-4 lg:h-[calc(100dvh-2rem)] lg:translate-x-0 lg:shadow-[0_4px_24px_var(--palette-slate-900-alpha-04)] ${isCollapsed ? 'lg:w-[82px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-[calc(100%_+_1rem)] lg:translate-x-0'} `}
             >
                 {/* Logo: fixed at top */}
                 <div
@@ -211,7 +211,7 @@ export default function Sidebar({
                     className="dashboard-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5"
                     style={{
                         scrollbarWidth: 'thin',
-                        scrollbarColor: '#e5e7eb transparent',
+                        scrollbarColor: 'var(--palette-border-dashboard) transparent',
                     }}
                 >
                     {sections.map((section, sectionIndex) => (

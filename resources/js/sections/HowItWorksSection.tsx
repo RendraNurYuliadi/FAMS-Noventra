@@ -99,7 +99,7 @@ export default function HowItWorksSection() {
     return (
         <section
             id="cara-kerja"
-            className="landing-section relative overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section text-neutral-900 sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative overflow-hidden bg-[var(--palette-surface-subtle)] px-space-lg py-space-section text-neutral-900 sm:py-space-section-lg lg:px-space-2xl"
         >
             {/* Background Decoration */}
             <div className="pointer-events-none absolute top-20 -right-40 h-96 w-96 rounded-full bg-orange-200/35 blur-3xl" />
@@ -152,7 +152,7 @@ export default function HowItWorksSection() {
                                 type="button"
                                 onClick={() => setSelectedStep(step)}
                                 aria-label={step.title}
-                                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-6 text-left shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-300 hover:shadow-[0_18px_40px_rgba(249,115,22,0.10)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+                                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-6 text-left shadow-[0_2px_12px_var(--palette-slate-900-alpha-03)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-300 hover:shadow-[0_18px_40px_var(--palette-primary-500-alpha-10)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
                             >
                                 {/* Card Header */}
                                 <div className="flex w-full items-center">
@@ -234,7 +234,7 @@ export default function HowItWorksSection() {
                             className="mobile-standard-detail-dialog animate-in zoom-in-95 slide-in-from-bottom-3 relative flex h-[min(90dvh,820px)] max-h-[calc(100dvh-1rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl duration-300"
                         >
                             {/* Modal Header */}
-                            <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] to-[#FFE7D3] p-space-lg sm:p-space-2xl">
+                            <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] p-space-lg sm:p-space-2xl">
                                 <div className="relative flex items-start justify-between gap-space-lg">
                                     <div>
                                         <span className="inline-flex items-center gap-space-sm rounded-full border border-orange-200/80 bg-white/90 px-space-md py-1.5 text-[10px] font-bold tracking-wider text-primary-600">
@@ -380,7 +380,7 @@ export default function HowItWorksSection() {
                                                     steps[currentIndex + 1],
                                                 );
                                             }}
-                                            className="flex min-h-11 flex-1 items-center justify-center gap-space-sm whitespace-nowrap rounded-lg bg-[#F97316] px-3 py-2.5 text-[11px] font-bold text-white transition hover:bg-orange-600 sm:flex-none sm:px-space-lg sm:text-xs"
+                                            className="flex min-h-11 flex-1 items-center justify-center gap-space-sm whitespace-nowrap rounded-lg bg-[var(--palette-primary-500)] px-3 py-2.5 text-[11px] font-bold text-white transition hover:bg-orange-600 sm:flex-none sm:px-space-lg sm:text-xs"
                                         >
                                             Selanjutnya
                                             <Icon
@@ -394,7 +394,7 @@ export default function HowItWorksSection() {
                                             onClick={() =>
                                                 setSelectedStep(null)
                                             }
-                                            className="flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#F97316] px-3 py-2.5 text-[11px] font-bold text-white transition hover:bg-orange-600 sm:flex-none sm:px-space-lg sm:text-xs"
+                                            className="flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--palette-primary-500)] px-3 py-2.5 text-[11px] font-bold text-white transition hover:bg-orange-600 sm:flex-none sm:px-space-lg sm:text-xs"
                                         >
                                             <Icon name="check" size={15} />
                                             Selesai

@@ -98,11 +98,8 @@ export default function LogoutAction({
                             aria-modal="true"
                             aria-labelledby="logout-confirm-title"
                             aria-describedby="logout-confirm-description"
-                            className="relative w-full max-w-md overflow-hidden rounded-[28px] border border-orange-100 bg-white shadow-[0_30px_90px_rgba(15,23,42,0.24)]"
+                            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-primary-200 bg-white shadow-[0_24px_70px_var(--palette-text-primary-alpha-18)]"
                         >
-                            <div className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full bg-primary-100/70 blur-3xl" />
-                            <div className="pointer-events-none absolute -bottom-24 -left-20 size-48 rounded-full bg-emerald-100/70 blur-3xl" />
-
                             <button
                                 type="button"
                                 onClick={() => setLogoutConfirmOpen(false)}
@@ -113,8 +110,8 @@ export default function LogoutAction({
                                 <Icon name="close" size={17} />
                             </button>
 
-                            <div className="relative px-6 pb-6 pt-9 text-center sm:px-8 sm:pb-7">
-                                <div className="mx-auto flex size-[96px] items-center justify-center overflow-hidden rounded-full border-4 border-white bg-primary-50 shadow-[0_0_0_1px_rgba(234,88,12,0.22)]">
+                            <div className="relative px-6 pb-6 pt-10 text-center sm:px-8 sm:pb-7">
+                                <div className="mx-auto flex size-[96px] items-center justify-center overflow-hidden rounded-full border-4 border-white bg-primary-50 shadow-[0_0_0_1px_var(--palette-primary-600-alpha-22)]">
                                     <FallbackImage
                                         src={user.avatar}
                                         fallback="profile"
@@ -123,8 +120,8 @@ export default function LogoutAction({
                                     />
                                 </div>
 
-                                <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-soft px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-primary-700">
-                                    <span className="size-1.5 rounded-full bg-primary-500" />
+                                <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-primary-700">
+                                    <span className="size-1.5 rounded-full bg-emerald-500" />
                                     KONFIRMASI KELUAR
                                 </span>
 
@@ -142,8 +139,8 @@ export default function LogoutAction({
                                     masuk kembali untuk melanjutkan aktivitas.
                                 </p>
 
-                                <div className="mt-6 flex items-center gap-3 rounded-2xl border border-neutral-100 bg-surface-warm/70 p-3 text-left">
-                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary-600 shadow-sm">
+                                <div className="mt-6 flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-left">
+                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary-200 bg-white text-primary-600">
                                         <Icon name="user-round" size={19} />
                                     </span>
                                     <span className="min-w-0 flex-1">
@@ -154,7 +151,7 @@ export default function LogoutAction({
                                             {user.name}
                                         </span>
                                     </span>
-                                    <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-semibold text-primary-700">
+                                    <span className="rounded-full bg-primary-50 px-2.5 py-1 text-[10px] font-semibold text-primary-700">
                                         {roleLabel}
                                     </span>
                                 </div>
@@ -169,7 +166,7 @@ export default function LogoutAction({
                                 )}
                             </div>
 
-                            <div className="relative flex flex-col-reverse gap-2 border-t border-orange-100 bg-white px-6 py-4 sm:flex-row sm:justify-end sm:px-8">
+                            <div className="relative flex flex-col-reverse gap-2 border-t border-neutral-200 bg-white px-6 py-4 sm:flex-row sm:justify-end sm:px-8">
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -184,7 +181,7 @@ export default function LogoutAction({
                                     type="button"
                                     onClick={() => void confirmLogout()}
                                     disabled={loggingOut}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs shadow-primary-500/20 transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <Icon name="arrow-right" size={15} />
                                     {loggingOut

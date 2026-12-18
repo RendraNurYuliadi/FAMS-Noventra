@@ -62,7 +62,7 @@ export default function AssetCard({ asset, onSelect }: Props) {
         <button
             type="button"
             onClick={() => onSelect(asset)}
-            className={`group relative isolate overflow-hidden rounded-card border ${tone.border} bg-gradient-to-br ${tone.surface} text-left shadow-[0_12px_35px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,0.18)]`}
+            className={`group relative isolate overflow-hidden rounded-card border ${tone.border} bg-gradient-to-br ${tone.surface} text-left shadow-[0_12px_35px_var(--palette-black-alpha-08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_var(--palette-black-alpha-18)]`}
         >
             <div
                 className={`pointer-events-none absolute inset-0 -z-10 opacity-[0.12] ${tone.pattern}`}

@@ -24,11 +24,11 @@ const tones = [
         texture: 'dots' as const,
     },
     {
-        surface: 'bg-gradient-to-br from-[#F97316] via-[#EA580C] to-[#C2410C]',
-        border: 'border-[#EA580C] hover:border-[#C2410C]',
-        label: 'text-orange-100',
+        surface: 'bg-gradient-to-br from-[var(--palette-primary-500)] via-[var(--palette-primary-600)] to-[var(--palette-primary-700)]',
+        border: 'border-[var(--palette-primary-600)] hover:border-[var(--palette-primary-700)]',
+        label: 'text-white',
         value: 'text-white',
-        description: 'text-orange-100/90',
+        description: 'text-white/90',
         icon: 'border border-white/25 bg-white/15 text-white backdrop-blur-sm',
         badge: 'border-white/25 bg-white/15 text-white',
         trend: 'border-white/25 bg-white/20 text-white',
@@ -48,7 +48,7 @@ const tones = [
         texture: 'rings' as const,
     },
     {
-        surface: 'bg-gradient-to-tl from-[#FFF7ED]/95 via-white to-white',
+        surface: 'bg-gradient-to-tl from-[var(--palette-primary-50)]/95 via-white to-white',
         border: 'border-amber-200/80 hover:border-primary-300',
         label: 'text-neutral-600',
         value: 'text-neutral-900',
@@ -73,7 +73,7 @@ export default function DashboardMetricCard({
 
     return (
         <article
-            className={`dashboard-metric-card group relative isolate overflow-hidden rounded-2xl border ${tone.surface} ${tone.border} p-3 shadow-[0_3px_14px_rgba(15,23,42,0.04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(249,115,22,0.12)] md:p-5`}
+            className={`dashboard-metric-card group relative isolate overflow-hidden rounded-2xl border ${tone.surface} ${tone.border} p-3 shadow-[0_3px_14px_var(--palette-slate-900-alpha-04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-12)] md:p-5`}
         >
             {tone.texture === 'dots' && (
                 <div
@@ -81,7 +81,7 @@ export default function DashboardMetricCard({
                     className="pointer-events-none absolute inset-0 -z-10 opacity-[0.22]"
                     style={{
                         backgroundImage:
-                            'radial-gradient(#F97316 1px, transparent 1px)',
+                            'radial-gradient(var(--palette-primary-500) 1px, transparent 1px)',
                         backgroundSize: '14px 14px',
                         maskImage:
                             'radial-gradient(circle at 90% 15%, black 0%, transparent 62%)',
@@ -121,7 +121,7 @@ export default function DashboardMetricCard({
                     className="pointer-events-none absolute inset-0 -z-10 opacity-[0.14]"
                     style={{
                         backgroundImage:
-                            'linear-gradient(rgba(249,115,22,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(249,115,22,0.35) 1px, transparent 1px)',
+                            'linear-gradient(var(--palette-primary-500-alpha-35) 1px, transparent 1px), linear-gradient(90deg, var(--palette-primary-500-alpha-35) 1px, transparent 1px)',
                         backgroundSize: '18px 18px',
                         maskImage:
                             'radial-gradient(circle at 85% 85%, black 0%, transparent 65%)',

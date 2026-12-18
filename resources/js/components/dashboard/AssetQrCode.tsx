@@ -18,8 +18,8 @@ export default function AssetQrCode({ code }: Props) {
             width: 320,
             margin: 2,
             color: {
-                dark: '#171717',
-                light: '#FFFFFF',
+                dark: 'var(--palette-text-primary)',
+                light: 'var(--palette-white)',
             },
         })
             .then((value) => {
@@ -45,11 +45,11 @@ export default function AssetQrCode({ code }: Props) {
                 <head>
                     <title>QR ${code}</title>
                     <style>
-                        body { margin: 0; display: grid; place-items: center; min-height: 100vh; font-family: 'Poppins', sans-serif; color: #171717; }
+                        body { margin: 0; display: grid; place-items: center; min-height: 100vh; font-family: 'Poppins', sans-serif; color: var(--palette-text-primary); }
                         main { text-align: center; }
-                        img { width: 280px; height: 280px; border: 1px solid #d4d4d4; padding: 16px; }
+                        img { width: 280px; height: 280px; border: 1px solid var(--palette-neutral-300); padding: 16px; }
                         h1 { margin: 18px 0 6px; font-size: 20px; }
-                        p { margin: 0; font-size: 12px; color: #525252; }
+                        p { margin: 0; font-size: 12px; color: var(--palette-neutral-600); }
                     </style>
                 </head>
                 <body>

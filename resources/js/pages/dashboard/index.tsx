@@ -269,13 +269,13 @@ const monthNames = [
     'Desember',
 ];
 const weekdays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-const chartColors = ['#F97316', '#FB923C', '#FDBA74', '#EA580C', '#F59E0B', '#FED7AA'];
+const chartColors = ['var(--palette-primary-500)', 'var(--palette-primary-400)', 'var(--palette-primary-300)', 'var(--palette-primary-600)', 'var(--palette-warning-500)', 'var(--palette-primary-200)'];
 const borrowingStatusOptions = [
-    { name: 'Menunggu Persetujuan', color: '#F59E0B' },
-    { name: 'Disetujui', color: '#F97316' },
-    { name: 'Tidak Disetujui', color: '#64748B' },
-    { name: 'Dibatalkan', color: '#CBD5E1' },
-    { name: 'Lainnya', color: '#E2E8F0' },
+    { name: 'Menunggu Persetujuan', color: 'var(--palette-warning-500)' },
+    { name: 'Disetujui', color: 'var(--palette-primary-500)' },
+    { name: 'Tidak Disetujui', color: 'var(--palette-slate-500)' },
+    { name: 'Dibatalkan', color: 'var(--palette-slate-300)' },
+    { name: 'Lainnya', color: 'var(--palette-slate-200)' },
 ];
 
 function localDateString(date: Date) {
@@ -458,7 +458,7 @@ function getCalendarCells(year: number, month: number): CalendarCell[] {
 }
 
 function bookingColor(status: string) {
-    return status === 'Disetujui' ? '#EA580C' : '#F59E0B';
+    return status === 'Disetujui' ? 'var(--palette-primary-600)' : 'var(--palette-warning-500)';
 }
 
 function getBorrowingAssetDetails(asset: BorrowedAsset) {
@@ -635,14 +635,14 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
     }
 
     return (
-        <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-neutral-200/85 bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:p-6">
+        <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-neutral-200/85 bg-white p-4 shadow-[0_2px_12px_var(--palette-slate-900-alpha-03)] sm:p-6">
             <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
                     <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-3 py-1.5 text-[9px] font-semibold uppercase tracking-widest text-orange-800">
                         <span className="size-2 rounded-full bg-orange-500" />
                         Jadwal Peminjaman
                     </span>
-                    <h2 className="mt-3 text-xl font-bold tracking-tight text-[#171717] sm:text-2xl">
+                    <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-2xl">
                         Kalender Peminjaman <span className="text-orange-600">Aset</span>
                     </h2>
                     <p className="mt-1 max-w-xl text-xs leading-5 text-gray-600">
@@ -656,7 +656,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                         <p className="text-[9px] text-gray-400">
                             Jadwal bulan ini
                         </p>
-                        <p className="mt-0.5 text-sm font-semibold text-[#171717]">
+                        <p className="mt-0.5 text-sm font-semibold text-[var(--palette-text-primary)]">
                             {monthlyBookings.length} peminjaman
                         </p>
                     </div>
@@ -670,9 +670,9 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                 </div>
             </div>
 
-            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_350px]">
-                <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_rgba(194,65,12,0.06)]">
-                    <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] via-[#FFFAF5] to-[#FFEDE0] px-5 py-6 text-neutral-900 sm:px-7">
+            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_430px]">
+                <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_var(--palette-primary-700-alpha-06)]">
+                    <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] via-[var(--palette-surface-warm-canvas)] to-[var(--palette-surface-warm-deep)] px-5 py-6 text-neutral-900 sm:px-7">
                         <div className="pointer-events-none absolute -top-24 -right-10 size-64 rounded-full bg-orange-200/40 blur-3xl" />
                         <div className="pointer-events-none absolute right-1/3 -bottom-20 size-40 rounded-full bg-orange-100/60 blur-2xl" />
                         <div className="relative flex flex-wrap items-center justify-between gap-5">
@@ -738,21 +738,21 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                         </div>
                     </div>
                     <div className="p-3 sm:p-6">
-                    <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-[#FFF7ED] px-4 py-3">
+                    <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-[var(--palette-primary-50)] px-4 py-3">
                         <span className="inline-flex items-center gap-2">
-                            <span className="size-3 rounded-full bg-[#F97316]" />
+                            <span className="size-3 rounded-full bg-[var(--palette-primary-500)]" />
                             <span className="text-[10px] font-medium text-gray-700">
                                 Tanggal dipilih
                             </span>
                         </span>
                         <span className="inline-flex items-center gap-2">
-                            <span className="size-3 rounded-full border-2 border-[#EA580C] bg-white" />
+                            <span className="size-3 rounded-full border-2 border-[var(--palette-primary-600)] bg-white" />
                             <span className="text-[10px] font-medium text-gray-700">
                                 Hari ini
                             </span>
                         </span>
                         <span className="inline-flex items-center gap-2">
-                            <span className="size-3 rounded-sm bg-[#C2410C]" />
+                            <span className="size-3 rounded-sm bg-[var(--palette-primary-700)]" />
                             <span className="text-[10px] font-medium text-gray-700">
                                 Ada peminjaman
                             </span>
@@ -764,7 +764,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                 key={day}
                                 className={`text-center text-[10px] font-bold sm:text-xs ${
                                     index === 0 || index === 6
-                                        ? 'text-[#EA580C]'
+                                        ? 'text-[var(--palette-primary-600)]'
                                         : 'text-gray-500'
                                 }`}
                             >
@@ -790,7 +790,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                         cell.outside
                                             ? 'cursor-default bg-gray-50/40'
                                             : 'cursor-pointer hover:bg-orange-50/60'
-                                    } ${isSelected ? 'z-10 bg-orange-50 ring-2 ring-inset ring-[#F97316]' : ''}`}
+                                    } ${isSelected ? 'z-10 bg-orange-50 ring-2 ring-inset ring-[var(--palette-primary-500)]' : ''}`}
                                 >
                                     <button
                                         type="button"
@@ -807,12 +807,12 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                         <span
                                             className={`absolute left-1 top-1 flex size-7 items-center justify-center rounded-full text-[10px] font-bold transition sm:left-2 sm:top-2 sm:size-8 sm:text-sm ${
                                                 isSelected
-                                                    ? 'bg-[#F97316] text-white shadow-md shadow-orange-200'
+                                                    ? 'bg-[var(--palette-primary-500)] text-white shadow-md shadow-orange-200'
                                                     : isToday
-                                                      ? 'border-2 border-[#EA580C] bg-white text-[#C2410C]'
+                                                      ? 'border-2 border-[var(--palette-primary-600)] bg-white text-[var(--palette-primary-700)]'
                                                       : index % 7 === 0 ||
                                                           index % 7 === 6
-                                                        ? 'text-[#C2410C] group-hover:bg-orange-100'
+                                                        ? 'text-[var(--palette-primary-700)] group-hover:bg-orange-100'
                                                         : 'text-gray-700 group-hover:bg-orange-100'
                                             }`}
                                         >
@@ -820,7 +820,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                         </span>
                                     </button>
                                     {isToday && (
-                                        <span className="absolute top-2 right-1 z-10 hidden rounded-full bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-[#C2410C] sm:inline">
+                                        <span className="absolute top-2 right-1 z-10 hidden rounded-full bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-[var(--palette-primary-700)] sm:inline">
                                             HARI INI
                                         </span>
                                     )}
@@ -854,13 +854,13 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                                     backgroundColor:
                                                         booking.status ===
                                                         'Disetujui'
-                                                            ? '#FFF0E5'
-                                                            : '#FEF3C7',
+                                                            ? 'var(--palette-primary-soft)'
+                                                            : 'var(--palette-warning-100)',
                                                     borderColor:
                                                         booking.status ===
                                                         'Disetujui'
-                                                            ? '#FED7AA'
-                                                            : '#FDE68A',
+                                                            ? 'var(--palette-primary-200)'
+                                                            : 'var(--palette-warning-200)',
                                                     color: bookingColor(
                                                         booking.status,
                                                     ),
@@ -902,13 +902,13 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                                 backgroundColor:
                                                     dayBookings[0].status ===
                                                     'Disetujui'
-                                                        ? '#FFF0E5'
-                                                        : '#FEF3C7',
+                                                        ? 'var(--palette-primary-soft)'
+                                                        : 'var(--palette-warning-100)',
                                                 borderColor:
                                                     dayBookings[0].status ===
                                                     'Disetujui'
-                                                        ? '#FED7AA'
-                                                        : '#FDE68A',
+                                                        ? 'var(--palette-primary-200)'
+                                                        : 'var(--palette-warning-200)',
                                                 color: bookingColor(
                                                     dayBookings[0].status,
                                                 ),
@@ -924,8 +924,8 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                     </div>
                     <div className="mt-4 flex flex-wrap gap-4 border-t border-orange-100 pt-4">
                         {[
-                            { label: 'Disetujui', color: '#EA580C' },
-                            { label: 'Menunggu persetujuan', color: '#F59E0B' },
+                            { label: 'Disetujui', color: 'var(--palette-primary-600)' },
+                            { label: 'Menunggu persetujuan', color: 'var(--palette-warning-500)' },
                         ].map((item) => (
                             <span
                                 key={item.label}
@@ -942,11 +942,11 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                     </div>
                 </div>
 
-                <aside className="flex min-w-0 flex-col rounded-[1.5rem] border border-orange-200/80 bg-white p-4 shadow-[0_12px_45px_rgba(194,65,12,0.05)] sm:p-5">
+                <aside className="flex min-w-0 flex-col rounded-[1.5rem] border border-orange-200/80 bg-white p-4 shadow-[0_12px_45px_var(--palette-primary-700-alpha-05)] sm:p-5">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-orange-700">
                         Peminjaman tanggal terpilih
                     </span>
-                    <h3 className="mt-2 text-lg font-semibold text-[#171717]">
+                    <h3 className="mt-2 text-lg font-semibold text-[var(--palette-text-primary)]">
                         {formatDate(selectedDate)}
                     </h3>
                     <p className="mt-1 text-[10px] text-gray-500">
@@ -1006,7 +1006,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                             ))}
                         </div>
                     ) : (
-                        <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-orange-200 bg-[#FFFAF5] px-5 py-10 text-center">
+                        <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-orange-200 bg-[var(--palette-surface-warm-canvas)] px-5 py-10 text-center">
                             <Icon
                                 name="calendar"
                                 size={22}
@@ -1469,13 +1469,13 @@ function BorrowingChart({ borrowings }: { borrowings: Borrowing[] }) {
         hoveredIndex !== null ? points[hoveredIndex] ?? null : null;
 
     return (
-        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)] sm:p-6">
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-[0.16]"
                 style={{
                     backgroundImage:
-                        'radial-gradient(#F97316 0.9px, transparent 0.9px)',
+                        'radial-gradient(var(--palette-primary-500) 0.9px, transparent 0.9px)',
                     backgroundSize: '16px 16px',
                     maskImage:
                         'radial-gradient(circle at 92% 14%, black 0%, transparent 45%)',
@@ -1545,12 +1545,12 @@ function BorrowingChart({ borrowings }: { borrowings: Borrowing[] }) {
                         >
                             <stop
                                 offset="0%"
-                                stopColor="#F97316"
+                                stopColor="var(--palette-primary-500)"
                                 stopOpacity="0.28"
                             />
                             <stop
                                 offset="100%"
-                                stopColor="#FFF7ED"
+                                stopColor="var(--palette-primary-50)"
                                 stopOpacity="0.02"
                             />
                         </linearGradient>
@@ -1563,7 +1563,7 @@ function BorrowingChart({ borrowings }: { borrowings: Borrowing[] }) {
                                 x2={chartWidth - padRight}
                                 y1={tick.y}
                                 y2={tick.y}
-                                stroke="#F1F5F9"
+                                stroke="var(--palette-slate-100)"
                                 strokeWidth="1"
                                 strokeDasharray={idx === 0 ? undefined : '4 4'}
                             />
@@ -1585,7 +1585,7 @@ function BorrowingChart({ borrowings }: { borrowings: Borrowing[] }) {
                         <path
                             d={linePath}
                             fill="none"
-                            stroke="#F97316"
+                            stroke="var(--palette-primary-500)"
                             strokeWidth="2.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -1607,7 +1607,7 @@ function BorrowingChart({ borrowings }: { borrowings: Borrowing[] }) {
                                         x2={point.x}
                                         y1={padTop}
                                         y2={baselineY}
-                                        stroke="#FDBA74"
+                                        stroke="var(--palette-primary-300)"
                                         strokeWidth="1"
                                         strokeDasharray="3 3"
                                     />
@@ -1616,8 +1616,8 @@ function BorrowingChart({ borrowings }: { borrowings: Borrowing[] }) {
                                     cx={point.x}
                                     cy={point.y}
                                     r={isHovered ? 6 : 4}
-                                    fill="#F97316"
-                                    stroke="#FFFFFF"
+                                    fill="var(--palette-primary-500)"
+                                    stroke="var(--palette-white)"
                                     strokeWidth="2"
                                 />
                                 <text
@@ -1691,10 +1691,10 @@ function BorrowingStatusChart({
                   return section;
               })
               .join(', ')
-        : '#E5E7EB 0% 100%';
+        : 'var(--palette-border-dashboard) 0% 100%';
 
     return (
-        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)] sm:p-6">
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full border border-orange-100/90"
@@ -1793,10 +1793,10 @@ function BorrowerDistribution({ borrowings }: { borrowings: Borrowing[] }) {
                   return section;
               })
               .join(', ')
-        : '#E5E7EB 0% 100%';
+        : 'var(--palette-border-dashboard) 0% 100%';
 
     return (
-        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)] sm:p-6">
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full border border-orange-100/90"
@@ -1926,7 +1926,7 @@ function AssetCategoryCard({ assets }: { assets: Asset[] }) {
     const max = Math.max(1, ...categories.map((category) => category.total));
 
     return (
-        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)] sm:p-6">
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-[0.045] text-primary-600"
@@ -2041,7 +2041,7 @@ function PopularAssets({ borrowings }: { borrowings: Borrowing[] }) {
     const max = Math.max(1, ...popular.map((asset) => asset.count));
 
     return (
-        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-gradient-to-br from-white via-white to-[#FFF9F4] p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-gradient-to-br from-white via-white to-[var(--palette-surface-warm-alt)] p-5 shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)] sm:p-6">
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">
@@ -2090,7 +2090,7 @@ function PopularAssets({ borrowings }: { borrowings: Borrowing[] }) {
                     </p>
                 )}
             </div>
-            <p className="mt-6 rounded-xl border border-orange-100/80 bg-gradient-to-r from-[#FFF9F4] to-white p-4 text-[10px] leading-5 text-neutral-600">
+            <p className="mt-6 rounded-xl border border-orange-100/80 bg-gradient-to-r from-[var(--palette-surface-warm-alt)] to-white p-4 text-[10px] leading-5 text-neutral-600">
                 Data ini membantu mengidentifikasi aset dengan permintaan tinggi
                 untuk prioritas pemeriksaan dan perencanaan ketersediaan.
             </p>
@@ -2115,7 +2115,7 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
             detail: `${borrowing.asset || borrowing.assets?.[0]?.name || 'Aset'} · ${borrowing.borrower}`,
             date: dateOnly(borrowing.submittedAt),
             status: borrowing.approvalStatus,
-            color: '#F97316',
+            color: 'var(--palette-primary-500)',
             icon: 'clipboard-list' as const,
             href: borrowingHref,
         })),
@@ -2128,7 +2128,7 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
             status: request.assets.some((asset) => asset.inspectionCondition)
                 ? 'Diperiksa'
                 : 'Menunggu Pemeriksaan',
-            color: '#EA580C',
+            color: 'var(--palette-primary-600)',
             icon: 'package' as const,
             href: returnHref,
         })),
@@ -2144,7 +2144,7 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
                       detail: `${complaint.assetName} · ${event.note || complaint.title}`,
                       date: dateOnly(event.date),
                       status: event.status,
-                      color: '#C2410C',
+                      color: 'var(--palette-primary-700)',
                       icon: 'wrench' as const,
                       href: '/dashboard/pengaduan?tab=history',
                   }))
@@ -2156,7 +2156,7 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
                           detail: `${complaint.assetName} · ${complaint.reporter}`,
                           date: dateOnly(complaint.reportedAt),
                           status: complaint.status,
-                          color: '#C2410C',
+                          color: 'var(--palette-primary-700)',
                           icon: 'wrench' as const,
                           href: '/dashboard/pengaduan?tab=history',
                       },
@@ -2262,8 +2262,8 @@ function RecentActivities({
     });
 
     return (
-        <section className="overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_3px_14px_rgba(15,23,42,0.035)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 bg-gradient-to-r from-[#FFF9F4]/80 via-white to-white px-5 py-4 sm:px-6 sm:py-5">
+        <section className="overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 bg-gradient-to-r from-[var(--palette-surface-warm-alt)]/80 via-white to-white px-5 py-4 sm:px-6 sm:py-5">
                 <div>
                     <h2 className="text-sm font-semibold text-neutral-900">
                         Aktivitas Terbaru
@@ -2453,7 +2453,7 @@ function SummaryCard({
     return (
         <a
             href={href}
-            className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-[0_12px_26px_rgba(249,115,22,0.10)]"
+            className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_2px_12px_var(--palette-slate-900-alpha-03)] transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-[0_12px_26px_var(--palette-primary-500-alpha-10)]"
         >
             <span
                 aria-hidden="true"
@@ -3117,7 +3117,7 @@ export default function DashboardIndex() {
                                 {secondaryStats.map((stat) => (
                                     <div
                                         key={stat.title}
-                                        className="group flex items-center justify-between gap-3 rounded-2xl border border-neutral-200/85 bg-white/95 px-4 py-3 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition hover:border-primary-300 hover:shadow-[0_8px_20px_rgba(249,115,22,0.08)]"
+                                        className="group flex items-center justify-between gap-3 rounded-2xl border border-neutral-200/85 bg-white/95 px-4 py-3 shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition hover:border-primary-300 hover:shadow-[0_8px_20px_var(--palette-primary-500-alpha-08)]"
                                     >
                                         <div className="flex min-w-0 items-center gap-3">
                                             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-orange-200/80 bg-orange-50/80 text-primary-600">
@@ -3157,7 +3157,7 @@ export default function DashboardIndex() {
                         className={`grid grid-cols-1 gap-4 ${hasBothJourneyPanels ? 'xl:grid-cols-2' : ''}`}
                     >
                     {hasBorrowingJourney && (
-                        <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+                        <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)] sm:p-6">
                             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">
@@ -3239,7 +3239,7 @@ export default function DashboardIndex() {
                     )}
 
                 {hasMaintenanceJourney && (
-                    <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_rgba(15,23,42,0.035)] sm:p-6">
+                    <section className="rounded-2xl border border-neutral-200/85 bg-white p-5 shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)] sm:p-6">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <span className="text-[9px] font-semibold uppercase tracking-widest text-primary-600">

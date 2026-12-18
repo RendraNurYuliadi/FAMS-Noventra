@@ -16,13 +16,13 @@ export default function AuthLayout({
     footer,
 }: AuthLayoutProps) {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-[#F8F9FB] px-4 py-10 text-neutral-900">
+        <main className="flex min-h-screen items-center justify-center bg-[var(--palette-surface-subtle)] px-4 py-10 text-neutral-900">
             <div className="w-full max-w-[440px]">
                 <div className="mb-8">
                     <AuthLogo />
                 </div>
 
-                <div className="rounded-2xl border border-neutral-200/85 bg-white p-6 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-9">
+                <div className="rounded-2xl border border-neutral-200/85 bg-white p-6 shadow-[0_12px_40px_var(--palette-slate-900-alpha-05)] sm:p-9">
                     <div className="mb-7">
                         <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
                             {title}

@@ -504,7 +504,7 @@ export default function LandingTestimonials() {
                                             type="button"
                                             aria-label={`Buka detail testimoni: ${item.name}`}
                                             onClick={() => setDetailTarget(item)}
-                                            className={`flex min-h-36 flex-col items-start rounded-2xl border border-neutral-200/85 bg-white p-5 text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedTestimonials.length)}`}
+                                            className={`flex min-h-36 flex-col items-start rounded-2xl border border-neutral-200/85 bg-white p-5 text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedTestimonials.length)}`}
                                         >
                                             <span className="flex w-full items-center justify-between gap-3">
                                                             <span className="flex min-w-0 items-center gap-2">

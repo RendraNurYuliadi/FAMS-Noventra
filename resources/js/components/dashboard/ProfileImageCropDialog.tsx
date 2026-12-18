@@ -199,7 +199,7 @@ export default function ProfileImageCropDialog({
                 return;
             }
 
-            context.fillStyle = '#ffffff';
+            context.fillStyle = 'var(--palette-white)';
             context.fillRect(0, 0, outputSize, outputSize);
             context.drawImage(
                 image,

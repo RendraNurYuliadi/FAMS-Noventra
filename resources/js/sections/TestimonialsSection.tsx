@@ -11,7 +11,7 @@ import type { PublicLandingTestimonial } from '../types/landing-content';
 
 const testimonialTones = [
     {
-        card: 'from-white via-[#FFF9F4] to-[#FFE8D6] text-neutral-900 border-orange-200/80',
+        card: 'from-white via-[var(--palette-surface-warm-alt)] to-[var(--palette-surface-warm-highlight)] text-neutral-900 border-orange-200/80',
         number: 'text-primary-600/80',
         quote: 'text-neutral-800',
         divider: 'border-orange-200/70',
@@ -22,26 +22,26 @@ const testimonialTones = [
         accent: 'bg-primary-500',
     },
     {
-        card: 'from-white via-white to-[#FFF0E3] text-[#171717]',
-        number: 'text-[#EA580C]/70',
-        quote: 'text-[#292524]',
+        card: 'from-white via-white to-[var(--palette-surface-warm-soft)] text-[var(--palette-text-primary)]',
+        number: 'text-[var(--palette-primary-600)]/70',
+        quote: 'text-[var(--palette-charcoal-800)]',
         divider: 'border-orange-100',
-        initials: 'bg-[#FFF0E3] text-[#EA580C]',
-        name: 'text-[#171717]',
+        initials: 'bg-[var(--palette-surface-warm-soft)] text-[var(--palette-primary-600)]',
+        name: 'text-[var(--palette-text-primary)]',
         role: 'text-gray-500',
-        decoration: 'border-orange-200/60 bg-[#FFF7ED]/70',
-        accent: 'bg-[#F97316]',
+        decoration: 'border-orange-200/60 bg-[var(--palette-primary-50)]/70',
+        accent: 'bg-[var(--palette-primary-500)]',
     },
     {
-        card: 'from-[#FED7AA] via-[#FFF0E3] to-[#FFF7ED] text-[#171717]',
-        number: 'text-[#C2410C]/70',
-        quote: 'text-[#431407]',
+        card: 'from-[var(--palette-primary-200)] via-[var(--palette-surface-warm-soft)] to-[var(--palette-primary-50)] text-[var(--palette-text-primary)]',
+        number: 'text-[var(--palette-primary-700)]/70',
+        quote: 'text-[var(--palette-primary-950)]',
         divider: 'border-orange-200',
-        initials: 'bg-[#EA580C] text-white',
-        name: 'text-[#171717]',
-        role: 'text-[#9A3412]/70',
+        initials: 'bg-[var(--palette-primary-600)] text-white',
+        name: 'text-[var(--palette-text-primary)]',
+        role: 'text-[var(--palette-primary-800)]/70',
         decoration: 'border-orange-300/50 bg-white/30',
-        accent: 'bg-[#EA580C]',
+        accent: 'bg-[var(--palette-primary-600)]',
     },
 ];
 
@@ -109,15 +109,15 @@ export default function TestimonialsSection() {
                     className="absolute inset-0 opacity-40"
                     style={{
                         backgroundImage:
-                            'linear-gradient(rgba(249,115,22,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(249,115,22,0.055) 1px, transparent 1px)',
+                            'linear-gradient(var(--palette-primary-500-alpha-055) 1px, transparent 1px), linear-gradient(90deg, var(--palette-primary-500-alpha-055) 1px, transparent 1px)',
                         backgroundSize: '42px 42px',
                         maskImage:
                             'radial-gradient(ellipse at center, black 10%, transparent 78%)',
                     }}
                 />
 
-                <div className="absolute top-0 -left-36 size-96 rounded-full bg-[#FED7AA]/50 blur-3xl" />
-                <div className="absolute -right-36 -bottom-36 size-96 rounded-full bg-[#FDBA74]/30 blur-3xl" />
+                <div className="absolute top-0 -left-36 size-96 rounded-full bg-[var(--palette-primary-200)]/50 blur-3xl" />
+                <div className="absolute -right-36 -bottom-36 size-96 rounded-full bg-[var(--palette-primary-300)]/30 blur-3xl" />
                 <div className="absolute top-20 right-[20%] size-48 rounded-full bg-white/70 blur-3xl" />
             </div>
 
@@ -137,7 +137,7 @@ export default function TestimonialsSection() {
                             return (
                                 <article
                                     key={item.id}
-                                    className={`group relative isolate flex min-h-[300px] flex-col overflow-hidden rounded-panel border border-white/60 bg-gradient-to-br ${tone.card} p-7 shadow-[0_12px_35px_rgba(124,45,18,0.08)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(124,45,18,0.15)] sm:p-space-2xl`}
+                                    className={`group relative isolate flex min-h-[300px] flex-col overflow-hidden rounded-panel border border-white/60 bg-gradient-to-br ${tone.card} p-7 shadow-[0_12px_35px_var(--palette-primary-900-alpha-08)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_45px_var(--palette-primary-900-alpha-15)] sm:p-space-2xl`}
                                 >
                                     {/* Decorative circles */}
                                     <div

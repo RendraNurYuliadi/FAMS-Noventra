@@ -19,15 +19,15 @@ export default function SubscriptionSection() {
     }
 
     return (
-        <section className="landing-section relative overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section-sm lg:px-space-2xl">
+        <section className="landing-section relative overflow-hidden bg-[var(--palette-surface-subtle)] px-space-lg py-space-section-sm lg:px-space-2xl">
             {/* Background Decoration */}
-            <div className="pointer-events-none absolute top-10 -left-32 h-72 w-72 rounded-full bg-[#F97316]/10 blur-3xl" />
+            <div className="pointer-events-none absolute top-10 -left-32 h-72 w-72 rounded-full bg-[var(--palette-primary-500)]/10 blur-3xl" />
             <div className="pointer-events-none absolute right-0 -bottom-32 h-80 w-80 rounded-full bg-orange-200/40 blur-3xl" />
 
             <div className="relative mx-auto max-w-7xl">
-                <div className="relative overflow-hidden rounded-3xl border border-orange-200/80 bg-gradient-to-br from-white via-[#FFF7F0] to-[#FFE7D3] px-7 py-12 shadow-[0_16px_45px_rgba(249,115,22,0.08)] sm:px-12 sm:py-16 lg:px-16">
+                <div className="relative overflow-hidden rounded-3xl border border-orange-200/80 bg-gradient-to-br from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-7 py-12 shadow-[0_16px_45px_var(--palette-primary-500-alpha-08)] sm:px-12 sm:py-16 lg:px-16">
                     {/* Orange Decoration */}
-                    <div className="pointer-events-none absolute -top-32 -right-24 h-80 w-80 rounded-full bg-[#F97316]/15 blur-3xl" />
+                    <div className="pointer-events-none absolute -top-32 -right-24 h-80 w-80 rounded-full bg-[var(--palette-primary-500)]/15 blur-3xl" />
                     <div className="pointer-events-none absolute -bottom-40 left-1/3 h-72 w-72 rounded-full bg-orange-500/10 blur-3xl" />
 
                     <div className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
@@ -121,7 +121,7 @@ export default function SubscriptionSection() {
                     </div>
 
                     {/* Bottom Accent */}
-                    <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-orange-300" />
+                    <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[var(--palette-primary-600)] via-[var(--palette-primary-500)] to-orange-300" />
                 </div>
             </div>
         </section>

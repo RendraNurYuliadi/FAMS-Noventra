@@ -9,7 +9,7 @@ export default function LandingSectionBadge({
         >
             <span
                 aria-hidden="true"
-                className="size-2 shrink-0 rounded-full bg-[#F97316]"
+                className="size-2 shrink-0 rounded-full bg-[var(--palette-primary-500)]"
             />
             Sistem Pengelolaan Aset Fakultas
         </span>

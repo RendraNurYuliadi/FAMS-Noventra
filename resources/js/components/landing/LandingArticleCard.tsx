@@ -24,9 +24,9 @@ export default function LandingArticleCard({
         <button
             type="button"
             onClick={onClick}
-            className={`group relative flex flex-col overflow-hidden rounded-2xl border border-orange-100/80 bg-white text-left shadow-[0_8px_30px_rgba(23,23,23,0.05)] transition-all duration-500 hover:-translate-y-2 hover:border-orange-300 hover:shadow-[0_22px_45px_rgba(234,88,12,0.13)] ${className}`}
+            className={`group relative flex flex-col overflow-hidden rounded-2xl border border-orange-100/80 bg-white text-left shadow-[0_8px_30px_var(--palette-text-primary-alpha-05)] transition-all duration-500 hover:-translate-y-2 hover:border-orange-300 hover:shadow-[0_22px_45px_var(--palette-primary-600-alpha-13)] ${className}`}
         >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#FFF0E3]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--palette-surface-warm-soft)]">
                 <FallbackImage
                     src={coverImage}
                     fallback="content"
@@ -43,7 +43,7 @@ export default function LandingArticleCard({
                     {String(number).padStart(2, '0')}
                 </span>
                 <span
-                    className={`absolute top-3 right-3 rounded-full border border-white/40 bg-white/95 px-2 py-1 text-[8px] leading-3 font-bold tracking-[0.08em] text-[#EA580C] shadow-sm backdrop-blur-md ${
+                    className={`absolute top-3 right-3 rounded-full border border-white/40 bg-white/95 px-2 py-1 text-[8px] leading-3 font-bold tracking-[0.08em] text-[var(--palette-primary-600)] shadow-sm backdrop-blur-md ${
                         stacked ? '' : 'md:top-5 md:right-5 md:px-3.5 md:py-2 md:text-[10px] md:tracking-[0.12em]'
                     }`}
                 >
@@ -51,7 +51,7 @@ export default function LandingArticleCard({
                 </span>
                 <div className="absolute right-6 bottom-6 left-6">
                     <div className="mb-3 flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--palette-primary-500)]" />
                         <span className="text-[10px] font-semibold tracking-[0.18em] text-white/80">
                             FAMS INSIGHT
                         </span>
@@ -121,8 +121,8 @@ export default function LandingArticleCard({
                     </div>
                 )}
             </div>
-            <div className="absolute bottom-0 left-0 h-1 w-0 bg-[#F97316] transition-all duration-500 group-hover:w-full" />
-            <span className="absolute right-6 bottom-6 flex size-9 items-center justify-center rounded-full bg-white text-[#EA580C] opacity-0 shadow-sm transition-all duration-300 group-hover:opacity-100">
+            <div className="absolute bottom-0 left-0 h-1 w-0 bg-[var(--palette-primary-500)] transition-all duration-500 group-hover:w-full" />
+            <span className="absolute right-6 bottom-6 flex size-9 items-center justify-center rounded-full bg-white text-[var(--palette-primary-600)] opacity-0 shadow-sm transition-all duration-300 group-hover:opacity-100">
                 <Icon name="arrow-right" size={16} />
             </span>
         </button>

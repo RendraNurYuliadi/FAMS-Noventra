@@ -9,6 +9,7 @@ import {
     type AssetCondition,
     type AssetDocument,
 } from '@/lib/server/assets';
+import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
 import { getDb } from '@/lib/server/db';
 import {
     handleManagementImageError,
@@ -468,12 +469,9 @@ async function POSTHandler(request: Request) {
         if (!reporter) {
             return errorResponse('Data akun pelapor tidak ditemukan.', 404);
         }
-        if (
-            asset.condition !== 'Baik' ||
-            asset.status !== 'Tersedia'
-        ) {
+        if (asset.condition !== 'Baik' || asset.status === 'Tidak Aktif') {
             return errorResponse(
-                'Pengajuan pemeliharaan hanya dapat dibuat untuk aset berkondisi Baik dan berstatus Tersedia.',
+                'Pengajuan pemeliharaan hanya dapat dibuat untuk aset berkondisi Baik dan masih aktif.',
                 409,
             );
         }
@@ -489,21 +487,24 @@ async function POSTHandler(request: Request) {
             );
         }
 
-        const [displayAsset] = await listAssetDisplays(db, [asset]);
-        const now = new Date();
         const collection =
             db.collection<ComplaintDocument>('complaints');
-        await collection.createIndex({ code: 1 }, { unique: true });
-        const existingActiveComplaint = await collection.findOne({
-            assetId: asset._id.toString(),
-            status: { $in: ['Menunggu', 'Diproses'] },
-        });
-        if (existingActiveComplaint) {
+        const [availability] = await getBorrowingAssetAvailability(
+            db,
+            undefined,
+            [asset._id],
+        );
+        const remainingQuantity = availability?.availableQuantity ?? 0;
+        if (affectedQuantity > remainingQuantity) {
             return errorResponse(
-                'Aset sudah memiliki pengajuan kerusakan yang masih aktif.',
+                `Jumlah unit melebihi stok yang masih dapat diajukan. Tersedia untuk pengajuan: ${remainingQuantity} unit.`,
                 409,
             );
         }
+
+        const [displayAsset] = await listAssetDisplays(db, [asset]);
+        const now = new Date();
+        await collection.createIndex({ code: 1 }, { unique: true });
         let code = complaintCode();
         while (
             await collection.findOne({ code }, { projection: { _id: 1 } })

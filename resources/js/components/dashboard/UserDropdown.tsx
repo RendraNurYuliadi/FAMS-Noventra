@@ -4,9 +4,11 @@ import { usePage } from '@/lib/next-compat';
 import Icon from '../Icon';
 import FallbackImage from '../FallbackImage';
 import LogoutAction from './LogoutAction';
+import { useTheme } from '../ThemeProvider';
 
 export default function UserDropdown() {
     const [open, setOpen] = useState(false);
+    const { theme, setTheme } = useTheme();
     const { auth } = usePage<{
         auth: {
             user: {
@@ -133,7 +135,8 @@ export default function UserDropdown() {
                     {open &&
                         createPortal(
                             <div
-                                className="fixed inset-0 z-[100] flex items-start justify-end bg-neutral-950/45 p-3 pt-[72px] backdrop-blur-sm sm:p-6 sm:pt-[88px]"
+                                className="theme-portal fixed inset-0 z-[100] flex items-start justify-end bg-black/45 p-3 pt-[72px] backdrop-blur-sm sm:p-6 sm:pt-[88px]"
+                                data-theme={theme}
                                 onMouseDown={(event) => {
                                     if (event.target === event.currentTarget) {
                                         setOpen(false);
@@ -192,6 +195,62 @@ export default function UserDropdown() {
                                             <Icon name="users" size={16} />
                                             Profil Saya
                                         </a>
+                                    </div>
+
+                                    <div className="border-b border-neutral-100 p-2">
+                                        <div className="flex items-center justify-between gap-4 rounded-lg px-3 py-2.5">
+                                            <div className="flex min-w-0 items-center gap-3">
+                                                <Icon
+                                                    name={
+                                                        theme === 'dark'
+                                                            ? 'moon'
+                                                            : 'sun'
+                                                    }
+                                                    size={16}
+                                                    className="shrink-0 text-neutral-500"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-medium text-neutral-800">
+                                                        Tampilan
+                                                    </p>
+                                                    <p className="text-[10px] text-neutral-500">
+                                                        {theme === 'dark'
+                                                            ? 'Mode gelap'
+                                                            : 'Mode terang'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                role="switch"
+                                                aria-checked={theme === 'dark'}
+                                                aria-label={
+                                                    theme === 'dark'
+                                                        ? 'Aktifkan mode terang'
+                                                        : 'Aktifkan mode gelap'
+                                                }
+                                                onClick={() =>
+                                                    setTheme(
+                                                        theme === 'dark'
+                                                            ? 'light'
+                                                            : 'dark',
+                                                    )
+                                                }
+                                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ${
+                                                    theme === 'dark'
+                                                        ? 'bg-primary-500'
+                                                        : 'bg-neutral-300'
+                                                }`}
+                                            >
+                                                <span
+                                                    className={`inline-block h-4 w-4 rounded-full bg-[white] shadow transition-transform ${
+                                                        theme === 'dark'
+                                                            ? 'translate-x-6'
+                                                            : 'translate-x-1'
+                                                    }`}
+                                                />
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div className="p-2">

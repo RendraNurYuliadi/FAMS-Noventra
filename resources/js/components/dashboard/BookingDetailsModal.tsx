@@ -130,7 +130,7 @@ export default function BookingDetailsModal({
                 aria-labelledby="booking-detail-title"
                 className="mobile-standard-detail-dialog max-h-[92vh] w-full max-w-7xl overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-2xl"
             >
-                <header className="flex items-start justify-between gap-4 border-b border-orange-100 bg-[#FFFAF5] p-4 md:p-6">
+                <header className="flex items-start justify-between gap-4 border-b border-orange-100 bg-[var(--palette-surface-warm-canvas)] p-4 md:p-6">
                     <div className="min-w-0">
                         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-800">
                             Detail peminjaman

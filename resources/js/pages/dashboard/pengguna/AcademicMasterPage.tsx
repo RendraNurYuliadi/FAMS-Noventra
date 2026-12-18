@@ -628,7 +628,7 @@ export default function AcademicMasterPage({ kind }: Props) {
                                             key={record.id}
                                             onClick={() => setDetailTarget(record)}
                                             aria-label={`Buka detail ${title.toLowerCase()} ${record.name}`}
-                                            className={`mobile-compact-card group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(pageRecords.length)}`}
+                                            className={`mobile-compact-card group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(pageRecords.length)}`}
                                         >
                                             <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
                                                 <div className="flex min-w-0 items-start justify-between gap-2">

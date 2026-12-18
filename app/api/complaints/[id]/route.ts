@@ -247,6 +247,14 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
         if (!asset) {
             return errorResponse('Aset terkait tidak ditemukan.', 404);
         }
+        const otherInProgressMaintenance = await complaints.findOne(
+            {
+                assetId: complaint.assetId,
+                status: 'Diproses',
+                _id: { $ne: complaintId },
+            },
+            { projection: { _id: 1 } },
+        );
 
         let nextAssetStatus: AssetStatus | null = null;
         let nextAssetCondition: AssetCondition = asset.condition;
@@ -298,7 +306,7 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                       'Maintenance',
                       'Tersedia',
                   ]
-                : ['Diproses Maintenance', 'Tersedia'];
+                : ['Diproses Maintenance', 'Maintenance', 'Tersedia'];
             if (
                 (isReturnDamageCase && asset.status === 'Tidak Aktif') ||
                 (!isReturnDamageCase &&
@@ -309,7 +317,16 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     409,
                 );
             }
-            nextAssetStatus = 'Tersedia';
+            if (isReturnDamageCase) {
+                nextAssetStatus = 'Tersedia';
+            } else if (otherInProgressMaintenance) {
+                nextAssetStatus = 'Maintenance';
+            } else if (
+                asset.status === 'Maintenance' ||
+                asset.status === 'Diproses Maintenance'
+            ) {
+                nextAssetStatus = 'Tersedia';
+            }
             if (isReturnDamageCase) {
                 if (condition !== 'Baik') {
                     return errorResponse(
@@ -321,20 +338,14 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                 }
             }
         } else if (isStartingMaintenance) {
-            const allowedMaintenanceStartStatuses = isReturnDamageCase
+            const canStartMaintenance = isReturnDamageCase
                 ? [
                       'Diproses Maintenance',
                       'Diproses Pengembalian',
                       'Maintenance',
-                  ]
-                : ['Diproses Maintenance', 'Tersedia'];
-            if (
-                isReturnDamageCase
-                    ? asset.status === 'Tidak Aktif'
-                    : !allowedMaintenanceStartStatuses.includes(
-                          asset.status,
-                      ) || asset.status === 'Tidak Aktif'
-            ) {
+                  ].includes(asset.status)
+                : asset.status !== 'Tidak Aktif';
+            if (!canStartMaintenance) {
                 return errorResponse(
                     'Aset sudah berubah atau tidak lagi memenuhi syarat untuk maintenance.',
                     409,
@@ -408,7 +419,9 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     409,
                 );
             }
-            nextAssetStatus = 'Tersedia';
+            nextAssetStatus = otherInProgressMaintenance
+                ? 'Maintenance'
+                : 'Tersedia';
             if (maintenanceCoversWholeAsset) {
                 nextAssetCondition = 'Baik';
             }

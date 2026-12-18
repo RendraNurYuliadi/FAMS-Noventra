@@ -288,7 +288,7 @@ export default function Register() {
         <>
             <Head title="Daftar Akun - FAMS" />
 
-            <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
+            <main className="auth-page-shell auth-page-enter relative bg-[var(--palette-surface-subtle)] font-sans text-neutral-900">
                 {/* Background */}
                 <div className="pointer-events-none fixed inset-0">
                     <div className="absolute top-1/2 left-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-200/35 blur-[110px]" />
@@ -299,14 +299,14 @@ export default function Register() {
                         className="absolute inset-0 opacity-30"
                         style={{
                             backgroundImage:
-                                'radial-gradient(#FDBA74 0.7px, transparent 0.7px)',
+                                'radial-gradient(var(--palette-primary-300) 0.7px, transparent 0.7px)',
                             backgroundSize: '22px 22px',
                         }}
                     />
                 </div>
 
                 {/* Main Container */}
-                <section className="auth-form-card auth-form-card-register relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+                <section className="auth-form-card auth-form-card-register relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_var(--palette-slate-900-alpha-06)]">
                     {/* LEFT - Register Form */}
                     <div className="auth-form-panel flex min-h-0 w-full flex-col bg-white">
                         {/* Header */}

@@ -606,7 +606,7 @@ export default function Notifications() {
                         </dl>
                         <a
                             href={selected.href}
-                            className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-neutral-900 px-4 py-3 text-xs font-semibold text-white hover:bg-neutral-700"
+                            className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-primary-500 px-4 py-3 text-xs font-semibold text-white shadow-sm shadow-primary-500/20 transition hover:bg-primary-600"
                         >
                             Buka halaman terkait
                         </a>

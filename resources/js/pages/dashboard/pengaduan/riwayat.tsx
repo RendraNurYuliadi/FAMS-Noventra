@@ -337,7 +337,7 @@ export default function PengaduanRiwayat() {
                             {filteredComplaints.map((complaint) => (
                                 <article
                                     key={complaint.id}
-                                    className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(filteredComplaints.length)}`}
+                                    className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(filteredComplaints.length)}`}
                                 >
                                     <button
                                         type="button"

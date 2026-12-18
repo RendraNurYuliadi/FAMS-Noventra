@@ -130,6 +130,15 @@ type CatalogAsset = {
 
 type AvailabilityBadge = { status: string; label: string };
 
+function getComplaintStatusLabel(
+    status: ComplaintStatus,
+    pendingAssetCount = 1,
+) {
+    return status === 'Menunggu'
+        ? `Menunggu Persetujuan (${pendingAssetCount})`
+        : getStatusLabel(status);
+}
+
 function getAvailabilityBadges(asset: CatalogAsset): AvailabilityBadge[] {
     return asset.statusBreakdown.length > 1
         ? asset.statusBreakdown.map(({ status, quantity }) => ({
@@ -147,11 +156,15 @@ function getAvailabilityBadges(asset: CatalogAsset): AvailabilityBadge[] {
 function getComplaintBadges(
     complaint: Complaint,
     asset: CatalogAsset,
+    pendingAssetCount = 1,
 ): AvailabilityBadge[] {
     return [
         {
             status: complaint.status,
-            label: getStatusLabel(complaint.status),
+            label: getComplaintStatusLabel(
+                complaint.status,
+                pendingAssetCount,
+            ),
         },
         ...getAvailabilityBadges(asset),
     ];
@@ -328,8 +341,8 @@ function CatalogStyleCard({
                             </p>
                             <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
                                 {asset.category === 'Barang'
-                                    ? `${asset.availableQuantity} dari ${asset.totalQuantity} unit`
-                                    : `${asset.availableQuantity} dari 1 ruangan`}
+                                    ? `${asset.availableQuantity} unit`
+                                    : `${asset.availableQuantity} ruangan`}
                             </p>
                         </div>
                         <div>
@@ -463,49 +476,19 @@ export default function PengaduanIndex() {
         };
     }, [reloadKey]);
 
-    const activeAssetIds = useMemo(
-        () =>
-            new Set(
-                complaints
-                    .filter(
-                        (complaint) =>
-                            complaint.status === 'Menunggu' ||
-                            complaint.status === 'Diproses',
-                    )
-                    .map((complaint) => complaint.assetId),
-            ),
-        [complaints],
-    );
     const reportableAssets = useMemo(
         () =>
             assets
-                .map((asset) => {
-                    const activeQty = complaints
-                        .filter(
-                            (c) =>
-                                c.assetId === asset.id &&
-                                (c.status === 'Menunggu' ||
-                                    c.status === 'Diproses'),
-                        )
-                        .reduce(
-                            (sum, c) => sum + (c.quantity ?? asset.quantity),
-                            0,
-                        );
-                    const remaining = Math.min(
-                        asset.availableQuantity,
-                        Math.max(0, asset.quantity - activeQty),
-                    );
-                    return { asset, remaining };
-                })
                 .filter(
-                    ({ asset, remaining }) =>
-                        asset.condition === 'Baik' && remaining > 0,
+                    (asset) =>
+                        asset.condition === 'Baik' &&
+                        asset.availableQuantity > 0,
                 )
-                .map(({ asset, remaining }) => ({
+                .map((asset) => ({
                     ...asset,
-                    quantity: remaining,
+                    quantity: asset.availableQuantity,
                 })),
-        [assets, complaints],
+        [assets],
     );
     const pendingComplaints = useMemo(
         () => complaints.filter((complaint) => complaint.status === 'Menunggu'),
@@ -601,7 +584,7 @@ export default function PengaduanIndex() {
             description: 'Seluruh laporan kerusakan',
         },
         {
-            label: 'Menunggu',
+            label: 'Menunggu Persetujuan',
             value: pendingComplaints.length,
             icon: 'clock' as const,
             description: 'Menunggu persetujuan',
@@ -1013,16 +996,24 @@ export default function PengaduanIndex() {
                                         (item) =>
                                             item.id === complaint.assetId,
                                     );
+                                    const pendingAssetCount =
+                                        pendingComplaints.filter(
+                                            (item) =>
+                                                item.assetId ===
+                                                complaint.assetId,
+                                        ).length;
                                     return (
                                         <ComplaintCard
                                             key={complaint.id}
                                             complaint={complaint}
                                             asset={asset}
+                                            pendingAssetCount={pendingAssetCount}
                                             topRightBadges={
                                                 asset
                                                     ? getComplaintBadges(
                                                           complaint,
                                                           asset,
+                                                          pendingAssetCount,
                                                       )
                                                     : undefined
                                             }
@@ -1501,7 +1492,19 @@ export default function PengaduanIndex() {
                                     />
                                     <StatusBadge
                                         status={selectedComplaint.status}
-                                    />
+                                    >
+                                        {getComplaintStatusLabel(
+                                            selectedComplaint.status,
+                                            selectedComplaint.status ===
+                                                'Menunggu'
+                                                ? pendingComplaints.filter(
+                                                      (complaint) =>
+                                                          complaint.assetId ===
+                                                          selectedComplaint.assetId,
+                                                  ).length
+                                                : 1,
+                                        )}
+                                    </StatusBadge>
                                     <StatusBadge
                                         status={
                                             selectedComplaint.conditionAtReport
@@ -1964,12 +1967,14 @@ function ComplaintCard({
     complaint,
     asset,
     topRightBadges,
+    pendingAssetCount = 1,
     onOpen,
     className,
 }: {
     complaint: Complaint;
     asset?: CatalogAsset;
     topRightBadges?: AvailabilityBadge[];
+    pendingAssetCount?: number;
     onOpen: () => void;
     className?: string;
 }) {
@@ -1981,7 +1986,12 @@ function ComplaintCard({
                 aria-label={`Buka pengajuan ${complaint.code}`}
                 className={`h-full max-h-[36rem] w-full overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-neutral-400 hover:shadow-lg ${className ?? ''}`}
             >
-                <StatusBadge status={complaint.status} />
+                <StatusBadge status={complaint.status}>
+                    {getComplaintStatusLabel(
+                        complaint.status,
+                        pendingAssetCount,
+                    )}
+                </StatusBadge>
                 <p className="mt-3 font-semibold text-neutral-900">
                     {complaint.assetName} · {complaint.assetCode}
                 </p>

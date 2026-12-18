@@ -42,7 +42,7 @@ const evidence: Array<{
 
 function StatusPreview() {
     return (
-        <div className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-[0_18px_50px_rgba(42,31,20,0.08)]">
+        <div className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-[0_18px_50px_var(--palette-shadow-earth-alpha-08)]">
             <div className="mb-5 flex items-center justify-between">
                 <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400">Peminjaman</p>
@@ -79,7 +79,7 @@ function StatusPreview() {
 
 function FormPreview() {
     return (
-        <div className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-[0_18px_50px_rgba(42,31,20,0.08)]">
+        <div className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-[0_18px_50px_var(--palette-shadow-earth-alpha-08)]">
             <div className="mb-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400">Langkah 2 dari 3</p>
                 <h3 className="mt-1 text-lg font-semibold text-gray-900">Jadwal penggunaan</h3>
@@ -114,7 +114,7 @@ export default function InclusiveDesign() {
     const selected = evidence.find((item) => item.id === active) ?? evidence[0];
 
     return (
-        <main className="min-h-screen bg-[#f8f6f2] text-gray-900">
+        <main className="min-h-screen bg-[var(--palette-surface-neutral)] text-gray-900">
             <header className="border-b border-gray-200 bg-white">
                 <div className="mx-auto flex max-w-[1180px] items-center justify-between px-5 py-4 sm:px-8">
                     <a href="/" className="flex items-center gap-3" aria-label="Kembali ke beranda FAMS">
@@ -212,7 +212,7 @@ export default function InclusiveDesign() {
                             </div>
                         </div>
 
-                        <div className="order-1 min-h-[410px] bg-[#f2eee7] p-5 sm:p-8 lg:order-2">
+                        <div className="order-1 min-h-[410px] bg-[var(--palette-surface-stone-warm)] p-5 sm:p-8 lg:order-2">
                             <div className="mb-4 flex items-center justify-between">
                                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-gray-500">Ilustrasi pada FAMS</p>
                                 <span className="rounded-full border border-gray-300 bg-white px-2.5 py-1 text-[10px] font-bold text-gray-500">PREVIEW</span>

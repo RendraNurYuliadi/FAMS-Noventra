@@ -86,7 +86,7 @@ export default function PublicAssetDetail({ code }: { code: string }) {
                         </a>
                     </div>
                 ) : (
-                    <section className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_20px_60px_rgba(23,23,23,0.08)]">
+                    <section className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_20px_60px_var(--palette-text-primary-alpha-08)]">
                         <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
                             <div className="min-h-[360px] bg-neutral-100 p-5 sm:p-8">
                                 <FallbackImage

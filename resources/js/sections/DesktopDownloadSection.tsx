@@ -27,19 +27,19 @@ export default function DesktopDownloadSection() {
     return (
         <section
             id="aplikasi-desktop"
-            className="landing-section relative overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative overflow-hidden bg-[var(--palette-surface-subtle)] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-orange-200/50 blur-3xl" />
 
             <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-                <div className="relative mx-auto w-full max-w-2xl rounded-[2rem] border border-orange-100 bg-white p-3 shadow-[0_28px_70px_rgba(36,36,36,0.16)] sm:rounded-[2.5rem] sm:p-4">
+                <div className="relative mx-auto w-full max-w-2xl rounded-[2rem] border border-orange-100 bg-white p-3 shadow-[0_28px_70px_var(--palette-charcoal-900-alpha-16)] sm:rounded-[2.5rem] sm:p-4">
                     <div className="relative">
                         <img
                             src="/images/fams-desktop-preview.png"
                             alt="Tampilan aplikasi FAMS Desktop pada Windows"
                             width={1366}
                             height={768}
-                            className="block h-auto w-full rounded-[1.4rem] border border-gray-100 shadow-[0_14px_36px_rgba(36,36,36,0.2)] sm:rounded-[1.9rem]"
+                            className="block h-auto w-full rounded-[1.4rem] border border-gray-100 shadow-[0_14px_36px_var(--palette-charcoal-900-alpha-20)] sm:rounded-[1.9rem]"
                         />
                     </div>
 
@@ -86,7 +86,7 @@ export default function DesktopDownloadSection() {
                 <div>
                     <LandingSectionBadge />
 
-                    <h2 className="mt-6 max-w-2xl text-display-sm leading-tight font-semibold tracking-tight text-[#171717] sm:text-display-md lg:text-display-lg">
+                    <h2 className="mt-6 max-w-2xl text-display-sm leading-tight font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
                         Akses FAMS lebih praktis dari komputer Anda.
                     </h2>
 

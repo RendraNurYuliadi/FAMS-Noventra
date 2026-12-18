@@ -692,7 +692,7 @@ export default function DataOrganisasi() {
                                         setDetailOrganization(organization)
                                     }
                                     aria-label={`Buka detail organisasi ${organization.name}`}
-                                    className={`mobile-compact-card group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(paginatedOrganizations.length)}`}
+                                    className={`mobile-compact-card group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(paginatedOrganizations.length)}`}
                                 >
                                     <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
                                         <FallbackImage

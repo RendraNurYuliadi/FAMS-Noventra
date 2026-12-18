@@ -393,7 +393,7 @@ export default function LandingFAQs() {
                                             type="button"
                                             aria-label={`Buka detail FAQ: ${item.question}`}
                                             onClick={() => setDetailTarget(item)}
-                                            className={`flex min-h-48 flex-col rounded-2xl border border-neutral-200/85 bg-white p-5 text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedFAQs.length)}`}
+                                            className={`flex min-h-48 flex-col rounded-2xl border border-neutral-200/85 bg-white p-5 text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedFAQs.length)}`}
                                         >
                                             <span className="flex w-full items-center justify-between gap-3">
                                                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-sm font-bold text-orange-700">

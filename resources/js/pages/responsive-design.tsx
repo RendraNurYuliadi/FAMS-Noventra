@@ -31,7 +31,7 @@ function MiniSidebar({ compact = false }: { compact?: boolean }) {
         { icon: 'users', label: 'Pengguna' },
     ];
     return (
-        <aside className={`${compact ? 'w-[72px]' : 'w-[190px]'} shrink-0 border-r border-[#eadfd2] bg-[#fffaf5] p-3`}>
+        <aside className={`${compact ? 'w-[72px]' : 'w-[190px]'} shrink-0 border-r border-[var(--palette-border-warm)] bg-[var(--palette-surface-warm-canvas)] p-3`}>
             <div className="mb-5 flex items-center gap-2">
                 <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-gray-900 text-xs font-bold text-white">F</div>
                 {!compact && <span className="text-xs font-bold">FAMS</span>}
@@ -62,7 +62,7 @@ function HeaderMock({ mobile = false }: { mobile?: boolean }) {
                 <button type="button" className="grid size-8 place-items-center rounded-full bg-gray-50" aria-label="Notifikasi">
                     <Icon name="bell" size={14} />
                 </button>
-                <div className="size-8 rounded-full bg-[#d7a87a]" />
+                <div className="size-8 rounded-full bg-[var(--palette-stone)]" />
             </div>
         </div>
     );
@@ -97,7 +97,7 @@ function RequestCard({ request, mobile = false }: { request: (typeof requests)[n
 
 function MobilePreview() {
     return (
-        <div className="mx-auto h-[560px] w-[390px] max-w-full overflow-hidden rounded-[24px] border-[6px] border-gray-900 bg-[#f8f6f2] shadow-[0_24px_60px_rgba(36,36,36,0.18)]">
+        <div className="mx-auto h-[560px] w-[390px] max-w-full overflow-hidden rounded-[24px] border-[6px] border-gray-900 bg-[var(--palette-surface-neutral)] shadow-[0_24px_60px_var(--palette-charcoal-900-alpha-18)]">
             <div className="mx-auto h-5 w-24 rounded-b-xl bg-gray-900" />
             <HeaderMock mobile />
             <div className="h-[calc(100%-68px)] overflow-hidden p-3">
@@ -124,7 +124,7 @@ function MobilePreview() {
 
 function TabletPreview() {
     return (
-        <div className="mx-auto h-[560px] w-[768px] max-w-full overflow-hidden rounded-[20px] border-[5px] border-gray-800 bg-[#f8f6f2] shadow-[0_24px_60px_rgba(36,36,36,0.16)]">
+        <div className="mx-auto h-[560px] w-[768px] max-w-full overflow-hidden rounded-[20px] border-[5px] border-gray-800 bg-[var(--palette-surface-neutral)] shadow-[0_24px_60px_var(--palette-charcoal-900-alpha-16)]">
             <HeaderMock />
             <div className="flex h-[508px]">
                 <MiniSidebar compact />
@@ -155,7 +155,7 @@ function TabletPreview() {
 
 function DesktopPreview() {
     return (
-        <div className="mx-auto h-[560px] w-[1440px] max-w-full overflow-hidden rounded-[18px] border-[5px] border-gray-800 bg-[#f8f6f2] shadow-[0_24px_60px_rgba(36,36,36,0.14)]">
+        <div className="mx-auto h-[560px] w-[1440px] max-w-full overflow-hidden rounded-[18px] border-[5px] border-gray-800 bg-[var(--palette-surface-neutral)] shadow-[0_24px_60px_var(--palette-charcoal-900-alpha-14)]">
             <HeaderMock />
             <div className="flex h-[508px]">
                 <MiniSidebar />
@@ -228,7 +228,7 @@ export default function ResponsiveDesign() {
     const selectedDevice = devices.find((device) => device.id === active) ?? devices[0];
 
     return (
-        <main className="min-h-screen bg-[#f4f1ec] text-gray-900">
+        <main className="min-h-screen bg-[var(--palette-surface-neutral-warm)] text-gray-900">
             <header className="border-b border-gray-200 bg-white">
                 <div className="mx-auto flex max-w-[1180px] items-center justify-between px-5 py-4 sm:px-8">
                     <a href="/" className="flex items-center gap-3" aria-label="Kembali ke beranda FAMS">
@@ -296,7 +296,7 @@ export default function ResponsiveDesign() {
                         </div>
                     </div>
 
-                    <div className="bg-[#ede8df] p-4 sm:p-7">
+                    <div className="bg-[var(--palette-surface-stone-muted)] p-4 sm:p-7">
                         <div className="overflow-x-auto pb-2">
                             {active === 'mobile' && <MobilePreview />}
                             {active === 'tablet' && <TabletPreview />}

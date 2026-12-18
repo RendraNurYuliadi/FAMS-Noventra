@@ -82,7 +82,7 @@ export default function ContactSection() {
         >
             {/* Background Decoration */}
             <div className="pointer-events-none absolute top-20 -left-32 -z-10 h-80 w-80 rounded-full bg-orange-200/40 blur-3xl" />
-            <div className="pointer-events-none absolute right-0 -bottom-32 -z-10 h-96 w-96 rounded-full bg-[#F97316]/10 blur-3xl" />
+            <div className="pointer-events-none absolute right-0 -bottom-32 -z-10 h-96 w-96 rounded-full bg-[var(--palette-primary-500)]/10 blur-3xl" />
 
             <div className="relative mx-auto max-w-7xl">
                 {/* Section Heading */}
@@ -97,7 +97,7 @@ export default function ContactSection() {
 
                 <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
                     {/* LEFT: CONTACT INFORMATION */}
-                    <div className="relative isolate overflow-hidden rounded-3xl border border-orange-200/80 bg-gradient-to-br from-white via-[#FFF7F0] to-[#FFE7D3] p-space-xl text-neutral-900 shadow-[0_12px_36px_rgba(249,115,22,0.08)] sm:p-space-2xl">
+                    <div className="relative isolate overflow-hidden rounded-3xl border border-orange-200/80 bg-gradient-to-br from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] p-space-xl text-neutral-900 shadow-[0_12px_36px_var(--palette-primary-500-alpha-08)] sm:p-space-2xl">
                         {/* Decorative Elements */}
                         <div className="pointer-events-none absolute -top-20 -right-20 -z-10 h-64 w-64 rounded-full border border-orange-200/60" />
                         <div className="pointer-events-none absolute -top-10 -right-10 -z-10 h-44 w-44 rounded-full border border-primary-300/40" />
@@ -168,19 +168,19 @@ export default function ContactSection() {
                         </div>
 
                         {/* Bottom Accent */}
-                        <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-orange-300" />
+                        <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[var(--palette-primary-600)] via-[var(--palette-primary-500)] to-orange-300" />
                     </div>
 
                     {/* RIGHT: QUESTION FORM */}
                     <div className="rounded-3xl border border-orange-100 bg-white p-5 shadow-lg shadow-orange-950/[0.04] sm:p-8 lg:p-9">
                         {/* Form Header */}
                         <div className="mb-8 flex items-start gap-4">
-                            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#FFF0E3] text-[#EA580C]">
+                            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[var(--palette-surface-warm-soft)] text-[var(--palette-primary-600)]">
                                 <Icon name="message" size={22} />
                             </div>
 
                             <div>
-                                <h3 className="text-heading font-bold tracking-tight text-[#171717]">
+                                <h3 className="text-heading font-bold tracking-tight text-[var(--palette-text-primary)]">
                                     Ask a Question
                                 </h3>
 
@@ -199,7 +199,7 @@ export default function ContactSection() {
                                     <Icon name="check" size={26} />
                                 </div>
 
-                                <h4 className="mt-5 text-subheading font-bold text-[#171717]">
+                                <h4 className="mt-5 text-subheading font-bold text-[var(--palette-text-primary)]">
                                     Formulir berhasil disubmit!
                                 </h4>
 
@@ -212,7 +212,7 @@ export default function ContactSection() {
                                 <button
                                     type="button"
                                     onClick={handleReset}
-                                    className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#F97316] px-6 py-3 text-body font-semibold text-white transition hover:bg-[#EA580C]"
+                                    className="mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--palette-primary-500)] px-6 py-3 text-body font-semibold text-white transition hover:bg-[var(--palette-primary-600)]"
                                 >
                                     Kirim pertanyaan lainnya
                                     <Icon name="arrow-right" size={16} />
@@ -228,7 +228,7 @@ export default function ContactSection() {
                                             className="mb-2 block text-body font-semibold text-gray-800"
                                         >
                                             Nama Lengkap
-                                            <span className="ml-1 text-[#EA580C]">
+                                            <span className="ml-1 text-[var(--palette-primary-600)]">
                                                 *
                                             </span>
                                         </label>
@@ -248,7 +248,7 @@ export default function ContactSection() {
                                                     e.target.value,
                                                 )
                                             }
-                                            className="w-full rounded-xl border border-gray-200 bg-[#FFFCF9] px-4 py-3 text-body text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/15"
+                                            className="w-full rounded-xl border border-gray-200 bg-[var(--palette-surface-warm-muted-alt)] px-4 py-3 text-body text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[var(--palette-primary-500)] focus:ring-2 focus:ring-[var(--palette-primary-500)]/15"
                                         />
                                     </div>
 
@@ -258,7 +258,7 @@ export default function ContactSection() {
                                             className="mb-2 block text-body font-semibold text-gray-800"
                                         >
                                             Alamat Email
-                                            <span className="ml-1 text-[#EA580C]">
+                                            <span className="ml-1 text-[var(--palette-primary-600)]">
                                                 *
                                             </span>
                                         </label>
@@ -277,7 +277,7 @@ export default function ContactSection() {
                                                     e.target.value,
                                                 )
                                             }
-                                            className="w-full rounded-xl border border-gray-200 bg-[#FFFCF9] px-4 py-3 text-body text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/15"
+                                            className="w-full rounded-xl border border-gray-200 bg-[var(--palette-surface-warm-muted-alt)] px-4 py-3 text-body text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[var(--palette-primary-500)] focus:ring-2 focus:ring-[var(--palette-primary-500)]/15"
                                         />
                                     </div>
                                 </div>
@@ -289,7 +289,7 @@ export default function ContactSection() {
                                         className="mb-2 block text-body font-semibold text-gray-800"
                                     >
                                         Kategori Pertanyaan
-                                        <span className="ml-1 text-[#EA580C]">
+                                        <span className="ml-1 text-[var(--palette-primary-600)]">
                                             *
                                         </span>
                                     </label>
@@ -304,7 +304,7 @@ export default function ContactSection() {
                                                 e.target.value,
                                             )
                                         }
-                                        className="w-full rounded-xl border border-gray-200 bg-[#FFFCF9] px-4 py-3 text-body text-gray-800 transition outline-none focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/15"
+                                        className="w-full rounded-xl border border-gray-200 bg-[var(--palette-surface-warm-muted-alt)] px-4 py-3 text-body text-gray-800 transition outline-none focus:border-[var(--palette-primary-500)] focus:ring-2 focus:ring-[var(--palette-primary-500)]/15"
                                     >
                                         {contactCategories.map((category) => (
                                             <option
@@ -324,7 +324,7 @@ export default function ContactSection() {
                                         className="mb-2 block text-body font-semibold text-gray-800"
                                     >
                                         Subjek Pertanyaan
-                                        <span className="ml-1 text-[#EA580C]">
+                                        <span className="ml-1 text-[var(--palette-primary-600)]">
                                             *
                                         </span>
                                     </label>
@@ -343,7 +343,7 @@ export default function ContactSection() {
                                                 e.target.value,
                                             )
                                         }
-                                        className="w-full rounded-xl border border-gray-200 bg-[#FFFCF9] px-4 py-3 text-body text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/15"
+                                        className="w-full rounded-xl border border-gray-200 bg-[var(--palette-surface-warm-muted-alt)] px-4 py-3 text-body text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[var(--palette-primary-500)] focus:ring-2 focus:ring-[var(--palette-primary-500)]/15"
                                     />
                                 </div>
 
@@ -355,7 +355,7 @@ export default function ContactSection() {
                                             className="block text-body font-semibold text-gray-800"
                                         >
                                             Pertanyaan atau Pesan
-                                            <span className="ml-1 text-[#EA580C]">
+                                            <span className="ml-1 text-[var(--palette-primary-600)]">
                                                 *
                                             </span>
                                         </label>
@@ -379,7 +379,7 @@ export default function ContactSection() {
                                                 e.target.value,
                                             )
                                         }
-                                        className="w-full resize-y rounded-xl border border-gray-200 bg-[#FFFCF9] px-4 py-3 text-body leading-7 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/15"
+                                        className="w-full resize-y rounded-xl border border-gray-200 bg-[var(--palette-surface-warm-muted-alt)] px-4 py-3 text-body leading-7 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[var(--palette-primary-500)] focus:ring-2 focus:ring-[var(--palette-primary-500)]/15"
                                     />
                                 </div>
 
@@ -394,7 +394,7 @@ export default function ContactSection() {
                                 )}
                                 <div className="flex flex-col gap-4 border-t border-orange-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
                                     <p className="text-caption leading-5 text-gray-400">
-                                        <span className="text-[#EA580C]">
+                                        <span className="text-[var(--palette-primary-600)]">
                                             *
                                         </span>{' '}
                                         Wajib diisi.
@@ -413,7 +413,7 @@ export default function ContactSection() {
                                         <button
                                             type="submit"
                                             disabled={submitting}
-                                            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F97316] px-7 py-3 text-body font-semibold text-white transition hover:bg-[#EA580C] disabled:cursor-wait disabled:opacity-60"
+                                            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--palette-primary-500)] px-7 py-3 text-body font-semibold text-white transition hover:bg-[var(--palette-primary-600)] disabled:cursor-wait disabled:opacity-60"
                                         >
                                             {submitting
                                                 ? 'Mengirim...'

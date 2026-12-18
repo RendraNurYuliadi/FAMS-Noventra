@@ -19,8 +19,8 @@ export default function Header({ onOpenSidebar }: Props) {
     }, [mobileSearchOpen]);
 
     return (
-        <header className="sticky top-0 z-30 bg-[#F8F9FB]/75 px-3 pt-3 backdrop-blur-md sm:px-6 sm:pt-4 lg:px-8">
-            <div className="dashboard-header-bar flex h-14 w-full shrink-0 items-center justify-between gap-2 rounded-2xl border border-neutral-200/85 bg-white px-3 text-neutral-900 shadow-[0_4px_20px_rgba(15,23,42,0.04)] sm:h-[72px] sm:gap-4 sm:px-6 lg:px-7">
+        <header className="sticky top-0 z-30 bg-[var(--palette-surface-subtle)]/75 px-3 pt-3 backdrop-blur-md sm:px-6 sm:pt-4 lg:px-8">
+            <div className="dashboard-header-bar flex h-14 w-full shrink-0 items-center justify-between gap-2 rounded-2xl border border-neutral-200/85 bg-white px-3 text-neutral-900 shadow-[0_4px_20px_var(--palette-slate-900-alpha-04)] sm:h-[72px] sm:gap-4 sm:px-6 lg:px-7">
                 <div className="flex h-full min-w-0 flex-1 items-center gap-3">
                     <button
                         type="button"

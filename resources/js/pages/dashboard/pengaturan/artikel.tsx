@@ -500,7 +500,7 @@ export default function LandingArticles() {
                                             type="button"
                                             aria-label={`Buka detail artikel: ${item.title}`}
                                             onClick={() => setDetailTarget(item)}
-                                            className={`mobile-compact-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedArticles.length)}`}
+                                            className={`mobile-compact-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${getAdaptiveAssetCardClass(paginatedArticles.length)}`}
                                         >
                                             <span className="mobile-compact-card-image relative block h-36 w-full overflow-hidden bg-neutral-100 sm:h-56">
                                                 <FallbackImage

@@ -38,7 +38,7 @@ export default function AssetFlowSection() {
 
                 {/* RIGHT: IMAGE */}
                 <div className="mx-auto w-full max-w-xl">
-                    <div className="relative aspect-square overflow-hidden rounded-2xl border border-neutral-200/85 bg-neutral-100 shadow-[0_18px_45px_rgba(249,115,22,0.12)] sm:rounded-3xl">
+                    <div className="relative aspect-square overflow-hidden rounded-2xl border border-neutral-200/85 bg-neutral-100 shadow-[0_18px_45px_var(--palette-primary-500-alpha-12)] sm:rounded-3xl">
                         {/* Main Image */}
                         <img
                             src={famsHeroImage.src}
@@ -51,7 +51,7 @@ export default function AssetFlowSection() {
 
                         {/* Bottom Image Label */}
                         <div className="absolute right-0 bottom-0 left-0 z-10 p-6 sm:p-8">
-                            <span className="text-micro font-semibold tracking-[0.22em] text-[#FB923C]">
+                            <span className="text-micro font-semibold tracking-[0.22em] text-[var(--palette-primary-400)]">
                                 FACULTY ASSET MANAGEMENT SYSTEM
                             </span>
 
@@ -66,7 +66,7 @@ export default function AssetFlowSection() {
                             </p>
 
                             <div className="mt-5 flex items-center gap-3">
-                                <div className="h-[2px] w-9 bg-[#F97316]" />
+                                <div className="h-[2px] w-9 bg-[var(--palette-primary-500)]" />
                                 <span className="text-micro tracking-[0.2em] text-white/70">
                                     MANAGE SMARTER
                                 </span>
@@ -74,7 +74,7 @@ export default function AssetFlowSection() {
                         </div>
 
                         {/* Orange Bottom Accent */}
-                        <div className="absolute bottom-0 left-0 z-20 h-1 w-full bg-[#F97316]" />
+                        <div className="absolute bottom-0 left-0 z-20 h-1 w-full bg-[var(--palette-primary-500)]" />
                     </div>
 
                     {/* Image Footer */}

@@ -36,7 +36,7 @@ export default function FAQSection() {
     return (
         <section
             id="faq"
-            className="landing-section relative isolate overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative isolate overflow-hidden bg-[var(--palette-surface-subtle)] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             {/* Background decoration */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -44,16 +44,16 @@ export default function FAQSection() {
                     className="absolute inset-0 opacity-40"
                     style={{
                         backgroundImage:
-                            'linear-gradient(rgba(249,115,22,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(249,115,22,0.055) 1px, transparent 1px)',
+                            'linear-gradient(var(--palette-primary-500-alpha-055) 1px, transparent 1px), linear-gradient(90deg, var(--palette-primary-500-alpha-055) 1px, transparent 1px)',
                         backgroundSize: '40px 40px',
                         maskImage:
                             'radial-gradient(ellipse at 75% 45%, black 5%, transparent 75%)',
                     }}
                 />
 
-                <div className="absolute top-1/4 -right-40 size-[28rem] rounded-full bg-[#FED7AA]/50 blur-3xl" />
+                <div className="absolute top-1/4 -right-40 size-[28rem] rounded-full bg-[var(--palette-primary-200)]/50 blur-3xl" />
                 <div className="absolute bottom-0 -left-40 size-96 rounded-full bg-white/80 blur-3xl" />
-                <div className="absolute top-0 right-[35%] size-64 rounded-full bg-[#FFF0E3]/80 blur-3xl" />
+                <div className="absolute top-0 right-[35%] size-64 rounded-full bg-[var(--palette-surface-warm-soft)]/80 blur-3xl" />
             </div>
 
             <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.75fr_1.25fr]">
@@ -67,14 +67,14 @@ export default function FAQSection() {
                     />
 
                     {/* Additional information */}
-                    <div className="mt-8 w-full max-w-sm rounded-2xl border border-orange-100 bg-white/80 p-5 shadow-[0_8px_25px_rgba(124,45,18,0.04)]">
+                    <div className="mt-8 w-full max-w-sm rounded-2xl border border-orange-100 bg-white/80 p-5 shadow-[0_8px_25px_var(--palette-primary-900-alpha-04)]">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF0E3] text-[#EA580C]">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--palette-surface-warm-soft)] text-[var(--palette-primary-600)]">
                                 <Icon name="arrow-right" size={21} />
                             </div>
 
                             <div>
-                                <p className="text-sm font-semibold text-[#171717]">
+                                <p className="text-sm font-semibold text-[var(--palette-text-primary)]">
                                     Butuh informasi lainnya?
                                 </p>
                                 <p className="mt-1 text-xs text-gray-500">
@@ -85,7 +85,7 @@ export default function FAQSection() {
 
                         <a
                             href="#kontak"
-                            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#EA580C] transition-colors hover:text-[#C2410C]"
+                            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--palette-primary-600)] transition-colors hover:text-[var(--palette-primary-700)]"
                         >
                             Hubungi kami
                             <Icon name="arrow-right" size={16} />
@@ -103,13 +103,13 @@ export default function FAQSection() {
                                 key={faq.question}
                                 className={`group relative overflow-hidden rounded-card border transition-all duration-300 ${
                                     isOpen
-                                        ? 'border-primary-300 bg-gradient-to-br from-white via-[#FFF9F4] to-[#FFE8D6] text-neutral-900 shadow-[0_12px_32px_rgba(249,115,22,0.10)]'
-                                        : 'border-neutral-200/85 bg-white text-neutral-900 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-primary-300 hover:shadow-[0_10px_25px_rgba(249,115,22,0.07)]'
+                                        ? 'border-primary-300 bg-gradient-to-br from-white via-[var(--palette-surface-warm-alt)] to-[var(--palette-surface-warm-highlight)] text-neutral-900 shadow-[0_12px_32px_var(--palette-primary-500-alpha-10)]'
+                                        : 'border-neutral-200/85 bg-white text-neutral-900 shadow-[0_2px_12px_var(--palette-slate-900-alpha-03)] hover:border-primary-300 hover:shadow-[0_10px_25px_var(--palette-primary-500-alpha-07)]'
                                 }`}
                             >
                                 {/* Active accent */}
                                 {isOpen && (
-                                    <div className="absolute top-0 bottom-0 left-0 w-1 bg-[#F97316]" />
+                                    <div className="absolute top-0 bottom-0 left-0 w-1 bg-[var(--palette-primary-500)]" />
                                 )}
 
                                 <button
@@ -139,8 +139,8 @@ export default function FAQSection() {
                                     <span
                                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                                             isOpen
-                                                ? 'bg-[#F97316] text-white'
-                                                : 'bg-[#FFF0E3] text-[#EA580C] group-hover:bg-[#F97316] group-hover:text-white'
+                                                ? 'bg-[var(--palette-primary-500)] text-white'
+                                                : 'bg-[var(--palette-surface-warm-soft)] text-[var(--palette-primary-600)] group-hover:bg-[var(--palette-primary-500)] group-hover:text-white'
                                         }`}
                                     >
                                         <Icon

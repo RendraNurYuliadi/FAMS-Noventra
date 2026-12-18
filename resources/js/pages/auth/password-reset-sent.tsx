@@ -34,7 +34,7 @@ export default function PasswordResetSent({ email, status }: Props) {
         <>
             <Head title="Verifikasi Reset Password - FAMS" />
 
-            <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
+            <main className="auth-page-shell auth-page-enter relative bg-[var(--palette-surface-subtle)] font-sans text-neutral-900">
                 {/* Background */}
                 <div className="pointer-events-none absolute inset-0 overflow-hidden">
                     <div className="absolute top-10 -left-32 h-[420px] w-[420px] rounded-full bg-orange-200/35 blur-[110px]" />
@@ -44,14 +44,14 @@ export default function PasswordResetSent({ email, status }: Props) {
                         className="absolute inset-0 opacity-35"
                         style={{
                             backgroundImage:
-                                'radial-gradient(#FDBA74 0.8px, transparent 0.8px)',
+                                'radial-gradient(var(--palette-primary-300) 0.8px, transparent 0.8px)',
                             backgroundSize: '24px 24px',
                         }}
                     />
                 </div>
 
                 {/* Main Container */}
-                <section className="auth-form-card relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+                <section className="auth-form-card relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_var(--palette-slate-900-alpha-06)]">
                     {/* LEFT: Verification Form */}
                     <div className="auth-form-panel flex flex-col">
                         <div className="auth-form-header px-4 pt-5 sm:px-12 sm:pt-8 lg:px-14 lg:pt-11">

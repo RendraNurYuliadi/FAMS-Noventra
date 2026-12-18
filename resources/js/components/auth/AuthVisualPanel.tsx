@@ -20,7 +20,7 @@ export default function AuthVisualPanel({
                     className="absolute inset-0 h-full w-full object-cover"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1C120B]/85 via-[#1C120B]/25 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[var(--palette-charcoal-950)]/85 via-[var(--palette-charcoal-950)]/25 to-transparent" />
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/15 to-transparent" />
 
                 <div className="relative z-10 p-5 xl:p-6">

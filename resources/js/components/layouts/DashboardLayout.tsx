@@ -7,6 +7,7 @@ import MutationToasts from '../dashboard/MutationToasts';
 import DashboardWelcomePopup from '../dashboard/DashboardWelcomePopup';
 import { DashboardMetricVisibilityProvider } from '../dashboard/DashboardMetricVisibility';
 import FloatingActions from '../FloatingActions';
+import { useTheme } from '../ThemeProvider';
 
 type DashboardLayoutProps = {
     children: ReactNode;
@@ -32,6 +33,7 @@ function DashboardShell({ children }: DashboardLayoutProps) {
         useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const { url } = usePage();
+    const { theme } = useTheme();
 
     useEffect(() => {
         setCollapsed(
@@ -50,7 +52,10 @@ function DashboardShell({ children }: DashboardLayoutProps) {
     }, [collapsed, sidebarPreferenceLoaded]);
 
     return (
-        <div className="dashboard-theme relative min-h-screen bg-[#F8F9FB] text-neutral-900">
+        <div
+            className="dashboard-theme relative min-h-screen bg-[var(--palette-surface-subtle)] text-neutral-900"
+            data-theme={theme}
+        >
             {/* Subtle dotted background texture & soft ambient glow */}
             <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
                 <div className="absolute -top-24 -right-24 h-[420px] w-[420px] rounded-full bg-orange-100/45 blur-[120px]" />
@@ -59,7 +64,7 @@ function DashboardShell({ children }: DashboardLayoutProps) {
                     className="absolute inset-0 opacity-50"
                     style={{
                         backgroundImage:
-                            'radial-gradient(#FDBA74 0.85px, transparent 0.85px)',
+                            'radial-gradient(var(--palette-primary-300) 0.85px, transparent 0.85px)',
                         backgroundSize: '24px 24px',
                     }}
                 />

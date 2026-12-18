@@ -1874,7 +1874,7 @@ export default function ReportDashboard({
                     }
                     #report-print-area th,
                     #report-print-area td {
-                        border: 1px solid #d4d4d4;
+                        border: 1px solid var(--palette-neutral-300);
                         padding: 5px;
                     }
                 }

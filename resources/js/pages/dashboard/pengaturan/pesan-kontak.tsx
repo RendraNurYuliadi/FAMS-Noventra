@@ -376,7 +376,7 @@ export default function ContactSubmissions() {
                                         type="button"
                                         onClick={() => setSelected(submission)}
                                         aria-label={`Buka pesan dari ${submission.name}: ${submission.subject}`}
-                                        className={`flex min-h-44 min-w-0 flex-col rounded-2xl border border-neutral-200/85 bg-white p-3 text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:p-5 ${getAdaptiveAssetCardClass(filteredSubmissions.length)}`}
+                                        className={`flex min-h-44 min-w-0 flex-col rounded-2xl border border-neutral-200/85 bg-white p-3 text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:p-5 ${getAdaptiveAssetCardClass(filteredSubmissions.length)}`}
                                     >
                                         <span className="flex min-w-0 w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
                                             <span

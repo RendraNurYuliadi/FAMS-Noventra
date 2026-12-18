@@ -48,15 +48,15 @@ export default function FeaturesSection() {
     return (
         <section
             id="fitur"
-            className="landing-section relative overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
+            className="landing-section relative overflow-hidden bg-[var(--palette-surface-subtle)] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             <div className="mx-auto max-w-7xl">
                 <div className="max-w-3xl">
                     <LandingSectionBadge className="mb-5" />
 
-                    <h2 className="text-3xl leading-tight font-bold tracking-tight text-[#171717] sm:text-4xl lg:text-5xl">
+                    <h2 className="text-3xl leading-tight font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-4xl lg:text-5xl">
                         Dirancang mengikuti kebutuhan{' '}
-                        <span className="text-[#F97316]">
+                        <span className="text-[var(--palette-primary-500)]">
                             pengelolaan aset.
                         </span>
                     </h2>
@@ -72,7 +72,7 @@ export default function FeaturesSection() {
                             key={feature.title}
                             className={`group relative flex min-h-[265px] flex-col justify-between overflow-hidden rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
                                 index === 3
-                                    ? 'border-primary-200 bg-gradient-to-br from-white via-[#FFF9F4] to-[#FFE8D6] text-neutral-900'
+                                    ? 'border-primary-200 bg-gradient-to-br from-white via-[var(--palette-surface-warm-alt)] to-[var(--palette-surface-warm-highlight)] text-neutral-900'
                                     : 'border-neutral-200/80 bg-white text-neutral-900 hover:border-primary-300'
                             } ${index < 3 ? 'lg:col-span-2' : 'lg:col-span-3'}`}
                         >

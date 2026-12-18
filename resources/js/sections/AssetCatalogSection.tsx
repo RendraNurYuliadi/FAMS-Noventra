@@ -189,10 +189,10 @@ function AssetCard({
             type="button"
             aria-label={`Lihat detail ${asset.name}`}
             onClick={() => onSelect(asset)}
-            className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_16px_35px_rgba(23,23,23,0.09)] focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-none"
+            className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_16px_35px_var(--palette-text-primary-alpha-09)] focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-none"
         >
             {/* Image */}
-            <div className="relative aspect-[16/10] overflow-hidden bg-[#F3F0EC]">
+            <div className="relative aspect-[16/10] overflow-hidden bg-[var(--palette-surface-stone)]">
                 <FallbackImage
                     src={assetImage}
                     fallback="asset"
@@ -230,7 +230,7 @@ function AssetCard({
                     </span>
                 </div>
 
-                <h3 className="mt-4 line-clamp-2 text-base leading-snug font-bold text-[#171717] transition-colors group-hover:text-orange-700">
+                <h3 className="mt-4 line-clamp-2 text-base leading-snug font-bold text-[var(--palette-text-primary)] transition-colors group-hover:text-orange-700">
                     {asset.name}
                 </h3>
 
@@ -367,7 +367,7 @@ function AssetDetailModal({
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#171717]/75 p-2 backdrop-blur-md sm:p-4 lg:p-6"
+            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[var(--palette-text-primary)]/75 p-2 backdrop-blur-md sm:p-4 lg:p-6"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) onClose();
             }}
@@ -377,10 +377,10 @@ function AssetDetailModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="asset-detail-title"
-                className="mobile-standard-detail-dialog relative flex h-[min(92dvh,900px)] max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-[0_30px_100px_rgba(0,0,0,0.25)]"
+                className="mobile-standard-detail-dialog relative flex h-[min(92dvh,900px)] max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-[0_30px_100px_var(--palette-black-alpha-25)]"
             >
                 {/* Header */}
-                <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[#FFF7F0] to-[#FFE7D3] px-4 py-4 text-neutral-900 sm:px-8 sm:py-7">
+                <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-4 py-4 text-neutral-900 sm:px-8 sm:py-7">
                     <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-orange-200/40 blur-3xl" />
 
                     <div className="relative flex items-start justify-between gap-4">
@@ -848,7 +848,7 @@ function AssetDetailModal({
                 {canRequestBorrowing &&
                     asset.status === 'Tersedia' &&
                     asset.borrowingAssetId && (
-                        <div className="flex shrink-0 flex-col gap-2 border-t border-orange-100 bg-[#FFFCF8] px-4 py-3 sm:flex-row sm:justify-end sm:gap-2 sm:px-8 sm:py-4">
+                        <div className="flex shrink-0 flex-col gap-2 border-t border-orange-100 bg-[var(--palette-surface-warm-muted)] px-4 py-3 sm:flex-row sm:justify-end sm:gap-2 sm:px-8 sm:py-4">
                             <a
                                 href={`/dashboard/peminjaman?assetId=${encodeURIComponent(asset.borrowingAssetId)}`}
                                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary-600 bg-primary-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-primary-700 sm:w-auto"
@@ -1064,7 +1064,7 @@ export default function AssetCatalogSection({
     return (
         <section
             id="aset"
-            className={`landing-section relative isolate overflow-hidden bg-[#F8F9FB] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl ${
+            className={`landing-section relative isolate overflow-hidden bg-[var(--palette-surface-subtle)] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl ${
                 selectedAsset ? 'z-[110]' : ''
             }`}
         >
@@ -1115,7 +1115,7 @@ export default function AssetCatalogSection({
                     </div>
 
                     {/* Collection summary */}
-                    <div className="relative overflow-hidden rounded-2xl border border-orange-200/80 bg-white p-6 text-neutral-900 shadow-[0_6px_24px_rgba(249,115,22,0.08)]">
+                    <div className="relative overflow-hidden rounded-2xl border border-orange-200/80 bg-white p-6 text-neutral-900 shadow-[0_6px_24px_var(--palette-primary-500-alpha-08)]">
                         <div className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-orange-100/70 blur-3xl" />
 
                         <div className="relative">
@@ -1155,7 +1155,7 @@ export default function AssetCatalogSection({
                 </div>
 
                 {/* Search and filter */}
-                <div className="mt-14 overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-[0_12px_35px_rgba(23,23,23,0.045)]">
+                <div className="mt-14 overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-[0_12px_35px_var(--palette-text-primary-alpha-045)]">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-5 sm:px-7">
                         <div className="flex items-center gap-3">
                             <div className="flex size-9 items-center justify-center rounded-lg bg-primary-500 text-white shadow-xs shadow-primary-500/20">
@@ -1305,7 +1305,7 @@ export default function AssetCatalogSection({
                             Eksplorasi Fasilitas
                         </p>
 
-                        <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#171717] sm:text-3xl">
+                        <h3 className="mt-2 text-2xl font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-3xl">
                             Daftar Aset
                         </h3>
 
@@ -1413,7 +1413,7 @@ export default function AssetCatalogSection({
 
                 {/* Role-aware catalog call to action */}
                 {(isAdmin || canRequestBorrowing) && (
-                    <div className="relative mt-16 overflow-hidden rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[#FFF7F0] to-[#FFE7D3] px-6 py-6 shadow-xs sm:px-8">
+                    <div className="relative mt-16 overflow-hidden rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-6 py-6 shadow-xs sm:px-8">
                         <div className="pointer-events-none absolute -top-20 -right-10 size-52 rounded-full bg-orange-200/40 blur-3xl" />
 
                         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">

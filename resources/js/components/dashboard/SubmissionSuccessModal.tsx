@@ -57,7 +57,7 @@ export default function SubmissionSuccessModal({
                 aria-labelledby="submission-success-title"
                 className="w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
             >
-                <div className="flex items-start justify-between gap-3 border-b border-neutral-100 bg-gradient-to-r from-[#FFF7ED] via-white to-white p-5">
+                <div className="flex items-start justify-between gap-3 border-b border-neutral-100 bg-gradient-to-r from-[var(--palette-primary-50)] via-white to-white p-5">
                     <div className="flex items-start gap-3">
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
                             <Icon name="check-circle" size={20} />

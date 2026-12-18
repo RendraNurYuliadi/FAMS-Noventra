@@ -2043,8 +2043,8 @@ export default function PeminjamanIndex() {
                                         key={asset.id}
                                         className={`mobile-compact-card overflow-hidden rounded-2xl border bg-white transition ${getAdaptiveAssetCardClass(filteredBorrowableAssets.length)} ${
                                             selectedAsset
-                                                ? 'border-gray-900 ring-1 ring-gray-900 shadow-md'
-                                                : 'border-gray-200 hover:border-gray-400 hover:shadow-md'
+                                                ? 'border-primary-500 ring-1 ring-primary-500 shadow-md'
+                                                : 'border-gray-200 hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)]'
                                         }`}
                                     >
                                         <div className="mobile-compact-card-image relative h-28 overflow-hidden bg-gray-100 sm:h-40">
@@ -2122,8 +2122,8 @@ export default function PeminjamanIndex() {
                                                     <p className="mt-1 font-medium text-gray-700">
                                                         {asset.type ===
                                                         'Barang'
-                                                            ? `${asset.availableQuantity} dari ${asset.totalQuantity ?? asset.availableQuantity} unit`
-                                                            : '1 ruangan tersedia'}
+                                                            ? `${asset.availableQuantity} unit`
+                                                            : `${asset.availableQuantity} ruangan`}
                                                     </p>
                                                 </div>
                                             </div>
@@ -3301,7 +3301,7 @@ export default function PeminjamanIndex() {
                                         return (
                                             <article
                                                 key={asset.id}
-                                                className={`mobile-compact-card overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:border-neutral-400 hover:shadow-lg ${getAdaptiveAssetCardClass(filteredCatalogAssets.length)}`}
+                                                className={`mobile-compact-card overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(filteredCatalogAssets.length)}`}
                                             >
                                                 <div className="mobile-compact-card-image relative h-44 overflow-hidden bg-neutral-100">
                                                     <FallbackImage
@@ -3383,13 +3383,10 @@ export default function PeminjamanIndex() {
                                                                 {
                                                                     asset.availableQuantity
                                                                 }{' '}
-                                                                dari{' '}
-                                                                {asset.totalQuantity ??
-                                                                    asset.availableQuantity}{' '}
                                                                 {asset.type ===
                                                                 'Barang'
-                                                                    ? 'unit tersedia'
-                                                                    : 'ruangan tersedia'}
+                                                                    ? 'unit'
+                                                                    : 'ruangan'}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -3755,7 +3752,7 @@ export default function PeminjamanIndex() {
                                             type="button"
                                             onClick={() => setDetailItem(item)}
                                             aria-label={`Buka detail peminjaman ${item.borrower}`}
-                                            className={`mobile-compact-card mobile-icon-only-badges group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_rgba(249,115,22,0.10)] ${getAdaptiveAssetCardClass(paginatedItems.length)}`}
+                                            className={`mobile-compact-card mobile-icon-only-badges group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(paginatedItems.length)}`}
                                         >
                                             <div className="mobile-compact-card-image relative h-56 overflow-hidden bg-neutral-100">
                                                 <FallbackImage
@@ -3934,7 +3931,7 @@ export default function PeminjamanIndex() {
                                                             completedSteps.includes(
                                                                 index - 1,
                                                             )
-                                                                ? 'bg-gray-900'
+                                                                ? 'bg-primary-500'
                                                                 : 'bg-gray-200'
                                                         }`}
                                                     />
@@ -3946,7 +3943,7 @@ export default function PeminjamanIndex() {
                                                             completedSteps.includes(
                                                                 index,
                                                             )
-                                                                ? 'bg-gray-900'
+                                                                ? 'bg-primary-500'
                                                                 : 'bg-gray-200'
                                                         }`}
                                                     />
@@ -3954,9 +3951,9 @@ export default function PeminjamanIndex() {
                                                 <span
                                                     className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full text-xs transition md:h-8 md:w-8 ${
                                                         index === currentStep
-                                                            ? 'bg-gray-900 text-white'
+                                                            ? 'bg-primary-500 text-white'
                                                             : completedSteps.includes(index)
-                                                              ? 'bg-gray-700 text-white shadow-sm ring-2 ring-gray-200'
+                                                              ? 'bg-primary-100 text-primary-700 shadow-sm ring-2 ring-primary-200'
                                                               : 'bg-gray-100 text-gray-400'
                                                     }`}
                                                 >

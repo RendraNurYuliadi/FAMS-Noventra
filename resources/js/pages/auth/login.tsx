@@ -40,7 +40,7 @@ export default function Login({ status }: Props) {
         <>
             <Head title="Masuk - FAMS" />
 
-            <main className="auth-page-shell auth-page-enter relative bg-[#F8F9FB] font-sans text-neutral-900">
+            <main className="auth-page-shell auth-page-enter relative bg-[var(--palette-surface-subtle)] font-sans text-neutral-900">
                 {/* Background */}
                 <div className="pointer-events-none absolute inset-0 overflow-hidden">
                     <div className="absolute top-10 -left-32 h-[420px] w-[420px] rounded-full bg-orange-200/35 blur-[110px]" />
@@ -50,14 +50,14 @@ export default function Login({ status }: Props) {
                         className="absolute inset-0 opacity-35"
                         style={{
                             backgroundImage:
-                                'radial-gradient(#FDBA74 0.8px, transparent 0.8px)',
+                                'radial-gradient(var(--palette-primary-300) 0.8px, transparent 0.8px)',
                             backgroundSize: '24px 24px',
                         }}
                     />
                 </div>
 
                 {/* Main Container */}
-                <section className="auth-form-card auth-form-card-login relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+                <section className="auth-form-card auth-form-card-login relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_var(--palette-slate-900-alpha-06)]">
                     {/* LEFT: Login Form */}
                     <div className="auth-form-panel flex flex-col">
                         <div className="auth-form-header px-4 pt-5 sm:px-12 sm:pt-8 lg:px-14 lg:pt-11">
@@ -200,7 +200,7 @@ export default function Login({ status }: Props) {
                             aria-modal="true"
                             aria-labelledby="login-loading-title"
                             aria-describedby="login-loading-description"
-                            className="w-full max-w-sm animate-[fadeIn_0.25s_ease-out] rounded-3xl border border-orange-100 bg-white p-8 text-center shadow-[0_24px_70px_rgba(15,23,42,0.16)]"
+                            className="w-full max-w-sm animate-[fadeIn_0.25s_ease-out] rounded-3xl border border-orange-100 bg-white p-8 text-center shadow-[0_24px_70px_var(--palette-slate-900-alpha-16)]"
                         >
                             <div className="relative mx-auto flex size-20 items-center justify-center">
                                 <span className="absolute inset-0 animate-[spin_2.4s_linear_infinite] rounded-[1.7rem] border-2 border-dashed border-orange-300 motion-reduce:animate-none" />
