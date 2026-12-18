@@ -11,29 +11,25 @@ export default function AssetFlowSection() {
             <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-space-xl lg:grid-cols-2 lg:gap-20">
                 {/* LEFT: CONTENT */}
                 <div>
-                    <LandingSectionBadge className="mb-space-xl" />
-
+                    <LandingSectionBadge
+                        label="Latar Belakang"
+                        className="mb-5"
+                    />
                     <h2 className="max-w-xl text-display-md leading-[1.15] font-bold tracking-tight text-neutral-900 md:text-display-lg lg:text-display-xl">
-                        Membangun pengelolaan aset
+                        Latar belakang
                         <span className="mt-space-sm block text-primary-500">
-                            yang lebih terarah.
+                            pengelolaan aset FAMS.
                         </span>
                     </h2>
 
                     <p className="mt-7 max-w-lg text-body leading-8 text-neutral-600 md:text-body">
-                        FAMS menghadirkan sistem pengelolaan aset fakultas yang
-                        terintegrasi. Mulai dari pendataan, peminjaman,
-                        pengembalian, hingga pemeliharaan, seluruh proses
-                        dirancang agar lebih terstruktur, transparan, dan
-                        efisien.
+                        Informasi inventaris, lokasi, kondisi, ketersediaan,
+                        dan riwayat transaksi yang tersebar dapat menyulitkan
+                        pengelolaan aset. FAMS menyatukan pencatatan aset dengan
+                        alur peminjaman, pengembalian, dan pemeliharaan dalam
+                        satu sistem yang terstruktur.
                     </p>
 
-                    <div className="mt-10 flex items-center gap-space-lg">
-                        <div className="h-px w-12 bg-primary-500" />
-                        <span className="text-micro font-medium tracking-[0.25em] text-neutral-400">
-                            ONE SYSTEM. BETTER MANAGEMENT.
-                        </span>
-                    </div>
                 </div>
 
                 {/* RIGHT: IMAGE */}
@@ -50,11 +46,6 @@ export default function AssetFlowSection() {
                         <div className="absolute bottom-0 left-0 z-20 h-1 w-full bg-[var(--palette-primary-500)]" />
                     </div>
 
-                    {/* Image Footer */}
-                    <div className="mt-5 flex items-center justify-between px-1 text-micro tracking-[0.18em] text-gray-500">
-                        <span>BUILDING BETTER FACILITIES</span>
-                        <span>FAMS - 2026</span>
-                    </div>
                 </div>
             </div>
         </section>

@@ -259,8 +259,7 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
         let nextAssetStatus: AssetStatus | null = null;
         let nextAssetCondition: AssetCondition = asset.condition;
         const isReturnDamageCase = Boolean(complaint.sourceReturnAssetKey);
-        const totalAssetQuantity =
-            asset.category === 'Ruangan' ? 1 : asset.quantity;
+        const totalAssetQuantity = asset.quantity;
         let maintenanceQuantity =
             complaint.quantity ?? totalAssetQuantity;
         let returnEvidence: ReturnDocument | null = null;

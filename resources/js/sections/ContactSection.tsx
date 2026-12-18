@@ -92,6 +92,7 @@ export default function ContactSection() {
                         description="Gunakan kanal informasi FAMS untuk menanyakan prosedur peminjaman, ketersediaan fasilitas, atau menyampaikan pertanyaan dan masukan kepada pengelola."
                         centered={false}
                         landingBadge
+                        badgeLabel="Kontak"
                     />
                 </div>
 
@@ -141,30 +142,6 @@ export default function ContactSection() {
                                     </div>
                                 </div>
                             ))}
-                        </div>
-
-                        {/* FAQ Card */}
-                        <div className="mt-12 rounded-2xl border border-white/90 bg-white/85 p-6 shadow-xs backdrop-blur-sm">
-                            <div className="flex size-11 items-center justify-center rounded-xl bg-primary-500 text-white shadow-xs shadow-primary-500/25">
-                                <Icon name="help-circle" size={21} />
-                            </div>
-
-                            <h3 className="mt-5 text-subheading font-bold text-neutral-900">
-                                Punya pertanyaan umum?
-                            </h3>
-
-                            <p className="mt-2 text-body leading-7 text-neutral-600">
-                                Temukan jawaban dari pertanyaan yang sering
-                                diajukan seputar penggunaan dan layanan FAMS.
-                            </p>
-
-                            <a
-                                href="#faq"
-                                className="mt-5 inline-flex items-center gap-2 text-body font-semibold text-primary-600 transition hover:gap-3 hover:text-primary-700"
-                            >
-                                Lihat FAQ
-                                <Icon name="arrow-right" size={16} />
-                            </a>
                         </div>
 
                         {/* Bottom Accent */}

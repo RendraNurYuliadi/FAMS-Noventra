@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import FallbackImage from '../../components/FallbackImage';
 import Icon from '../../components/Icon';
 import StatusBadge from '../../components/dashboard/StatusBadge';
+import ModalImageGallery from '../../components/ModalImageGallery';
 import { managementErrorMessage, managementRequest } from '../../lib/management-client';
 
 type PublicAsset = {
@@ -11,26 +11,23 @@ type PublicAsset = {
     code: string;
     name: string;
     category: string;
+    locationName: string;
+    locationImages: string[];
+    type: string;
+    brand: string;
+    model: string;
+    specification: string;
+    unit: string;
+    responsiblePerson: string;
     quantity: number;
     condition: string;
     status: string;
     description: string;
     images: string[];
-    source: {
-        code?: string;
-        name?: string;
-        type?: string;
-        brand?: string;
-        model?: string;
-        unit?: string;
-        status?: string;
-    } | null;
-    location: {
-        code?: string;
-        name?: string;
-        type?: string;
-        address?: string;
-        area?: string;
+    scannedUnit?: {
+        code: string;
+        status: string;
+        condition: string;
     } | null;
 };
 
@@ -89,12 +86,20 @@ export default function PublicAssetDetail({ code }: { code: string }) {
                     <section className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_20px_60px_var(--palette-text-primary-alpha-08)]">
                         <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
                             <div className="min-h-[360px] bg-neutral-100 p-5 sm:p-8">
-                                <FallbackImage
-                                    src={asset.images[0]}
-                                    fallback="asset"
-                                    alt={asset.name}
-                                    className="h-full min-h-[320px] w-full rounded-2xl border border-neutral-200 object-cover"
+                                <ModalImageGallery
+                                    images={asset.images}
+                                    label="Foto aset"
+                                    altText={asset.name}
                                 />
+                                {asset.locationImages.length > 0 && (
+                                    <div className="mt-4">
+                                        <ModalImageGallery
+                                            images={asset.locationImages}
+                                            label="Foto lokasi penyimpanan"
+                                            altText={`Lokasi ${asset.locationName}`}
+                                        />
+                                    </div>
+                                )}
                             </div>
                             <div className="p-6 sm:p-10">
                                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary-700">
@@ -107,7 +112,12 @@ export default function PublicAssetDetail({ code }: { code: string }) {
                                     {asset.code}
                                 </p>
                                 <div className="mt-5">
-                                    <StatusBadge status={asset.status} />
+                                    <StatusBadge
+                                        status={
+                                            asset.scannedUnit?.status ??
+                                            asset.status
+                                        }
+                                    />
                                 </div>
                                 <p className="mt-6 text-sm leading-6 text-neutral-600">
                                     {asset.description || 'Tidak ada deskripsi aset.'}
@@ -118,11 +128,20 @@ export default function PublicAssetDetail({ code }: { code: string }) {
                                         ['Kategori', asset.category],
                                         ['Kondisi', asset.condition],
                                         ['Jumlah', `${asset.quantity} unit`],
-                                        ['Lokasi', asset.location?.name || '-'],
-                                        ['Jenis lokasi', asset.location?.type || '-'],
-                                        ['Area', asset.location?.area || '-'],
-                                        ['Kode sumber', asset.source?.code || '-'],
-                                        ['Merek / model', [asset.source?.brand, asset.source?.model].filter(Boolean).join(' / ') || '-'],
+                                        ...(asset.scannedUnit
+                                            ? [
+                                                  ['Kode unit', asset.scannedUnit.code],
+                                                  ['Status unit', asset.scannedUnit.status],
+                                                  ['Kondisi unit', asset.scannedUnit.condition],
+                                              ]
+                                            : []),
+                                        ['Lokasi', asset.locationName || '-'],
+                                        ['Jenis / tipe', asset.type || '-'],
+                                        ['Merek', asset.brand || '-'],
+                                        ['Model', asset.model || '-'],
+                                        ['Satuan', asset.unit || '-'],
+                                        ['Penanggung jawab', asset.responsiblePerson || '-'],
+                                        ['Spesifikasi', asset.specification || '-'],
                                     ].map(([label, value]) => (
                                         <div key={label} className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
                                             <dt className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">

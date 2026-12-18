@@ -27,9 +27,6 @@ type ComplaintCountDocument = {
 
 type DashboardSummary = {
     assets: number;
-    items: number;
-    rooms: number;
-    locations: number;
     users: number;
     organizations: number;
     borrowings: number;
@@ -84,9 +81,6 @@ async function GETHandler() {
             .countDocuments({ userId, status: 'unread' });
         const summary: DashboardSummary = {
             assets: 0,
-            items: 0,
-            rooms: 0,
-            locations: 0,
             users: 0,
             organizations: 0,
             borrowings: 0,
@@ -149,13 +143,9 @@ async function GETHandler() {
                     newContactSubmissions;
             }
 
-            const [assets, items, rooms, locations] = await Promise.all([
-                db.collection('assets').countDocuments(),
-                db.collection('items').countDocuments(),
-                db.collection('rooms').countDocuments(),
-                db.collection('locations').countDocuments(),
-            ]);
-            Object.assign(summary, { assets, items, rooms, locations });
+            summary.assets = await db
+                .collection('assets')
+                .countDocuments();
 
             if (user.role === 'admin') {
                 const [

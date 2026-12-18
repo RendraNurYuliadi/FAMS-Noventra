@@ -1,5 +1,5 @@
 import 'server-only';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { ObjectId, type Db } from 'mongodb';
 import {
     getLocationDisplays,
@@ -7,6 +7,7 @@ import {
 } from '@/lib/server/locations';
 import {
     isManagementImageUrl,
+    isExternalImageUrl,
     safeExternalImageUrls,
 } from '@/lib/server/image-url';
 
@@ -21,12 +22,25 @@ export type AssetStatus =
     | 'Maintenance'
     | 'Tidak Aktif';
 
+export type AssetUnitDocument = {
+    id: string;
+    code: string;
+    status: AssetStatus;
+    condition: AssetCondition;
+    createdAt: Date | string;
+};
+
 export type AssetInput = {
     code: string;
     category: AssetCategory;
-    itemId: string;
-    roomId: string;
-    sourceId: string;
+    name: string;
+    locationName: string;
+    type: string;
+    brand: string;
+    model: string;
+    specification: string;
+    unit: string;
+    responsiblePerson: string;
     quantity: number;
     condition: AssetCondition;
     status: AssetStatus;
@@ -34,6 +48,13 @@ export type AssetInput = {
     price: number;
     fundingSource: string;
     description: string;
+    images: string[];
+    locationImages: string[];
+};
+
+export type AssetLocationSnapshot = {
+    name: string;
+    images: string[];
 };
 
 export type AssetDocument = {
@@ -43,7 +64,18 @@ export type AssetDocument = {
     itemId?: string;
     roomId?: string;
     locationId?: string;
+    location?: LocationDisplay | AssetLocationSnapshot | null;
     name?: string;
+    locationName?: string;
+    locationImages?: string[];
+    type?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
+    images?: string[];
+    units?: AssetUnitDocument[];
     quantity: number;
     condition: AssetCondition;
     status: AssetStatus;
@@ -91,12 +123,169 @@ const statuses: AssetStatus[] = [
     'Maintenance',
     'Tidak Aktif',
 ];
+const maxAssetImages = 10;
 let assetDataModelMigration: Promise<void> | null = null;
+
+export function readAssetImageUrls(
+    form: FormData,
+    key: 'imageUrls' | 'locationImageUrls',
+) {
+    const value = form.get(key);
+    if (value === null) return { urls: [] as string[], error: null };
+    if (typeof value !== 'string') {
+        return { urls: [] as string[], error: 'Daftar URL foto tidak valid.' };
+    }
+
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(value);
+    } catch {
+        return { urls: [] as string[], error: 'Daftar URL foto tidak valid.' };
+    }
+    if (!Array.isArray(parsed) || parsed.length > maxAssetImages) {
+        return {
+            urls: [] as string[],
+            error: `Maksimal ${maxAssetImages} foto per galeri.`,
+        };
+    }
+
+    const allowedCategories =
+        key === 'imageUrls'
+            ? (['assets', 'items', 'rooms'] as const)
+            : (['assets', 'locations'] as const);
+    const urls: string[] = [];
+    for (const entry of parsed) {
+        if (typeof entry !== 'string') {
+            return { urls: [] as string[], error: 'URL foto tidak valid.' };
+        }
+        const url = entry.trim();
+        if (
+            !url ||
+            (!isExternalImageUrl(url) &&
+                !allowedCategories.some((category) =>
+                    isManagementImageUrl(url, category),
+                ))
+        ) {
+            return {
+                urls: [] as string[],
+                error: 'URL foto harus berupa HTTPS atau foto yang tersimpan di sistem.',
+            };
+        }
+        urls.push(url);
+    }
+    return { urls, error: null };
+}
+
+function makeAssetUnits(
+    _code: string,
+    quantity: number,
+    condition: AssetCondition,
+    status: AssetStatus,
+    existing: AssetUnitDocument[] = [],
+) {
+    const units = existing.slice(0, quantity);
+    while (units.length < quantity) {
+        units.push({
+            id: randomUUID(),
+            code: `FAMS-UNIT-${randomBytes(6).toString('hex').toUpperCase()}`,
+            status,
+            condition,
+            createdAt: new Date(),
+        });
+    }
+    return units;
+}
+
+async function ensureLegacyAssetUnits(db: Db) {
+    const assets = await db
+        .collection<AssetDocument>('assets')
+        .find({ units: { $exists: false } })
+        .toArray();
+    await Promise.all(
+        assets.map((asset) =>
+            db.collection<AssetDocument>('assets').updateOne(
+                { _id: asset._id, units: { $exists: false } },
+                {
+                    $set: {
+                        units: makeAssetUnits(
+                            asset.code,
+                            asset.quantity,
+                            asset.condition,
+                            asset.status,
+                        ),
+                    },
+                },
+            ),
+        ),
+    );
+}
+
+async function migrateLegacyAssetDetails(db: Db) {
+    const assets = await db
+        .collection<AssetDocument>('assets')
+        .find({
+            $or: [
+                { itemId: { $exists: true } },
+                { roomId: { $exists: true } },
+            ],
+        })
+        .toArray();
+
+    for (const asset of assets) {
+        const sourceId =
+            asset.category === 'Barang'
+                ? asset.itemId ?? ''
+                : asset.roomId ?? '';
+        const source = await findAssetSource(db, {
+            category: asset.category,
+            sourceId,
+        });
+        if (!source) continue;
+
+        const locationMap = await getLocationDisplays(
+            db,
+            ObjectId.isValid(source.locationId) ? [source.locationId] : [],
+        );
+        const location = locationMap.get(source.locationId) ?? null;
+        const images = sourceImages(source, asset.category);
+        await db.collection<AssetDocument>('assets').updateOne(
+            {
+                _id: asset._id,
+                $or: [
+                    { itemId: { $exists: true } },
+                    { roomId: { $exists: true } },
+                ],
+            },
+            {
+                $set: {
+                    name: asset.name ?? source.name,
+                    locationName:
+                        asset.locationName ?? location?.name ?? '',
+                    locationImages:
+                        asset.locationImages ??
+                        (location ? location.images : []),
+                    type: source.category ?? source.type ?? '',
+                    brand: source.brand ?? '',
+                    model: source.model ?? '',
+                    specification: source.specification ?? '',
+                    unit: source.unit ?? '',
+                    responsiblePerson: source.responsiblePerson ?? '',
+                    images:
+                        Array.isArray(asset.images) && asset.images.length
+                            ? asset.images
+                            : images,
+                    description: asset.description || source.description || '',
+                },
+                $unset: { itemId: '', roomId: '', locationId: '' },
+            },
+        );
+    }
+}
 
 export async function ensureAssetDataModel(db: Db) {
     if (!assetDataModelMigration) {
-        assetDataModelMigration = Promise.all([
-            db.collection('assets').updateMany(
+        assetDataModelMigration = (async () => {
+            await db.collection('assets').updateMany(
                 { status: 'Diajukan Peminjam' },
                 {
                     $set: {
@@ -104,16 +293,10 @@ export async function ensureAssetDataModel(db: Db) {
                         updatedAt: new Date(),
                     },
                 },
-            ),
-            db.collection('items').updateMany(
-                { availabilityStatus: { $exists: true } },
-                { $unset: { availabilityStatus: '' } },
-            ),
-            db.collection('rooms').updateMany(
-                { availabilityStatus: { $exists: true } },
-                { $unset: { availabilityStatus: '' } },
-            ),
-        ])
+            );
+            await migrateLegacyAssetDetails(db);
+            await ensureLegacyAssetUnits(db);
+        })()
             .then(() => undefined)
             .catch((error: unknown) => {
                 assetDataModelMigration = null;
@@ -126,6 +309,16 @@ export async function ensureAssetDataModel(db: Db) {
 
 export function generateAssetCode() {
     return `FAMS-AST-${randomBytes(4).toString('hex').toUpperCase()}`;
+}
+
+export function generateAssetUnits(
+    code: string,
+    quantity: number,
+    condition: AssetCondition,
+    status: AssetStatus,
+    existing: AssetUnitDocument[] = [],
+) {
+    return makeAssetUnits(code, quantity, condition, status, existing);
 }
 
 function readText(form: FormData, key: string) {
@@ -153,9 +346,14 @@ export function parseAssetForm(form: FormData):
     const categoryValue = readText(form, 'category');
     const conditionValue = readText(form, 'condition');
     const statusValue = readText(form, 'status');
-    const itemId = readText(form, 'itemId');
-    const roomId = readText(form, 'roomId');
-    const sourceId = categoryValue === 'Barang' ? itemId : roomId;
+    const name = readText(form, 'name');
+    const locationName = readText(form, 'locationName');
+    const type = readText(form, 'type');
+    const brand = readText(form, 'brand');
+    const model = readText(form, 'model');
+    const specification = readText(form, 'specification');
+    const unit = readText(form, 'unit');
+    const responsiblePerson = readText(form, 'responsiblePerson');
     const quantity = Number(readText(form, 'quantity'));
     const price = Number(readText(form, 'price') || 0);
     const acquisitionDate = readText(form, 'acquisitionDate');
@@ -169,6 +367,12 @@ export function parseAssetForm(form: FormData):
     if (!isOneOf(categoryValue, categories)) {
         return { ok: false, error: 'Kategori aset tidak valid.' };
     }
+    if (!name || name.length > 200) {
+        return {
+            ok: false,
+            error: 'Nama aset wajib diisi dan maksimal 200 karakter.',
+        };
+    }
     if (!isOneOf(conditionValue, conditions)) {
         return { ok: false, error: 'Kondisi aset tidak valid.' };
     }
@@ -178,21 +382,8 @@ export function parseAssetForm(form: FormData):
             error: 'Status ketersediaan aset tidak valid.',
         };
     }
-    if (
-        (categoryValue === 'Barang' && (!itemId || roomId)) ||
-        (categoryValue === 'Ruangan' && (!roomId || itemId)) ||
-        !ObjectId.isValid(sourceId)
-    ) {
-        return {
-            ok: false,
-            error: 'Pilih satu sumber data barang atau ruangan yang valid.',
-        };
-    }
     if (!Number.isSafeInteger(quantity) || quantity < 1) {
         return { ok: false, error: 'Jumlah aset harus bilangan bulat minimal 1.' };
-    }
-    if (categoryValue === 'Ruangan' && quantity !== 1) {
-        return { ok: false, error: 'Jumlah aset ruangan harus 1.' };
     }
     if (!Number.isFinite(price) || price < 0) {
         return { ok: false, error: 'Harga perolehan tidak valid.' };
@@ -215,9 +406,14 @@ export function parseAssetForm(form: FormData):
         value: {
             code,
             category: categoryValue,
-            itemId: categoryValue === 'Barang' ? itemId : '',
-            roomId: categoryValue === 'Ruangan' ? roomId : '',
-            sourceId,
+            name,
+            locationName: locationName.slice(0, 200),
+            type: type.slice(0, 100),
+            brand: brand.slice(0, 100),
+            model: model.slice(0, 100),
+            specification: specification.slice(0, 2000),
+            unit: unit.slice(0, 40),
+            responsiblePerson: responsiblePerson.slice(0, 150),
             quantity: categoryValue === 'Ruangan' ? 1 : quantity,
             condition: conditionValue,
             status: statusValue,
@@ -225,14 +421,17 @@ export function parseAssetForm(form: FormData):
             price,
             fundingSource,
             description,
+            images: [],
+            locationImages: [],
         },
     };
 }
 
 export async function findAssetSource(
     db: Db,
-    input: Pick<AssetInput, 'category' | 'sourceId'>,
+    input: { category: AssetCategory; sourceId: string },
 ) {
+    if (!ObjectId.isValid(input.sourceId)) return null;
     const collectionName = input.category === 'Barang' ? 'items' : 'rooms';
     return db
         .collection<AssetSourceDocument>(collectionName)
@@ -262,105 +461,62 @@ function dateOnly(value: Date | string | undefined) {
     return '';
 }
 
-export function displayAsset(
-    asset: AssetDocument,
-    source: AssetSourceDocument | null,
-    location: LocationDisplay | null,
-) {
+export function displayAsset(asset: AssetDocument) {
+    const images = safeAssetImages(asset.images);
+    const locationImages = safeLocationImages(asset.locationImages);
     return {
         id: asset._id.toString(),
         code: asset.code,
-        name: source?.name ?? asset.name ?? 'Sumber data tidak ditemukan',
+        name: asset.name ?? 'Aset',
         category: asset.category,
-        itemId: asset.itemId ?? '',
-        roomId: asset.roomId ?? '',
-        locationId: source?.locationId ?? asset.locationId ?? '',
-        location,
-        source: source
-            ? {
-                  id: source._id.toString(),
-                  category: asset.category,
-                  locationId: source.locationId ?? '',
-                  code: source.code ?? '',
-                  name: source.name ?? '',
-                  kind: source.category ?? source.type ?? '',
-                  brand: source.brand ?? '',
-                  model: source.model ?? '',
-                  specification: source.specification ?? '',
-                  unit: source.unit ?? '',
-                  floor: source.floor ?? '',
-                  roomNumber: source.roomNumber ?? '',
-                  capacity: source.capacity ?? 0,
-                  area: source.area ?? 0,
-                  responsiblePerson: source.responsiblePerson ?? '',
-                  facilities: Array.isArray(source.facilities)
-                      ? source.facilities
-                      : [],
-                  status: source.status ?? '',
-                  description: source.description ?? '',
-                  images: sourceImages(source, asset.category),
-                  createdAt: dateOnly(source.createdAt),
-                  updatedAt: dateOnly(source.updatedAt),
-              }
-            : null,
-        quantity: asset.category === 'Ruangan' ? 1 : asset.quantity,
+        locationName: asset.locationName ?? '',
+        locationImages,
+        type: asset.type ?? '',
+        brand: asset.brand ?? '',
+        model: asset.model ?? '',
+        specification: asset.specification ?? '',
+        unit: asset.unit ?? '',
+        responsiblePerson: asset.responsiblePerson ?? '',
+        quantity: asset.quantity,
         condition: asset.condition,
         status: asset.status,
         acquisitionDate: asset.acquisitionDate ?? '',
         price: asset.price ?? 0,
         fundingSource: asset.fundingSource ?? '',
         description: asset.description ?? '',
-        images: source ? sourceImages(source, asset.category) : [],
+        images,
+        units: Array.isArray(asset.units) ? asset.units : [],
         createdAt: dateOnly(asset.createdAt),
         updatedAt: dateOnly(asset.updatedAt),
     };
 }
 
 export async function listAssetDisplays(db: Db, assets: AssetDocument[]) {
-    const itemIds = [
-        ...new Set(
-            assets
-                .filter((asset) => asset.category === 'Barang')
-                .map((asset) => asset.itemId)
-                .filter((id): id is string => typeof id === 'string' && ObjectId.isValid(id)),
-        ),
-    ].map((id) => new ObjectId(id));
-    const roomIds = [
-        ...new Set(
-            assets
-                .filter((asset) => asset.category === 'Ruangan')
-                .map((asset) => asset.roomId)
-                .filter((id): id is string => typeof id === 'string' && ObjectId.isValid(id)),
-        ),
-    ].map((id) => new ObjectId(id));
-    const [items, rooms] = await Promise.all([
-        itemIds.length
-            ? db.collection<AssetSourceDocument>('items').find({ _id: { $in: itemIds } }).toArray()
-            : Promise.resolve([]),
-        roomIds.length
-            ? db.collection<AssetSourceDocument>('rooms').find({ _id: { $in: roomIds } }).toArray()
-            : Promise.resolve([]),
-    ]);
-    const sources = new Map(
-        [...items, ...rooms].map((source) => [source._id.toString(), source]),
-    );
-    const sourceList = [...items, ...rooms];
-    const locations = await getLocationDisplays(
-        db,
-        sourceList.map((source) => source.locationId),
-    );
+    void db;
+    return assets.map(displayAsset);
+}
 
-    return assets.map((asset) => {
-        const source =
-            sources.get(
-                asset.category === 'Barang'
-                    ? asset.itemId ?? ''
-                    : asset.roomId ?? '',
-            ) ?? null;
-        return displayAsset(
-            asset,
-            source,
-            source ? locations.get(source.locationId) ?? null : null,
-        );
-    });
+function safeAssetImages(images: unknown) {
+    if (!Array.isArray(images)) return [];
+    return [
+        ...images.filter(
+            (image): image is string =>
+            isManagementImageUrl(image, 'assets') ||
+            isManagementImageUrl(image, 'items') ||
+                isManagementImageUrl(image, 'rooms'),
+        ),
+        ...safeExternalImageUrls(images, 10),
+    ].slice(0, 10);
+}
+
+function safeLocationImages(images: unknown) {
+    if (!Array.isArray(images)) return [];
+    return [
+        ...images.filter(
+            (image): image is string =>
+            isManagementImageUrl(image, 'assets') ||
+                isManagementImageUrl(image, 'locations'),
+        ),
+        ...safeExternalImageUrls(images, 10),
+    ].slice(0, 10);
 }

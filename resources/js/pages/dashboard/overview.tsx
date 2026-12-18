@@ -36,9 +36,9 @@ const flows: Record<RoleKey, Flow> = {
         badge: 'Kontrol penuh sistem',
         steps: [
             {
-                title: 'Siapkan Data Induk',
+                title: 'Siapkan Data Aset',
                 description:
-                    'Atur lokasi, barang, ruangan, fakultas, dan program studi sebagai referensi sistem.',
+                    'Masukkan seluruh identitas, kondisi, lokasi, dan dokumentasi aset dalam satu formulir.',
                 icon: 'layers',
                 label: 'Kelola data aset',
                 href: '/dashboard/aset',

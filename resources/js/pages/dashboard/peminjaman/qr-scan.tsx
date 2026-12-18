@@ -21,6 +21,7 @@ type QrReadyBorrowing = {
         name: string;
         type: 'Barang' | 'Ruangan';
         quantity: number;
+        unit?: string;
     }[];
     borrowDate: string;
     returnDate: string;
@@ -237,7 +238,7 @@ export default function BorrowingQrScanPage() {
                             label: 'Jumlah Aset',
                             value: readyAssetQuantity,
                             icon: 'box',
-                            description: 'Unit/ruangan dalam antrean',
+                            description: 'Unit dalam antrean',
                         },
                     ]}
                 />
@@ -587,10 +588,7 @@ export default function BorrowingQrScanPage() {
                                                                         {
                                                                             asset.quantity
                                                                         }{' '}
-                                                                        {asset.type ===
-                                                                        'Ruangan'
-                                                                            ? 'ruangan'
-                                                                            : 'unit'}
+                                                                        {asset.unit || 'unit'}
                                                                         )
                                                                     </span>
                                                                 </li>
@@ -655,9 +653,7 @@ export default function BorrowingQrScanPage() {
                                                                 </span>
                                                                 <span className="block text-xs text-neutral-500">
                                                                     {asset.code} · {asset.quantity}{' '}
-                                                                    {asset.type === 'Ruangan'
-                                                                        ? 'ruangan'
-                                                                        : 'unit'}
+                                                                    {asset.unit || 'unit'}
                                                                 </span>
                                                             </li>
                                                         ))}

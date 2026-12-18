@@ -28,47 +28,17 @@ export type Asset = {
     acquisitionDate?: string;
     price?: number;
     fundingSource?: string;
+    type?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
     description: string;
     image: string;
     code: string;
     images?: string[];
-    source?: {
-        id?: string;
-        locationId?: string;
-        kind?: string;
-        code?: string;
-        name?: string;
-        type?: string;
-        brand?: string;
-        model?: string;
-        specification?: string;
-        unit?: string;
-        floor?: string;
-        roomNumber?: string;
-        capacity?: number;
-        area?: number;
-        responsiblePerson?: string;
-        facilities?: string[];
-        status?: string;
-        description?: string;
-        images?: string[];
-        createdAt?: string;
-        updatedAt?: string;
-    } | null;
-    locationDetails?: {
-        id?: string;
-        code?: string;
-        name?: string;
-        type?: string;
-        address?: string;
-        area?: string;
-        responsible?: string;
-        phone?: string;
-        description?: string;
-        images?: string[];
-        createdAt?: string;
-        updatedAt?: string;
-    } | null;
+    locationImages?: string[];
 };
 
 export const assets: Asset[] = [

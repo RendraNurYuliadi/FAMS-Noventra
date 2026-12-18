@@ -17,7 +17,7 @@ export default function DashboardImageBanner({
 }: Props) {
     return (
         <section
-            className={`relative isolate overflow-hidden border border-orange-200/70 bg-gradient-to-br from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] text-neutral-900 shadow-[0_6px_24px_var(--palette-primary-500-alpha-06)] ${className}`}
+            className={`relative isolate overflow-hidden border border-orange-200/70 bg-gradient-to-br from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] text-neutral-900 shadow-[0_6px_24px_var(--palette-black-alpha-08)] ${className}`}
         >
             <div
                 aria-hidden="true"

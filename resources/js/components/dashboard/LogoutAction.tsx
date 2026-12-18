@@ -12,13 +12,13 @@ type LogoutUser = {
 
 type LogoutActionProps = {
     user: LogoutUser | null;
-    redirectTo?: '/' | '/login' | '/splash-login';
+    redirectTo?: '/' | '/login';
     children: (requestLogout: () => void) => ReactNode;
 };
 
 export default function LogoutAction({
     user,
-    redirectTo = '/splash-login',
+    redirectTo = '/login',
     children,
 }: LogoutActionProps) {
     const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);

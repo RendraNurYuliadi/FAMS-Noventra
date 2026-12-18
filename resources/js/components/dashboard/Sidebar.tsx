@@ -9,6 +9,7 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '@/lib/management-client';
+import famsLogo from '../../../images/fams-logo.png';
 
 type SidebarProps = {
     collapsed: boolean;
@@ -98,7 +99,7 @@ export default function Sidebar({
     const visibleDashboardMenu = filterDashboardMenu(
         dashboardMenu,
         role ?? '',
-    );
+    ).filter((item) => item.href !== '/dashboard/notifikasi');
     const visibleSettingsMenu = filterDashboardMenu(settingsMenu, role ?? '');
     const mainMenu = visibleDashboardMenu.filter(
         (item) => item.section === 'main',
@@ -157,9 +158,11 @@ export default function Sidebar({
                         onClick={onCloseMobile}
                         className="flex min-w-0 items-center gap-3"
                     >
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-lg font-bold text-white shadow-sm shadow-primary-500/25">
-                            F
-                        </div>
+                        <img
+                            src={famsLogo.src}
+                            alt={isCollapsed ? 'FAMS' : ''}
+                            className="h-10 w-10 shrink-0 scale-[1.5] object-contain"
+                        />
 
                         {!isCollapsed && (
                             <div className="min-w-0">

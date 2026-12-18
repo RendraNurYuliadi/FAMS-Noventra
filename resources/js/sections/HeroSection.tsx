@@ -86,7 +86,10 @@ export default function HeroSection() {
             <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 py-20 sm:py-28 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:px-space-2xl lg:py-32">
                 {/* Left Content */}
                 <div className="relative z-10">
-                    <LandingSectionBadge className="mb-7" />
+                    <LandingSectionBadge
+                        label="Beranda"
+                        className="mb-7"
+                    />
 
                     <h1
                         aria-label={heroMessages[messageIndex]}
@@ -118,8 +121,8 @@ export default function HeroSection() {
                             Jelajahi FAMS <Icon name='arrow-right' size={16} />
                         </Button>
 
-                        <Button href="#cara-kerja" variant="secondary">
-                            Pelajari Cara Kerja
+                        <Button href="#tentang" variant="secondary">
+                            Tentang FAMS
                         </Button>
                     </div>
 
@@ -150,7 +153,7 @@ export default function HeroSection() {
                     <div className="relative rounded-[1.5rem] border border-orange-200 bg-white p-2 shadow-[0_15px_40px_var(--palette-text-primary-alpha-10)] sm:rounded-[1.8rem] sm:p-2.5">
                         {/* Inner Image */}
                         <div className="relative overflow-hidden rounded-[1.1rem] bg-[var(--palette-surface-subtle)] sm:rounded-[1.4rem]">
-                            <div className="relative aspect-[3/2] overflow-hidden">
+                            <div className="relative aspect-[4/3] overflow-hidden">
                                 <img
                                     src={landingHeroIllustration.src}
                                     alt="Ilustrasi alur peminjaman, pengelolaan, dan pengembalian aset FAMS"

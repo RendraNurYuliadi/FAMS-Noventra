@@ -54,6 +54,15 @@ export default function AssetDetailModal({ asset, onClose }: Props) {
                         label="Foto aset"
                         altText={asset.name}
                     />
+                    {asset.locationImages?.length ? (
+                        <div className="mt-4">
+                            <ModalImageGallery
+                                images={asset.locationImages}
+                                label="Foto lokasi penyimpanan"
+                                altText={`Lokasi ${asset.location}`}
+                            />
+                        </div>
+                    ) : null}
                 </div>
 
                 <div className="relative min-w-0 p-space-xl sm:p-space-2xl">
@@ -84,10 +93,10 @@ export default function AssetDetailModal({ asset, onClose }: Props) {
                         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-space-md px-space-lg py-space-md text-body font-semibold text-gray-800 [&::-webkit-details-marker]:hidden">
                             <span>
                                 <span className="group-open:hidden">
-                                    Lihat lokasi dan status
+                                    Lihat informasi aset
                                 </span>
                                 <span className="hidden group-open:inline">
-                                    Sembunyikan lokasi dan status
+                                    Sembunyikan informasi aset
                                 </span>
                             </span>
                             <Icon
@@ -97,12 +106,27 @@ export default function AssetDetailModal({ asset, onClose }: Props) {
                             />
                         </summary>
                         <div className="grid gap-space-md border-t border-gray-200 p-space-lg sm:grid-cols-2">
-                            <div className="rounded-card border border-gray-200 p-space-lg">
-                                <p className="text-caption text-gray-500">Lokasi</p>
-                                <p className="mt-space-sm text-body font-medium">
-                                    {asset.location}
-                                </p>
-                            </div>
+                            {[
+                                ['Lokasi', asset.location],
+                                ['Jenis / tipe', asset.type],
+                                ['Merek', asset.brand],
+                                ['Model', asset.model],
+                                ['Satuan', asset.unit],
+                                ['Penanggung jawab', asset.responsiblePerson],
+                                ['Jumlah unit', asset.quantity ? String(asset.quantity) : ''],
+                                ['Tanggal perolehan', asset.acquisitionDate],
+                                ['Harga perolehan', asset.price !== undefined ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(asset.price) : ''],
+                                ['Sumber dana', asset.fundingSource],
+                            ]
+                                .filter(([, value]) => Boolean(value))
+                                .map(([label, value]) => (
+                                    <div key={label} className="rounded-card border border-gray-200 p-space-lg">
+                                        <p className="text-caption text-gray-500">{label}</p>
+                                        <p className="mt-space-sm break-words text-body font-medium">
+                                            {value}
+                                        </p>
+                                    </div>
+                                ))}
                             {asset.condition && (
                                 <div className="rounded-card border border-gray-200 p-space-lg">
                                     <p className="text-caption text-gray-500">
@@ -125,8 +149,8 @@ export default function AssetDetailModal({ asset, onClose }: Props) {
                     </details>
 
                     <p className="mt-5 text-caption leading-6 text-gray-400">
-                        Data contoh untuk pratinjau. Status dan ketersediaan
-                        aktual harus diverifikasi melalui sistem.
+                        Status ketersediaan dapat berubah mengikuti proses
+                        peminjaman, pengembalian, dan pemeliharaan.
                     </p>
 
                 </div>

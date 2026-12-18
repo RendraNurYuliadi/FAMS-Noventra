@@ -133,17 +133,16 @@ export default function ForgotPassword({ status }: Props) {
                         </div>
 
                         {/* Back to Login */}
-                        <div className="mt-6 border-t border-neutral-100 pt-5">
-                            <p className="text-center text-[13px] text-neutral-500">
+                        <div className="mt-6 border-t border-neutral-100 pt-5 text-center">
+                            <p className="text-[13px] text-neutral-500">
                                 Ingat password Anda?
                             </p>
 
                             <Link
                                 href="/login"
-                                className="group mx-auto mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white text-sm font-semibold text-neutral-700 transition-all duration-300 hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-600"
+                                className="mx-auto mt-2 block w-fit text-sm font-semibold text-primary-600 underline decoration-primary-400 underline-offset-4 transition hover:text-primary-700"
                             >
-                                <Icon name="arrow-left" size={15} />
-                                <span>Kembali ke halaman login</span>
+                                Kembali ke halaman login
                             </Link>
                         </div>
 

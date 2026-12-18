@@ -425,8 +425,7 @@ export async function getBorrowingAssetAvailability(
     const displayedAssets = await listAssetDisplays(db, assetDocuments);
 
     return displayedAssets.map((asset) => {
-        const totalQuantity =
-            asset.category === 'Ruangan' ? 1 : asset.quantity;
+        const totalQuantity = asset.quantity;
         const reserved = reservedQuantity.get(asset.id) ?? 0;
         const borrowed = borrowedQuantity.get(asset.id) ?? 0;
         const pendingBorrowing =
@@ -524,17 +523,23 @@ export async function getBorrowingAssetAvailability(
             code: asset.code,
             name: asset.name,
             type: asset.category,
-            image: asset.images[0] ?? asset.location?.images[0] ?? '',
-            location: asset.location?.name ?? '',
+            image: asset.images[0] ?? '',
+            location: asset.locationName ?? '',
             condition: asset.condition,
             availableQuantity: available,
             summary: asset.description,
             images: asset.images,
+            locationName: asset.locationName,
+            locationImages: asset.locationImages,
+            assetTypeName: asset.type,
+            brand: asset.brand,
+            model: asset.model,
+            specification: asset.specification,
+            unit: asset.unit,
+            responsiblePerson: asset.responsiblePerson,
             acquisitionDate: asset.acquisitionDate,
             price: asset.price,
             fundingSource: asset.fundingSource,
-            source: asset.source,
-            locationDetails: asset.location,
             status: asset.status,
             totalQuantity,
             reservedQuantity: reserved,

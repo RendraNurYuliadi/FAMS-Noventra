@@ -1050,12 +1050,7 @@ async function POSTHandler(
             const requestedRedirect = request.nextUrl.searchParams.get(
                 'redirectTo',
             );
-            const redirect =
-                requestedRedirect === '/'
-                    ? '/'
-                    : requestedRedirect === '/splash-login'
-                      ? '/splash-login'
-                      : '/login';
+            const redirect = requestedRedirect === '/' ? '/' : '/login';
             const response = redirectResponse(redirect);
             response.cookies.set('fams_session', '', {
                 httpOnly: true,

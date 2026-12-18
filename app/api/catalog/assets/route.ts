@@ -5,12 +5,10 @@ import { getDb } from '@/lib/server/db';
 import { getSessionUser } from '@/lib/server/auth';
 import {
     displayAsset,
+    ensureAssetDataModel,
     type AssetDocument,
 } from '@/lib/server/assets';
-import {
-    isManagementImageUrl,
-    reportManagementError,
-} from '@/lib/server/management';
+import { reportManagementError } from '@/lib/server/management';
 import {
     ensureBorrowingApprovalStatuses,
     type BorrowingDocument,
@@ -27,72 +25,6 @@ import { getQrProcessedReturnAssetKeys } from '@/lib/server/returns';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-type CatalogItemDocument = {
-    _id: ObjectId;
-    name: string;
-    locationId: string;
-    images: string[];
-    code?: string;
-    category?: string;
-    brand?: string;
-    model?: string;
-    specification?: string;
-    unit?: string;
-    responsiblePerson?: string;
-    status?: string;
-    description?: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-};
-
-type CatalogRoomDocument = {
-    _id: ObjectId;
-    name: string;
-    locationId: string;
-    images: string[];
-    code?: string;
-    type?: string;
-    floor?: string;
-    roomNumber?: string;
-    capacity?: number;
-    area?: number;
-    responsiblePerson?: string;
-    facilities?: string[];
-    description?: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-};
-
-type CatalogLocationDocument = {
-    _id: ObjectId;
-    code?: string;
-    name?: string;
-    type?: string;
-    address?: string;
-    area?: string;
-    responsible?: string;
-    phone?: string;
-    description?: string;
-    images?: string[];
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-};
-
-function safeImages(value: unknown, collection: 'items' | 'rooms' | 'locations') {
-    return Array.isArray(value)
-        ? value.filter(
-              (image): image is string =>
-                  isManagementImageUrl(image, collection),
-          )
-        : [];
-}
-
-function dateOnly(value: Date | string | undefined) {
-    if (value instanceof Date) return value.toISOString().slice(0, 10);
-    if (typeof value === 'string') return value.slice(0, 10);
-    return '';
-}
 
 function isValidDate(value: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -139,46 +71,6 @@ function availabilityStatus(
     return 'Diproses Peminjam';
 }
 
-function itemDetails(item: CatalogItemDocument) {
-    return {
-        kind: 'Barang' as const,
-        locationId: item.locationId ?? '',
-        code: item.code ?? '',
-        name: item.name ?? '',
-        type: item.category ?? '',
-        brand: item.brand ?? '',
-        model: item.model ?? '',
-        specification: item.specification ?? '',
-        unit: item.unit ?? '',
-        responsiblePerson: item.responsiblePerson ?? '',
-        status: item.status ?? '',
-        description: item.description ?? '',
-        createdAt: dateOnly(item.createdAt),
-        updatedAt: dateOnly(item.updatedAt),
-        images: safeImages(item.images, 'items'),
-    };
-}
-
-function roomDetails(room: CatalogRoomDocument) {
-    return {
-        kind: 'Ruangan' as const,
-        locationId: room.locationId ?? '',
-        code: room.code ?? '',
-        name: room.name ?? '',
-        type: room.type ?? '',
-        floor: room.floor ?? '',
-        roomNumber: room.roomNumber ?? '',
-        capacity: room.capacity ?? 0,
-        area: room.area ?? 0,
-        responsiblePerson: room.responsiblePerson ?? '',
-        facilities: Array.isArray(room.facilities) ? room.facilities : [],
-        description: room.description ?? '',
-        createdAt: dateOnly(room.createdAt),
-        updatedAt: dateOnly(room.updatedAt),
-        images: safeImages(room.images, 'rooms'),
-    };
-}
-
 async function GETHandler(request: Request) {
     try {
         const user = await getSessionUser();
@@ -212,19 +104,12 @@ async function GETHandler(request: Request) {
                 : undefined;
 
         const db = await getDb();
-        const [assets, items, rooms, locations] = await Promise.all([
-            db
-                .collection<AssetDocument>('assets')
-                .find({})
-                .sort({ createdAt: -1 })
-                .toArray(),
-            db.collection<CatalogItemDocument>('items').find({}).toArray(),
-            db.collection<CatalogRoomDocument>('rooms').find({}).toArray(),
-            db
-                .collection<CatalogLocationDocument>('locations')
-                .find({})
-                .toArray(),
-        ]);
+        await ensureAssetDataModel(db);
+        const assets = await db
+            .collection<AssetDocument>('assets')
+            .find({})
+            .sort({ createdAt: -1 })
+            .toArray();
         const availability = await getBorrowingAssetAvailability(
             db,
             dateRange,
@@ -232,15 +117,6 @@ async function GETHandler(request: Request) {
         );
         const availabilityByAssetId = new Map(
             availability.map((item) => [item.id, item]),
-        );
-        const itemById = new Map(
-            items.map((item) => [item._id.toString(), item]),
-        );
-        const roomById = new Map(
-            rooms.map((room) => [room._id.toString(), room]),
-        );
-        const locationById = new Map(
-            locations.map((location) => [location._id.toString(), location]),
         );
         const assetsWithBorrowingProgress = assets;
         const borrowingsByAssetId = new Map<string, BorrowingDocument[]>();
@@ -359,28 +235,12 @@ async function GETHandler(request: Request) {
 
         return NextResponse.json({
             assets: assets.map((asset) => {
-                const item =
-                    asset.category === 'Barang'
-                        ? itemById.get(asset.itemId ?? '') ?? null
-                        : null;
-                const room =
-                    asset.category === 'Ruangan'
-                        ? roomById.get(asset.roomId ?? '') ?? null
-                        : null;
-                const source = item ?? room;
-                const locationId = source?.locationId ?? asset.locationId ?? '';
-                const location = locationById.get(locationId) ?? null;
-                const display = displayAsset(
-                    asset,
-                    source,
-                    null,
-                );
+                const display = displayAsset(asset);
                 const stock = availabilityByAssetId.get(
                     asset._id.toString(),
                 );
                 const totalQuantity =
-                    stock?.totalQuantity ??
-                    (asset.category === 'Ruangan' ? 1 : asset.quantity);
+                    stock?.totalQuantity ?? asset.quantity;
                 const availableQuantity = stock?.availableQuantity ?? 0;
                 const currentAvailability = stock ?? {
                     availableQuantity,
@@ -398,9 +258,14 @@ async function GETHandler(request: Request) {
                     code: display.code,
                     name: display.name,
                     category: display.category,
-                    itemId: display.itemId,
-                    roomId: display.roomId,
-                    locationId: display.locationId,
+                    locationName: display.locationName,
+                    locationImages: display.locationImages,
+                    type: display.type,
+                    brand: display.brand,
+                    model: display.model,
+                    specification: display.specification,
+                    unit: display.unit,
+                    responsiblePerson: display.responsiblePerson,
                     quantity: display.quantity,
                     totalQuantity,
                     availableQuantity,
@@ -427,6 +292,7 @@ async function GETHandler(request: Request) {
                     fundingSource: display.fundingSource,
                     description: display.description,
                     images: display.images,
+                    units: display.units,
                     createdAt: display.createdAt,
                     borrowingProgress: (
                         borrowingsByAssetId.get(asset._id.toString()) ?? []
@@ -472,26 +338,6 @@ async function GETHandler(request: Request) {
                             endTime: borrowing.endTime,
                         };
                     }),
-                    source: item
-                        ? itemDetails(item)
-                        : room
-                          ? roomDetails(room)
-                          : null,
-                    location: location
-                        ? {
-                              code: location.code ?? '',
-                              name: location.name ?? '',
-                              type: location.type ?? '',
-                              address: location.address ?? '',
-                              area: location.area ?? '',
-                              responsible: location.responsible ?? '',
-                              phone: location.phone ?? '',
-                              description: location.description ?? '',
-                              images: safeImages(location.images, 'locations'),
-                              createdAt: dateOnly(location.createdAt),
-                              updatedAt: dateOnly(location.updatedAt),
-                          }
-                        : null,
                 };
             }),
         });

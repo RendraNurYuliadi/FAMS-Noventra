@@ -4,26 +4,45 @@ import Icon from '../Icon';
 
 type Props = {
     code: string;
+    units?: { code: string; status: string }[];
 };
 
-export default function AssetQrCode({ code }: Props) {
+export default function AssetQrCode({ code, units = [] }: Props) {
     const [dataUrl, setDataUrl] = useState('');
+    const [unitDataUrls, setUnitDataUrls] = useState<
+        { code: string; status: string; dataUrl: string }[]
+    >([]);
     const [error, setError] = useState('');
 
     useEffect(() => {
         let active = true;
-        const url = `${window.location.origin}/aset/${encodeURIComponent(code)}`;
-
-        QRCode.toDataURL(url, {
+        const options = {
             width: 320,
             margin: 2,
-            color: {
-                dark: 'var(--palette-text-primary)',
-                light: 'var(--palette-white)',
-            },
-        })
-            .then((value) => {
-                if (active) setDataUrl(value);
+            color: { dark: '#111111', light: '#ffffff' },
+        };
+        const baseUrl = window.location.origin;
+        Promise.all([
+            QRCode.toDataURL(
+                `${baseUrl}/aset/${encodeURIComponent(code)}`,
+                options,
+            ),
+            ...units.map((unit) =>
+                QRCode.toDataURL(
+                    `${baseUrl}/aset/${encodeURIComponent(unit.code)}`,
+                    options,
+                ),
+            ),
+        ])
+            .then(([assetQr, ...unitQrs]) => {
+                if (!active) return;
+                setDataUrl(assetQr);
+                setUnitDataUrls(
+                    units.map((unit, index) => ({
+                        ...unit,
+                        dataUrl: unitQrs[index],
+                    })),
+                );
             })
             .catch(() => {
                 if (active) setError('QR aset tidak dapat dibuat.');
@@ -32,7 +51,7 @@ export default function AssetQrCode({ code }: Props) {
         return () => {
             active = false;
         };
-    }, [code]);
+    }, [code, units]);
 
     function printQr() {
         if (!dataUrl) return;
@@ -99,6 +118,33 @@ export default function AssetQrCode({ code }: Props) {
                     </p>
                 )}
             </div>
+            {unitDataUrls.length > 0 && (
+                <div className="mt-5">
+                    <p className="text-xs font-semibold text-neutral-900">
+                        QR per unit ({unitDataUrls.length})
+                    </p>
+                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {unitDataUrls.map((unit) => (
+                            <div
+                                key={unit.code}
+                                className="rounded-lg border border-neutral-200 bg-white p-3 text-center"
+                            >
+                                <img
+                                    src={unit.dataUrl}
+                                    alt={`QR unit ${unit.code}`}
+                                    className="mx-auto size-28"
+                                />
+                                <p className="mt-2 break-all text-[10px] font-semibold text-neutral-800">
+                                    {unit.code}
+                                </p>
+                                <p className="mt-1 text-[10px] text-neutral-500">
+                                    {unit.status}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

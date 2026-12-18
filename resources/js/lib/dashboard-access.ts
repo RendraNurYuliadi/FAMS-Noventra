@@ -7,7 +7,6 @@ const borrowerPaths = new Set([
     '/dashboard/aset/katalog',
     '/dashboard/peminjaman',
     '/dashboard/peminjaman/kalender',
-    '/dashboard/pengembalian',
     '/dashboard/pengembalian/testimoni',
     '/dashboard/pengaduan',
     '/dashboard/pengaduan/riwayat',
@@ -30,9 +29,6 @@ const managerPaths = new Set([
     '/dashboard/notifikasi',
     '/dashboard/aset',
     '/dashboard/aset/katalog',
-    '/dashboard/aset/barang',
-    '/dashboard/aset/ruangan',
-    '/dashboard/aset/lokasi',
     '/dashboard/peminjaman/kalender',
     '/dashboard/peminjaman/persetujuan',
     '/dashboard/peminjaman/qr-scan',
@@ -52,8 +48,7 @@ export function canAccessDashboardPath(
     if (
         (role === 'admin' || role === 'pengelola') &&
         (pathname === '/dashboard/pengembalian/testimoni' ||
-            pathname === '/dashboard/peminjaman' ||
-            pathname === '/dashboard/pengembalian')
+            pathname === '/dashboard/peminjaman')
     ) {
         return false;
     }

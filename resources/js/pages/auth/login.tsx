@@ -56,142 +56,147 @@ export default function Login({ status }: Props) {
                     />
                 </div>
 
-                {/* Main Container */}
-                <section className="auth-form-card auth-form-card-login relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_var(--palette-slate-900-alpha-06)]">
-                    {/* LEFT: Login Form */}
-                    <div className="auth-form-panel flex flex-col">
-                        <div className="auth-form-header px-4 pt-5 sm:px-12 sm:pt-8 lg:px-14 lg:pt-11">
-                        <AuthBrand />
+                <div className="relative z-10 flex w-full max-w-[68.75rem] flex-col items-start gap-4">
+                    {/* Main Container */}
+                    <section className="auth-form-card auth-form-card-login relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_var(--palette-slate-900-alpha-06)]">
+                        {/* LEFT: Login Form */}
+                        <div className="auth-form-panel flex flex-col">
+                            <div className="auth-form-header px-4 pt-5 sm:px-12 sm:pt-8 lg:px-14 lg:pt-11">
+                            <AuthBrand />
 
-                        {/* Heading */}
-                        <div className="mt-5 mb-0">
-                            <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-[30px]">
-                                Selamat datang kembali
-                            </h1>
+                            {/* Heading */}
+                            <div className="mt-5 mb-0">
+                                <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-[30px]">
+                                    Selamat datang kembali
+                                </h1>
 
-                            <p className="mt-1.5 max-w-[350px] text-[13px] leading-6 text-neutral-500">
-                                Masuk ke akun Anda untuk melanjutkan pengelolaan
-                                dan peminjaman aset fakultas.
-                            </p>
-                        </div>
-                        </div>
-
-                        <div className="auth-form-inputs px-4 py-3 sm:px-12 sm:py-4 lg:px-14">
-                        {/* Status */}
-                        {status && (
-                            <div
-                                role="status"
-                                className="mb-5 rounded-xl border border-primary-200 bg-primary-50/70 p-4 text-xs leading-5 text-primary-800"
-                            >
-                                {status}
+                                <p className="mt-1.5 max-w-[350px] text-[13px] leading-6 text-neutral-500">
+                                    Masuk ke akun Anda untuk melanjutkan pengelolaan
+                                    dan peminjaman aset fakultas.
+                                </p>
                             </div>
-                        )}
+                            </div>
 
-                        {/* Login Form */}
-                        <form
-                            id="login-form"
-                            onSubmit={submit}
-                            className="space-y-4 sm:space-y-5"
-                        >
-                            <AuthInput
-                                label="EMAIL"
-                                name="email"
-                                type="email"
-                                placeholder="nama@email.com"
-                                autoComplete="username"
-                                value={data.email}
-                                onChange={(e) =>
-                                    setData('email', e.target.value)
-                                }
-                                error={errors.email}
-                                required
-                            />
-
-                            <PasswordInput
-                                label="PASSWORD"
-                                name="password"
-                                placeholder="Masukkan password"
-                                autoComplete="current-password"
-                                value={data.password}
-                                onChange={(e) =>
-                                    setData('password', e.target.value)
-                                }
-                                error={errors.password}
-                                required
-                            />
-
-                            {/* Remember & Forgot */}
-                            <div className="flex items-center justify-between gap-3 pt-1">
-                                <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-500 transition hover:text-text-primary">
-                                    <input
-                                        type="checkbox"
-                                        checked={data.remember}
-                                        onChange={(e) =>
-                                            setData(
-                                                'remember',
-                                                e.target.checked,
-                                            )
-                                        }
-                                        className="h-4 w-4 cursor-pointer rounded border-primary-200 accent-primary-500"
-                                    />
-                                    Ingat saya
-                                </label>
-
-                                <Link
-                                    href="/forgot-password"
-                                    className="text-xs font-medium text-primary-600 transition hover:text-primary-700 hover:underline"
+                            <div className="auth-form-inputs px-4 py-3 sm:px-12 sm:py-4 lg:px-14">
+                            {/* Status */}
+                            {status && (
+                                <div
+                                    role="status"
+                                    className="mb-5 rounded-xl border border-primary-200 bg-primary-50/70 p-4 text-xs leading-5 text-primary-800"
                                 >
-                                    Lupa password?
-                                </Link>
+                                    {status}
+                                </div>
+                            )}
+
+                            {/* Login Form */}
+                            <form
+                                id="login-form"
+                                onSubmit={submit}
+                                className="space-y-4 sm:space-y-5"
+                            >
+                                <AuthInput
+                                    label="EMAIL"
+                                    name="email"
+                                    type="email"
+                                    placeholder="nama@email.com"
+                                    autoComplete="username"
+                                    value={data.email}
+                                    onChange={(e) =>
+                                        setData('email', e.target.value)
+                                    }
+                                    error={errors.email}
+                                    required
+                                />
+
+                                <PasswordInput
+                                    label="PASSWORD"
+                                    name="password"
+                                    placeholder="Masukkan password"
+                                    autoComplete="current-password"
+                                    value={data.password}
+                                    onChange={(e) =>
+                                        setData('password', e.target.value)
+                                    }
+                                    error={errors.password}
+                                    required
+                                />
+
+                                {/* Remember & Forgot */}
+                                <div className="flex items-center justify-between gap-3 pt-1">
+                                    <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-500 transition hover:text-text-primary">
+                                        <input
+                                            type="checkbox"
+                                            checked={data.remember}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'remember',
+                                                    e.target.checked,
+                                                )
+                                            }
+                                            className="h-4 w-4 cursor-pointer rounded border-primary-200 accent-primary-500"
+                                        />
+                                        Ingat saya
+                                    </label>
+
+                                    <Link
+                                        href="/forgot-password"
+                                        className="text-xs font-medium text-primary-600 underline decoration-primary-400 underline-offset-4 transition hover:text-primary-700"
+                                    >
+                                        Lupa password?
+                                    </Link>
+                                </div>
+                            </form>
+
+                            <div className="auth-form-actions mt-5">
+                                <button
+                                    type="submit"
+                                    form="login-form"
+                                    disabled={processing}
+                                    className="group flex h-12 w-full items-center justify-between rounded-xl bg-primary-500 px-5 text-sm font-semibold text-white shadow-sm shadow-primary-500/25 transition-all duration-300 hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <span>
+                                        {processing ? 'Memproses...' : 'Masuk'}
+                                    </span>
+
+                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 transition-all duration-300 group-hover:translate-x-1 group-hover:bg-white/25">
+                                        {processing ? (
+                                            <Icon name="clock" size={16} />
+                                        ) : (
+                                            <Icon name="arrow-right" size={16} />
+                                        )}
+                                    </span>
+                                </button>
                             </div>
-                        </form>
 
-                        <div className="auth-form-actions mt-5">
-                            <button
-                                type="submit"
-                                form="login-form"
-                                disabled={processing}
-                                className="group flex h-12 w-full items-center justify-between rounded-xl bg-primary-500 px-5 text-sm font-semibold text-white shadow-sm shadow-primary-500/25 transition-all duration-300 hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <span>
-                                    {processing ? 'Memproses...' : 'Masuk'}
-                                </span>
+                            {/* Register */}
+                            <div className="auth-form-login-register mt-6 border-t border-neutral-100 pt-5">
+                                <p className="text-center text-[13px] text-neutral-500">
+                                    Belum memiliki akun?{' '}
+                                    <Link
+                                        href="/register"
+                                        className="font-semibold text-primary-600 underline decoration-primary-400 underline-offset-4 transition hover:text-primary-700"
+                                    >
+                                        Daftar sekarang
+                                    </Link>
+                                </p>
+                            </div>
 
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 transition-all duration-300 group-hover:translate-x-1 group-hover:bg-white/25">
-                                    {processing ? (
-                                        <Icon name="clock" size={16} />
-                                    ) : (
-                                        <Icon name="arrow-right" size={16} />
-                                    )}
-                                </span>
-                            </button>
+                            <AuthFooter />
+                            </div>
                         </div>
 
-                        {/* Register */}
-                        <div className="auth-form-login-register mt-6 border-t border-neutral-100 pt-5">
-                            <p className="text-center text-[13px] text-neutral-500">
-                                Belum memiliki akun?
-                            </p>
+                        {/* RIGHT: Visual Panel */}
+                        <AuthVisualPanel />
+                    </section>
 
-                            <Link
-                                href="/register"
-                                className="group mx-auto mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white text-sm font-semibold text-neutral-700 transition-all duration-300 hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-600"
-                            >
-                                <span>Daftar sekarang</span>
-
-                                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-50 text-primary-600 transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary-100">
-                                    <Icon name="arrow-up-right" size={14} />
-                                </span>
-                            </Link>
-                        </div>
-
-                        <AuthFooter />
-                        </div>
-                    </div>
-
-                    {/* RIGHT: Visual Panel */}
-                    <AuthVisualPanel />
-                </section>
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white/80 px-4 py-2.5 text-sm font-medium text-neutral-700 shadow-sm transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                    >
+                        <Icon name="arrow-left" size={16} />
+                        Kembali ke landing page
+                    </Link>
+                </div>
 
                 {processing && (
                     <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-neutral-950/35 p-4 backdrop-blur-sm">

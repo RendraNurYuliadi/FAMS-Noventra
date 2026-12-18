@@ -7,6 +7,7 @@ type SectionHeadingProps = {
     centered?: boolean;
     dark?: boolean;
     landingBadge?: boolean;
+    badgeLabel?: string;
 };
 
 export default function SectionHeading({
@@ -16,12 +17,13 @@ export default function SectionHeading({
     centered = true,
     dark = false,
     landingBadge = false,
+    badgeLabel,
 }: SectionHeadingProps) {
     return (
         <div className={`max-w-2xl ${centered ? 'mx-auto text-center' : ''}`}>
             {landingBadge ? (
                 <div className="mb-space-lg">
-                    <LandingSectionBadge />
+                    <LandingSectionBadge label={badgeLabel} />
                 </div>
             ) : eyebrow ? (
                 <p className="mb-space-lg text-caption font-bold tracking-[0.25em] text-primary-600 uppercase">

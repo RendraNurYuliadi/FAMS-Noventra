@@ -17,7 +17,7 @@ export default function AuthVisualPanel({
             className={`relative hidden h-full min-h-0 overflow-hidden border-l border-neutral-100 bg-white text-neutral-900 lg:flex lg:flex-col lg:justify-between lg:gap-3.5 lg:p-7 xl:p-9 ${className}`}
         >
             {/* Hero image card */}
-            <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden rounded-2xl border border-neutral-200/80 bg-[var(--palette-surface-subtle)] shadow-xs">
+            <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden rounded-2xl border border-neutral-200/80 bg-[var(--palette-surface-subtle)] shadow-xs lg:min-h-[25rem]">
                 <img
                     src={image.src}
                     alt={imageAlt}

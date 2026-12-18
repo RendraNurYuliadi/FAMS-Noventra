@@ -1,7 +1,9 @@
 export default function LandingSectionBadge({
     className = '',
+    label = 'Sistem Pengelolaan Aset Fakultas',
 }: {
     className?: string;
+    label?: string;
 }) {
     return (
         <span
@@ -11,7 +13,7 @@ export default function LandingSectionBadge({
                 aria-hidden="true"
                 className="size-2 shrink-0 rounded-full bg-[var(--palette-primary-500)]"
             />
-            Sistem Pengelolaan Aset Fakultas
+            {label}
         </span>
     );
 }

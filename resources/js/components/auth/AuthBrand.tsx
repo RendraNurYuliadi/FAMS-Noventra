@@ -1,9 +1,13 @@
+import famsLogo from '../../../images/fams-logo.png';
+
 export default function AuthBrand() {
     return (
         <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-base font-bold text-white shadow-sm shadow-primary-500/25">
-                F
-            </div>
+            <img
+                src={famsLogo.src}
+                alt="Logo FAMS"
+                className="h-12 w-12 shrink-0 object-contain"
+            />
 
             <div>
                 <span className="block text-lg leading-tight font-bold tracking-tight text-neutral-900">

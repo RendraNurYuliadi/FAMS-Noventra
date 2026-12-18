@@ -114,6 +114,13 @@ export default function AssetCard({ asset, onSelect }: Props) {
                     <Icon name="map-pin" size={14} />
                     {asset.location}
                 </p>
+                {(asset.type || asset.brand || asset.model) && (
+                    <p className={`mt-space-sm truncate text-caption ${tone.detail}`}>
+                        {[asset.type, asset.brand, asset.model]
+                            .filter(Boolean)
+                            .join(' · ')}
+                    </p>
+                )}
                 {asset.condition && (
                     <span
                         className={`mt-space-md inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${getStatusColorClass(asset.condition)}`}

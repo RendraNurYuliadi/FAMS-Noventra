@@ -198,10 +198,9 @@ export default function AssetDataSettings() {
                             <p>
                                 Status aset yang sedang diproses atau dalam
                                 Maintenance akan dikembalikan ke Tersedia.
-                                Kondisi aset, aset master, barang, ruangan,
-                                lokasi, akun, dan pengaturan lain tetap
-                                dipertahankan. Status Tidak Aktif juga tidak
-                                diubah.
+                                Data aset langsung, akun, dan pengaturan lain
+                                tetap dipertahankan. Status Tidak Aktif juga
+                                tidak diubah.
                             </p>
                             <p>
                                 Tidak ada koleksi laporan atau scan QR terpisah

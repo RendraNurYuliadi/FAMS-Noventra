@@ -1,0 +1,29 @@
+import { Head } from '../../lib/next-compat';
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
+import FloatingActions from '../../components/FloatingActions';
+import AssetFlowSection from '../../sections/AssetFlowSection';
+import DesktopDownloadSection from '../../sections/DesktopDownloadSection';
+import FacultiesSection from '../../sections/FacultiesSection';
+import ApplicationScopeSection from '../../sections/ApplicationScopeSection';
+import FeaturesSection from '../../sections/FeaturesSection';
+import HowItWorksSection from '../../sections/HowItWorksSection';
+
+export default function PublicAboutPage() {
+    return (
+        <>
+            <Head title="Tentang FAMS" />
+            <main className="landing-page min-h-screen overflow-x-clip bg-surface-primary text-text-primary">
+                <Navbar />
+                <AssetFlowSection />
+                <DesktopDownloadSection />
+                <FacultiesSection />
+                <ApplicationScopeSection />
+                <FeaturesSection />
+                <HowItWorksSection />
+                <Footer />
+                <FloatingActions />
+            </main>
+        </>
+    );
+}

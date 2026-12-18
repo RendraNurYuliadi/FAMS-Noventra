@@ -1,21 +1,16 @@
 import Icon from './Icon';
+import EmailSubscriptionSection from '../sections/EmailSubscriptionSection';
+import famsLogo from '../../images/fams-logo.png';
 
 const groups = [
     {
-        title: 'Navigasi',
+        title: 'Jelajahi',
         links: [
-            { label: 'Beranda', href: '#beranda' },
-            { label: 'Fitur', href: '#fitur' },
-            { label: 'Katalog Aset', href: '#aset' },
-        ],
-    },
-    {
-        title: 'Informasi',
-        links: [
-            { label: 'Cara Kerja', href: '#cara-kerja' },
-            { label: 'Artikel', href: '#artikel' },
-            { label: 'FAQ', href: '#faq' },
-            { label: 'Kontak', href: '#kontak' },
+            { label: 'Beranda', href: '/#beranda' },
+            { label: 'Tentang', href: '/tentang' },
+            { label: 'Katalog Aset', href: '/katalog' },
+            { label: 'Artikel', href: '/artikel' },
+            { label: 'Kontak', href: '/kontak' },
         ],
     },
 ];
@@ -28,16 +23,22 @@ export default function Footer() {
             <div className="pointer-events-none absolute -bottom-48 left-1/4 -z-10 h-96 w-96 rounded-full bg-orange-50/80 blur-3xl" />
 
             <div className="relative mx-auto max-w-7xl">
-                <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_1fr] lg:gap-10">
+                <div className="mb-12">
+                    <EmailSubscriptionSection />
+                </div>
+
+                <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr] lg:gap-10">
                     {/* BRAND */}
                     <div>
                         <a
-                            href="#beranda"
+                            href="/#beranda"
                             className="inline-flex items-center gap-3"
                         >
-                            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-lg font-bold text-white shadow-sm shadow-primary-500/25">
-                                F
-                            </span>
+                            <img
+                                src={famsLogo.src}
+                                alt=""
+                                className="h-11 w-11 scale-[1.5] object-contain"
+                            />
 
                             <span className="text-card-title font-bold tracking-tight text-neutral-900">
                                 FAMS<span className="text-primary-500">.</span>
@@ -134,7 +135,7 @@ export default function Footer() {
                     </p>
 
                     <a
-                        href="#beranda"
+                        href="/#beranda"
                         className="group inline-flex items-center gap-2 text-caption font-semibold text-neutral-500 transition hover:text-primary-600"
                     >
                         Kembali ke beranda

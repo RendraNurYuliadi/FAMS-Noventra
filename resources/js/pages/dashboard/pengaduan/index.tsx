@@ -83,6 +83,14 @@ type CatalogAsset = {
     code: string;
     name: string;
     category: 'Barang' | 'Ruangan';
+    locationName: string;
+    locationImages: string[];
+    type: string;
+    brand: string;
+    model: string;
+    specification: string;
+    unit: string;
+    responsiblePerson: string;
     quantity: number;
     totalQuantity: number;
     availableQuantity: number;
@@ -96,36 +104,6 @@ type CatalogAsset = {
     description: string;
     createdAt: string;
     images: string[];
-    source: {
-        kind: string;
-        code: string;
-        name: string;
-        type: string;
-        brand: string;
-        model: string;
-        specification: string;
-        unit: string;
-        floor: string;
-        roomNumber: string;
-        capacity: number;
-        area: number;
-        responsiblePerson: string;
-        facilities: string[];
-        status: string;
-        description: string;
-        createdAt: string;
-    } | null;
-    location: {
-        code: string;
-        name: string;
-        type: string;
-        address: string;
-        area: string;
-        responsible: string;
-        phone: string;
-        description: string;
-        images: string[];
-    } | null;
 };
 
 type AvailabilityBadge = { status: string; label: string };
@@ -331,7 +309,9 @@ function CatalogStyleCard({
                             {asset.name}
                         </h3>
                         <p className="mt-1 line-clamp-1 text-[10px] text-neutral-500 sm:text-xs">
-                            {asset.source?.name || asset.name}
+                            {[asset.type, asset.brand, asset.model]
+                                .filter(Boolean)
+                                .join(' · ') || asset.name}
                         </p>
                     </div>
                     <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 sm:gap-3 sm:py-3">
@@ -340,9 +320,7 @@ function CatalogStyleCard({
                                 Tersedia sekarang
                             </p>
                             <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
-                                {asset.category === 'Barang'
-                                    ? `${asset.availableQuantity} unit`
-                                    : `${asset.availableQuantity} ruangan`}
+                                {asset.availableQuantity} unit
                             </p>
                         </div>
                         <div>
@@ -358,7 +336,7 @@ function CatalogStyleCard({
                         <div className="min-w-0">
                             <p className="text-[9px] text-neutral-400 sm:text-[11px]">Lokasi</p>
                             <p className="mt-1 truncate text-xs font-medium text-neutral-700">
-                                {asset.location?.name || 'Lokasi tidak tersedia'}
+                                {asset.locationName || 'Lokasi belum diisi'}
                             </p>
                         </div>
                         <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
@@ -518,8 +496,12 @@ export default function PengaduanIndex() {
             asset.category,
             asset.condition,
             asset.status,
-            asset.location?.name ?? '',
-            asset.source?.name ?? '',
+            asset.locationName,
+            asset.type,
+            asset.brand,
+            asset.model,
+            asset.specification,
+            asset.responsiblePerson,
         ]
             .join(' ')
             .toLowerCase()
@@ -542,8 +524,10 @@ export default function PengaduanIndex() {
             asset.code,
             asset.name,
             asset.category,
-            asset.location?.name ?? '',
-            asset.source?.name ?? '',
+            asset.locationName,
+            asset.type,
+            asset.brand,
+            asset.model,
         ]
             .join(' ')
             .toLowerCase()
@@ -634,8 +618,7 @@ export default function PengaduanIndex() {
         setNotice('');
         try {
             const quantity = Number(reportQuantity);
-            const maximumQuantity =
-                reportAsset.category === 'Ruangan' ? 1 : reportAsset.quantity;
+            const maximumQuantity = reportAsset.quantity;
             if (
                 !Number.isInteger(quantity) ||
                 quantity < 1 ||
@@ -2108,9 +2091,7 @@ function CatalogAssetDetailModal({
                                             Jumlah
                                         </p>
                                         <p className="mt-1 text-lg font-bold text-neutral-900">
-                                            {asset.category === 'Barang'
-                                                ? `${asset.quantity} unit`
-                                                : '1 ruangan'}
+                                            {asset.quantity} unit
                                         </p>
                                     </div>
                                     <div className="rounded-xl border border-neutral-200 p-3">
@@ -2143,8 +2124,8 @@ function CatalogAssetDetailModal({
                                         <AssetDetailRow label="Nama Aset" value={asset.name} />
                                         <AssetDetailRow label="Kategori" value={asset.category} />
                                         <AssetDetailRow
-                                            label="Jenis Aset"
-                                            value={asset.source?.type || asset.category}
+                                            label="Jenis / Tipe"
+                                            value={asset.type || '-'}
                                         />
                                         <AssetDetailRow
                                             label="Status"
@@ -2159,8 +2140,8 @@ function CatalogAssetDetailModal({
                                             }
                                         />
                                         <AssetDetailRow
-                                            label={asset.category === 'Barang' ? 'Jumlah Barang' : 'Jumlah Ruangan'}
-                                            value={asset.category === 'Barang' ? `${asset.quantity} unit` : '1 ruangan'}
+                                            label="Jumlah Unit"
+                                            value={`${asset.quantity} unit`}
                                         />
                                         <AssetDetailRow
                                             label="Tanggal pencatatan"
@@ -2170,91 +2151,44 @@ function CatalogAssetDetailModal({
                                 </section>
                                 </AssetDetailDisclosure>
 
-                                {asset.source && (
-                                    <AssetDetailDisclosure title={`Data ${asset.category}`}>
+                                <AssetDetailDisclosure title="Informasi Aset">
                                     <section>
-                                        <h4 className="mb-3 border-b border-neutral-200 pb-2 text-xs font-bold uppercase tracking-wider text-neutral-800">
-                                            Data {asset.category}
-                                        </h4>
                                         <div className="space-y-3">
                                             <AssetDetailRow
-                                                label="Kode sumber"
-                                                value={asset.source.code || '-'}
+                                                label="Lokasi"
+                                                value={asset.locationName || '-'}
                                             />
-                                            <AssetDetailRow
-                                                label="Nama sumber"
-                                                value={asset.source.name || '-'}
-                                            />
-                                            {asset.category === 'Barang' ? (
-                                                <>
-                                                    <AssetDetailRow label="Kategori barang" value={asset.source.type || '-'} />
-                                                    <AssetDetailRow label="Merek" value={asset.source.brand || '-'} />
-                                                    <AssetDetailRow label="Model" value={asset.source.model || '-'} />
-                                                    <AssetDetailRow label="Satuan" value={asset.source.unit || '-'} />
-                                                    <AssetDetailRow label="Spesifikasi" value={asset.source.specification || '-'} />
-                                                    <AssetDetailRow label="Status barang" value={asset.source.status || '-'} />
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <AssetDetailRow label="Nomor ruangan" value={asset.source.roomNumber || '-'} />
-                                                    <AssetDetailRow label="Lantai" value={asset.source.floor || '-'} />
-                                                    <AssetDetailRow label="Kapasitas" value={`${asset.source.capacity} orang`} />
-                                                    <AssetDetailRow label="Luas" value={`${asset.source.area} m²`} />
-                                                    <AssetDetailRow label="Fasilitas" value={asset.source.facilities.join(', ') || '-'} />
-                                                </>
-                                            )}
-                                            <AssetDetailRow
-                                                label="Penanggung jawab"
-                                                value={asset.source.responsiblePerson || '-'}
-                                            />
-                                            <AssetDetailRow
-                                                label="Tanggal data sumber"
-                                                value={formatDate(asset.source.createdAt)}
-                                            />
-                                            <AssetDetailRow
-                                                label="Deskripsi"
-                                                value={asset.source.description || '-'}
-                                            />
+                                            <AssetDetailRow label="Merek" value={asset.brand || '-'} />
+                                            <AssetDetailRow label="Model" value={asset.model || '-'} />
+                                            <AssetDetailRow label="Satuan" value={asset.unit || '-'} />
+                                            <AssetDetailRow label="Penanggung jawab" value={asset.responsiblePerson || '-'} />
+                                            <AssetDetailRow label="Spesifikasi" value={asset.specification || '-'} />
                                         </div>
                                     </section>
-                                    </AssetDetailDisclosure>
-                                )}
+                                </AssetDetailDisclosure>
 
                                 <AssetDetailDisclosure title="Data lokasi">
                                 <section>
                                     <h4 className="mb-3 border-b border-neutral-200 pb-2 text-xs font-bold uppercase tracking-wider text-neutral-800">
                                         Lokasi Aset
                                     </h4>
-                                    {asset.location ? (
-                                        <div className="space-y-3">
-                                            {asset.location.images.length > 0 && (
-                                                <ModalImageGallery
-                                                    images={asset.location.images}
-                                                    label="Foto Lokasi"
-                                                    altText={asset.location.name}
-                                                    onImageClick={(index) =>
-                                                        setActiveImage({
-                                                            images: asset.location!.images,
-                                                            index,
-                                                            entityName: asset.location!.name,
-                                                        })
-                                                    }
-                                                />
-                                            )}
-                                            <AssetDetailRow label="Kode lokasi" value={asset.location.code || '-'} />
-                                            <AssetDetailRow label="Nama lokasi" value={asset.location.name || '-'} />
-                                            <AssetDetailRow label="Jenis lokasi" value={asset.location.type || '-'} />
-                                            <AssetDetailRow label="Alamat" value={asset.location.address || '-'} />
-                                            <AssetDetailRow label="Area" value={asset.location.area || '-'} />
-                                            <AssetDetailRow label="Penanggung jawab" value={asset.location.responsible || '-'} />
-                                            <AssetDetailRow label="Nomor telepon" value={asset.location.phone || '-'} />
-                                            <AssetDetailRow label="Deskripsi lokasi" value={asset.location.description || '-'} />
-                                        </div>
-                                    ) : (
-                                        <p className="text-xs text-neutral-500">
-                                            Data lokasi aset tidak ditemukan.
-                                        </p>
-                                    )}
+                                    <div className="space-y-3">
+                                        {asset.locationImages.length > 0 && (
+                                            <ModalImageGallery
+                                                images={asset.locationImages}
+                                                label="Foto lokasi penyimpanan"
+                                                altText={`Lokasi ${asset.locationName}`}
+                                                onImageClick={(index) =>
+                                                    setActiveImage({
+                                                        images: asset.locationImages,
+                                                        index,
+                                                        entityName: asset.locationName,
+                                                    })
+                                                }
+                                            />
+                                        )}
+                                        <AssetDetailRow label="Lokasi penyimpanan" value={asset.locationName || '-'} />
+                                    </div>
                                 </section>
                                 </AssetDetailDisclosure>
 

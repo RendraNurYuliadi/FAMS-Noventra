@@ -1254,11 +1254,11 @@ img {
 }
 
 .landing-navbar {
-    background-image: none;
-}
-
-.landing-navbar--scrolled {
-    background-image: none;
+    background-image: radial-gradient(
+        color-mix(in srgb, var(--palette-primary-500) 22%, transparent) 1.5px,
+        transparent 1.5px
+    );
+    background-size: 88px 88px;
 }
 
 .landing-section {
@@ -1292,18 +1292,11 @@ img {
 
 .landing-section::after {
     background-image: radial-gradient(
-        color-mix(in srgb, var(--landing-texture-color) 12%, transparent) 0.75px,
-        transparent 0.75px
+        color-mix(in srgb, var(--landing-texture-color) 22%, transparent) 1.5px,
+        transparent 1.5px
     );
-    background-size: 28px 28px;
-    mask-image: linear-gradient(
-        90deg,
-        black,
-        transparent 34%,
-        transparent 66%,
-        black
-    );
-    opacity: 0.24;
+    background-size: 88px 88px;
+    opacity: 0.55;
 }
 
 .landing-section--dark {
@@ -1316,6 +1309,20 @@ img {
 
 .landing-section--dark::after {
     opacity: 0.2;
+}
+
+.landing-page > section.landing-section {
+    background-color: var(--palette-surface-subtle);
+}
+
+.landing-page > section.landing-section::after {
+    background-image: radial-gradient(
+        var(--palette-primary-300) 0.85px,
+        transparent 0.85px
+    );
+    background-size: 24px 24px;
+    background-attachment: fixed;
+    opacity: 0.5;
 }
 
 .scroll-reveal {

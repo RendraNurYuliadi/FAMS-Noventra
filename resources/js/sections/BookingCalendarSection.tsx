@@ -238,7 +238,10 @@ export default function BookingCalendarSection() {
                 {/* SECTION HEADING */}
                 <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                     <div className="max-w-2xl">
-                        <LandingSectionBadge className="mb-5" />
+                        <LandingSectionBadge
+                            label="Kalender Peminjaman"
+                            className="mb-5"
+                        />
 
                         <h2 className="text-display-sm font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
                             Kalender Peminjaman{' '}
@@ -325,7 +328,7 @@ export default function BookingCalendarSection() {
                                         className="flex size-9 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-neutral-600 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                                         aria-label="Tahun sebelumnya"
                                     >
-                                        <Icon name="chevron-left" size={16} />
+                                        «
                                     </button>
 
                                     <button
@@ -334,7 +337,7 @@ export default function BookingCalendarSection() {
                                         className="flex size-9 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-lg text-neutral-600 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                                         aria-label="Bulan sebelumnya"
                                     >
-                                        <Icon name="chevron-left" size={15} />
+                                        ‹
                                     </button>
 
                                     <button
@@ -343,7 +346,7 @@ export default function BookingCalendarSection() {
                                         className="flex size-9 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-lg text-neutral-600 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                                         aria-label="Bulan berikutnya"
                                     >
-                                        <Icon name="chevron-right" size={15} />
+                                        ›
                                     </button>
 
                                     <button
@@ -352,15 +355,14 @@ export default function BookingCalendarSection() {
                                         className="flex size-9 items-center justify-center rounded-xl border border-orange-200/80 bg-white text-neutral-600 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
                                         aria-label="Tahun berikutnya"
                                     >
-                                        <Icon name="chevron-right" size={16} />
+                                        »
                                     </button>
 
                                     <button
                                         type="button"
                                         onClick={goToToday}
-                                        className="ml-1 inline-flex items-center gap-2 rounded-xl bg-[var(--palette-primary-500)] px-4 py-2.5 text-micro font-bold text-white transition hover:bg-[var(--palette-primary-600)]"
+                                        className="ml-1 rounded-xl bg-primary-500 px-4 py-2.5 text-[10px] font-bold text-white shadow-xs shadow-primary-500/20 transition hover:bg-primary-600"
                                     >
-                                        <Icon name="calendar" size={14} />
                                         Hari ini
                                     </button>
                                 </div>
@@ -369,7 +371,7 @@ export default function BookingCalendarSection() {
 
                         <div className="p-3 sm:p-6">
                             {/* CALENDAR GUIDE */}
-                            <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-[var(--palette-primary-50)] px-4 py-3">
+                            <div className="mb-5 inline-flex w-fit max-w-full flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-[var(--palette-primary-50)] px-4 py-3">
                                 <div className="flex items-center gap-2">
                                     <span className="size-3 rounded-full bg-[var(--palette-primary-500)]" />
                                     <span className="text-micro font-medium text-gray-700">

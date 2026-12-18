@@ -6,11 +6,6 @@ export type OverviewMetrics = {
     borrowedAssets: number;
     inspectionRequired: number;
     maintenanceAssets: number;
-    availableAssets: number;
-    pendingApprovals: number;
-    totalBorrowings: number;
-    pendingDamageReports: number;
-    isPersonalScope: boolean;
 };
 
 const statTones = [
@@ -89,65 +84,39 @@ export default function OverviewSection({
             description: 'Dalam pemeliharaan',
         },
     ];
-    const additionalStats = [
-        {
-            icon: 'check' as const,
-            label: 'Aset Tersedia',
-            value: valueOrPlaceholder(metrics?.availableAssets),
-        },
-        {
-            icon: 'clock' as const,
-            label: metrics?.isPersonalScope
-                ? 'Pengajuan Menunggu'
-                : 'Menunggu Persetujuan',
-            value: valueOrPlaceholder(metrics?.pendingApprovals),
-        },
-        {
-            icon: 'file' as const,
-            label: metrics?.isPersonalScope
-                ? 'Pengajuan Saya'
-                : 'Pengajuan Peminjaman',
-            value: valueOrPlaceholder(metrics?.totalBorrowings),
-        },
-        {
-            icon: 'shield' as const,
-            label: 'Laporan Kerusakan',
-            value: valueOrPlaceholder(metrics?.pendingDamageReports),
-        },
-    ];
-
     return (
         <section
             id="overview"
-            className="landing-section relative overflow-hidden border-y border-neutral-200/70 bg-white px-space-lg py-space-section-sm lg:px-space-2xl lg:py-space-section"
+            className="landing-section relative overflow-hidden bg-white px-space-lg py-space-section-sm lg:px-space-2xl lg:py-space-section"
         >
             {/* Background Decoration */}
             <div className="pointer-events-none absolute -top-40 -right-40 size-96 rounded-full bg-orange-200/40 blur-3xl" />
 
-            <div className="pointer-events-none absolute -bottom-40 -left-40 size-96 rounded-full bg-white/80 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-40 -left-40 size-96 rounded-full bg-[var(--palette-surface-primary)]/80 blur-3xl" />
 
             <div className="relative mx-auto max-w-7xl">
                 {/* Section Introduction */}
                 <div className="grid gap-space-2xl lg:grid-cols-[0.7fr_1.3fr] lg:items-end">
                     <div>
-                        <LandingSectionBadge />
-
-                        <h2 className="mt-space-lg text-heading leading-snug font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-sm">
-                            Lebih dari sekadar daftar inventaris.
+                        <LandingSectionBadge
+                            label="Ringkasan Aset"
+                            className="mb-space-lg"
+                        />
+                        <h2 className="text-heading leading-snug font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-sm">
+                            Ringkasan Aset FAMS
                         </h2>
                     </div>
 
                     <div className="lg:max-w-xl lg:justify-self-end">
                         <p className="text-body leading-7 text-gray-600">
-                            Pantau informasi aset, aktivitas peminjaman,
-                            ketersediaan fasilitas, hingga kondisi aset melalui
-                            satu sistem pengelolaan yang terorganisir.
+                            Gambaran publik mengenai total aset, peminjaman,
+                            pemeriksaan, dan pemeliharaan yang tercatat di FAMS.
                         </p>
                     </div>
                 </div>
 
                 {/* Asset Dashboard */}
-                <div className="mt-12 overflow-hidden rounded-panel border border-orange-100 bg-[var(--palette-surface-stone-soft)] shadow-[0_15px_45px_var(--palette-text-primary-alpha-07)]">
+                <div className="mt-12 overflow-hidden rounded-panel border border-orange-100 bg-[var(--palette-surface-stone-soft)] shadow-[0_15px_45px_var(--palette-black-alpha-18)]">
                     {/* Dashboard Header */}
                     <div className="flex flex-col gap-5 border-b border-orange-100 bg-white px-5 py-space-xl sm:flex-row sm:items-center sm:justify-between sm:px-space-2xl">
                         <div className="flex items-center gap-space-lg">
@@ -157,7 +126,7 @@ export default function OverviewSection({
 
                             <div>
                                 <p className="text-micro font-semibold tracking-[0.2em] text-orange-600 uppercase">
-                                    FAMS WORKSPACE
+                                    DATA PUBLIK
                                 </p>
 
                                 <h3 className="mt-space-xs text-subheading font-semibold tracking-tight text-[var(--palette-text-primary)]">
@@ -194,7 +163,7 @@ export default function OverviewSection({
                         )}
 
                         {/* Main Statistics */}
-                        <div className="grid gap-space-lg sm:grid-cols-2 xl:grid-cols-4">
+                        <div className="grid grid-cols-2 gap-space-md md:grid-cols-4 md:gap-space-lg">
                             {stats.map((stat, index) => {
                                 const tone =
                                     statTones[index % statTones.length];
@@ -202,7 +171,7 @@ export default function OverviewSection({
                                 return (
                                     <article
                                         key={stat.label}
-                                        className={`group relative isolate overflow-hidden rounded-card border border-white/50 bg-gradient-to-br ${tone.card} p-5 shadow-[0_12px_35px_var(--palette-text-primary-alpha-08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_var(--palette-text-primary-alpha-16)]`}
+                                        className={`group relative isolate min-h-[240px] overflow-hidden rounded-card border border-white/50 bg-gradient-to-br ${tone.card} p-4 shadow-[0_12px_35px_var(--palette-black-alpha-10)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_var(--palette-black-alpha-18)] sm:p-5`}
                                     >
                                         <div
                                             className={`pointer-events-none absolute inset-0 -z-10 opacity-[0.12] transition-opacity duration-300 group-hover:opacity-20 ${tone.motif}`}
@@ -260,57 +229,6 @@ export default function OverviewSection({
                             })}
                         </div>
 
-                        {/* Additional Statistics */}
-                        <div className="mt-space-2xl">
-                            <div className="mb-space-lg flex items-center justify-between">
-                                <h4 className="text-body font-semibold text-[var(--palette-text-primary)]">
-                                    Informasi Lainnya
-                                </h4>
-
-                                <span className="text-micro font-medium tracking-wider text-orange-600 uppercase">
-                                    Asset Monitoring
-                                </span>
-                            </div>
-
-                            <div className="grid gap-space-md sm:grid-cols-2 lg:grid-cols-4">
-                                {additionalStats.map((stat) => (
-                                    <div
-                                        key={stat.label}
-                                        className="flex items-center gap-space-md rounded-card border border-gray-200 bg-white p-space-lg transition duration-300 hover:border-orange-300 hover:shadow-[0_8px_25px_var(--palette-primary-500-alpha-08)]"
-                                    >
-                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-orange-100 bg-orange-50 text-orange-600">
-                                            <Icon name={stat.icon} size={18} />
-                                        </div>
-
-                                        <div className="min-w-0">
-                                            <p className="text-card-title font-semibold text-[var(--palette-text-primary)]">
-                                                {stat.value}
-                                            </p>
-
-                                            <p className="mt-space-xs text-caption leading-5 text-gray-500">
-                                                {stat.label}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Dashboard Footer */}
-                        <div className="mt-space-2xl flex flex-col gap-space-md border-t border-orange-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-caption leading-5 text-gray-400">
-                                {isLoading
-                                    ? 'Sedang memuat ringkasan dari data FAMS.'
-                                    : metrics
-                                      ? 'Ringkasan diperbarui dari data aset dan peminjaman FAMS.'
-                                      : 'Ringkasan belum tersedia karena data gagal dimuat.'}
-                            </p>
-
-                            <div className="flex items-center gap-space-sm text-caption font-medium text-gray-700">
-                                <Icon name="shield" size={15} />
-                                Asset Management System
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

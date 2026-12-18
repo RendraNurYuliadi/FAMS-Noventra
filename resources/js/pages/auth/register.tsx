@@ -1091,7 +1091,7 @@ export default function Register() {
                                 Sudah memiliki akun?
                                 <Link
                                     href="/login"
-                                    className="font-semibold text-primary-600 transition hover:text-primary-500 hover:underline"
+                                    className="font-semibold text-primary-600 underline decoration-primary-400 underline-offset-4 transition hover:text-primary-700"
                                 >
                                     Masuk sekarang
                                 </Link>

@@ -49,11 +49,20 @@ type BorrowingAsset = {
     summary: string;
     quantity: number;
     images?: string[];
+    locationName?: string;
+    locationImages?: string[];
+    assetTypeName?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
     acquisitionDate?: string;
     price?: number;
     fundingSource?: string;
     source?: {
         category?: 'Barang' | 'Ruangan';
+        kind?: string;
         type?: string;
         brand?: string;
         model?: string;
@@ -69,16 +78,6 @@ type BorrowingAsset = {
         description?: string;
         createdAt?: string;
         updatedAt?: string;
-    } | null;
-    locationDetails?: {
-        code?: string;
-        name?: string;
-        type?: string;
-        address?: string;
-        area?: string;
-        responsible?: string;
-        phone?: string;
-        description?: string;
     } | null;
 };
 
@@ -163,8 +162,7 @@ function assetLocationSummary(assets: BorrowingAsset[]) {
             assets
                 .map(
                     (asset) =>
-                        asset.location?.trim() ||
-                        asset.locationDetails?.name?.trim(),
+                        asset.locationName?.trim() || asset.location?.trim(),
                 )
                 .filter(Boolean),
         ),
@@ -175,7 +173,6 @@ function assetLocationSummary(assets: BorrowingAsset[]) {
 
 function getReturnAssetDetailSections(asset: ReturnAsset) {
     const source = asset.source;
-    const location = asset.locationDetails;
     const formatValue = (value: string | number | undefined | null) =>
         typeof value === 'number'
             ? value.toLocaleString('id-ID')
@@ -221,42 +218,26 @@ function getReturnAssetDetailSections(asset: ReturnAsset) {
             ]),
         },
         {
-            title:
-                asset.type === 'Ruangan'
-                    ? 'Lihat data ruangan'
-                    : 'Lihat data barang',
+            title: 'Lihat informasi aset',
             facts: formatFacts(
-                asset.type === 'Ruangan'
-                    ? [
-                          ['Tipe ruangan', source?.type],
-                          ['Lantai', source?.floor],
-                          ['Nomor ruangan', source?.roomNumber],
-                          ['Kapasitas', source?.capacity],
-                          ['Luas ruangan (m²)', source?.area],
-                          ['Fasilitas', source?.facilities?.join(', ')],
-                          ['Penanggung jawab', source?.responsiblePerson],
-                      ]
-                    : [
-                          ['Kategori', source?.category ?? source?.type],
-                          ['Merek', source?.brand],
-                          ['Model', source?.model],
-                          ['Spesifikasi', source?.specification],
-                          ['Satuan', source?.unit],
-                          ['Penanggung jawab', source?.responsiblePerson],
-                      ],
+                [
+                    ['Kategori', asset.type],
+                    ['Jenis / tipe', asset.assetTypeName ?? source?.kind ?? source?.type],
+                    ['Merek', asset.brand ?? source?.brand],
+                    ['Model', asset.model ?? source?.model],
+                    ['Spesifikasi', asset.specification ?? source?.specification],
+                    ['Satuan', asset.unit ?? source?.unit],
+                    [
+                        'Penanggung jawab',
+                        asset.responsiblePerson ?? source?.responsiblePerson,
+                    ],
+                ],
             ),
         },
         {
             title: 'Lihat data lokasi',
             facts: formatFacts([
-                ['Nama lokasi', location?.name ?? asset.location],
-                ['Kode lokasi', location?.code],
-                ['Tipe lokasi', location?.type],
-                ['Alamat', location?.address],
-                ['Area', location?.area],
-                ['Penanggung jawab lokasi', location?.responsible],
-                ['Telepon lokasi', location?.phone],
-                ['Deskripsi lokasi', location?.description],
+                ['Lokasi', asset.locationName ?? asset.location],
             ]),
         },
         {
@@ -272,10 +253,8 @@ function getReturnAssetDetailSections(asset: ReturnAsset) {
             facts: formatFacts([
                 ['Kode aset', asset.code],
                 ['Jenis aset', asset.type],
-                ['Deskripsi aset', source?.description ?? asset.summary],
+                ['Deskripsi aset', asset.summary ?? source?.description],
                 ['Jumlah foto', asset.images?.length],
-                ['Dibuat', formatDetailDate(source?.createdAt)],
-                ['Diperbarui', formatDetailDate(source?.updatedAt)],
             ]),
         },
         {
@@ -950,13 +929,7 @@ export default function PengembalianPage() {
                                                                                         Jumlah dipinjam
                                                                                     </p>
                                                                                     <p className="mt-1 font-medium text-gray-700">
-                                                                                        {
-                                                                                            asset.quantity
-                                                                                        }{' '}
-                                                                                        {asset.type ===
-                                                                                        'Barang'
-                                                                                            ? 'unit'
-                                                                                            : 'ruangan'}
+                                                                                        {asset.quantity} {asset.unit || 'unit'}
                                                                                     </p>
                                                                                 </div>
                                                                             </div>

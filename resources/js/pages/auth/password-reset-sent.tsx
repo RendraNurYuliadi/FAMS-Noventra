@@ -240,13 +240,15 @@ export default function PasswordResetSent({ email, status }: Props) {
                         </div>
 
                         {/* Back to Email */}
-                        <div className="mt-6 border-t border-neutral-100 pt-5">
+                        <div className="mt-6 border-t border-neutral-100 pt-5 text-center">
+                            <p className="text-[13px] text-neutral-500">
+                                Perlu mengganti alamat email?
+                            </p>
                             <Link
                                 href="/forgot-password"
-                                className="group mx-auto flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white text-sm font-semibold text-neutral-700 transition-all duration-300 hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-600"
+                                className="mx-auto mt-2 block w-fit text-sm font-semibold text-primary-600 underline decoration-primary-400 underline-offset-4 transition hover:text-primary-700"
                             >
-                                <Icon name="arrow-left" size={15} />
-                                <span>Ganti alamat email</span>
+                                Ganti alamat email
                             </Link>
                         </div>
 

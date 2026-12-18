@@ -1,11 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 
 export default function SplashScreen() {
     const [isExiting, setIsExiting] = useState(false);
-    const [isMounted, setIsMounted] = useState(true);
+    const [isMounted, setIsMounted] = useState(false);
+    const shouldShowRef = useRef<boolean | null>(null);
 
     useEffect(() => {
+        if (shouldShowRef.current === null) {
+            const now = new Date();
+            const dateKey = [
+                now.getFullYear(),
+                String(now.getMonth() + 1).padStart(2, '0'),
+                String(now.getDate()).padStart(2, '0'),
+            ].join('-');
+            const cookieName = 'fams_landing_splash';
+            const hasShownToday = document.cookie
+                .split(';')
+                .some(
+                    (cookie) =>
+                        cookie.trim() === `${cookieName}=${dateKey}`,
+                );
+
+            shouldShowRef.current = !hasShownToday;
+            if (!hasShownToday) {
+                const expiresAt = new Date(
+                    now.getFullYear(),
+                    now.getMonth(),
+                    now.getDate() + 1,
+                );
+                const secure =
+                    window.location.protocol === 'https:' ? '; Secure' : '';
+                document.cookie = `${cookieName}=${dateKey}; expires=${expiresAt.toUTCString()}; path=/; SameSite=Lax${secure}`;
+            }
+        }
+
+        if (!shouldShowRef.current) return;
+
+        setIsMounted(true);
+
         const exitTimer = window.setTimeout(() => {
             setIsExiting(true);
         }, 3500);
@@ -43,10 +76,8 @@ export default function SplashScreen() {
                     className="absolute inset-0 opacity-30"
                     style={{
                         backgroundImage:
-                            'radial-gradient(var(--palette-primary-500-alpha-22) 1px, transparent 1px)',
-                        backgroundSize: '28px 28px',
-                        maskImage:
-                            'radial-gradient(ellipse at center, black 10%, transparent 74%)',
+                            'radial-gradient(color-mix(in srgb, var(--palette-primary-500) 22%, transparent) 1.5px, transparent 1.5px)',
+                        backgroundSize: '88px 88px',
                     }}
                 />
 
@@ -55,11 +86,11 @@ export default function SplashScreen() {
                 <div className="auth-splash-orb absolute -right-32 -bottom-20 h-96 w-96 rounded-full bg-primary-200/35 blur-3xl" />
 
                 {/* Center Rings */}
-                <div className="auth-splash-ring absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 animate-[pulse_3s_ease-in-out_infinite] rounded-full border border-orange-200/70" />
+                <div className="auth-splash-ring absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 animate-[pulse_3s_ease-in-out_infinite] rounded-full border border-black/60" />
 
-                <div className="auth-splash-ring absolute top-1/2 left-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 animate-[spin_25s_linear_infinite] rounded-full border border-dashed border-orange-300/60" />
+                <div className="auth-splash-ring absolute top-1/2 left-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 animate-[spin_25s_linear_infinite] rounded-full border border-dashed border-black/45" />
 
-                <div className="auth-splash-center absolute top-1/2 left-1/2 h-[230px] w-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/90 bg-white/40 shadow-[0_0_70px_var(--palette-primary-500-alpha-12)]" />
+                <div className="auth-splash-center absolute top-1/2 left-1/2 h-[230px] w-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/20 bg-black/10 shadow-[0_0_70px_var(--palette-black-alpha-10)]" />
             </div>
 
             {/* Main Content */}

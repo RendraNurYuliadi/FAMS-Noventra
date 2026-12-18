@@ -28,7 +28,7 @@ const colors = [
 ];
 
 const allowedImage =
-    /^\/assets\/uploads\/management\/(?:items|rooms|locations)\/[0-9a-f-]{36}\.(?:jpg|png|webp)$/i;
+    /^\/assets\/uploads\/management\/(?:assets|items|rooms|locations)\/[0-9a-f-]{36}\.(?:jpg|png|webp)$/i;
 
 function localDateString(date: Date) {
     const year = date.getFullYear();
@@ -155,19 +155,14 @@ export async function GET() {
                 const currentAsset = asset.id
                     ? currentAssetsById.get(asset.id)
                     : undefined;
-                const source = asset.source ?? currentAsset?.source;
-                const locationDetails =
-                    asset.locationDetails ?? currentAsset?.locationDetails;
                 const images = safeImages([
                     ...(asset.images ?? []),
                     asset.image,
-                    ...(asset.source?.images ?? []),
                     ...(currentAsset?.images ?? []),
-                    ...(currentAsset?.source?.images ?? []),
                 ]);
                 const locationImages = safeImages([
-                    ...(asset.locationDetails?.images ?? []),
-                    ...(currentAsset?.locationDetails?.images ?? []),
+                    ...(asset.locationImages ?? []),
+                    ...(currentAsset?.locationImages ?? []),
                 ]);
                 const details: [string, string][] = [];
                 const addDetail = (
@@ -178,31 +173,21 @@ export async function GET() {
                         details.push([label, String(value)]);
                     }
                 };
-                addDetail('Kode sumber', source?.code);
-                addDetail('Nama sumber', source?.name);
-                addDetail('Jenis sumber', source?.kind || source?.category);
-                addDetail('Merek', source?.brand);
-                addDetail('Model', source?.model);
-                addDetail('Spesifikasi', source?.specification);
-                addDetail('Satuan', source?.unit);
-                addDetail('Lantai', source?.floor);
-                addDetail('Nomor ruangan', source?.roomNumber);
                 addDetail(
-                    'Kapasitas',
-                    source?.capacity
-                        ? `${source.capacity} orang`
-                        : source?.capacity,
+                    'Jenis / tipe',
+                    asset.assetTypeName || currentAsset?.assetTypeName,
                 );
+                addDetail('Merek', asset.brand || currentAsset?.brand);
+                addDetail('Model', asset.model || currentAsset?.model);
                 addDetail(
-                    'Luas sumber',
-                    source?.area ? `${source.area} m²` : source?.area,
+                    'Spesifikasi',
+                    asset.specification || currentAsset?.specification,
                 );
-                addDetail('Penanggung jawab sumber', source?.responsiblePerson);
-                addDetail('Fasilitas', source?.facilities?.join(', '));
-                addDetail('Status sumber', source?.status);
-                addDetail('Keterangan sumber', source?.description);
-                addDetail('Sumber dibuat', source?.createdAt);
-                addDetail('Sumber diperbarui', source?.updatedAt);
+                addDetail('Satuan', asset.unit || currentAsset?.unit);
+                addDetail(
+                    'Penanggung jawab',
+                    asset.responsiblePerson || currentAsset?.responsiblePerson,
+                );
                 addDetail(
                     'Tanggal perolehan aset',
                     asset.acquisitionDate || currentAsset?.acquisitionDate,
@@ -222,19 +207,12 @@ export async function GET() {
                     'Sumber dana',
                     asset.fundingSource || currentAsset?.fundingSource,
                 );
-                addDetail('Kode lokasi', locationDetails?.code);
-                addDetail('Nama lokasi', locationDetails?.name);
-                addDetail('Jenis lokasi', locationDetails?.type);
-                addDetail('Alamat lokasi', locationDetails?.address);
-                addDetail('Luas lokasi', locationDetails?.area);
                 addDetail(
-                    'Penanggung jawab lokasi',
-                    locationDetails?.responsible,
+                    'Lokasi',
+                    asset.locationName ||
+                        asset.location ||
+                        currentAsset?.locationName,
                 );
-                addDetail('Telepon lokasi', locationDetails?.phone);
-                addDetail('Keterangan lokasi', locationDetails?.description);
-                addDetail('Lokasi dibuat', locationDetails?.createdAt);
-                addDetail('Lokasi diperbarui', locationDetails?.updatedAt);
                 return {
                     id: asset.id || undefined,
                     name: asset.name || currentAsset?.name || 'Aset',
@@ -243,9 +221,9 @@ export async function GET() {
                     quantity: asset.quantity,
                     image: images[0],
                     location:
+                        asset.locationName ||
                         asset.location ||
-                        locationDetails?.name ||
-                        currentAsset?.location ||
+                        currentAsset?.locationName ||
                         '',
                     condition:
                         asset.condition || currentAsset?.condition || undefined,

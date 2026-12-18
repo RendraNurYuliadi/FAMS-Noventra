@@ -42,33 +42,13 @@ type ReportAsset = {
     fundingSource: string;
     description: string;
     createdAt: string;
-    source?: {
-        code?: string;
-        name?: string;
-        type?: string;
-        brand?: string;
-        model?: string;
-        specification?: string;
-        unit?: string;
-        floor?: string;
-        roomNumber?: string;
-        capacity?: number;
-        area?: number;
-        responsiblePerson?: string;
-        facilities?: string[];
-        status?: string;
-        description?: string;
-    } | null;
-    location?: {
-        code?: string;
-        name?: string;
-        type?: string;
-        address?: string;
-        area?: string;
-        responsible?: string;
-        phone?: string;
-        description?: string;
-    } | null;
+    locationName?: string;
+    type?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
 };
 
 type ReportBorrowing = {
@@ -1007,27 +987,16 @@ export default function ReportDashboard({
             ['code', 'Kode aset'],
             ['name', 'Nama aset'],
             ['category', 'Kategori'],
-            ['sourceCode', 'Kode barang/ruangan'],
-            ['sourceName', 'Nama barang/ruangan'],
-            ['sourceType', 'Jenis'],
+            ['type', 'Jenis / tipe'],
             ['brand', 'Merek'],
             ['model', 'Model'],
             ['specification', 'Spesifikasi'],
             ['unit', 'Satuan'],
-            ['roomNumber', 'Nomor ruangan'],
-            ['floor', 'Lantai'],
-            ['capacity', 'Kapasitas'],
-            ['area', 'Luas'],
-            ['facilities', 'Fasilitas'],
+            ['responsiblePerson', 'Penanggung jawab'],
             ['condition', 'Kondisi'],
             ['status', 'Status aset'],
             ['quantity', 'Jumlah'],
-            ['locationCode', 'Kode lokasi'],
             ['locationName', 'Lokasi'],
-            ['locationType', 'Jenis lokasi'],
-            ['address', 'Alamat lokasi'],
-            ['locationArea', 'Area lokasi'],
-            ['responsible', 'Penanggung jawab lokasi'],
             ['acquisitionDate', 'Tanggal perolehan'],
             ['price', 'Nilai perolehan'],
             ['fundingSource', 'Sumber dana'],
@@ -1038,27 +1007,16 @@ export default function ReportDashboard({
                 code: item.code,
                 name: item.name,
                 category: item.category,
-                sourceCode: item.source?.code,
-                sourceName: item.source?.name,
-                sourceType: item.source?.type,
-                brand: item.source?.brand,
-                model: item.source?.model,
-                specification: item.source?.specification,
-                unit: item.source?.unit,
-                roomNumber: item.source?.roomNumber,
-                floor: item.source?.floor,
-                capacity: item.source?.capacity,
-                area: item.source?.area,
-                facilities: item.source?.facilities?.join(', '),
+                type: item.type,
+                brand: item.brand,
+                model: item.model,
+                specification: item.specification,
+                unit: item.unit,
+                responsiblePerson: item.responsiblePerson,
                 condition: item.condition,
                 status: item.status,
                 quantity: item.quantity,
-                locationCode: item.location?.code,
-                locationName: item.location?.name,
-                locationType: item.location?.type,
-                address: item.location?.address,
-                locationArea: item.location?.area,
-                responsible: item.location?.responsible,
+                locationName: item.locationName,
                 acquisitionDate: formatDate(item.acquisitionDate),
                 price: formatCurrency(item.price),
                 fundingSource: item.fundingSource,
@@ -1397,7 +1355,7 @@ export default function ReportDashboard({
             ),
             assets: section(
                 'Laporan Aset',
-                'Data katalog aset barang dan ruangan berikut sumber data, kondisi, status, lokasi, dan pengadaan.',
+                'Data aset beserta kategori, kondisi, status, lokasi, dan informasi pengadaan.',
                 assetColumns,
                 assetRows,
             ),

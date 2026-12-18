@@ -5,16 +5,21 @@ import FallbackImage from './FallbackImage';
 import LogoutAction from './dashboard/LogoutAction';
 import { useTheme } from './ThemeProvider';
 import { usePage } from '../lib/next-compat';
+import famsLogo from '../../images/fams-logo.png';
 
 const links = [
-    { label: 'Beranda', href: '#beranda' },
-    { label: 'Ringkasan', href: '#overview' },
-    { label: 'Fitur', href: '#fitur' },
-    { label: 'Kalender', href: '#kalender' },
-    { label: 'Katalog Aset', href: '#aset' },
-    { label: 'FAQ', href: '#faq' },
-    { label: 'Kontak', href: '#kontak' },
+    { label: 'Beranda', href: '/#beranda' },
+    { label: 'Tentang', href: '/#tentang' },
+    { label: 'Katalog Aset', href: '/katalog#aset' },
+    { label: 'Artikel', href: '/artikel#artikel' },
+    { label: 'Kontak', href: '/kontak' },
 ];
+
+function isLinkActive(href: string, activeSection: string) {
+    if (href === '/#tentang' && activeSection === '/tentang') return true;
+    if (href.startsWith('/#')) return activeSection === href.slice(1);
+    return activeSection === href.split('#')[0];
+}
 
 function SectionNavigation({
     activeSection,
@@ -54,8 +59,8 @@ function SectionNavigation({
 
     const linkStyle =
         variant === 'desktop'
-            ? 'rounded-full px-space-sm py-space-sm text-micro'
-            : 'shrink-0 rounded-full px-space-md py-space-sm text-caption';
+            ? 'rounded-full px-space-sm py-space-sm text-caption'
+            : 'shrink-0 rounded-full px-space-md py-space-sm text-body';
 
     return (
         <div
@@ -82,14 +87,18 @@ function SectionNavigation({
                     key={link.href}
                     href={link.href}
                     aria-current={
-                        activeSection === link.href ? 'location' : undefined
+                        isLinkActive(link.href, activeSection)
+                            ? 'location'
+                            : undefined
                     }
                     className={`${linkStyle} shrink-0 transition-all duration-200 ${
-                        activeSection === link.href
-                            ? 'bg-primary-500 font-bold text-white'
+                        isLinkActive(link.href, activeSection)
+                            ? dark
+                                ? 'font-bold text-primary-500'
+                                : 'font-bold text-primary-600'
                             : dark
-                              ? 'font-medium text-gray-300 hover:bg-white/10 hover:text-white'
-                              : 'font-medium text-gray-700 hover:bg-primary-100 hover:text-text-primary'
+                              ? 'font-medium text-neutral-500 hover:bg-primary-100 hover:text-neutral-900'
+                              : 'font-medium text-neutral-600 hover:bg-primary-100 hover:text-text-primary'
                     }`}
                 >
                     {link.label}
@@ -105,8 +114,8 @@ function SectionNavigation({
                         onClick={() => setMoreOpen((isOpen) => !isOpen)}
                         className={`${linkStyle} inline-flex items-center gap-space-xs font-semibold transition ${
                             dark
-                                ? 'text-gray-300 hover:bg-white/10 hover:text-white'
-                                : 'text-gray-700 hover:bg-primary-100 hover:text-text-primary'
+                                ? 'text-neutral-500 hover:bg-primary-100 hover:text-neutral-900'
+                                : 'text-neutral-600 hover:bg-primary-100 hover:text-text-primary'
                         }`}
                     >
                         Lainnya
@@ -126,19 +135,19 @@ function SectionNavigation({
                                     key={link.href}
                                     href={link.href}
                                     aria-current={
-                                        activeSection === link.href
+                                        isLinkActive(link.href, activeSection)
                                             ? 'location'
                                             : undefined
                                     }
                                     onClick={() => setMoreOpen(false)}
                                     className={`block rounded-lg px-space-md py-2.5 text-body transition ${
-                                        activeSection === link.href
+                                        isLinkActive(link.href, activeSection)
                                             ? dark
-                                                ? 'bg-primary-500/15 font-bold text-primary-400'
-                                                : 'bg-primary-soft font-bold text-primary-600'
+                                                ? 'font-bold text-primary-500'
+                                                : 'font-bold text-primary-600'
                                             : dark
-                                              ? 'font-medium text-gray-300 hover:bg-white/10 hover:text-white'
-                                              : 'font-medium text-gray-700 hover:bg-primary-50 hover:text-text-primary'
+                                              ? 'font-medium text-neutral-500 hover:bg-primary-100 hover:text-neutral-900'
+                                              : 'font-medium text-neutral-600 hover:bg-primary-50 hover:text-text-primary'
                                     }`}
                                 >
                                     {link.label}
@@ -183,8 +192,16 @@ export default function Navbar() {
     }, []);
 
     useEffect(() => {
+        if (window.location.pathname !== '/') {
+            setActiveSection(window.location.pathname);
+            return;
+        }
+
         const sections = links
-            .map((link) => document.querySelector<HTMLElement>(link.href))
+            .filter((link) => link.href.startsWith('/#'))
+            .map((link) =>
+                document.querySelector<HTMLElement>(link.href.slice(1)),
+            )
             .filter((section): section is HTMLElement => section !== null);
 
         const observer = new IntersectionObserver(
@@ -271,28 +288,26 @@ export default function Navbar() {
                         />
                     )}
                 <header
-            className={`landing-navbar sticky top-0 z-50 transition-all duration-300 ${
-                scrolled
-                    ? 'landing-navbar--scrolled bg-white/70 px-space-md pt-space-md backdrop-blur-md sm:px-space-xl lg:px-space-2xl'
-                    : 'border-b border-neutral-200/70 bg-white/90 backdrop-blur-md'
-            }`}
-        >
+                    className={`landing-navbar sticky top-0 z-50 border-b border-neutral-200/70 backdrop-blur-md transition-[background-color,box-shadow] duration-300 ${
+                        scrolled
+                            ? 'bg-white/95 shadow-[0_6px_24px_var(--palette-slate-900-alpha-06)]'
+                            : 'bg-white/90'
+                    }`}
+                >
             <div
-                className={`mx-auto max-w-7xl transition-all duration-300 ${
-                    scrolled
-                        ? 'rounded-2xl border border-neutral-200/85 bg-white/95 text-neutral-900 shadow-[0_8px_30px_var(--palette-slate-900-alpha-06)] backdrop-blur-md'
-                        : 'text-neutral-900'
-                }`}
+                className="mx-auto max-w-7xl text-neutral-900"
             >
                 <nav className="mx-auto flex items-center justify-between gap-4 px-5 py-space-lg lg:px-space-2xl">
                     {/* BRAND */}
                     <a
-                        href="#beranda"
+                        href="/#beranda"
                         className="flex shrink-0 items-center gap-space-md"
                     >
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-body font-bold text-white shadow-sm shadow-primary-500/25">
-                            F
-                        </span>
+                        <img
+                            src={famsLogo.src}
+                            alt=""
+                            className="h-10 w-10 scale-[1.5] object-contain"
+                        />
 
                         <span>
                             <span className="block text-subheading font-bold tracking-tight text-neutral-900">
@@ -429,15 +444,15 @@ export default function Navbar() {
                         <>
                             <div className="hidden shrink-0 items-center gap-2 xl:flex">
                                 <a
-                                    href="/splash-login?next_url=/dashboard/peminjaman"
+                                    href="/login?next_url=/dashboard/peminjaman"
                                     className="inline-flex h-10 items-center gap-2 rounded-pill bg-primary-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                 >
                                     <Icon name="clipboard-list" size={16} />
                                     Ajukan Peminjaman
                                 </a>
                                 <a
-                                    href="/splash-login"
-                                    className="inline-flex h-10 items-center gap-2 rounded-pill bg-primary-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-600"
+                                    href="/login"
+                                    className="inline-flex h-10 items-center gap-2 rounded-pill border border-neutral-300 bg-white px-5 text-sm font-semibold text-neutral-700 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
                                 >
                                     Masuk
                                     <Icon
@@ -449,15 +464,15 @@ export default function Navbar() {
 
                             <div className="hidden shrink-0 items-center gap-2 md:flex xl:hidden">
                                 <a
-                                    href="/splash-login?next_url=/dashboard/peminjaman"
+                                    href="/login?next_url=/dashboard/peminjaman"
                                     className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-primary-500 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                 >
                                     <Icon name="clipboard-list" size={14} />
                                     Ajukan Peminjaman
                                 </a>
                                 <a
-                                    href="/splash-login"
-                                    className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-primary-500 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-600"
+                                    href="/login"
+                                    className="inline-flex h-10 items-center gap-1.5 rounded-pill border border-neutral-300 bg-white px-4 text-xs font-semibold text-neutral-700 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
                                 >
                                     Masuk
                                     <Icon
@@ -534,14 +549,10 @@ export default function Navbar() {
                                         key={link.href}
                                         href={link.href}
                                         onClick={() => setOpen(false)}
-                                        aria-current={
-                                            activeSection === link.href
-                                                ? 'location'
-                                                : undefined
-                                        }
+                                        aria-current={isLinkActive(link.href, activeSection) ? 'location' : undefined}
                                         className={`rounded-xl px-space-md py-space-md text-body transition ${
-                                            activeSection === link.href
-                                                ? 'border border-primary-100 bg-primary-50 font-bold text-primary-600'
+                                            isLinkActive(link.href, activeSection)
+                                                ? 'font-bold text-primary-600'
                                                 : 'font-medium text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
                                         }`}
                                     >
@@ -604,7 +615,7 @@ export default function Navbar() {
                                 ) : (
                                     <div className="grid grid-cols-1 gap-2">
                                         <a
-                                            href="/splash-login?next_url=/dashboard/peminjaman"
+                                            href="/login?next_url=/dashboard/peminjaman"
                                             onClick={() => setOpen(false)}
                                             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-600"
                                         >
@@ -612,7 +623,8 @@ export default function Navbar() {
                                             Ajukan Peminjaman
                                         </a>
                                         <Button
-                                            href="/splash-login"
+                                            href="/login"
+                                            variant="secondary"
                                             onClick={() => setOpen(false)}
                                             className="w-full !rounded-xl"
                                         >

@@ -18,6 +18,13 @@ export type BookingDetailAsset = {
     summary?: string;
     images?: string[];
     locationImages?: string[];
+    locationName?: string;
+    assetTypeName?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
     details?: [string, string][];
 };
 
@@ -176,7 +183,7 @@ export default function BookingDetailsModal({
                                                 key={`${asset.id ?? asset.name}-location`}
                                                 images={locationImages}
                                                 label="Foto lokasi"
-                                                altText={`Lokasi ${asset.location || asset.name}`}
+                                                altText={`Lokasi ${asset.locationName || asset.location || asset.name}`}
                                             />
                                         </div>
                                     </article>
@@ -217,8 +224,23 @@ export default function BookingDetailsModal({
                                                 {asset.code || '-'} · {asset.quantity ?? 1} unit
                                             </p>
                                             <p className="mt-2 text-xs text-neutral-600">
-                                                {asset.location || 'Lokasi belum diatur'}
+                                                {asset.locationName || asset.location || 'Lokasi belum diatur'}
                                             </p>
+                                            {asset.assetTypeName && (
+                                                <p className="mt-1 text-xs text-neutral-600">
+                                                    Tipe: {asset.assetTypeName}
+                                                </p>
+                                            )}
+                                            {[asset.brand, asset.model].filter(Boolean).length > 0 && (
+                                                <p className="mt-1 text-xs text-neutral-600">
+                                                    {[asset.brand, asset.model].filter(Boolean).join(' · ')}
+                                                </p>
+                                            )}
+                                            {asset.responsiblePerson && (
+                                                <p className="mt-1 text-xs text-neutral-600">
+                                                    Penanggung jawab: {asset.responsiblePerson}
+                                                </p>
+                                            )}
                                             {asset.condition && (
                                                 <div className="mt-2">
                                                     <StatusBadge
@@ -302,7 +324,7 @@ export default function BookingDetailsModal({
                                     onClick={() => setShowAssetDetails((current) => !current)}
                                     className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-neutral-900"
                                 >
-                                    Detail aset, lokasi, dan barang/ruangan
+                                    Detail aset dan lokasi
                                     <Icon name={showAssetDetails ? 'arrow-up' : 'arrow-down'} size={16} />
                                 </button>
                                 {showAssetDetails && (

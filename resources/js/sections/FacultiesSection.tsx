@@ -87,9 +87,11 @@ export default function FacultiesSection() {
                 {/* Section Heading */}
                 <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                     <div className="max-w-2xl">
-                        <LandingSectionBadge />
-
-                        <h2 className="mt-6 text-display-sm leading-tight font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
+                        <LandingSectionBadge
+                            label="Fakultas UNSAP"
+                            className="mb-3"
+                        />
+                        <h2 className="text-display-sm leading-tight font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
                             Mengenal Fakultas
                             <br />
                             <span className="text-[var(--palette-primary-500)]">
@@ -104,21 +106,6 @@ export default function FacultiesSection() {
                         </p>
                     </div>
 
-                    {/* Faculty Count */}
-                    <div className="flex items-center gap-4 self-start rounded-2xl border border-orange-100 bg-white px-6 py-4 shadow-sm lg:self-auto">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--palette-surface-warm-soft)] text-[var(--palette-primary-600)]">
-                            <Icon name="building" size={23} />
-                        </div>
-
-                        <div>
-                            <p className="text-2xl font-bold tracking-tight text-[var(--palette-text-primary)]">
-                                {String(faculties.length).padStart(2, '0')}
-                            </p>
-                            <p className="text-caption text-gray-500">
-                                Fakultas
-                            </p>
-                        </div>
-                    </div>
                 </div>
 
                 {/* Faculty Cards */}
@@ -241,24 +228,6 @@ export default function FacultiesSection() {
                                         </p>
                                     </div>
 
-                                    {/* Card Footer */}
-                                    <div
-                                        className={`mt-7 flex items-center justify-between border-t pt-4 ${
-                                            dark
-                                                ? 'border-white/25 text-white/75'
-                                                : 'border-black/15 text-neutral-700'
-                                        }`}
-                                    >
-                                        <span className="text-[10px] font-semibold tracking-[0.12em]">
-                                            UNIVERSITAS SEBELAS APRIL
-                                        </span>
-
-                                        <Icon
-                                            name="arrow-right"
-                                            size={16}
-                                            className="transition-transform duration-300 group-hover:translate-x-1"
-                                        />
-                                    </div>
                                 </div>
                             </article>
                         );
@@ -293,16 +262,14 @@ export default function FacultiesSection() {
                     </div>
                 )}
 
-                {/* Bottom Information */}
                 <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-2xl border border-orange-200/80 bg-gradient-to-r from-white via-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] p-6 text-neutral-900 shadow-xs sm:flex-row sm:items-center sm:p-8">
                     <div>
-                        <p className="text-body font-bold text-neutral-900">
-                            Satu universitas, beragam bidang keilmuan.
-                        </p>
-
-                        <p className="mt-2 max-w-xl text-caption leading-6 text-neutral-600">
-                            Mengenal lebih dekat lingkungan akademik Universitas
-                            Sebelas April.
+                        <h3 className="text-subheading font-bold text-neutral-900">
+                            Kenali lingkungan akademik UNSAP
+                        </h3>
+                        <p className="mt-2 text-caption leading-6 text-neutral-600">
+                            Informasi fakultas dan program studi tersedia di
+                            situs resmi universitas.
                         </p>
                     </div>
 
@@ -310,7 +277,7 @@ export default function FacultiesSection() {
                         href="https://unsap.ac.id/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex h-11 shrink-0 items-center gap-3 rounded-xl bg-primary-500 px-5 text-caption font-semibold text-white shadow-xs shadow-primary-500/20 transition-all duration-300 hover:bg-primary-600"
+                        className="group inline-flex h-11 shrink-0 items-center gap-3 rounded-xl border border-neutral-300 bg-white px-5 text-caption font-semibold text-neutral-700 transition-all duration-300 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
                     >
                         <span>Website UNSAP</span>
 

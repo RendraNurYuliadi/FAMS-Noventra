@@ -580,14 +580,6 @@ async function POSTHandler(request: Request) {
                     409,
                 );
             }
-            if (
-                availableAsset.type === 'Ruangan' &&
-                selection.quantity !== 1
-            ) {
-                return errorResponse(
-                    'Jumlah peminjaman setiap ruangan harus 1.',
-                );
-            }
             selectedAssets.push({
                 ...availableAsset,
                 quantity: selection.quantity,
@@ -662,9 +654,7 @@ async function POSTHandler(request: Request) {
             asset: selectedAssets
                 .map(
                     (asset) =>
-                        `${asset.name} (${asset.quantity} ${
-                            asset.type === 'Barang' ? 'unit' : 'ruangan'
-                        })`,
+                        `${asset.name} (${asset.quantity} ${asset.unit || 'unit'})`,
                 )
                 .join(', '),
             assetType,

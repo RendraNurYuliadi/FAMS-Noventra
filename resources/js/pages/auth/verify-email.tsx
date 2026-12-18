@@ -207,23 +207,18 @@ export default function VerifyEmail({ email, status }: Props) {
                                 type="button"
                                 onClick={resend}
                                 disabled={!data.email || processing}
-                                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-700 transition hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="mx-auto flex items-center justify-center text-sm font-semibold text-primary-600 underline decoration-primary-400 underline-offset-4 transition hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                <Icon
-                                    name={processing ? 'clock' : 'refresh-cw'}
-                                    size={15}
-                                />
                                 Kirim ulang kode
                             </button>
                         </div>
 
-                        <div className="mt-6 border-t border-neutral-100 pt-5">
+                        <div className="mt-6 border-t border-neutral-100 pt-5 text-center">
                             <Link
                                 href="/login"
-                                className="group mx-auto flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white text-sm font-semibold text-neutral-700 transition-all duration-300 hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-600"
+                                className="inline-flex items-center text-sm font-semibold text-primary-600 underline decoration-primary-400 underline-offset-4 transition hover:text-primary-700"
                             >
-                                <Icon name="arrow-left" size={15} />
-                                <span>Kembali ke halaman masuk</span>
+                                Kembali ke halaman masuk
                             </Link>
                         </div>
 

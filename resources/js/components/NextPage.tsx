@@ -8,7 +8,6 @@ import { useTheme } from './ThemeProvider';
 import Welcome from '../pages/welcome';
 import InclusiveDesign from '../pages/inclusive-design';
 import ResponsiveDesign from '../pages/responsive-design';
-import Splash from '../pages/auth/splash';
 import Login from '../pages/auth/login';
 import Register from '../pages/auth/register';
 import ForgotPassword from '../pages/auth/forgot-password';
@@ -18,12 +17,13 @@ import VerifyEmail from '../pages/auth/verify-email';
 import Dashboard from '../pages/dashboard/index';
 import DashboardOverview from '../pages/dashboard/overview';
 import PublicAssetDetail from '../pages/public/asset-detail';
+import PublicCatalogPage from '../pages/public/catalog';
+import PublicArticlesPage from '../pages/public/articles';
+import PublicContactPage from '../pages/public/contact';
+import PublicAboutPage from '../pages/public/about';
 import Placeholder from '../pages/dashboard/Placeholder';
 import Asset from '../pages/dashboard/aset/index';
-import AssetItems from '../pages/dashboard/aset/barang';
 import AssetCatalog from '../pages/dashboard/aset/katalog';
-import AssetRooms from '../pages/dashboard/aset/ruangan';
-import AssetLocations from '../pages/dashboard/aset/lokasi';
 import ReportDashboard, {
     type ReportTab,
 } from '../pages/dashboard/laporan';
@@ -74,9 +74,12 @@ function reportPage(initialTab: ReportTab): ComponentType<PageProps> {
 
 const pages: Record<string, ComponentType<PageProps>> = {
     '/': Welcome,
+    '/katalog': PublicCatalogPage,
+    '/artikel': PublicArticlesPage,
+    '/kontak': PublicContactPage,
+    '/tentang': PublicAboutPage,
     '/inclusive-design': InclusiveDesign,
     '/responsive-design': ResponsiveDesign,
-    '/splash-login': Splash,
     '/login': Login,
     '/register': Register,
     '/forgot-password': ForgotPassword,
@@ -90,10 +93,7 @@ const pages: Record<string, ComponentType<PageProps>> = {
     ),
     '/dashboard/artikel': ArticleLibrary,
     '/dashboard/aset': Asset,
-    '/dashboard/aset/barang': AssetItems,
     '/dashboard/aset/katalog': AssetCatalog,
-    '/dashboard/aset/ruangan': AssetRooms,
-    '/dashboard/aset/lokasi': AssetLocations,
     '/dashboard/peminjaman': () => <Borrowing />,
     '/dashboard/peminjaman/kalender': BorrowingCalendar,
     '/dashboard/peminjaman/persetujuan': BorrowingApproval,
@@ -154,7 +154,6 @@ const placeholderTitles: Record<string, string> = {
 };
 
 const authPaths = new Set([
-    '/splash-login',
     '/login',
     '/register',
     '/forgot-password',

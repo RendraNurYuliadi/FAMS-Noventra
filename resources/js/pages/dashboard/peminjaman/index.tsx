@@ -105,6 +105,14 @@ type BorrowingAsset = {
     summary: string;
     quantity: number;
     images?: string[];
+    locationName?: string;
+    locationImages?: string[];
+    assetTypeName?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
     acquisitionDate?: string;
     price?: number;
     fundingSource?: string;
@@ -126,20 +134,6 @@ type BorrowingAsset = {
         responsiblePerson?: string;
         facilities?: string[];
         status?: string;
-        description?: string;
-        images?: string[];
-        createdAt?: string;
-        updatedAt?: string;
-    } | null;
-    locationDetails?: {
-        id?: string;
-        code?: string;
-        name?: string;
-        type?: string;
-        address?: string;
-        area?: string;
-        responsible?: string;
-        phone?: string;
         description?: string;
         images?: string[];
         createdAt?: string;
@@ -232,7 +226,7 @@ const getBorrowingQuantityLabel = (assets?: BorrowingAsset[]) => {
 
     return [
           itemQuantity > 0 ? `${itemQuantity} unit` : '',
-          roomQuantity > 0 ? `${roomQuantity} ruangan` : '',
+          roomQuantity > 0 ? `${roomQuantity} unit` : '',
     ]
           .filter(Boolean)
           .join(' · ');
@@ -244,8 +238,7 @@ const getBorrowingLocationLabel = (assets?: BorrowingAsset[]) => {
             (assets ?? [])
                 .map(
                     (asset) =>
-                        asset.location?.trim() ||
-                        asset.locationDetails?.name?.trim(),
+                        asset.locationName?.trim() || asset.location?.trim(),
                 )
                 .filter((location): location is string => Boolean(location)),
         ),
@@ -521,7 +514,6 @@ function SectionHeading({
 
 function getBorrowingAssetFacts(asset: Omit<BorrowingAsset, 'quantity'>) {
     const source = asset.source;
-    const location = asset.locationDetails;
     const formatValue = (value: string | number | undefined | null) =>
         typeof value === 'number'
             ? value.toLocaleString('id-ID')
@@ -535,45 +527,25 @@ function getBorrowingAssetFacts(asset: Omit<BorrowingAsset, 'quantity'>) {
               }).format(value)
             : '';
 
-    const sourceFacts: [string, string | number | undefined][] =
-        asset.type === 'Ruangan'
-            ? [
-                  ['Tipe ruangan', source?.type],
-                  ['Lantai', source?.floor],
-                  ['Nomor ruangan', source?.roomNumber],
-                  ['Kapasitas', source?.capacity],
-                  ['Luas ruangan (m²)', source?.area],
-                  ['Fasilitas', source?.facilities?.join(', ')],
-              ]
-            : [
-                  ['Kategori', source?.category ?? source?.type],
-                  ['Merek', source?.brand],
-                  ['Model', source?.model],
-                  ['Spesifikasi', source?.specification],
-                  ['Satuan', source?.unit],
-              ];
-
     const facts: [string, string | number | undefined][] = [
-        ...sourceFacts,
+        ['Jenis / tipe', asset.assetTypeName ?? source?.kind ?? source?.type],
+        ['Merek', asset.brand ?? source?.brand],
+        ['Model', asset.model ?? source?.model],
+        ['Spesifikasi', asset.specification ?? source?.specification],
+        ['Satuan', asset.unit ?? source?.unit],
         [
             'Total jumlah',
-            asset.totalQuantity ??
-                (asset.type === 'Ruangan' ? 1 : asset.availableQuantity),
+            asset.totalQuantity ?? asset.availableQuantity,
         ],
-        ['Penanggung jawab aset', source?.responsiblePerson],
+        [
+            'Penanggung jawab aset',
+            asset.responsiblePerson ?? source?.responsiblePerson,
+        ],
         ['Status aset', asset.status ?? source?.status],
         ['Tanggal perolehan', asset.acquisitionDate],
         ['Harga perolehan', formatPrice(asset.price)],
         ['Sumber dana', asset.fundingSource],
-        ['Kode lokasi', location?.code],
-        ['Tipe lokasi', location?.type],
-        ['Alamat lokasi', location?.address],
-        ['Area lokasi', location?.area],
-        ['Penanggung jawab lokasi', location?.responsible],
-        ['Telepon lokasi', location?.phone],
-        ['Deskripsi lokasi', location?.description],
-        ['Dibuat', source?.createdAt],
-        ['Diperbarui', source?.updatedAt],
+        ['Lokasi', asset.locationName ?? asset.location],
     ];
 
     return facts
@@ -2120,10 +2092,7 @@ export default function PeminjamanIndex() {
                                                         Ketersediaan
                                                     </p>
                                                     <p className="mt-1 font-medium text-gray-700">
-                                                        {asset.type ===
-                                                        'Barang'
-                                                            ? `${asset.availableQuantity} unit`
-                                                            : `${asset.availableQuantity} ruangan`}
+                                                        {asset.availableQuantity} {asset.unit || 'unit'}
                                                     </p>
                                                 </div>
                                             </div>
@@ -2188,10 +2157,7 @@ export default function PeminjamanIndex() {
                                                             {
                                                                 selectedAsset.quantity
                                                             }{' '}
-                                                            {asset.type ===
-                                                            'Barang'
-                                                                ? 'unit'
-                                                                : 'ruangan'}
+                                                            {asset.unit || 'unit'}
                                                         </span>
                                                         <button
                                                             type="button"
@@ -2283,7 +2249,7 @@ export default function PeminjamanIndex() {
                                                 selectedRoomQuantity > 0 &&
                                                 ' · '}
                                             {selectedRoomQuantity > 0 &&
-                                                `${selectedRoomQuantity} ruangan`}
+                                                `${selectedRoomQuantity} unit`}
                                             {form.selectedAssets.length ===
                                                 0 && 'belum dipilih'}
                                         </span>
@@ -2301,10 +2267,7 @@ export default function PeminjamanIndex() {
                                                         </span>
                                                         <span className="shrink-0 font-semibold text-gray-800">
                                                             {asset.quantity}{' '}
-                                                            {asset.type ===
-                                                            'Barang'
-                                                                ? 'unit'
-                                                                : 'ruangan'}
+                                                            unit
                                                         </span>
                                                     </li>
                                                 ),
@@ -2887,11 +2850,7 @@ export default function PeminjamanIndex() {
                                                                             current.reservedQuantity >
                                                                                 0 && (
                                                                             <p className="text-[11px] text-gray-600">
-                                                                                {current.reservedQuantity}{' '}
-                                                                                {current.type ===
-                                                                                'Ruangan'
-                                                                                    ? 'ruangan'
-                                                                                    : 'unit'}{' '}
+                                                                                {current.reservedQuantity} unit{' '}
                                                                                 sudah dipakai
                                                                                 atau dipesan
                                                                                 pada jadwal yang
@@ -2968,10 +2927,7 @@ export default function PeminjamanIndex() {
                                                     {asset.summary}
                                                 </p>
                                                 <p className="mt-1 text-[10px] text-gray-500">
-                                                    {asset.quantity}{' '}
-                                                    {asset.type === 'Barang'
-                                                        ? 'unit'
-                                                        : 'ruangan'}{' '}
+                                                    {asset.quantity} {asset.unit || 'unit'}{' '}
                                                     · {asset.location}
                                                 </p>
                                             </div>
@@ -3380,13 +3336,7 @@ export default function PeminjamanIndex() {
                                                                 Ketersediaan
                                                             </p>
                                                             <p className="mt-1 text-xs font-semibold text-neutral-700">
-                                                                {
-                                                                    asset.availableQuantity
-                                                                }{' '}
-                                                                {asset.type ===
-                                                                'Barang'
-                                                                    ? 'unit'
-                                                                    : 'ruangan'}
+                                                                {asset.availableQuantity} {asset.unit || 'unit'}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -3611,12 +3561,7 @@ export default function PeminjamanIndex() {
                                         <td className="px-5 py-4 text-sm text-gray-600">
                                             {getBorrowingQuantityLabel(
                                                 item.assets,
-                                            ) ||
-                                                `${item.quantity} ${
-                                                    item.assetType === 'Barang'
-                                                        ? 'unit'
-                                                        : 'ruangan'
-                                                }`}
+                                            ) || `${item.quantity} unit`}
                                         </td>
 
                                         <td className="px-5 py-4">
@@ -4308,10 +4253,7 @@ export default function PeminjamanIndex() {
                                                         {asset.name}
                                                     </span>
                                                     <span className="shrink-0 text-xs text-gray-500">
-                                                        {asset.type} · {asset.quantity}{' '}
-                                                        {asset.type === 'Barang'
-                                                            ? 'unit'
-                                                            : 'ruangan'}
+                                                        {asset.type} · {asset.quantity} {asset.unit || 'unit'}
                                                     </span>
                                                 </div>
                                             ))
@@ -4322,11 +4264,7 @@ export default function PeminjamanIndex() {
                                                 </span>
                                                 <span className="shrink-0 text-xs text-gray-500">
                                                     {detailItem.assetType} ·{' '}
-                                                    {detailItem.quantity}{' '}
-                                                    {detailItem.assetType ===
-                                                    'Barang'
-                                                        ? 'unit'
-                                                        : 'ruangan'}
+                                                    {detailItem.quantity} unit
                                                 </span>
                                             </div>
                                         )}
@@ -4351,11 +4289,7 @@ export default function PeminjamanIndex() {
                                                                 {asset.name}
                                                             </p>
                                                             <span className="shrink-0 rounded-full bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-700">
-                                                                {asset.quantity}{' '}
-                                                                {asset.type ===
-                                                                'Barang'
-                                                                    ? 'unit'
-                                                                    : 'ruangan'}
+                                                                {asset.quantity} {asset.unit || 'unit'}
                                                             </span>
                                                         </div>
                                                         <p className="mt-1 break-all text-xs text-gray-500">

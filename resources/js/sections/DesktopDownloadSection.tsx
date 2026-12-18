@@ -84,9 +84,8 @@ export default function DesktopDownloadSection() {
                 </div>
 
                 <div>
-                    <LandingSectionBadge />
-
-                    <h2 className="mt-6 max-w-2xl text-display-sm leading-tight font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
+                    <LandingSectionBadge label="Aplikasi Desktop" />
+                    <h2 className="mt-3 max-w-2xl text-display-sm leading-tight font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
                         Akses FAMS lebih praktis dari komputer Anda.
                     </h2>
 

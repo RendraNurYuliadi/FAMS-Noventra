@@ -52,8 +52,7 @@ export default function FeaturesSection() {
         >
             <div className="mx-auto max-w-7xl">
                 <div className="max-w-3xl">
-                    <LandingSectionBadge className="mb-5" />
-
+                    <LandingSectionBadge label="Fitur" className="mb-5" />
                     <h2 className="text-3xl leading-tight font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-4xl lg:text-5xl">
                         Dirancang mengikuti kebutuhan{' '}
                         <span className="text-[var(--palette-primary-500)]">

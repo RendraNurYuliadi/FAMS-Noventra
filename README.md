@@ -75,12 +75,12 @@ Landing page, halaman autentikasi, dan dashboard menggunakan route catch-all Nex
 
 - `/` — landing page: ringkasan, fakultas, kalender, katalog, artikel, testimoni, FAQ, subscription, kontak, dan unduhan desktop.
 - `/inclusive-design`, `/responsive-design` — halaman dokumentasi/pratinjau desain.
-- `/splash-login`, `/login`, `/register`, `/forgot-password`, `/forgot-password/verify`, `/reset-password`, `/verify-email` — alur autentikasi dan reset password.
+- `/login`, `/register`, `/forgot-password`, `/forgot-password/verify`, `/reset-password`, `/verify-email` — alur autentikasi dan reset password. URL lama `/splash-login` langsung mengarah ke `/login`.
 
 **Dashboard** (memerlukan login dan mengikuti batas akses role)
 
 - `/dashboard`, `/dashboard/artikel`
-- `/dashboard/aset`, `/dashboard/aset/katalog`, `/dashboard/aset/barang`, `/dashboard/aset/ruangan`, `/dashboard/aset/lokasi`
+- `/dashboard/aset`, `/dashboard/aset/katalog` — data aset dan katalog; tidak lagi memerlukan master barang, ruangan, atau lokasi.
 - `/dashboard/peminjaman`, `/dashboard/peminjaman/kalender`, `/dashboard/peminjaman/persetujuan`, `/dashboard/peminjaman/qr-scan`
 - `/dashboard/pengembalian`, `/dashboard/pengembalian/pemeriksaan`, `/dashboard/pengembalian/testimoni`
 - `/dashboard/pengaduan`, `/dashboard/pengaduan/riwayat`, `/dashboard/pemeliharaan`
@@ -94,14 +94,15 @@ Route lama `/dashboard/peminjaman/pengajuan` diarahkan ke `/dashboard/peminjaman
 ## Fitur aplikasi
 
 - **Akun dan profil:** pendaftaran peminjam, login/logout, pengaturan profil dan password, sesi yang dapat dicabut, serta reset password melalui kode email. Password disimpan sebagai hash; cookie sesi menggunakan `HttpOnly`.
-- **Manajemen data:** CRUD pengguna, organisasi, fakultas, program studi, lokasi, ruangan, barang, dan aset; dilengkapi pencarian/filter pada tampilan terkait.
+- **Manajemen data:** CRUD pengguna, organisasi, fakultas, program studi, dan aset. Semua informasi barang/ruangan, jenis, lokasi, pengadaan, dan dokumentasi dimasukkan langsung pada formulir aset.
+- **Identitas aset:** setiap unit memiliki ID dan kode QR unik; foto aset dan foto lokasi dapat disimpan dalam beberapa gambar.
 - **Katalog dan pemrosesan QR:** katalog aset serta pemindaian QR peminjaman untuk serah terima dan penyelesaian pengembalian.
 - **Peminjaman dan pengembalian:** pengajuan, pemeriksaan ketersediaan, persetujuan/penolakan, kalender, pengajuan pengembalian, pemeriksaan kondisi, dan pelepasan pengembalian.
 - **Pengaduan dan pemeliharaan:** pelaporan kerusakan dan tindak lanjut pengaduan/pemeliharaan.
 - **Notifikasi dan log aktivitas:** notifikasi per pengguna, status baca, serta pencatatan aktivitas yang dapat dilihat sesuai role.
 - **Laporan:** ringkasan dan laporan aset, transaksi, pemeliharaan, pengguna, organisasi, serta lokasi.
 - **Konten landing page:** pengelolaan artikel, FAQ, testimoni, pesan kontak, dan subscriber. Pendaftaran subscriber tersimpan; pengiriman newsletter massal memerlukan integrasi tambahan.
-- **Foto dan file:** upload foto profil, aset, master data, dan konten menggunakan Cloudinary.
+- **Foto dan file:** upload foto profil, aset, dan konten menggunakan Cloudinary.
 
 Pengunjung tanpa login dapat melihat konten publik. Beberapa bagian landing page, seperti metrik dan katalog, menggunakan data pratinjau/demonstrasi ketika tidak tersedia data live; jangan menyajikan data contoh sebagai inventaris aktual.
 

@@ -4,21 +4,32 @@ import { ObjectId } from 'mongodb';
 import {
     displayAsset,
     ensureAssetDataModel,
-    findAssetSource,
     generateAssetCode,
+    generateAssetUnits,
     listAssetDisplays,
     parseAssetForm,
+    readAssetImageUrls,
     type AssetDocument,
 } from '@/lib/server/assets';
 import {
+    handleManagementImageError,
+    removeOldManagementImage,
     reportManagementError,
     requireBorrowingManager,
+    storeManagementImage,
 } from '@/lib/server/management';
 import { getDb } from '@/lib/server/db';
-import { getLocationDisplay } from '@/lib/server/locations';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+const MAX_ASSET_IMAGES = 10;
+
+function readImageFiles(form: FormData, key: string): File[] | null {
+    const values = form.getAll(key);
+    return values.every((value): value is File => value instanceof File)
+        ? values
+        : null;
+}
 
 function isDuplicateKey(error: unknown) {
     return (
@@ -54,6 +65,8 @@ async function GETHandler(_request: Request) {
 }
 
 async function POSTHandler(request: Request) {
+    const storedImages: string[] = [];
+    let imagesPersisted = false;
     try {
         const access = await requireBorrowingManager();
         if (access.response) return access.response;
@@ -61,7 +74,33 @@ async function POSTHandler(request: Request) {
         const form = await request.formData();
         const parsed = parseAssetForm(form);
         if (!parsed.ok) return errorResponse(parsed.error);
-        const input = parsed.value;
+        const files = readImageFiles(form, 'images');
+        const locationFiles = readImageFiles(form, 'locationImages');
+        if (!files || !locationFiles) {
+            return errorResponse('File foto aset atau lokasi tidak valid.');
+        }
+        if (files.length > MAX_ASSET_IMAGES || locationFiles.length > MAX_ASSET_IMAGES) {
+            return errorResponse(`Maksimal ${MAX_ASSET_IMAGES} foto aset dan lokasi.`);
+        }
+        const { urls: imageUrls, error: imageUrlError } =
+            readAssetImageUrls(form, 'imageUrls');
+        if (imageUrlError) return errorResponse(imageUrlError);
+        const {
+            urls: locationImageUrls,
+            error: locationImageUrlError,
+        } = readAssetImageUrls(form, 'locationImageUrls');
+        if (locationImageUrlError) return errorResponse(locationImageUrlError);
+        const input = {
+            ...parsed.value,
+            images: imageUrls,
+            locationImages: locationImageUrls,
+        };
+        if (
+            files.length + imageUrls.length > MAX_ASSET_IMAGES ||
+            locationFiles.length + locationImageUrls.length > MAX_ASSET_IMAGES
+        ) {
+            return errorResponse(`Maksimal ${MAX_ASSET_IMAGES} foto per galeri.`);
+        }
 
         const db = await getDb();
         await ensureAssetDataModel(db);
@@ -74,28 +113,39 @@ async function POSTHandler(request: Request) {
             code = generateAssetCode();
         }
 
-        const source = await findAssetSource(db, input);
-        if (!source) {
-            return errorResponse('Data barang atau ruangan tidak ditemukan.', 404);
+        for (const file of [...files, ...locationFiles]) {
+            storedImages.push(await storeManagementImage(file, 'assets'));
         }
-        if (!ObjectId.isValid(source.locationId)) {
-            return errorResponse('Lokasi sumber aset tidak valid.', 409);
-        }
-        const location = await getLocationDisplay(db, source.locationId);
-        if (!location) {
-            return errorResponse('Lokasi sumber aset tidak ditemukan.', 409);
-        }
-
+        const assetImages = [
+            ...storedImages.slice(0, files.length),
+            ...imageUrls,
+        ];
+        const locationImages = [
+            ...storedImages.slice(files.length),
+            ...locationImageUrls,
+        ];
         const now = new Date();
         const result = await assets.insertOne({
             _id: new ObjectId(),
             code,
-            name: source.name,
+            name: input.name,
             category: input.category,
-            ...(input.category === 'Barang'
-                ? { itemId: input.itemId }
-                : { roomId: input.roomId }),
+            locationName: input.locationName,
+            type: input.type,
+            brand: input.brand,
+            model: input.model,
+            specification: input.specification,
+            unit: input.unit,
+            responsiblePerson: input.responsiblePerson,
+            images: assetImages,
+            locationImages,
             quantity: input.quantity,
+            units: generateAssetUnits(
+                code,
+                input.quantity,
+                input.condition,
+                input.status,
+            ),
             condition: input.condition,
             status: input.status,
             acquisitionDate: input.acquisitionDate,
@@ -105,16 +155,22 @@ async function POSTHandler(request: Request) {
             createdAt: now,
             updatedAt: now,
         });
+        imagesPersisted = true;
         const created = await assets.findOne({ _id: result.insertedId });
         return NextResponse.json(
             {
                 asset: created
-                    ? displayAsset(created, source, location)
+                    ? displayAsset(created)
                     : null,
             },
             { status: 201 },
         );
     } catch (error) {
+        if (!imagesPersisted) {
+            await Promise.all(storedImages.map((image) => removeOldManagementImage(image)));
+        }
+        const imageError = handleManagementImageError(error);
+        if (imageError) return imageError;
         if (isDuplicateKey(error)) {
             return errorResponse('Kode aset sudah digunakan.', 409);
         }

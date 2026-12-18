@@ -5,7 +5,7 @@ import Icon from '../components/Icon';
 
 import type { IconName } from '../components/Icon';
 
-const steps: {
+export const howItWorksSteps: {
     n: string;
     icon: IconName;
     title: string;
@@ -73,7 +73,7 @@ const steps: {
 
 export default function HowItWorksSection() {
     const [selectedStep, setSelectedStep] = useState<
-        (typeof steps)[number] | null
+        (typeof howItWorksSteps)[number] | null
     >(null);
 
     useEffect(() => {
@@ -114,6 +114,7 @@ export default function HowItWorksSection() {
                             description="Proses peminjaman aset dirancang lebih terstruktur, transparan, dan mudah dipantau melalui satu sistem terintegrasi."
                             centered={false}
                             landingBadge
+                            badgeLabel="Alur Kerja"
                         />
                     </div>
 
@@ -146,13 +147,13 @@ export default function HowItWorksSection() {
                     </div>
 
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                        {steps.map((step, index) => (
+                        {howItWorksSteps.map((step, index) => (
                             <button
                                 key={step.n}
                                 type="button"
                                 onClick={() => setSelectedStep(step)}
                                 aria-label={step.title}
-                                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-6 text-left shadow-[0_2px_12px_var(--palette-slate-900-alpha-03)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-300 hover:shadow-[0_18px_40px_var(--palette-primary-500-alpha-10)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+                                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/85 bg-white p-6 text-left shadow-[0_2px_12px_var(--palette-black-alpha-08)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-300 hover:shadow-[0_18px_40px_var(--palette-black-alpha-18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
                             >
                                 {/* Card Header */}
                                 <div className="flex w-full items-center">
@@ -345,14 +346,14 @@ export default function HowItWorksSection() {
                                             type="button"
                                             onClick={() => {
                                                 const previousIndex =
-                                                    steps.findIndex(
+                                                    howItWorksSteps.findIndex(
                                                         (step) =>
                                                             step.n ===
                                                             selectedStep.n,
                                                     );
 
                                                 setSelectedStep(
-                                                    steps[previousIndex - 1],
+                                                    howItWorksSteps[previousIndex - 1],
                                                 );
                                             }}
                                             className="flex min-h-11 flex-1 items-center justify-center gap-space-sm whitespace-nowrap rounded-lg border border-white/15 px-3 py-2.5 text-[11px] font-medium text-gray-300 transition hover:border-orange-500/50 hover:text-orange-400 sm:flex-none sm:px-space-md sm:text-xs"
@@ -370,14 +371,14 @@ export default function HowItWorksSection() {
                                             type="button"
                                             onClick={() => {
                                                 const currentIndex =
-                                                    steps.findIndex(
+                                                    howItWorksSteps.findIndex(
                                                         (step) =>
                                                             step.n ===
                                                             selectedStep.n,
                                                     );
 
                                                 setSelectedStep(
-                                                    steps[currentIndex + 1],
+                                                    howItWorksSteps[currentIndex + 1],
                                                 );
                                             }}
                                             className="flex min-h-11 flex-1 items-center justify-center gap-space-sm whitespace-nowrap rounded-lg bg-[var(--palette-primary-500)] px-3 py-2.5 text-[11px] font-bold text-white transition hover:bg-orange-600 sm:flex-none sm:px-space-lg sm:text-xs"

@@ -72,6 +72,14 @@ export type BorrowingAssetSnapshot = {
     summary: string;
     quantity: number;
     images?: string[];
+    locationName?: string;
+    locationImages?: string[];
+    assetTypeName?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
     acquisitionDate?: string;
     price?: number;
     fundingSource?: string;

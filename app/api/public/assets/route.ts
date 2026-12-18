@@ -133,7 +133,16 @@ async function GETHandler() {
                 code: asset.code,
                 name: asset.name,
                 category: asset.category,
+                locationName: asset.locationName,
+                locationImages: asset.locationImages,
+                type: asset.type,
+                brand: asset.brand,
+                model: asset.model,
+                specification: asset.specification,
+                unit: asset.unit,
+                responsiblePerson: asset.responsiblePerson,
                 quantity: asset.quantity,
+                units: asset.units,
                 condition: asset.condition,
                 status: asset.status,
                 createdAt: asset.createdAt,
@@ -142,8 +151,6 @@ async function GETHandler() {
                 fundingSource: asset.fundingSource,
                 description: asset.description,
                 images: asset.images,
-                source: asset.source,
-                location: asset.location,
                 borrowingProgress: (
                     borrowingsByAssetId.get(asset.id) ?? []
                 ).map((borrowing) => {

@@ -40,8 +40,12 @@ type CatalogAsset = {
     statusBreakdown: { status: string; quantity: number }[];
     condition: string;
     images: string[];
-    location: { name: string } | null;
-    source: { name: string } | null;
+    locationName: string;
+    type: string;
+    brand: string;
+    model: string;
+    specification: string;
+    responsiblePerson: string;
 };
 
 type ComplaintResponse = {
@@ -158,7 +162,11 @@ function MaintenanceWorkCard({
                         {complaint.assetName}
                     </h3>
                     <p className="mt-1 line-clamp-1 text-[10px] text-neutral-500 sm:text-xs">
-                        {asset?.source?.name || complaint.assetName}
+                        {asset
+                            ? [asset.type, asset.brand, asset.model]
+                                  .filter(Boolean)
+                                  .join(' · ')
+                            : complaint.assetName}
                     </p>
                 </div>
 
@@ -169,9 +177,7 @@ function MaintenanceWorkCard({
                         </p>
                         <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
                             {asset
-                                ? asset.category === 'Barang'
-                                    ? `${asset.availableQuantity} unit`
-                                    : `${asset.availableQuantity} ruangan`
+                                ? `${asset.availableQuantity} unit`
                                 : 'Stok tidak tersedia'}
                         </p>
                     </div>
@@ -192,7 +198,7 @@ function MaintenanceWorkCard({
                         Lokasi
                     </p>
                     <p className="mt-1 truncate text-xs font-medium text-neutral-700">
-                        {asset?.location?.name || complaint.location || '-'}
+                        {asset?.locationName || complaint.location || '-'}
                     </p>
                 </div>
             </div>

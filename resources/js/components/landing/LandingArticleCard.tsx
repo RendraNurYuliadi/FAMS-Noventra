@@ -50,12 +50,6 @@ export default function LandingArticleCard({
                     {article.category}
                 </span>
                 <div className="absolute right-6 bottom-6 left-6">
-                    <div className="mb-3 flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--palette-primary-500)]" />
-                        <span className="text-[10px] font-semibold tracking-[0.18em] text-white/80">
-                            FAMS INSIGHT
-                        </span>
-                    </div>
                     {!stacked && (
                         <h3 className="hidden line-clamp-2 text-xl leading-snug font-bold text-white md:block">
                             {article.title}

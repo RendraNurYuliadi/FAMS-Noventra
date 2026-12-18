@@ -126,6 +126,7 @@ export default function TestimonialsSection() {
                     title="Pengelolaan yang lebih mudah dipahami."
                     description="FAMS dirancang berdasarkan kebutuhan pengelola, peminjam, dan petugas perawatan."
                     landingBadge
+                    badgeLabel="Testimoni"
                 />
 
                 {/* Carousel */}

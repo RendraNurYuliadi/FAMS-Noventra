@@ -10,12 +10,10 @@ import AssetManagementBanner from '../../../components/dashboard/AssetManagement
 import ClearManagementDataButton from '../../../components/dashboard/ClearManagementDataButton';
 import DashboardMetricCard from '../../../components/dashboard/DashboardMetricCard';
 import DashboardMetricVisibility from '../../../components/dashboard/DashboardMetricVisibility';
-import MasterDataImportControls from '../../../components/dashboard/MasterDataImportControls';
 import AssetClassificationBadge from '../../../components/dashboard/AssetClassificationBadge';
 import AssetQrCode from '../../../components/dashboard/AssetQrCode';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import CrudActionButton from '../../../components/dashboard/CrudActionButton';
-import LocationDetailsSummary from '../../../components/dashboard/LocationDetailsSummary';
 import ResponsiveIconSelect from '../../../components/dashboard/ResponsiveIconSelect';
 import FilterModal from '../../../components/dashboard/FilterModal';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
@@ -48,55 +46,21 @@ type AssetStatus =
     | 'Maintenance'
     | 'Tidak Aktif';
 
-type LocationSnapshot = {
-    id: string;
-    code: string;
-    name: string;
-    type: string;
-    address: string;
-    area: string;
-    responsible: string;
-    phone: string;
-    description: string;
-    images: string[];
-    createdAt: string;
-    updatedAt: string;
-};
-
-type AssetSource = {
-    id: string;
-    category: AssetCategory;
-    locationId: string;
-    code: string;
-    name: string;
-    kind: string;
-    brand: string;
-    model: string;
-    specification: string;
-    unit: string;
-    floor: string;
-    roomNumber: string;
-    capacity: number;
-    area: number;
-    responsiblePerson: string;
-    facilities: string[];
-    status: string;
-    description: string;
-    images: string[];
-    createdAt: string;
-    updatedAt: string;
-};
+type AssetPhoto = { url: string; name: string; file?: File };
 
 type Asset = {
     id: string;
     code: string;
     name: string;
     category: AssetCategory;
-    itemId: string;
-    roomId: string;
-    locationId: string;
-    location: LocationSnapshot | null;
-    source: AssetSource | null;
+    locationName: string;
+    locationImages: string[];
+    type: string;
+    brand: string;
+    model: string;
+    specification: string;
+    unit: string;
+    responsiblePerson: string;
     quantity: number;
     condition: AssetCondition;
     status: AssetStatus;
@@ -105,6 +69,7 @@ type Asset = {
     fundingSource: string;
     description: string;
     images: string[];
+    units: { id: string; code: string; status: string; condition: string }[];
     createdAt: string;
     updatedAt: string;
 };
@@ -113,9 +78,13 @@ type AssetForm = {
     code: string;
     name: string;
     category: AssetCategory;
-    itemId: string;
-    roomId: string;
-    locationId: string;
+    type: string;
+    brand: string;
+    model: string;
+    specification: string;
+    unit: string;
+    responsiblePerson: string;
+    locationName: string;
     quantity: string;
     condition: AssetCondition;
     status: AssetStatus;
@@ -123,42 +92,23 @@ type AssetForm = {
     price: string;
     fundingSource: string;
     description: string;
-    images: string[];
+    images: AssetPhoto[];
+    locationImages: AssetPhoto[];
 };
 
 const PER_PAGE = CARD_GRID_PAGE_SIZE;
-
-type MasterRecord = {
-    id: string;
-    code: string;
-    name: string;
-    locationId: string;
-    images: string[];
-    category?: string;
-    type?: string;
-    brand?: string;
-    model?: string;
-    specification?: string;
-    unit?: string;
-    floor?: string;
-    roomNumber?: string;
-    capacity?: number;
-    area?: number;
-    responsiblePerson?: string;
-    facilities?: string[];
-    status?: string;
-    description?: string;
-    createdAt?: string;
-    updatedAt?: string;
-};
 
 const emptyForm: AssetForm = {
     code: '',
     name: '',
     category: 'Barang',
-    itemId: '',
-    roomId: '',
-    locationId: '',
+    type: '',
+    brand: '',
+    model: '',
+    specification: '',
+    unit: '',
+    responsiblePerson: '',
+    locationName: '',
     quantity: '1',
     condition: 'Baik',
     status: 'Tersedia',
@@ -167,7 +117,85 @@ const emptyForm: AssetForm = {
     fundingSource: 'APBN',
     description: '',
     images: [],
+    locationImages: [],
 };
+
+const MAX_ASSET_PHOTOS = 10;
+
+function PhotoGalleryField({
+    id,
+    label,
+    photos,
+    onFiles,
+    onRemove,
+}: {
+    id: string;
+    label: string;
+    photos: AssetPhoto[];
+    onFiles: (files: FileList | null) => void;
+    onRemove: (index: number) => void;
+}) {
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p className="text-sm font-semibold text-neutral-900">{label}</p>
+                    <p className="mt-1 text-xs text-neutral-500">
+                        Dokumentasi foto; maksimal {MAX_ASSET_PHOTOS} gambar.
+                    </p>
+                </div>
+                <label
+                    htmlFor={id}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-neutral-950 ${
+                        photos.length >= MAX_ASSET_PHOTOS
+                            ? 'pointer-events-none opacity-50'
+                            : ''
+                    }`}
+                >
+                    <Icon name="plus" size={14} />
+                    Tambah Foto ({photos.length}/{MAX_ASSET_PHOTOS})
+                </label>
+                <input
+                    id={id}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    className="sr-only"
+                    disabled={photos.length >= MAX_ASSET_PHOTOS}
+                    onChange={(event) => {
+                        onFiles(event.currentTarget.files);
+                        event.currentTarget.value = '';
+                    }}
+                />
+            </div>
+            {photos.length > 0 && (
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+                    {photos.map((photo, index) => (
+                        <div
+                            key={`${photo.name}-${index}`}
+                            className="group relative aspect-square overflow-hidden rounded-xl border border-neutral-200 bg-white"
+                        >
+                            <FallbackImage
+                                src={photo.url}
+                                fallback="asset"
+                                alt={`${label} ${index + 1}`}
+                                className="h-full w-full object-cover"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => onRemove(index)}
+                                aria-label={`Hapus ${label.toLowerCase()} ${index + 1}`}
+                                className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full bg-white/95 text-red-600 shadow"
+                            >
+                                <Icon name="trash-2" size={13} />
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
 
 const formatCurrency = (value: number) =>
     new Intl.NumberFormat('id-ID', {
@@ -217,9 +245,7 @@ export default function DataAset() {
     const isBorrower =
         auth.user?.role?.trim().toLowerCase() === 'peminjam';
     const [assets, setAssets] = useState<Asset[]>([]);
-    const [items, setItems] = useState<MasterRecord[]>([]);
-    const [rooms, setRooms] = useState<MasterRecord[]>([]);
-    const [locations, setLocations] = useState<LocationSnapshot[]>([]);
+    const [locations, setLocations] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [search, setSearch] = useState('');
@@ -241,24 +267,32 @@ export default function DataAset() {
             '/api/admin/assets',
         );
         setAssets(result.assets);
+        setLocations(
+            Array.from(
+                new Set(
+                    result.assets
+                        .map((asset) => asset.locationName.trim())
+                        .filter(Boolean),
+                ),
+            ).sort((left, right) => left.localeCompare(right)),
+        );
     }
 
     useEffect(() => {
         let active = true;
-        Promise.all([
-            managementRequest<{ assets: Asset[] }>('/api/admin/assets'),
-            managementRequest<{ items: MasterRecord[] }>('/api/admin/items'),
-            managementRequest<{ rooms: MasterRecord[] }>('/api/admin/rooms'),
-            managementRequest<{ locations: LocationSnapshot[] }>(
-                '/api/admin/locations',
-            ),
-        ])
-            .then(([assetResult, itemResult, roomResult, locationResult]) => {
+        managementRequest<{ assets: Asset[] }>('/api/admin/assets')
+            .then((assetResult) => {
                 if (!active) return;
                 setAssets(assetResult.assets);
-                setItems(itemResult.items);
-                setRooms(roomResult.rooms);
-                setLocations(locationResult.locations);
+                setLocations(
+                    Array.from(
+                        new Set(
+                            assetResult.assets
+                                .map((asset) => asset.locationName.trim())
+                                .filter(Boolean),
+                        ),
+                    ).sort((left, right) => left.localeCompare(right)),
+                );
             })
             .catch((error: unknown) => {
                 if (active) alert(managementErrorMessage(error));
@@ -292,7 +326,13 @@ export default function DataAset() {
                 asset.name,
                 asset.code,
                 asset.category,
-                getLocationName(asset.locationId),
+                asset.locationName,
+                asset.type,
+                asset.brand,
+                asset.model,
+                asset.specification,
+                asset.unit,
+                asset.responsiblePerson,
                 asset.quantity.toString(),
                 asset.condition,
                 asset.status,
@@ -311,11 +351,11 @@ export default function DataAset() {
                 asset.status === statusFilter;
             const matchesLocation =
                 locationFilter === 'Semua' ||
-                asset.locationId === locationFilter;
+                asset.locationName === locationFilter;
 
             return matchesSearch && matchesCategory && matchesStatus && matchesLocation;
         });
-    }, [assets, search, categoryFilter, statusFilter, locationFilter, locations]);
+    }, [assets, search, categoryFilter, statusFilter, locationFilter]);
 
     const totalPages = Math.max(
         1,
@@ -380,11 +420,15 @@ export default function DataAset() {
 
         setForm({
             code: asset.code,
-            name: '',
+            name: asset.name,
             category: asset.category,
-            itemId: asset.itemId,
-            roomId: asset.roomId,
-            locationId: asset.locationId,
+            type: asset.type,
+            brand: asset.brand,
+            model: asset.model,
+            specification: asset.specification,
+            unit: asset.unit,
+            responsiblePerson: asset.responsiblePerson,
+            locationName: asset.locationName,
             quantity: asset.quantity.toString(),
             condition: asset.condition,
             status: asset.status,
@@ -392,7 +436,14 @@ export default function DataAset() {
             price: asset.price.toString(),
             fundingSource: asset.fundingSource,
             description: asset.description,
-            images: [...asset.images],
+            images: asset.images.map((url, index) => ({
+                url,
+                name: `Foto aset ${index + 1}`,
+            })),
+            locationImages: asset.locationImages.map((url, index) => ({
+                url,
+                name: `Foto lokasi ${index + 1}`,
+            })),
         });
 
         setModalOpen(true);
@@ -405,9 +456,13 @@ export default function DataAset() {
             code: '',
             name: asset.name,
             category: asset.category,
-            itemId: '',
-            roomId: '',
-            locationId: '',
+            type: asset.type,
+            brand: asset.brand,
+            model: asset.model,
+            specification: asset.specification,
+            unit: asset.unit,
+            responsiblePerson: asset.responsiblePerson,
+            locationName: '',
             quantity: asset.quantity.toString(),
             condition: asset.condition,
             status: asset.status,
@@ -416,6 +471,7 @@ export default function DataAset() {
             fundingSource: asset.fundingSource,
             description: asset.description,
             images: [],
+            locationImages: [],
         });
         setModalOpen(true);
     }
@@ -434,79 +490,105 @@ export default function DataAset() {
         setForm((previous) => ({
             ...previous,
             category,
-            itemId: '',
-            roomId: '',
-            name: '',
-            locationId: '',
-            quantity: '1',
-            images: [],
         }));
     }
 
-    function handleMasterSelection(value: string) {
-        if (form.category === 'Barang') {
-            const selected = items.find((item) => item.id === value);
-
-            setForm((previous) => ({
-                ...previous,
-                itemId: value,
-                roomId: '',
-                name: selected?.name ?? '',
-                locationId: selected?.locationId ?? '',
-                images: selected?.images ?? [],
-            }));
-        } else {
-            const selected = rooms.find((room) => room.id === value);
-
-            setForm((previous) => ({
-                ...previous,
-                itemId: '',
-                roomId: value,
-                name: selected?.name ?? '',
-                locationId: selected?.locationId ?? '',
-                images: selected?.images ?? [],
-            }));
+    function appendPhotos(
+        key: 'images' | 'locationImages',
+        files: FileList | null,
+    ) {
+        if (!files?.length) return;
+        const selected = Array.from(files);
+        const valid = selected.filter((file) =>
+            ['image/jpeg', 'image/png', 'image/webp'].includes(file.type),
+        );
+        if (valid.length < selected.length) {
+            alert('Pilih file gambar berformat JPG, PNG, atau WEBP.');
         }
+        const remaining = MAX_ASSET_PHOTOS - form[key].length;
+        const accepted = valid.slice(0, remaining);
+        if (accepted.length < valid.length) {
+            alert(`Maksimal ${MAX_ASSET_PHOTOS} foto untuk setiap galeri.`);
+        }
+        if (accepted.some((file) => file.size > 5 * 1024 * 1024)) {
+            alert('Setiap foto harus berukuran maksimal 5 MB.');
+            return;
+        }
+        setForm((previous) => ({
+            ...previous,
+            [key]: [
+                ...previous[key],
+                ...accepted.map((file) => ({
+                    file,
+                    name: file.name,
+                    url: URL.createObjectURL(file),
+                })),
+            ],
+        }));
+    }
+
+    function removePhoto(key: 'images' | 'locationImages', index: number) {
+        setForm((previous) => {
+            const photo = previous[key][index];
+            if (photo?.file) URL.revokeObjectURL(photo.url);
+            return {
+                ...previous,
+                [key]: previous[key].filter((_, photoIndex) => photoIndex !== index),
+            };
+        });
     }
 
     async function saveAsset(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (saving) return;
 
-        if (form.category === 'Barang' && !form.itemId) {
-            alert('Silakan pilih barang.');
+        if (!form.name.trim()) {
+            alert('Nama aset wajib diisi.');
             return;
         }
-
-        if (form.category === 'Ruangan' && !form.roomId) {
-            alert('Silakan pilih ruangan.');
+        const quantity = Number(form.quantity);
+        const price = Number(form.price || 0);
+        if (!Number.isSafeInteger(quantity) || quantity < 1) {
+            alert('Jumlah unit harus bilangan bulat minimal 1.');
             return;
         }
-
-        const selectedSource =
-            form.category === 'Barang'
-                ? items.find((item) => item.id === form.itemId)
-                : rooms.find((room) => room.id === form.roomId);
-        if (!selectedSource) {
-            alert('Sumber barang atau ruangan tidak ditemukan. Muat ulang data.');
-            return;
-        }
-        if (!selectedSource.locationId) {
-            alert('Lokasi sumber barang atau ruangan belum diatur.');
+        if (!Number.isFinite(price) || price < 0) {
+            alert('Harga perolehan harus berupa angka nol atau lebih.');
             return;
         }
 
         const payload = new FormData();
         payload.set('code', form.code.trim());
         payload.set('category', form.category);
-        payload.set('itemId', form.category === 'Barang' ? form.itemId : '');
-        payload.set('roomId', form.category === 'Ruangan' ? form.roomId : '');
-        payload.set('quantity', form.category === 'Ruangan' ? '1' : form.quantity);
+        payload.set('name', form.name.trim());
+        payload.set('locationName', form.locationName.trim());
+        payload.set('type', form.type.trim());
+        payload.set('brand', form.brand.trim());
+        payload.set('model', form.model.trim());
+        payload.set('specification', form.specification.trim());
+        payload.set('unit', form.unit.trim());
+        payload.set('responsiblePerson', form.responsiblePerson.trim());
+        payload.set('quantity', form.quantity);
         payload.set('condition', form.condition);
         payload.set('status', form.status);
         payload.set('acquisitionDate', form.acquisitionDate);
         payload.set('price', form.price || '0');
         payload.set('fundingSource', form.fundingSource.trim());
         payload.set('description', form.description.trim());
+        payload.set(
+            'imageUrls',
+            JSON.stringify(form.images.filter((photo) => !photo.file).map((photo) => photo.url)),
+        );
+        payload.set(
+            'locationImageUrls',
+            JSON.stringify(form.locationImages.filter((photo) => !photo.file).map((photo) => photo.url)),
+        );
+        form.images.forEach((photo) => {
+            if (photo.file) payload.append('images', photo.file);
+        });
+        form.locationImages.forEach((photo) => {
+            if (photo.file) payload.append('locationImages', photo.file);
+        });
 
         setSaving(true);
         try {
@@ -531,6 +613,7 @@ export default function DataAset() {
 
     async function confirmDelete() {
         if (deleteId === null) return;
+        setSaving(true);
         try {
             await managementRequest<{ deleted: boolean }>(
                 `/api/admin/assets/${deleteId}`,
@@ -541,100 +624,23 @@ export default function DataAset() {
             setDetailAsset(null);
         } catch (error: unknown) {
             alert(managementErrorMessage(error));
+        } finally {
+            setSaving(false);
         }
     }
 
     function closeModal() {
+        for (const photo of [...form.images, ...form.locationImages]) {
+            if (photo.file) URL.revokeObjectURL(photo.url);
+        }
         setModalOpen(false);
         setEditingId(null);
         setForm(emptyForm);
     }
 
-    function getLocationName(id: string) {
-        return locations.find((location) => location.id === id)?.name ?? '-';
+    function getLocationName(name: string) {
+        return name || '-';
     }
-
-    const selectedMaster =
-        form.category === 'Barang'
-            ? items.find((item) => item.id === form.itemId)
-            : rooms.find((room) => room.id === form.roomId);
-    const selectedLocation = selectedMaster
-        ? locations.find(
-              (location) => location.id === selectedMaster.locationId,
-          )
-        : undefined;
-    const selectedMasterDetails: { label: string; value: string }[] =
-        selectedMaster
-            ? form.category === 'Barang'
-                ? [
-                      {
-                          label: 'Kategori',
-                          value: selectedMaster.category || '-',
-                      },
-                      {
-                          label: 'Merek / model',
-                          value: `${selectedMaster.brand || '-'} / ${selectedMaster.model || '-'}`,
-                      },
-                      {
-                          label: 'Satuan / status',
-                          value: `${selectedMaster.unit || '-'} / ${selectedMaster.status || '-'}`,
-                      },
-                      {
-                          label: 'Spesifikasi',
-                          value: selectedMaster.specification || '-',
-                      },
-                      {
-                          label: 'Penanggung jawab',
-                          value: selectedMaster.responsiblePerson || '-',
-                      },
-                      {
-                          label: 'Deskripsi',
-                          value: selectedMaster.description || '-',
-                      },
-                      {
-                          label: 'Dibuat',
-                          value: selectedMaster.createdAt || '-',
-                      },
-                      {
-                          label: 'Diperbarui',
-                          value: selectedMaster.updatedAt || '-',
-                      },
-                  ]
-                : [
-                      {
-                          label: 'Jenis ruangan',
-                          value: selectedMaster.type || '-',
-                      },
-                      {
-                          label: 'Lantai / nomor',
-                          value: `${selectedMaster.floor || '-'} / ${selectedMaster.roomNumber || '-'}`,
-                      },
-                      {
-                          label: 'Kapasitas',
-                          value: `${selectedMaster.capacity ?? 0} orang`,
-                      },
-                      {
-                          label: 'Luas',
-                          value: `${selectedMaster.area ?? 0} m²`,
-                      },
-                      {
-                          label: 'Fasilitas',
-                          value: selectedMaster.facilities?.join(', ') || '-',
-                      },
-                      {
-                          label: 'Penanggung jawab',
-                          value: selectedMaster.responsiblePerson || '-',
-                      },
-                      {
-                          label: 'Deskripsi',
-                          value: selectedMaster.description || '-',
-                      },
-                      {
-                          label: 'Dibuat / diperbarui',
-                          value: `${selectedMaster.createdAt || '-'} / ${selectedMaster.updatedAt || '-'}`,
-                      },
-                  ]
-            : [];
 
     return (
         <DashboardLayout>
@@ -663,11 +669,6 @@ export default function DataAset() {
                                     compactOnMobile
                                 />
                             )}
-                            <MasterDataImportControls
-                                entity="assets"
-                                onImported={loadAssets}
-                                compactOnMobile
-                            />
                             <button
                                 type="button"
                                 aria-label="Tambah Aset"
@@ -747,8 +748,8 @@ export default function DataAset() {
                             >
                                 <option value="Semua">Semua Lokasi</option>
                                 {locations.map((location) => (
-                                    <option key={location.id} value={location.id}>
-                                        {location.name}
+                                    <option key={location} value={location}>
+                                        {location}
                                     </option>
                                 ))}
                             </ResponsiveIconSelect>
@@ -909,10 +910,10 @@ export default function DataAset() {
                                                 </option>
                                                 {locations.map((location) => (
                                                     <option
-                                                        key={location.id}
-                                                        value={location.id}
+                                                        key={location}
+                                                        value={location}
                                                     >
-                                                        {location.name}
+                                                        {location}
                                                     </option>
                                                 ))}
                                             </select>
@@ -1010,20 +1011,27 @@ export default function DataAset() {
                                                     Lokasi
                                                 </p>
                                                 <p className="mt-1 truncate text-xs font-medium text-neutral-700">
-                                                    {asset.location?.name ||
-                                                        getLocationName(
-                                                            asset.locationId,
-                                                        )}
+                                                    {getLocationName(asset.locationName)}
                                                 </p>
                                             </div>
                                         </div>
+                                        <p className="truncate text-xs text-neutral-500">
+                                            {[asset.type, asset.brand, asset.model]
+                                                .filter(Boolean)
+                                                .join(' · ') || 'Detail belum diisi'}
+                                        </p>
+                                        <p className="truncate text-xs text-neutral-500">
+                                            {asset.responsiblePerson
+                                                ? `Penanggung jawab: ${asset.responsiblePerson}`
+                                                : 'Penanggung jawab belum diisi'}
+                                        </p>
                                     </div>
                                 </button>
                             ))}
                         </div>
                     ) : (
                     <div className="overflow-x-auto">
-                        <table className="dashboard-table-sticky-actions w-full min-w-[3600px] text-left text-sm">
+                        <table className="dashboard-table-sticky-actions w-full min-w-[2600px] text-left text-sm">
                             <thead className="bg-neutral-50 text-xs text-neutral-500">
                                 <tr>
                                     <th className="px-5 py-4 font-semibold">
@@ -1033,10 +1041,10 @@ export default function DataAset() {
                                         Kategori
                                     </th>
                                     <th className="px-5 py-4 font-semibold">
-                                        Data Lokasi Lengkap
+                                        Lokasi
                                     </th>
                                     <th className="px-5 py-4 font-semibold">
-                                        Data Sumber Lengkap
+                                        Detail Aset
                                     </th>
                                     <th className="px-5 py-4 font-semibold">
                                         Jumlah
@@ -1128,82 +1136,39 @@ export default function DataAset() {
                                             />
                                         </td>
 
-                                        <td className="max-w-[380px] whitespace-pre-wrap break-words px-5 py-4 text-xs leading-5 text-neutral-600">
+                                        <td className="max-w-[300px] whitespace-pre-wrap break-words px-5 py-4 text-xs leading-5 text-neutral-600">
                                             <div className="space-y-1">
                                                 <p className="font-semibold text-neutral-800">
-                                                    {asset.location?.code || '-'} · {asset.location?.name || getLocationName(asset.locationId)}
+                                                    {asset.locationName || '-'}
                                                 </p>
-                                                <p>ID: {asset.locationId || '-'}</p>
-                                                <p>Jenis: {asset.location?.type || '-'} · Area: {asset.location?.area || '-'}</p>
-                                                <p>Alamat: {asset.location?.address || '-'}</p>
-                                                <p>Penanggung jawab: {asset.location?.responsible || '-'} · Telepon: {asset.location?.phone || '-'}</p>
-                                                <p>Deskripsi: {asset.location?.description || '-'}</p>
-                                                <p>Dibuat: {asset.location?.createdAt || '-'} · Diperbarui: {asset.location?.updatedAt || '-'}</p>
                                                 <button
                                                     type="button"
-                                                    disabled={!asset.location?.images.length}
+                                                    disabled={!asset.locationImages.length}
                                                     onClick={() => {
-                                                        if (asset.location?.images.length) {
+                                                        if (asset.locationImages.length) {
                                                             setImagePreview({
-                                                                images: asset.location.images,
+                                                                images: asset.locationImages,
                                                                 index: 0,
-                                                                entityName: asset.location.name,
+                                                                entityName: asset.locationName,
                                                             });
                                                         }
                                                     }}
                                                     className="inline-flex items-center gap-1 rounded-lg bg-neutral-100 px-2 py-1 text-[11px] font-medium text-neutral-600 disabled:cursor-default"
                                                 >
                                                     <Icon name="image" size={12} />
-                                                    {asset.location?.images.length ?? 0} foto lokasi
+                                                    {asset.locationImages.length} foto lokasi
                                                 </button>
                                             </div>
                                         </td>
 
                                         <td className="max-w-[480px] whitespace-pre-wrap break-words px-5 py-4 text-xs leading-5 text-neutral-600">
-                                            {asset.source ? (
-                                                <div className="space-y-1">
-                                                    <p className="font-semibold text-neutral-800">
-                                                        ID: {asset.source.id} · {asset.source.code} · {asset.source.name}
-                                                    </p>
-                                                    <p>Jenis sumber: {asset.source.kind || '-'}</p>
-                                                    <p>ID lokasi sumber: {asset.source.locationId || '-'}</p>
-                                                    {asset.category === 'Barang' ? (
-                                                        <>
-                                                            <p>Merek: {asset.source.brand || '-'} · Model: {asset.source.model || '-'}</p>
-                                                            <p>Spesifikasi: {asset.source.specification || '-'}</p>
-                                                            <p>Satuan: {asset.source.unit || '-'} · Status barang: {asset.source.status || '-'}</p>
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <p>Lantai: {asset.source.floor || '-'} · Nomor ruangan: {asset.source.roomNumber || '-'}</p>
-                                                            <p>Kapasitas: {asset.source.capacity} orang · Luas: {asset.source.area} m²</p>
-                                                            <p>Fasilitas: {asset.source.facilities.join(', ') || '-'}</p>
-                                                        </>
-                                                    )}
-                                                    <p>Penanggung jawab: {asset.source.responsiblePerson || '-'}</p>
-                                                    <p>Deskripsi sumber: {asset.source.description || '-'}</p>
-                                                    <p>Dibuat: {asset.source.createdAt || '-'} · Diperbarui: {asset.source.updatedAt || '-'}</p>
-                                                    <button
-                                                        type="button"
-                                                        disabled={!asset.source.images.length}
-                                                        onClick={() => {
-                                                            if (asset.source?.images.length) {
-                                                                setImagePreview({
-                                                                    images: asset.source.images,
-                                                                    index: 0,
-                                                                    entityName: asset.source?.name ?? asset.name,
-                                                                });
-                                                            }
-                                                        }}
-                                                        className="inline-flex items-center gap-1 rounded-lg bg-neutral-100 px-2 py-1 text-[11px] font-medium text-neutral-600 disabled:cursor-default"
-                                                    >
-                                                        <Icon name="image" size={12} />
-                                                        {asset.source.images.length} foto sumber
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <span>Sumber data tidak ditemukan.</span>
-                                            )}
+                                            <div className="space-y-1">
+                                                <p>Jenis / Tipe: {asset.type || '-'}</p>
+                                                <p>Merek: {asset.brand || '-'} · Model: {asset.model || '-'}</p>
+                                                <p>Satuan: {asset.unit || '-'}</p>
+                                                <p>Penanggung jawab: {asset.responsiblePerson || '-'}</p>
+                                                <p>Spesifikasi: {asset.specification || '-'}</p>
+                                            </div>
                                         </td>
 
                                         <td className="px-5 py-4 text-neutral-700">
@@ -1342,7 +1307,7 @@ export default function DataAset() {
                 </section>
 
                 <p className="text-xs text-neutral-400">
-                    Foto aset mengikuti foto sumber barang atau ruangan yang dipilih.
+                    Unggah beberapa foto aset dan foto lokasi penyimpanannya.
                 </p>
             </div>
 
@@ -1439,127 +1404,52 @@ export default function DataAset() {
                                 </div>
                             </section>
 
-                            {/* MASTER DATA */}
+                            {/* ASSET DETAILS */}
                             <section className="space-y-4">
                                 <h3 className="border-b border-neutral-100 pb-3 text-sm font-bold text-neutral-900">
-                                    Referensi Data Master
+                                    Informasi Aset
                                 </h3>
-
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                    {form.category === 'Barang' ? (
-                                        <Field label="Pilih Barang" required>
-                                            <select
-                                                required
-                                                value={form.itemId}
-                                                disabled={items.length === 0}
-                                                onChange={(event) =>
-                                                    handleMasterSelection(
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                className={inputClass}
-                                            >
-                                                <option value="">
-                                                    {items.length === 0
-                                                        ? 'Belum ada data barang'
-                                                        : 'Pilih barang'}
-                                                </option>
-
-                                                {items.map((item) => (
-                                                    <option
-                                                        key={item.id}
-                                                        value={item.id}
-                                                    >
-                                                        {item.code} - {item.name}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </Field>
-                                    ) : (
-                                        <Field label="Pilih Ruangan" required>
-                                            <select
-                                                required
-                                                value={form.roomId}
-                                                disabled={rooms.length === 0}
-                                                onChange={(event) =>
-                                                    handleMasterSelection(
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                className={inputClass}
-                                            >
-                                                <option value="">
-                                                    {rooms.length === 0
-                                                        ? 'Belum ada data ruangan'
-                                                        : 'Pilih ruangan'}
-                                                </option>
-
-                                                {rooms.map((room) => (
-                                                    <option
-                                                        key={room.id}
-                                                        value={room.id}
-                                                    >
-                                                        {room.code} - {room.name}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </Field>
-                                    )}
-                                </div>
-                                {selectedMaster && (
-                                    <section className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-                                        <header>
-                                            <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
-                                                Data sumber {form.category}
-                                            </p>
-                                            <h4 className="mt-1 break-words text-sm font-bold text-neutral-900">
-                                                {selectedMaster.code} · {selectedMaster.name}
-                                            </h4>
-                                        </header>
-                                        <dl className="grid gap-2 sm:grid-cols-2">
-                                            {selectedMasterDetails.map(
-                                                ({ label, value }) => (
-                                                    <div
-                                                        key={label}
-                                                        className="min-w-0 rounded-lg border border-neutral-100 bg-white p-3"
-                                                    >
-                                                        <dt className="text-[10px] text-neutral-500">
-                                                            {label}
-                                                        </dt>
-                                                        <dd className="mt-1 break-words text-xs font-medium text-neutral-800">
-                                                            {value}
-                                                        </dd>
-                                                    </div>
-                                                ),
-                                            )}
-                                        </dl>
-                                    </section>
-                                )}
-
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <Field label="Lokasi Sumber">
+                                    <Field label="Nama Aset" required>
                                         <input
-                                            readOnly
-                                            value={getLocationName(form.locationId)}
-                                            className={`${inputClass} bg-neutral-50`}
-                                            placeholder="Otomatis dari data barang/ruangan"
+                                            required
+                                            value={form.name}
+                                            onChange={(event) =>
+                                                updateForm('name', event.target.value)
+                                            }
+                                            className={inputClass}
+                                            placeholder="Masukkan nama aset"
                                         />
                                     </Field>
+                                    <Field label="Lokasi">
+                                        <input
+                                            value={form.locationName}
+                                            onChange={(event) =>
+                                                updateForm('locationName', event.target.value)
+                                            }
+                                            className={inputClass}
+                                            placeholder="Masukkan lokasi penyimpanan aset"
+                                        />
+                                    </Field>
+                                    <Field label="Jenis / Tipe">
+                                        <input value={form.type} onChange={(event) => updateForm('type', event.target.value)} className={inputClass} />
+                                    </Field>
+                                    <Field label="Merek">
+                                        <input value={form.brand} onChange={(event) => updateForm('brand', event.target.value)} className={inputClass} />
+                                    </Field>
+                                    <Field label="Model">
+                                        <input value={form.model} onChange={(event) => updateForm('model', event.target.value)} className={inputClass} />
+                                    </Field>
+                                    <Field label="Satuan">
+                                        <input value={form.unit} onChange={(event) => updateForm('unit', event.target.value)} className={inputClass} />
+                                    </Field>
+                                    <Field label="Penanggung Jawab">
+                                        <input value={form.responsiblePerson} onChange={(event) => updateForm('responsiblePerson', event.target.value)} className={inputClass} />
+                                    </Field>
+                                    <Field label="Spesifikasi">
+                                        <textarea value={form.specification} onChange={(event) => updateForm('specification', event.target.value)} className={inputClass} rows={3} />
+                                    </Field>
                                 </div>
-
-                                {selectedLocation && (
-                                    <LocationDetailsSummary
-                                        location={selectedLocation}
-                                        onImageClick={(index) =>
-                                            setImagePreview({
-                                                images: selectedLocation.images,
-                                                index,
-                                                entityName:
-                                                    selectedLocation.name,
-                                            })
-                                        }
-                                    />
-                                )}
                             </section>
 
                             {/* ASSET INFORMATION */}
@@ -1567,116 +1457,41 @@ export default function DataAset() {
                                 <h3 className="border-b border-neutral-100 pb-3 text-sm font-bold text-neutral-900">
                                     Informasi Aset
                                 </h3>
-
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <Field label="Kode Aset">
-                                        <input
-                                            value={form.code}
-                                            className={inputClass}
-                                            placeholder="Dibuat otomatis saat disimpan"
-                                            readOnly
-                                        />
+                                        <input value={form.code} className={inputClass} placeholder="Dibuat otomatis saat disimpan" readOnly />
                                     </Field>
-
-                                    <div className="space-y-3 sm:col-span-2">
-                                        <div className="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4 sm:flex-row sm:items-center">
-                                            <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white">
-                                                {form.images[0] ? (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setImagePreview({
-                                                                images: form.images,
-                                                                index: 0,
-                                                                entityName: form.name || 'Aset',
-                                                            })
-                                                        }
-                                                        className="group relative h-full w-full cursor-zoom-in"
-                                                        title="Lihat foto aset"
-                                                    >
-                                                        <FallbackImage
-                                                            src={form.images[0]}
-                                                            fallback="asset"
-                                                            alt="Preview foto aset"
-                                                            className="h-full w-full object-cover"
-                                                        />
-                                                        <span className="absolute inset-0 flex items-center justify-center bg-neutral-950/0 text-white opacity-0 transition-all duration-200 group-hover:bg-neutral-950/35 group-hover:opacity-100">
-                                                            <Icon name="eye" size={22} />
-                                                        </span>
-                                                    </button>
-                                                ) : (
-                                                    <Icon
-                                                        name="image"
-                                                        size={32}
-                                                        className="text-neutral-300"
-                                                    />
-                                                )}
-                                            </div>
-
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <p className="text-sm font-semibold text-neutral-900">
-                                                        Foto Sumber Aset
-                                                    </p>
-                                                    <span className="rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[10px] font-semibold text-neutral-500">
-                                                        {form.images.length} foto
-                                                    </span>
-                                                </div>
-                                                <p className="mt-1 text-xs leading-5 text-neutral-500">
-                                                    Foto mengikuti dokumentasi pada data barang atau ruangan yang dipilih.
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {form.images.length > 0 && (
-                                            <div className="flex flex-wrap gap-3">
-                                                {form.images.map((image, index) => (
-                                                    <div
-                                                        key={`${image}-${index}`}
-                                                        className="relative h-16 w-16 overflow-hidden rounded-lg border border-neutral-200 bg-white"
-                                                    >
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setImagePreview({
-                                                                    images: form.images,
-                                                                    index,
-                                                                    entityName: form.name || 'Aset',
-                                                                })
-                                                            }
-                                                            className="h-full w-full cursor-zoom-in"
-                                                            title={`Lihat foto ${index + 1}`}
-                                                        >
-                                                            <FallbackImage
-                                                                src={image}
-                                                                fallback="asset"
-                                                                alt={`Foto aset ${index + 1}`}
-                                                                className="h-full w-full object-cover"
-                                                            />
-                                                        </button>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
+                                    <div className="space-y-5 sm:col-span-2">
+                                        <PhotoGalleryField
+                                            id="asset-photo-files"
+                                            label="Foto Aset"
+                                            photos={form.images}
+                                            onFiles={(files) =>
+                                                appendPhotos('images', files)
+                                            }
+                                            onRemove={(index) =>
+                                                removePhoto('images', index)
+                                            }
+                                        />
+                                        <PhotoGalleryField
+                                            id="asset-location-photo-files"
+                                            label="Foto Lokasi Penyimpanan"
+                                            photos={form.locationImages}
+                                            onFiles={(files) =>
+                                                appendPhotos('locationImages', files)
+                                            }
+                                            onRemove={(index) =>
+                                                removePhoto('locationImages', index)
+                                            }
+                                        />
                                     </div>
-
-                                    <Field label="Nama Aset" required>
-                                        <input
-                                            required
-                                            readOnly
-                                            value={form.name}
-                                            className={`${inputClass} bg-neutral-50`}
-                                            placeholder="Otomatis dari data master"
-                                        />
-                                    </Field>
 
                                     <Field label="Jumlah Unit">
                                         <input
                                             type="number"
                                             min="1"
                                             required
-                                            disabled={form.category === 'Ruangan'}
-                                            value={form.category === 'Ruangan' ? '1' : form.quantity}
+                                            value={form.quantity}
                                             onChange={(event) =>
                                                 updateForm(
                                                     'quantity',
@@ -1808,16 +1623,23 @@ export default function DataAset() {
 
                             <button
                                 type="submit"
+                                disabled={saving}
                                 className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white ${
                                     editingId !== null
                                         ? 'bg-neutral-950 hover:bg-neutral-800'
                                         : 'bg-primary-500 hover:bg-primary-600'
-                                }`}
+                                } disabled:cursor-not-allowed disabled:opacity-60`}
                             >
-                                <Icon name="save" size={16} />
-                                {editingId !== null
-                                    ? 'Simpan Perubahan'
-                                    : 'Simpan Aset'}
+                                <Icon
+                                    name={saving ? 'refresh-cw' : 'save'}
+                                    size={16}
+                                    className={saving ? 'animate-spin' : ''}
+                                />
+                                {saving
+                                    ? 'Menyimpan...'
+                                    : editingId !== null
+                                      ? 'Simpan Perubahan'
+                                      : 'Simpan Aset'}
                             </button>
                         </div>
                     </form>
@@ -1861,7 +1683,7 @@ export default function DataAset() {
                                 <ModalImageGallery
                                     key={`${detailAsset.id}-asset`}
                                     images={detailAsset.images}
-                                    label="Foto sumber aset"
+                                    label="Foto aset"
                                     altText={detailAsset.name}
                                 />
                             </div>
@@ -1917,57 +1739,29 @@ export default function DataAset() {
                                 </p>
                             </div>
 
-                            {detailAsset.source && (
-                                <details className="group rounded-xl border border-neutral-200 bg-white">
-                                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-50 [&::-webkit-details-marker]:hidden">
-                                        <span> Lihat data sumber {detailAsset.category.toLowerCase()}</span>
-                                        <Icon
-                                            name="chevron-down"
-                                            size={17}
-                                            className="shrink-0 text-neutral-500 transition-transform group-open:rotate-180"
-                                        />
-                                    </summary>
-                                    <section className="space-y-3 border-t border-neutral-100 p-4">
-                                        <div className="grid gap-3 sm:grid-cols-2">
-                                            {[
-                                                ['ID sumber', detailAsset.source.id],
-                                                ['Kode sumber', detailAsset.source.code],
-                                                ['Nama sumber', detailAsset.source.name],
-                                                ['Jenis sumber', detailAsset.source.kind],
-                                                ['ID lokasi sumber', detailAsset.source.locationId],
-                                                ...(detailAsset.category === 'Barang'
-                                                    ? [
-                                                          ['Merek', detailAsset.source.brand],
-                                                          ['Model', detailAsset.source.model],
-                                                          ['Spesifikasi', detailAsset.source.specification],
-                                                          ['Satuan', detailAsset.source.unit],
-                                                          ['Status barang', detailAsset.source.status],
-                                                      ]
-                                                    : [
-                                                          ['Lantai', detailAsset.source.floor],
-                                                          ['Nomor ruangan', detailAsset.source.roomNumber],
-                                                          ['Kapasitas', `${detailAsset.source.capacity} orang`],
-                                                          ['Luas', `${detailAsset.source.area} m²`],
-                                                          ['Fasilitas', detailAsset.source.facilities.join(', ')],
-                                                      ]),
-                                                ['Penanggung jawab', detailAsset.source.responsiblePerson],
-                                                ['Deskripsi', detailAsset.source.description],
-                                                ['Dibuat', detailAsset.source.createdAt],
-                                                ['Diperbarui', detailAsset.source.updatedAt],
-                                            ].map(([label, value]) => (
-                                                <div key={label}>
-                                                    <p className="text-[11px] text-neutral-500">
-                                                        {label}
-                                                    </p>
-                                                    <p className="mt-1 break-words text-sm font-medium text-neutral-800">
-                                                        {value || '-'}
-                                                    </p>
-                                                </div>
-                                            ))}
+                            <section className="rounded-xl border border-neutral-200 bg-white p-4">
+                                <h4 className="text-sm font-semibold text-neutral-900">
+                                    Informasi Aset
+                                </h4>
+                                <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    {[
+                                        ['Lokasi', detailAsset.locationName],
+                                        ['Jenis / Tipe', detailAsset.type],
+                                        ['Merek', detailAsset.brand],
+                                        ['Model', detailAsset.model],
+                                        ['Satuan', detailAsset.unit],
+                                        ['Penanggung Jawab', detailAsset.responsiblePerson],
+                                        ['Spesifikasi', detailAsset.specification],
+                                    ].map(([label, value]) => (
+                                        <div key={label}>
+                                            <dt className="text-[11px] text-neutral-500">{label}</dt>
+                                            <dd className="mt-1 break-words text-sm font-medium text-neutral-800">
+                                                {value || '-'}
+                                            </dd>
                                         </div>
-                                    </section>
-                                </details>
-                            )}
+                                    ))}
+                                </dl>
+                            </section>
 
                             <details className="group rounded-xl border border-neutral-200 bg-white">
                                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-50 [&::-webkit-details-marker]:hidden">
@@ -1986,43 +1780,17 @@ export default function DataAset() {
                                     />
                                 </summary>
                                 <div className="space-y-4 border-t border-neutral-100 p-4">
-                                    {detailAsset.location?.images.length ? (
+                                    {detailAsset.locationImages.length ? (
                                         <ModalImageGallery
                                             key={`${detailAsset.id}-location`}
-                                            images={detailAsset.location.images}
+                                            images={detailAsset.locationImages}
                                             label="Foto lokasi"
-                                            altText={detailAsset.location.name}
+                                            altText={detailAsset.locationName}
                                         />
                                     ) : null}
-                                    {detailAsset.location ? (
-                                        <div className="grid gap-3 sm:grid-cols-2">
-                                            {[
-                                                ['Kode lokasi', detailAsset.location.code],
-                                                ['Nama lokasi', detailAsset.location.name],
-                                                ['Jenis lokasi', detailAsset.location.type],
-                                                ['Area', detailAsset.location.area],
-                                                ['Alamat', detailAsset.location.address],
-                                                ['Penanggung jawab', detailAsset.location.responsible],
-                                                ['Telepon', detailAsset.location.phone],
-                                                ['Deskripsi', detailAsset.location.description],
-                                                ['Dibuat', detailAsset.location.createdAt],
-                                                ['Diperbarui', detailAsset.location.updatedAt],
-                                            ].map(([label, value]) => (
-                                                <div key={label}>
-                                                    <p className="text-[11px] text-neutral-500">
-                                                        {label}
-                                                    </p>
-                                                    <p className="mt-1 break-words text-sm font-medium text-neutral-800">
-                                                        {value || '-'}
-                                                    </p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <p className="text-sm text-neutral-500">
-                                            Data lokasi aset tidak ditemukan.
-                                        </p>
-                                    )}
+                                    <p className="text-sm font-medium text-neutral-800">
+                                        {detailAsset.locationName || 'Lokasi belum diisi.'}
+                                    </p>
                                 </div>
                             </details>
 
@@ -2064,7 +1832,10 @@ export default function DataAset() {
                                             </div>
                                         ))}
                                     </div>
-                                    <AssetQrCode code={detailAsset.code} />
+                                    <AssetQrCode
+                                        code={detailAsset.code}
+                                        units={detailAsset.units}
+                                    />
                                 </div>
                             </details>
 

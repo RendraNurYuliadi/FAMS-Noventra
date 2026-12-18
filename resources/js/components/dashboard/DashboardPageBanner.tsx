@@ -23,7 +23,10 @@ export default function DashboardPageBanner({
     const sidebarIcon = dashboardMenuIconForPath(url) ?? icon;
 
     return (
-        <DashboardImageBanner icon={sidebarIcon} className="rounded-2xl">
+        <DashboardImageBanner
+            icon={sidebarIcon}
+            className="rounded-2xl"
+        >
             <div className="relative z-10 p-4 sm:p-7">
                 <div className="max-w-3xl">
                     <div className="mb-3 inline-flex max-w-[calc(100%-3rem)] items-center gap-2 rounded-full border border-orange-200/80 bg-white/85 px-2.5 py-1 shadow-2xs backdrop-blur-sm md:max-w-none">

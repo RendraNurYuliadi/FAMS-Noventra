@@ -92,11 +92,11 @@ export default function AssetManagementBanner({
                 </div>
 
                 {hasMetrics && (
-                    <div className="grid w-full max-w-[600px] grid-cols-2 gap-2 rounded-2xl border border-white/90 bg-white/85 p-2 shadow-sm backdrop-blur-md md:mt-16 md:grid-cols-4 md:justify-self-end md:gap-2.5 md:p-2.5">
+                    <div className="grid w-full max-w-[600px] grid-cols-2 gap-2 rounded-2xl border border-neutral-200/80 bg-[var(--palette-surface-primary)]/90 p-2 shadow-[0_8px_24px_var(--palette-black-alpha-10)] backdrop-blur-md md:mt-16 md:grid-cols-4 md:justify-self-end md:gap-2.5 md:p-2.5">
                         {bannerMetrics.map((metric, idx) => (
                             <div
                                 key={`${metric.label}-${idx}`}
-                                className="flex min-w-0 items-center gap-2 rounded-xl border border-orange-100/80 bg-white px-2.5 py-2 sm:gap-2.5 sm:px-3 sm:py-2.5 md:flex-col md:items-start md:gap-1.5 md:px-2.5"
+                                className="flex min-w-0 items-center gap-2 rounded-xl border border-neutral-200/80 bg-[var(--palette-surface-primary)] px-2.5 py-2 sm:gap-2.5 sm:px-3 sm:py-2.5 md:flex-col md:items-start md:gap-1.5 md:px-2.5"
                             >
                                 <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-orange-200/80 bg-primary-50 text-primary-500 sm:size-8">
                                     <Icon

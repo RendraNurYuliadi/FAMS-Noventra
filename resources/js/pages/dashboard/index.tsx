@@ -38,8 +38,14 @@ export type Asset = {
     condition: string;
     status: string;
     images?: string[];
-    source?: BorrowedAsset['source'];
-    location?: BorrowedAsset['locationDetails'] & { id?: string };
+    locationName?: string;
+    locationImages?: string[];
+    type?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
 };
 export type BorrowedAsset = {
     id?: string;
@@ -52,44 +58,17 @@ export type BorrowedAsset = {
     condition?: string;
     summary?: string;
     images?: string[];
+    locationName?: string;
+    locationImages?: string[];
+    assetTypeName?: string;
+    brand?: string;
+    model?: string;
+    specification?: string;
+    unit?: string;
+    responsiblePerson?: string;
     acquisitionDate?: string;
     price?: number;
     fundingSource?: string;
-    source?: {
-        kind?: string;
-        category?: string;
-        code?: string;
-        name?: string;
-        brand?: string;
-        model?: string;
-        specification?: string;
-        unit?: string;
-        floor?: string;
-        roomNumber?: string;
-        capacity?: number;
-        area?: number;
-        responsiblePerson?: string;
-        facilities?: string[];
-        status?: string;
-        description?: string;
-        images?: string[];
-        createdAt?: string;
-        updatedAt?: string;
-    } | null;
-    locationDetails?: {
-        id?: string;
-        code?: string;
-        name?: string;
-        type?: string;
-        address?: string;
-        area?: string;
-        responsible?: string;
-        phone?: string;
-        description?: string;
-        images?: string[];
-        createdAt?: string;
-        updatedAt?: string;
-    } | null;
 };
 export type Borrowing = {
     id: string;
@@ -160,9 +139,6 @@ type DashboardData = {
 };
 type DashboardSummary = {
     assets: number;
-    items: number;
-    rooms: number;
-    locations: number;
     users: number;
     organizations: number;
     borrowings: number;
@@ -177,9 +153,6 @@ type DashboardSummary = {
 };
 const requiredSummaryCounts = [
     'assets',
-    'items',
-    'rooms',
-    'locations',
     'users',
     'organizations',
     'borrowings',
@@ -377,19 +350,34 @@ export function buildBookings(
                     asset.image ||
                     asset.images?.[0] ||
                     currentAsset?.images?.[0] ||
-                    currentAsset?.source?.images?.[0] ||
-                    currentAsset?.location?.images?.[0] ||
                     '',
                 images:
                     asset.images?.length
                         ? asset.images
                         : currentAsset?.images ?? [],
-                source: asset.source ?? currentAsset?.source ?? null,
-                locationDetails:
-                    asset.locationDetails ?? currentAsset?.location ?? null,
+                locationImages:
+                    asset.locationImages?.length
+                        ? asset.locationImages
+                        : currentAsset?.locationImages ?? [],
+                locationName:
+                    asset.locationName ||
+                    currentAsset?.locationName ||
+                    asset.location ||
+                    '',
+                assetTypeName:
+                    asset.assetTypeName || currentAsset?.type || '',
+                brand: asset.brand || currentAsset?.brand || '',
+                model: asset.model || currentAsset?.model || '',
+                specification:
+                    asset.specification || currentAsset?.specification || '',
+                unit: asset.unit || currentAsset?.unit || '',
+                responsiblePerson:
+                    asset.responsiblePerson ||
+                    currentAsset?.responsiblePerson ||
+                    '',
                 location:
                     asset.location ||
-                    currentAsset?.location?.name ||
+                    currentAsset?.locationName ||
                     '',
             };
         });
@@ -469,23 +457,13 @@ function getBorrowingAssetDetails(asset: BorrowedAsset) {
         }
     };
 
-    add('Kode sumber', asset.source?.code);
-    add('Nama sumber', asset.source?.name);
-    add('Jenis sumber', asset.source?.kind || asset.source?.category);
-    add('Merek', asset.source?.brand);
-    add('Model', asset.source?.model);
-    add('Spesifikasi', asset.source?.specification);
-    add('Satuan', asset.source?.unit);
-    add('Lantai', asset.source?.floor);
-    add('Nomor ruangan', asset.source?.roomNumber);
-    add('Kapasitas', asset.source?.capacity);
-    add('Luas sumber', asset.source?.area);
-    add('Penanggung jawab sumber', asset.source?.responsiblePerson);
-    add('Fasilitas', asset.source?.facilities?.join(', '));
-    add('Status sumber', asset.source?.status);
-    add('Keterangan sumber', asset.source?.description);
-    add('Dibuat', asset.source?.createdAt);
-    add('Diperbarui', asset.source?.updatedAt);
+    add('Jenis / tipe', asset.assetTypeName);
+    add('Lokasi', asset.locationName || asset.location);
+    add('Merek', asset.brand);
+    add('Model', asset.model);
+    add('Spesifikasi', asset.specification);
+    add('Satuan', asset.unit);
+    add('Penanggung jawab', asset.responsiblePerson);
     add('Tanggal perolehan aset', asset.acquisitionDate);
     add(
         'Harga perolehan',
@@ -498,17 +476,6 @@ function getBorrowingAssetDetails(asset: BorrowedAsset) {
               }).format(asset.price),
     );
     add('Sumber dana', asset.fundingSource);
-    add('Kode lokasi', asset.locationDetails?.code);
-    add('Nama lokasi', asset.locationDetails?.name);
-    add('Jenis lokasi', asset.locationDetails?.type);
-    add('Alamat lokasi', asset.locationDetails?.address);
-    add('Luas lokasi', asset.locationDetails?.area);
-    add('Penanggung jawab lokasi', asset.locationDetails?.responsible);
-    add('Telepon lokasi', asset.locationDetails?.phone);
-    add('Keterangan lokasi', asset.locationDetails?.description);
-    add('Dibuat', asset.locationDetails?.createdAt);
-    add('Diperbarui', asset.locationDetails?.updatedAt);
-
     return details;
 }
 
@@ -738,7 +705,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                         </div>
                     </div>
                     <div className="p-3 sm:p-6">
-                    <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-[var(--palette-primary-50)] px-4 py-3">
+                    <div className="mb-5 inline-flex w-fit max-w-full flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-[var(--palette-primary-50)] px-4 py-3">
                         <span className="inline-flex items-center gap-2">
                             <span className="size-3 rounded-full bg-[var(--palette-primary-500)]" />
                             <span className="text-[10px] font-medium text-gray-700">
@@ -1119,17 +1086,13 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                                         new Set([
                                                             ...(asset.images ??
                                                                 []),
-                                                            ...(asset.source
-                                                                ?.images ??
-                                                                []),
                                                             ...(asset.image
                                                                 ? [asset.image]
                                                                 : []),
                                                         ]),
                                                     );
                                                 const locationImages =
-                                                    asset.locationDetails
-                                                        ?.images ?? [];
+                                                    asset.locationImages ?? [];
                                                 const detailRows =
                                                     getBorrowingAssetDetails(
                                                         asset,
@@ -1200,7 +1163,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                                                                 key={`${asset.id ?? asset.name}-location`}
                                                                 images={locationImages}
                                                                 label="Foto lokasi"
-                                                                altText={`Foto lokasi ${asset.locationDetails?.name || asset.location}`}
+                                                                altText={`Foto lokasi ${asset.locationName || asset.location || asset.name}`}
                                                                 />
                                                             </div>
                                                             {detailRows.length > 0 && (
@@ -2469,10 +2432,6 @@ function SummaryCard({
                 <span className="mt-1 block text-[10px] leading-5 text-neutral-500">
                     {value} {description}
                 </span>
-                <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-primary-600">
-                    Buka menu
-                    <Icon name="arrow-right" size={12} />
-                </span>
             </span>
             <Icon
                 name="arrow-up-right"
@@ -2497,9 +2456,6 @@ export default function DashboardIndex() {
     });
     const [summary, setSummary] = useState<DashboardSummary>({
         assets: 0,
-        items: 0,
-        rooms: 0,
-        locations: 0,
         users: 0,
         organizations: 0,
         borrowings: 0,
@@ -2804,27 +2760,6 @@ export default function DashboardIndex() {
             href: '/dashboard/aset',
         },
         {
-            title: 'Data Barang',
-            description: 'barang tersedia sebagai master aset.',
-            value: summary.items,
-            icon: 'box',
-            href: '/dashboard/aset/barang',
-        },
-        {
-            title: 'Data Ruangan',
-            description: 'ruangan terdaftar pada sistem.',
-            value: summary.rooms,
-            icon: 'building',
-            href: '/dashboard/aset/ruangan',
-        },
-        {
-            title: 'Data Lokasi',
-            description: 'lokasi aset dan ruangan.',
-            value: summary.locations,
-            icon: 'map-pin',
-            href: '/dashboard/aset/lokasi',
-        },
-        {
             title: 'Pengguna',
             description: 'akun terdaftar di FAMS.',
             value: summary.users,
@@ -2892,27 +2827,6 @@ export default function DashboardIndex() {
             value: summary.assets,
             icon: 'package' as const,
             href: '/dashboard/aset',
-        },
-        {
-            title: 'Data Barang',
-            description: 'barang tersedia sebagai master aset.',
-            value: summary.items,
-            icon: 'box' as const,
-            href: '/dashboard/aset/barang',
-        },
-        {
-            title: 'Data Ruangan',
-            description: 'ruangan terdaftar pada sistem.',
-            value: summary.rooms,
-            icon: 'building' as const,
-            href: '/dashboard/aset/ruangan',
-        },
-        {
-            title: 'Data Lokasi',
-            description: 'lokasi aset dan ruangan.',
-            value: summary.locations,
-            icon: 'map-pin' as const,
-            href: '/dashboard/aset/lokasi',
         },
         {
             title: 'Persetujuan Peminjaman',

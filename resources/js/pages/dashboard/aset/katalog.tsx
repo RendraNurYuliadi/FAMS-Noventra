@@ -47,66 +47,19 @@ type AssetStatus =
     | 'Maintenance'
     | 'Tidak Aktif';
 
-type ItemSource = {
-    kind: 'Barang';
-    locationId: string;
+type Asset = {
+    id: string;
     code: string;
     name: string;
+    category: AssetCategory;
+    locationName: string;
+    locationImages: string[];
     type: string;
     brand: string;
     model: string;
     specification: string;
     unit: string;
     responsiblePerson: string;
-    status: string;
-    description: string;
-    createdAt: string;
-    updatedAt: string;
-    images: string[];
-};
-
-type RoomSource = {
-    kind: 'Ruangan';
-    locationId: string;
-    code: string;
-    name: string;
-    type: string;
-    floor: string;
-    roomNumber: string;
-    capacity: number;
-    area: number;
-    responsiblePerson: string;
-    facilities: string[];
-    description: string;
-    createdAt: string;
-    updatedAt: string;
-    images: string[];
-};
-
-type AssetSource = ItemSource | RoomSource;
-
-type AssetLocation = {
-    code: string;
-    name: string;
-    type: string;
-    address: string;
-    area: string;
-    responsible: string;
-    phone: string;
-    description: string;
-    images: string[];
-    createdAt: string;
-    updatedAt: string;
-};
-
-type Asset = {
-    id: string;
-    code: string;
-    name: string;
-    category: AssetCategory;
-    itemId: string;
-    roomId: string;
-    locationId: string;
     quantity: number;
     totalQuantity: number;
     availableQuantity: number;
@@ -121,9 +74,8 @@ type Asset = {
     fundingSource: string;
     description: string;
     images: string[];
+    units: { code: string; status: string; condition: string }[];
     createdAt: string;
-    source: AssetSource | null;
-    location: AssetLocation | null;
     borrowingProgress?: AssetBorrowingProgress[] | null;
 };
 
@@ -147,7 +99,7 @@ const formatDate = (value: string) => {
 };
 
 function getLocationName(asset: Asset) {
-    return asset.location?.name || 'Lokasi tidak tersedia';
+    return asset.locationName || 'Lokasi belum diisi';
 }
 
 export default function KatalogAset() {
@@ -303,47 +255,17 @@ export default function KatalogAset() {
     const filteredAssets = useMemo(() => {
         return assets.filter((asset) => {
             const keyword = search.toLowerCase().trim();
-            const sourceFields =
-                asset.source?.kind === 'Barang'
-                    ? [
-                          asset.source.code,
-                          asset.source.name,
-                          asset.source.type,
-                          asset.source.brand,
-                          asset.source.model,
-                          asset.source.specification,
-                          asset.source.unit,
-                          asset.source.responsiblePerson,
-                          asset.source.description,
-                      ]
-                    : asset.source
-                      ? [
-                            asset.source.code,
-                            asset.source.name,
-                            asset.source.type,
-                            asset.source.floor,
-                            asset.source.roomNumber,
-                            asset.source.responsiblePerson,
-                            asset.source.facilities.join(' '),
-                            asset.source.description,
-                        ]
-                      : [];
-            const locationFields = asset.location
-                ? [
-                      asset.location.code,
-                      asset.location.name,
-                      asset.location.type,
-                      asset.location.address,
-                      asset.location.area,
-                      asset.location.responsible,
-                      asset.location.phone,
-                      asset.location.description,
-                  ]
-                : [];
             const matchesSearch = [
                 asset.name,
                 asset.code,
                 asset.category,
+                asset.locationName,
+                asset.type,
+                asset.brand,
+                asset.model,
+                asset.specification,
+                asset.unit,
+                asset.responsiblePerson,
                 asset.quantity.toString(),
                 asset.availableQuantity.toString(),
                 asset.condition,
@@ -355,8 +277,6 @@ export default function KatalogAset() {
                 asset.price.toString(),
                 asset.fundingSource,
                 asset.description,
-                ...sourceFields,
-                ...locationFields,
             ].some((value) => value.toLowerCase().includes(keyword));
 
             const matchesCategory =
@@ -385,10 +305,6 @@ export default function KatalogAset() {
 
     const totalBarang = assets.filter((asset) => asset.category === 'Barang').length;
     const totalRuangan = assets.filter((asset) => asset.category === 'Ruangan').length;
-    const totalUnitTersedia = assets.reduce(
-        (total, asset) => total + asset.availableQuantity,
-        0,
-    );
     const stats: {
         label: string;
         value: number;
@@ -416,15 +332,6 @@ export default function KatalogAset() {
             description: 'Jenis aset ruangan',
             icon: 'building',
             iconStyle: 'bg-neutral-100 text-neutral-700',
-        },
-        {
-            label: 'Unit tersedia',
-            value: totalUnitTersedia,
-            description: appliedAvailabilityPeriod
-                ? 'Unit tersedia pada periode yang dipilih'
-                : 'Unit tersedia saat ini',
-            icon: 'check-circle',
-            iconStyle: 'bg-neutral-200 text-neutral-700',
         },
     ];
 
@@ -564,7 +471,7 @@ export default function KatalogAset() {
                                     setSearch(event.target.value);
                                     setPage(1);
                                 }}
-                                placeholder="Cari kode, nama, sumber aset, atau lokasi..."
+                                placeholder="Cari kode, nama, jenis aset, atau lokasi..."
                                 className="asset-catalog-filter-control h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/80 pl-10 pr-4 text-sm outline-none transition focus:border-primary-300 focus:bg-white focus:ring-2 focus:ring-primary-100 sm:w-72 sm:max-w-xs"
                             />
                         </div>
@@ -953,9 +860,7 @@ export default function KatalogAset() {
                                                     : 'Tersedia sekarang'}
                                             </p>
                                             <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
-                                                {asset.category === 'Barang'
-                                                    ? `${asset.availableQuantity} unit`
-                                                    : `${asset.availableQuantity} ruangan`}
+                                                {asset.availableQuantity} {asset.unit || 'unit'}
                                             </p>
                                         </div>
 
@@ -973,6 +878,11 @@ export default function KatalogAset() {
                                             <p className="text-[9px] text-neutral-400 sm:text-[11px]">Lokasi</p>
                                             <p className="mt-1 truncate text-xs font-medium text-neutral-700">
                                                 {getLocationName(asset)}
+                                            </p>
+                                            <p className="mt-1 truncate text-[10px] text-neutral-500">
+                                                {[asset.type, asset.brand, asset.model]
+                                                    .filter(Boolean)
+                                                    .join(' · ') || 'Detail belum diisi'}
                                             </p>
                                         </div>
                                         <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
@@ -1066,6 +976,14 @@ export default function KatalogAset() {
                                         label="Dokumentasi aset"
                                         altText={selectedAsset.name}
                                     />
+                                    {selectedAsset.locationImages.length > 0 && (
+                                        <ModalImageGallery
+                                            key={`${selectedAsset.id}-location`}
+                                            images={selectedAsset.locationImages}
+                                            label="Foto lokasi penyimpanan"
+                                            altText={`Lokasi ${selectedAsset.locationName}`}
+                                        />
+                                    )}
                                 </div>
 
                                 {/* Information */}
@@ -1095,9 +1013,7 @@ export default function KatalogAset() {
                                                     : 'Tersedia sekarang'}
                                             </p>
                                             <p className="mt-1 text-lg font-bold text-neutral-900">
-                                                {selectedAsset.category === 'Barang'
-                                                    ? `${selectedAsset.availableQuantity} unit`
-                                                    : `${selectedAsset.availableQuantity} ruangan`}
+                                                {selectedAsset.availableQuantity} {selectedAsset.unit || 'unit'}
                                             </p>
                                         </div>
                                         <div className="rounded-xl border border-neutral-200 p-3">
@@ -1121,170 +1037,17 @@ export default function KatalogAset() {
 
                                     <div className="space-y-3">
                                         <AssetDetailDisclosure
-                                            title={`Data ${selectedAsset.category.toLowerCase()}`}
+                                            title="Informasi Aset"
                                         >
-                                        {selectedAsset.source ? (
                                             <div className="space-y-3">
-                                                <DetailRow
-                                                    label="Kode sumber"
-                                                    value={selectedAsset.source.code || '-'}
-                                                />
-                                                <DetailRow
-                                                    label="Nama"
-                                                    value={selectedAsset.source.name || '-'}
-                                                />
-                                                <DetailRow
-                                                    label="ID lokasi sumber"
-                                                    value={selectedAsset.source.locationId || '-'}
-                                                />
-                                                <DetailRow
-                                                    label={
-                                                        selectedAsset.source.kind === 'Barang'
-                                                            ? 'Kategori barang'
-                                                            : 'Jenis ruangan'
-                                                    }
-                                                    value={
-                                                        <AssetClassificationBadge
-                                                            value={
-                                                                selectedAsset.source.type ||
-                                                                'Lainnya'
-                                                            }
-                                                        />
-                                                    }
-                                                />
-                                                {selectedAsset.source.kind === 'Barang' ? (
-                                                    <>
-                                                        <DetailRow
-                                                            label="Merek"
-                                                            value={selectedAsset.source.brand || '-'}
-                                                        />
-                                                        <DetailRow
-                                                            label="Model"
-                                                            value={selectedAsset.source.model || '-'}
-                                                        />
-                                                        <DetailRow
-                                                            label="Satuan"
-                                                            value={selectedAsset.source.unit || '-'}
-                                                        />
-                                                        <DetailRow
-                                                            label="Status barang"
-                                                            value={selectedAsset.source.status || '-'}
-                                                        />
-                                                        <DetailRow
-                                                            label="Spesifikasi"
-                                                            value={selectedAsset.source.specification || '-'}
-                                                        />
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <DetailRow
-                                                            label="Nomor ruangan"
-                                                            value={selectedAsset.source.roomNumber || '-'}
-                                                        />
-                                                        <DetailRow
-                                                            label="Lantai"
-                                                            value={selectedAsset.source.floor || '-'}
-                                                        />
-                                                        <DetailRow
-                                                            label="Kapasitas"
-                                                            value={`${selectedAsset.source.capacity} orang`}
-                                                        />
-                                                        <DetailRow
-                                                            label="Luas"
-                                                            value={`${selectedAsset.source.area} m²`}
-                                                        />
-                                                        <DetailRow
-                                                            label="Fasilitas"
-                                                            value={selectedAsset.source.facilities.join(', ') || '-'}
-                                                        />
-                                                    </>
-                                                )}
-                                                <DetailRow
-                                                    label="Penanggung jawab"
-                                                    value={selectedAsset.source.responsiblePerson || '-'}
-                                                />
-                                                <DetailRow
-                                                    label="Tanggal data sumber"
-                                                    value={formatDate(selectedAsset.source.createdAt)}
-                                                />
-                                                <DetailRow
-                                                    label="Diperbarui"
-                                                    value={formatDate(selectedAsset.source.updatedAt)}
-                                                />
-                                                <DetailRow
-                                                    label={`Deskripsi ${selectedAsset.category.toLowerCase()}`}
-                                                    value={selectedAsset.source.description || '-'}
-                                                />
+                                                <DetailRow label="Jenis / Tipe" value={selectedAsset.type || '-'} />
+                                                <DetailRow label="Lokasi" value={selectedAsset.locationName || '-'} />
+                                                <DetailRow label="Merek" value={selectedAsset.brand || '-'} />
+                                                <DetailRow label="Model" value={selectedAsset.model || '-'} />
+                                                <DetailRow label="Satuan" value={selectedAsset.unit || '-'} />
+                                                <DetailRow label="Penanggung Jawab" value={selectedAsset.responsiblePerson || '-'} />
+                                                <DetailRow label="Spesifikasi" value={selectedAsset.specification || '-'} />
                                             </div>
-                                        ) : (
-                                            <p className="text-xs leading-5 text-neutral-500">
-                                                Data sumber {selectedAsset.category.toLowerCase()} tidak ditemukan.
-                                            </p>
-                                        )}
-                                        </AssetDetailDisclosure>
-
-                                        <AssetDetailDisclosure title="Data lokasi">
-                                            {selectedAsset.location?.images.length ? (
-                                                <div className="mb-4">
-                                                    <ModalImageGallery
-                                                        key={`${selectedAsset.id}-location`}
-                                                        images={selectedAsset.location.images}
-                                                        label="Foto lokasi"
-                                                        altText={`Lokasi ${selectedAsset.location.name}`}
-                                                    />
-                                                </div>
-                                            ) : null}
-                                            {selectedAsset.location ? (
-                                                <div className="space-y-3">
-                                                    <DetailRow
-                                                        label="Kode lokasi"
-                                                        value={selectedAsset.location.code || '-'}
-                                                    />
-                                                    <DetailRow
-                                                        label="Nama lokasi"
-                                                        value={selectedAsset.location.name || '-'}
-                                                    />
-                                                    <DetailRow
-                                                        label="Jenis lokasi"
-                                                        value={
-                                                            <AssetClassificationBadge
-                                                                value={
-                                                                    selectedAsset.location.type ||
-                                                                    'Lainnya'
-                                                                }
-                                                            />
-                                                        }
-                                                    />
-                                                    <DetailRow
-                                                        label="Alamat"
-                                                        value={selectedAsset.location.address || '-'}
-                                                    />
-                                                    <DetailRow
-                                                        label="Area"
-                                                        value={selectedAsset.location.area || '-'}
-                                                    />
-                                                    <DetailRow
-                                                        label="Penanggung jawab"
-                                                        value={selectedAsset.location.responsible || '-'}
-                                                    />
-                                                    <DetailRow
-                                                        label="Nomor telepon"
-                                                        value={selectedAsset.location.phone || '-'}
-                                                    />
-                                                    <DetailRow
-                                                        label="Deskripsi lokasi"
-                                                        value={selectedAsset.location.description || '-'}
-                                                    />
-                                                    <DetailRow
-                                                        label="Dibuat / diperbarui"
-                                                        value={`${formatDate(selectedAsset.location.createdAt)} / ${formatDate(selectedAsset.location.updatedAt)}`}
-                                                    />
-                                                </div>
-                                            ) : (
-                                                <p className="text-xs leading-5 text-neutral-500">
-                                                    Data lokasi aset tidak ditemukan.
-                                                </p>
-                                            )}
                                         </AssetDetailDisclosure>
 
                                         <AssetDetailDisclosure title="Informasi pengadaan">
@@ -1310,7 +1073,10 @@ export default function KatalogAset() {
                                                     label="Tanggal pencatatan"
                                                     value={formatDate(selectedAsset.createdAt)}
                                                 />
-                                                <AssetQrCode code={selectedAsset.code} />
+                                                <AssetQrCode
+                                                    code={selectedAsset.code}
+                                                    units={selectedAsset.units}
+                                                />
                                             </div>
                                         </AssetDetailDisclosure>
 

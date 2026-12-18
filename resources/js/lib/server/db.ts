@@ -108,12 +108,8 @@ function ensureAssetIndexes(db: Db) {
             { unique: true, name: 'assets_code_unique' },
         ),
         db.collection('assets').createIndex(
-            { itemId: 1 },
-            { name: 'assets_item_id' },
-        ),
-        db.collection('assets').createIndex(
-            { roomId: 1 },
-            { name: 'assets_room_id' },
+            { 'units.code': 1 },
+            { unique: true, name: 'assets_unit_code_unique' },
         ),
     ])
         .then(() => undefined)

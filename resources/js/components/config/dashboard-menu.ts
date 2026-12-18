@@ -39,29 +39,14 @@ export const dashboardMenu: DashboardMenuItem[] = [
         section: 'operations',
         children: [
             {
-                title: 'Katalog Aset',
-                href: '/dashboard/aset/katalog',
-                icon: 'layers',
-            },
-            {
                 title: 'Data Aset',
                 href: '/dashboard/aset',
                 icon: 'tag',
             },
             {
-                title: 'Barang',
-                href: '/dashboard/aset/barang',
-                icon: 'box',
-            },
-            {
-                title: 'Ruangan',
-                href: '/dashboard/aset/ruangan',
-                icon: 'building',
-            },
-            {
-                title: 'Lokasi',
-                href: '/dashboard/aset/lokasi',
-                icon: 'map-pin',
+                title: 'Katalog Aset',
+                href: '/dashboard/aset/katalog',
+                icon: 'layers',
             },
         ],
     },
@@ -90,15 +75,10 @@ export const dashboardMenu: DashboardMenuItem[] = [
     },
     {
         title: 'Pengembalian',
-        href: '/dashboard/pengembalian',
+        href: '/dashboard/pengembalian/pemeriksaan',
         icon: 'package',
         section: 'operations',
         children: [
-            {
-                title: 'Ajukan Pengembalian',
-                href: '/dashboard/pengembalian',
-                icon: 'file-check',
-            },
             {
                 title: 'Pemeriksaan Aset',
                 href: '/dashboard/pengembalian/pemeriksaan',

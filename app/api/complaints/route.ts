@@ -386,6 +386,14 @@ async function GETHandler(request: Request) {
                     code: asset.code,
                     name: asset.name,
                     category: asset.category,
+                    locationName: asset.locationName,
+                    locationImages: asset.locationImages,
+                    type: asset.type,
+                    brand: asset.brand,
+                    model: asset.model,
+                    specification: asset.specification,
+                    unit: asset.unit,
+                    responsiblePerson: asset.responsiblePerson,
                     condition: asset.condition,
                 })),
         });
@@ -475,8 +483,7 @@ async function POSTHandler(request: Request) {
                 409,
             );
         }
-        const totalQuantity =
-            asset.category === 'Ruangan' ? 1 : asset.quantity;
+        const totalQuantity = asset.quantity;
         if (
             !Number.isInteger(affectedQuantity) ||
             affectedQuantity < 1 ||
@@ -520,8 +527,8 @@ async function POSTHandler(request: Request) {
             assetId: asset._id.toString(),
             assetCode: asset.code,
             assetName: displayAsset.name,
-            category: displayAsset.source?.kind || asset.category,
-            location: displayAsset.location?.name || '',
+            category: asset.category,
+            location: displayAsset.locationName,
             conditionAtReport: asset.condition,
             priority,
             status: 'Menunggu',

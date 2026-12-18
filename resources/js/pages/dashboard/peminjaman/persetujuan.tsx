@@ -37,6 +37,7 @@ type BorrowingAsset = {
     availableQuantity: number;
     summary: string;
     quantity: number;
+    unit?: string;
 };
 
 type LoanRequest = {
@@ -115,9 +116,7 @@ function assetDescription(request: LoanRequest) {
         request.assets
             ?.map(
                 (asset) =>
-                    `${asset.name} (${asset.quantity} ${
-                        asset.type === 'Barang' ? 'unit' : 'ruangan'
-                    })`,
+                    `${asset.name} (${asset.quantity} ${asset.unit || 'unit'})`,
             )
             .join(', ') || request.asset
     );
@@ -842,10 +841,7 @@ export default function PersetujuanPeminjaman() {
                                                         {asset.name}
                                                     </p>
                                                     <span className="shrink-0 rounded-full bg-neutral-50 px-2.5 py-1 text-xs font-semibold text-neutral-700">
-                                                        {asset.quantity}{' '}
-                                                        {asset.type === 'Barang'
-                                                            ? 'unit'
-                                                            : 'ruangan'}
+                                                        {asset.quantity} {asset.unit || 'unit'}
                                                     </span>
                                                 </div>
                                                 <details className="group mt-2 rounded-lg border border-neutral-100">

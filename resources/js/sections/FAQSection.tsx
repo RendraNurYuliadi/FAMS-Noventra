@@ -64,6 +64,7 @@ export default function FAQSection() {
                         description="Informasi dasar tentang tujuan, proses, dan rancangan sistem FAMS."
                         centered={false}
                         landingBadge
+                        badgeLabel="FAQ"
                     />
 
                     {/* Additional information */}
@@ -84,7 +85,7 @@ export default function FAQSection() {
                         </div>
 
                         <a
-                            href="#kontak"
+                            href="/kontak"
                             className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--palette-primary-600)] transition-colors hover:text-[var(--palette-primary-700)]"
                         >
                             Hubungi kami
