@@ -1,4 +1,4 @@
-import famsHeroImage from '../../../images/fams-hero.jpg';
+import loginThumbnail from '../../../images/login-thumbnail.png';
 import Icon from '../Icon';
 
 type AuthVisualPanelProps = {
@@ -13,29 +13,12 @@ export default function AuthVisualPanel({
             className={`relative hidden h-full min-h-0 overflow-hidden border-l border-neutral-100 bg-white text-neutral-900 lg:flex lg:flex-col lg:justify-between lg:gap-3.5 lg:p-7 xl:p-9 ${className}`}
         >
             {/* Hero image card */}
-            <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 shadow-xs">
+            <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden rounded-2xl border border-neutral-200/80 bg-[var(--palette-surface-subtle)] shadow-xs">
                 <img
-                    src={famsHeroImage.src}
-                    alt="Fasilitas dan aset fakultas"
-                    className="absolute inset-0 h-full w-full object-cover"
+                    src={loginThumbnail.src}
+                    alt="Ilustrasi login aman FAMS"
+                    className="absolute inset-0 h-full w-full object-contain"
                 />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--palette-charcoal-950)]/85 via-[var(--palette-charcoal-950)]/25 to-transparent" />
-                <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/15 to-transparent" />
-
-                <div className="relative z-10 p-5 xl:p-6">
-                    <h2 className="text-2xl leading-[1.18] font-bold tracking-tight text-white xl:text-[28px]">
-                        Kelola aset.{' '}
-                        <span className="text-orange-300">Lebih mudah,</span>
-                        <br />
-                        lebih terorganisir.
-                    </h2>
-
-                    <p className="mt-2 max-w-[360px] text-xs leading-5 text-white/85">
-                        Satu platform untuk memantau aset, mengelola peminjaman,
-                        dan memastikan fasilitas fakultas selalu terkontrol.
-                    </p>
-                </div>
             </div>
 
             {/* Feature highlights */}
