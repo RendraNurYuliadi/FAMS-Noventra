@@ -23,13 +23,14 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '../lib/management-client';
+import { getStatusLabel } from '../lib/status-colors';
 import {
-    getStatusColorClass,
-    getStatusIconName,
-    getStatusLabel,
-} from '../lib/status-colors';
+    CARD_GRID_PAGE_SIZE,
+    getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
+} from '../lib/asset-grid';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = CARD_GRID_PAGE_SIZE;
 const ASSET_STATUSES = [
     'Tersedia',
     'Diproses Peminjam',
@@ -60,6 +61,13 @@ function formatDetailCurrency(value?: number) {
         currency: 'IDR',
         maximumFractionDigits: 0,
     }).format(value);
+}
+
+function getAvailableQuantity(asset: Asset) {
+    return (
+        asset.statusBreakdown?.find(({ status }) => status === 'Tersedia')
+            ?.quantity ?? (asset.status === 'Tersedia' ? asset.quantity ?? 0 : 0)
+    );
 }
 
 function AssetDetailRow({ label, value }: { label: string; value: ReactNode }) {
@@ -221,108 +229,95 @@ function getAssetImage(asset: Asset): string | null {
 }
 
 // =====================================================
-// STATUS STYLE
-// =====================================================
-
-function getStatusStyle(status: string) {
-    const labels: Record<string, string> = {
-        Tersedia: 'Siap digunakan',
-        'Perlu Pemeriksaan': 'Perlu pengecekan',
-        Maintenance: 'Dalam perawatan',
-        Dipinjam: 'Sedang digunakan',
-        'Diproses Peminjam': 'Menunggu persetujuan',
-        'Diproses Pengembalian': 'Pemeriksaan pengembalian',
-        'Diproses Maintenance': 'Dalam pemeliharaan',
-        'Tidak Aktif': 'Tidak dapat digunakan',
-    };
-
-    return {
-        badge: getStatusColorClass(status),
-        label: labels[status] ?? 'Status aset',
-    };
-}
-
-// =====================================================
 // ASSET CARD
 // =====================================================
 
 function AssetCard({
     asset,
-    index,
     onSelect,
 }: {
     asset: Asset;
-    index: number;
     onSelect: (asset: Asset) => void;
 }) {
     const assetImage = getAssetImage(asset);
+    const availableQuantity = getAvailableQuantity(asset);
 
     return (
         <article
-            className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_16px_35px_var(--palette-black-alpha-10)] focus-within:ring-2 focus-within:ring-orange-500 focus-within:ring-offset-2"
+            className={`group relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(1)}`}
         >
             <button
                 type="button"
-                aria-label={`Lihat detail ${asset.name}`}
+                aria-label={`Lihat detail aset ${asset.name}`}
                 onClick={() => onSelect(asset)}
-                className="flex h-full cursor-pointer flex-col text-left focus:outline-none"
+                className="flex h-full w-full flex-col text-left focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none"
             >
-                {/* Image */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--palette-surface-stone)]">
+                <div className="relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
                     <FallbackImage
                         src={assetImage}
                         fallback="asset"
                         alt={asset.name}
                         loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-
-                    {assetImage && (
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                    {(asset.images?.length ?? 0) > 1 && (
+                        <div className="absolute right-3 bottom-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
+                            +{(asset.images?.length ?? 1) - 1} foto
+                        </div>
                     )}
-
-                    {/* Asset number */}
-                    <span className="absolute right-4 bottom-4 text-[10px] font-bold tracking-[0.16em] text-white/90">
-                        NO. {String(index).padStart(2, '0')}
-                    </span>
                 </div>
 
-                {/* Content */}
-                <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold tracking-[0.16em] text-orange-700 uppercase">
-                            {asset.code}
-                        </span>
-                        <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
-                            {asset.category}
-                        </span>
+                <div className="space-y-3 p-3 sm:space-y-4 sm:p-5">
+                    <div>
+                        <div className="flex items-center justify-between gap-2">
+                            <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
+                                {asset.code}
+                            </p>
+                            <AssetClassificationBadge value={asset.category} />
+                        </div>
+                        <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
+                            {asset.name}
+                        </h3>
                     </div>
 
-                    <h3 className="mt-4 line-clamp-2 text-base leading-snug font-bold text-[var(--palette-text-primary)] transition-colors group-hover:text-orange-700">
-                        {asset.name}
-                    </h3>
-
-                    {asset.condition && (
-                        <span
-                            className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${getStatusColorClass(asset.condition)}`}
-                        >
-                            <Icon
-                                name={getStatusIconName(asset.condition)}
-                                size={14}
-                            />
-                            {asset.condition}
-                        </span>
-                    )}
-
-                    <div className="mt-5 mt-auto flex items-center gap-3 border-t border-gray-100 pt-4">
-                        <div className="flex min-w-0 items-center gap-2 text-xs text-gray-500">
-                            <Icon
-                                name="map-pin"
-                                size={15}
-                                className="shrink-0 text-orange-600"
-                            />
-                            <span className="truncate">{asset.location}</span>
+                    <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 sm:gap-3 sm:py-3">
+                        <div>
+                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                                Tersedia sekarang
+                            </p>
+                            <p className="mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
+                                {availableQuantity} {asset.unit || 'unit'}
+                            </p>
                         </div>
+                        <div className="min-w-0">
+                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                                Kondisi
+                            </p>
+                            <StatusBadge
+                                status={asset.condition || 'Belum diketahui'}
+                                className="mt-1"
+                                iconOnlyOnMobile
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex items-end justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                                Lokasi
+                            </p>
+                            <p className="mt-1 truncate text-xs font-medium text-neutral-700">
+                                {asset.location || 'Lokasi belum diatur'}
+                            </p>
+                            <p className="mt-1 truncate text-[10px] text-neutral-500">
+                                {[asset.type, asset.brand, asset.model]
+                                    .filter(Boolean)
+                                    .join(' · ') || 'Detail belum diisi'}
+                            </p>
+                        </div>
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                            <Icon name="arrow-right" size={14} />
+                        </span>
                     </div>
                 </div>
             </button>
@@ -332,8 +327,7 @@ function AssetCard({
                         asset.statusBreakdown ?? [],
                         asset.status,
                     )}
-                    badgeClassName="max-w-full rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm"
-                    singleBadgeClassName="rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm"
+                    iconOnlyOnMobile
                 />
             </div>
         </article>
@@ -440,7 +434,6 @@ function AssetDetailModal({
 
     if (!asset) return null;
 
-    const statusStyle = getStatusStyle(asset.status);
     const assetImages = Array.from(new Set(asset.images ?? []));
     const locationImages = asset.locationImages ?? [];
     const hasMaintenanceDetails =
@@ -450,7 +443,7 @@ function AssetDetailModal({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[var(--palette-text-primary)]/75 p-2 backdrop-blur-md sm:p-4 lg:p-6"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-6"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) onClose();
             }}
@@ -460,69 +453,51 @@ function AssetDetailModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="asset-detail-title"
-                className="mobile-standard-detail-dialog relative flex h-[min(92dvh,900px)] max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-[0_30px_100px_var(--palette-black-alpha-25)]"
+                className="mobile-standard-detail-dialog relative flex max-h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
             >
                 {/* Header */}
-                <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-4 py-4 text-neutral-900 sm:px-8 sm:py-7">
-                    <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-orange-200/40 blur-3xl" />
-
-                    <div className="relative flex items-start justify-between gap-4">
+                <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-5 py-4 sm:px-7">
+                    <div>
                         <div className="min-w-0 pr-2">
-                            <span className="block text-[10px] font-bold tracking-[0.2em] text-primary-600 uppercase">
-                                FAMS / Detail Aset
+                            <span className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase">
+                                Katalog Aset / Detail
                             </span>
-
-                            <h2
-                                id="asset-detail-title"
-                                className="mt-3 text-xl leading-tight font-bold text-neutral-900"
-                            >
-                                Informasi Aset
+                            <h2 id="asset-detail-title" className="mt-1 text-lg font-bold text-neutral-900">
+                                Detail Aset
                             </h2>
-
-                            <p className="mt-2 text-xs leading-5 text-neutral-600">
-                                Informasi lengkap aset yang dipilih
-                            </p>
                         </div>
-
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            aria-label="Tutup detail"
-                            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 transition hover:border-primary-400 hover:bg-primary-500 hover:text-white"
-                        >
-                            <Icon name="x" size={18} />
-                        </button>
                     </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Tutup detail"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900"
+                    >
+                        <Icon name="x" size={18} />
+                    </button>
                 </div>
 
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <div className="overflow-y-auto overscroll-contain">
                     {/* Details */}
-                    <div className="px-4 py-5 sm:px-8 sm:py-6">
-                        <div className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-                            <div className="space-y-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-2">
+                            <div className="space-y-3 bg-neutral-50 p-5 sm:p-7">
                                 <ModalImageGallery
                                     key={`${asset.id}-assets`}
                                     images={assetImages}
                                     label="Dokumentasi aset"
                                     altText={asset.name}
                                 />
-                                {(locationImages.length > 0 ||
-                                    asset.code) && (
-                                    <AssetDetailSection title="Foto lokasi dan kode QR">
-                                        {locationImages.length > 0 && (
-                                            <ModalImageGallery
-                                                key={`${asset.id}-location`}
-                                                images={locationImages}
-                                                label="Foto lokasi"
-                                                altText={`Foto lokasi ${asset.location || 'aset'}`}
-                                            />
-                                        )}
-                                        <AssetQrCode code={asset.code} />
-                                    </AssetDetailSection>
+                                {locationImages.length > 0 && (
+                                    <ModalImageGallery
+                                        key={`${asset.id}-location`}
+                                        images={locationImages}
+                                        label="Foto lokasi penyimpanan"
+                                        altText={`Lokasi ${asset.location || 'aset'}`}
+                                    />
                                 )}
                             </div>
 
-                            <div className="space-y-6">
+                            <div className="space-y-6 p-5 sm:p-7">
                                 <div>
                                     <div className="flex flex-wrap items-center gap-2">
                                         <AssetClassificationBadge
@@ -547,41 +522,37 @@ function AssetDetailModal({
                                     </p>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-3">
+                                <AssetDetailSection title="Status ketersediaan dan kondisi">
+                                  <div className="grid grid-cols-2 gap-3">
                                     <div className="rounded-xl border border-gray-200 p-3">
-                                        <p className="text-[11px] text-gray-400">
-                                            Jumlah
+                                        <p className="text-[11px] text-neutral-400">
+                                            Tersedia sekarang
                                         </p>
-                                        <p className="mt-1 text-lg font-bold text-gray-900">
-                                            {`${asset.quantity ?? 0} ${asset.unit || 'unit'}`}
+                                        <p className="mt-1 text-lg font-bold text-neutral-900">
+                                            {`${getAvailableQuantity(asset)} ${asset.unit || 'unit'}`}
                                         </p>
                                     </div>
-                                    <div className="rounded-xl border border-gray-200 p-3">
-                                        <p className="text-[11px] text-gray-400">
+                                    <div className="rounded-xl border border-neutral-200 p-3">
+                                        <p className="text-[11px] text-neutral-400">
                                             Kondisi
                                         </p>
-                                        <span
-                                            className={`mt-1 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${getStatusColorClass(asset.condition || '-')}`}
-                                        >
-                                            <Icon
-                                                name={getStatusIconName(asset.condition || '')}
-                                                size={14}
-                                            />
-                                            {asset.condition || '-'}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <AssetDetailSection title="Status dan aktivitas aset">
-                                    <span
-                                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-semibold ${statusStyle.badge}`}
-                                    >
-                                        <Icon
-                                            name={getStatusIconName(asset.status)}
-                                            size={14}
+                                        <StatusBadge
+                                            status={asset.condition || 'Belum diketahui'}
+                                            className="mt-1"
                                         />
-                                        {getStatusLabel(asset.status)}
-                                    </span>
+                                    </div>
+                                  </div>
+                                  <AssetDetailRow
+                                      label="Status"
+                                      value={
+                                          <StatusBadge status={asset.status} />
+                                      }
+                                  />
+                                </AssetDetailSection>
+
+                                {(hasMaintenanceDetails ||
+                                    Boolean(asset.borrowingProgress?.length)) && (
+                                  <AssetDetailSection title="Informasi peminjaman dan pemeliharaan">
                                     {asset.borrowingProgress?.length ? (
                                         <AssetBorrowingDetails
                                             progress={asset.borrowingProgress}
@@ -633,55 +604,17 @@ function AssetDetailModal({
                                                 </p>
                                             </section>
                                         )}
-                                </AssetDetailSection>
-
-                                <AssetDetailSection title="Informasi Umum">
-                                    <AssetDetailRow
-                                        label="Kode Aset"
-                                        value={asset.code}
-                                    />
-                                    <AssetDetailRow
-                                        label="Nama Aset"
-                                        value={asset.name}
-                                    />
-                                    <AssetDetailRow
-                                        label="Kategori"
-                                        value={
-                                            <AssetClassificationBadge
-                                                value={asset.category}
-                                            />
-                                        }
-                                    />
-                                    <AssetDetailRow
-                                        label="Jenis Aset"
-                                        value={asset.type || asset.name}
-                                    />
-                                    <AssetDetailRow
-                                        label="Status"
-                                        value={getStatusLabel(asset.status)}
-                                    />
-                                    <AssetDetailRow
-                                        label="Kondisi"
-                                        value={asset.condition || '-'}
-                                    />
-                                    <AssetDetailRow
-                                        label={
-                                            asset.category === 'Barang'
-                                                ? 'Jumlah Barang'
-                                                : 'Jumlah Ruangan'
-                                        }
-                                        value={`${asset.quantity ?? 0} ${asset.unit || 'unit'}`}
-                                    />
-                                    <AssetDetailRow
-                                        label="Tanggal pencatatan"
-                                        value={formatDetailDate(asset.createdAt)}
-                                    />
-                                </AssetDetailSection>
+                                  </AssetDetailSection>
+                                )}
 
                                 <AssetDetailSection title="Informasi Aset">
                                     <AssetDetailRow
                                         label="Jenis / Tipe"
                                         value={asset.type || '-'}
+                                    />
+                                    <AssetDetailRow
+                                        label="Lokasi"
+                                        value={asset.location || '-'}
                                     />
                                     <AssetDetailRow
                                         label="Merek"
@@ -703,21 +636,6 @@ function AssetDetailModal({
                                         label="Spesifikasi"
                                         value={asset.specification || '-'}
                                     />
-                                    <AssetDetailRow
-                                        label="Deskripsi"
-                                        value={asset.description || '-'}
-                                    />
-                                </AssetDetailSection>
-
-                                <AssetDetailSection title="Informasi Lokasi">
-                                    <AssetDetailRow
-                                        label="Lokasi"
-                                        value={asset.location || '-'}
-                                    />
-                                    <AssetDetailRow
-                                        label="Foto lokasi"
-                                        value={`${locationImages.length} foto`}
-                                    />
                                 </AssetDetailSection>
 
                                 <AssetDetailSection title="Informasi Pengadaan">
@@ -736,14 +654,24 @@ function AssetDetailModal({
                                         value={asset.fundingSource || '-'}
                                     />
                                 </AssetDetailSection>
-                            </div>
-                        </div>
 
-                        <div className="mt-5 flex items-start gap-3 rounded-xl border border-orange-100 bg-orange-50/70 p-4">
+                                <AssetDetailSection title="Data aset lainnya">
+                                    <AssetDetailRow
+                                        label="Tanggal pencatatan"
+                                        value={formatDetailDate(asset.createdAt)}
+                                    />
+                                    <AssetQrCode
+                                        code={asset.code}
+                                        units={asset.units}
+                                    />
+                                </AssetDetailSection>
+                            </div>
+
+                        <div className="mx-5 mb-5 mt-5 flex items-start gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 lg:col-span-2 sm:mx-7">
                             <Icon
                                 name="info"
                                 size={17}
-                                className="mt-0.5 shrink-0 text-orange-700"
+                                className="mt-0.5 shrink-0 text-neutral-500"
                             />
                             <p className="text-xs leading-5 text-gray-600">
                                 {isLive
@@ -758,10 +686,13 @@ function AssetDetailModal({
                 {canRequestBorrowing &&
                     asset.status === 'Tersedia' &&
                     asset.borrowingAssetId && (
-                        <div className="flex shrink-0 flex-col gap-2 border-t border-orange-100 bg-[var(--palette-surface-warm-muted)] px-4 py-3 sm:flex-row sm:justify-end sm:gap-2 sm:px-8 sm:py-4">
+                        <div className="flex shrink-0 flex-col gap-3 border-t border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+                            <p className="hidden text-xs text-neutral-400 sm:block">
+                                FAMS · Faculty Asset Management System
+                            </p>
                             <a
                                 href={`/dashboard/peminjaman?assetId=${encodeURIComponent(asset.borrowingAssetId)}`}
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary-600 bg-primary-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-primary-700 sm:w-auto"
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary-600 bg-primary-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-primary-700 sm:ml-auto sm:w-auto"
                             >
                                 <Icon name="clipboard-list" size={16} />
                                 Ajukan Peminjaman
@@ -1204,14 +1135,13 @@ export default function AssetCatalogSection({
                         Memuat data katalog aset FAMS...
                     </div>
                 ) : visibleAssets.length > 0 ? (
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {visibleAssets.map((asset, index) => (
+                    <div
+                        className={`grid gap-5 ${getAdaptiveAssetGridClass(visibleAssets.length)}`}
+                    >
+                        {visibleAssets.map((asset) => (
                             <AssetCard
                                 key={asset.id}
                                 asset={asset}
-                                index={
-                                    (currentPage - 1) * PAGE_SIZE + index + 1
-                                }
                                 onSelect={setSelectedAsset}
                             />
                         ))}

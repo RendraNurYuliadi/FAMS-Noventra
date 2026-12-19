@@ -43,6 +43,7 @@ export type Asset = {
     location: string;
     status: string;
     statusBreakdown?: { status: string; quantity: number }[];
+    units?: { code: string; status: string; condition?: string }[];
     condition?: string;
     acquisitionDate?: string;
     price?: number;

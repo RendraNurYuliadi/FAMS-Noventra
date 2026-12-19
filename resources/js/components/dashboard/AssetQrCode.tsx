@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import Icon from '../Icon';
 
+const EMPTY_UNITS: { code: string; status: string }[] = [];
+
 type Props = {
     code: string;
     units?: { code: string; status: string }[];
 };
 
-export default function AssetQrCode({ code, units = [] }: Props) {
+export default function AssetQrCode({ code, units = EMPTY_UNITS }: Props) {
     const [dataUrl, setDataUrl] = useState('');
     const [unitDataUrls, setUnitDataUrls] = useState<
         { code: string; status: string; dataUrl: string }[]

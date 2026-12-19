@@ -9,6 +9,7 @@ export type CatalogResponseAsset = {
     condition: string;
     status: string;
     statusBreakdown?: Asset['statusBreakdown'];
+    units?: Asset['units'];
     createdAt: string;
     acquisitionDate: string;
     price: number;
@@ -49,6 +50,7 @@ export function mapLandingAsset(
         location: asset.locationName || 'Lokasi belum diatur',
         status: asset.status,
         statusBreakdown: asset.statusBreakdown,
+        units: asset.units,
         condition: asset.condition,
         createdAt: asset.createdAt,
         acquisitionDate: asset.acquisitionDate,
