@@ -24,10 +24,10 @@ export default function BorrowingQrCode({
         setError('');
 
         QRCode.toDataURL(borrowingQrPayload(borrowingId), {
-            width: 320,
+            width: 480,
             margin: 3,
             errorCorrectionLevel: 'M',
-            color: { dark: 'var(--palette-text-primary)', light: 'var(--palette-white)' },
+            color: { dark: '#111827', light: '#ffffff' },
         })
             .then((value) => {
                 if (active) setDataUrl(value);
@@ -70,7 +70,7 @@ export default function BorrowingQrCode({
         const style = printDocument.createElement('style');
         style.textContent = `
             @page { size: A4; margin: 20mm; }
-            body { margin: 0; color: var(--palette-text-primary); font-family: 'Poppins', sans-serif; }
+            body { margin: 0; color: #111827; font-family: 'Poppins', sans-serif; }
             main { min-height: calc(100vh - 40mm); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
             img { width: 280px; height: 280px; border: 1px solid var(--palette-neutral-300); padding: 16px; }
             h1 { margin: 20px 0 6px; font-size: 20px; }
@@ -112,10 +112,9 @@ export default function BorrowingQrCode({
                     setActionError('');
                     setOpen(true);
                 }}
-                disabled={!dataUrl}
                 aria-label={`Tampilkan QR peminjaman ${borrowingCode}`}
                 title={error || `Tampilkan QR ${borrowingCode}`}
-                className="borrowing-qr-trigger inline-flex size-12 shrink-0 items-center justify-center rounded-lg border border-primary-200 bg-primary-50 p-1 transition hover:border-primary-300 hover:bg-primary-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="borrowing-qr-trigger inline-flex size-12 shrink-0 items-center justify-center rounded-lg border border-primary-200 bg-primary-50 p-1 transition hover:border-primary-300 hover:bg-primary-100"
             >
                 {dataUrl ? (
                     <img
@@ -129,7 +128,6 @@ export default function BorrowingQrCode({
             </button>
 
             {open &&
-                dataUrl &&
                 createPortal(
                     <div
                         className="fixed inset-0 z-[160] flex items-center justify-center bg-neutral-950/55 p-4 backdrop-blur-sm"
@@ -143,7 +141,7 @@ export default function BorrowingQrCode({
                             role="dialog"
                             aria-modal="true"
                             aria-labelledby={`borrowing-qr-title-${borrowingId}`}
-                            className="w-full max-w-sm overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+                            className="w-full max-w-md overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
                         >
                             <div className="flex items-start justify-between gap-4 border-b border-neutral-100 p-5">
                                 <div>
@@ -167,11 +165,24 @@ export default function BorrowingQrCode({
                                 </button>
                             </div>
                             <div className="space-y-3 p-5 text-center">
-                                <img
-                                    src={dataUrl}
-                                    alt={`QR peminjaman ${borrowingCode}`}
-                                    className="mx-auto size-64 rounded-xl border border-neutral-200 bg-white p-3"
-                                />
+                                {dataUrl ? (
+                                    <img
+                                        src={dataUrl}
+                                        alt={`QR peminjaman ${borrowingCode}`}
+                                        className="mx-auto size-80 max-w-full rounded-xl border border-neutral-200 bg-white p-3"
+                                    />
+                                ) : error ? (
+                                    <p
+                                        role="alert"
+                                        className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                                    >
+                                        {error}
+                                    </p>
+                                ) : (
+                                    <p className="rounded-lg bg-neutral-50 p-8 text-sm text-neutral-500">
+                                        Membuat QR peminjaman...
+                                    </p>
+                                )}
                                 <p className="text-xs leading-5 text-neutral-600">
                                     Tunjukkan QR ini pada menu Proses QR
                                     Peminjaman.
@@ -191,7 +202,8 @@ export default function BorrowingQrCode({
                                     <button
                                         type="button"
                                         onClick={printPdf}
-                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-primary-600"
+                                        disabled={!dataUrl}
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <Icon name="file-text" size={15} />
                                         Cetak PDF
@@ -199,7 +211,8 @@ export default function BorrowingQrCode({
                                     <button
                                         type="button"
                                         onClick={downloadPng}
-                                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50"
+                                        disabled={!dataUrl}
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <Icon name="download" size={15} />
                                         Unduh PNG

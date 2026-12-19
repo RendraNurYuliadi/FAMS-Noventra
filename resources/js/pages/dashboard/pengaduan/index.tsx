@@ -18,7 +18,7 @@ import ModalImageGallery from '../../../components/ModalImageGallery';
 import Pagination from '../../../components/Pagination';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
 import SubmissionSuccessModal from '../../../components/dashboard/SubmissionSuccessModal';
-import Icon from '../../../components/Icon';
+import Icon, { type IconName } from '../../../components/Icon';
 import {
     managementErrorMessage,
     managementRequest,
@@ -57,6 +57,25 @@ type Complaint = {
     code: string;
     reporter: string;
     reporterId?: string;
+    reporterIdentity?: string;
+    reporterPhone?: string;
+    reporterEmail?: string;
+    reporterType?: string;
+    reporterFaculty?: string;
+    reporterStudyProgram?: string;
+    reporterPosition?: string;
+    reporterAddress?: string;
+    assets?: {
+        id: string;
+        code: string;
+        name: string;
+        category: string;
+        location: string;
+        conditionAtReport: AssetCondition;
+        quantity: number;
+        unitIds: string[];
+        unitCodes: string[];
+    }[];
     assetId: string;
     assetCode: string;
     assetName: string;
@@ -184,6 +203,31 @@ type ComplaintResponse = {
     canManage: boolean;
 };
 
+type ReporterProfile = {
+    name: string;
+    avatar?: string;
+    identityNumber: string;
+    borrowerType: string;
+    phone: string;
+    email: string;
+    faculty: string;
+    studyProgram: string;
+    position: string;
+    address: string;
+};
+
+type SelectedMaintenanceAsset = {
+    asset: CatalogAsset;
+    quantity: number;
+    unitIds: string[];
+    unitCodes: string[];
+};
+
+type MaintenanceUnitOption = {
+    id: string;
+    code: string;
+};
+
 type ScheduleForm = {
     startDate: string;
     endDate: string;
@@ -194,8 +238,47 @@ type ScheduleForm = {
 };
 
 type TabKey = 'menunggu' | 'maintenance' | 'history';
+type ReportAssetTypeFilter = 'Semua' | 'Barang' | 'Ruangan';
 
 const PAGE_SIZE = CARD_GRID_PAGE_SIZE;
+const reportAssetTypeFilters: {
+    value: ReportAssetTypeFilter;
+    description: string;
+    icon: IconName;
+}[] = [
+    {
+        value: 'Semua',
+        description: 'Barang dan ruangan',
+        icon: 'layers',
+    },
+    {
+        value: 'Barang',
+        description: 'Peralatan dan inventaris',
+        icon: 'package',
+    },
+    {
+        value: 'Ruangan',
+        description: 'Ruangan dan fasilitas',
+        icon: 'building-2',
+    },
+];
+const reportSteps = [
+    {
+        title: 'Pilih Aset',
+        description: 'Pilih satu atau beberapa aset dan tentukan jumlah unit.',
+        icon: 'package' as IconName,
+    },
+    {
+        title: 'Pilih ID Unit',
+        description: 'Pilih ID unit fisik sesuai jumlah setiap aset.',
+        icon: 'list-checks' as IconName,
+    },
+    {
+        title: 'Tinjau Pengajuan',
+        description: 'Periksa informasi pemohon, aset, dan laporan sebelum dikirim.',
+        icon: 'clipboard-check' as IconName,
+    },
+];
 const inputClass =
     'w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-100';
 
@@ -247,6 +330,10 @@ function CatalogStyleCard({
     topRightBadges,
     children,
     className,
+    showArrow = true,
+    quantity,
+    onQuantityChange,
+    onRemove,
 }: {
     asset: CatalogAsset;
     action?: string;
@@ -256,6 +343,10 @@ function CatalogStyleCard({
     topRightBadges?: { status: string; label: string }[];
     children?: ReactNode;
     className?: string;
+    showArrow?: boolean;
+    quantity?: number;
+    onQuantityChange?: (quantity: number) => void;
+    onRemove?: () => void;
 }) {
     return (
         <article
@@ -341,25 +432,66 @@ function CatalogStyleCard({
                                 {asset.locationName || 'Lokasi belum diisi'}
                             </p>
                         </div>
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
-                            <Icon name="arrow-right" size={14} />
-                        </span>
+                        {showArrow && (
+                            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                <Icon name="arrow-right" size={14} />
+                            </span>
+                        )}
                     </div>
                 </div>
                 {children}
             </button>
-            {action && onAction && (
+            {quantity !== undefined && onQuantityChange ? (
+                <div className="borrowing-selected-asset-actions flex shrink-0 flex-col gap-1.5 px-3 pb-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:pb-5">
+                    <div className="borrowing-quantity-controls grid min-w-0 grid-cols-[2rem_minmax(0,1fr)_2rem] items-center gap-1 sm:flex sm:items-center sm:gap-2">
+                        <button
+                            type="button"
+                            aria-label={`Kurangi jumlah ${asset.name}`}
+                            onClick={() =>
+                                onQuantityChange(quantity - 1)
+                            }
+                            disabled={quantity <= 1}
+                            className="borrowing-quantity-stepper flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 disabled:opacity-40"
+                        >
+                            <Icon name="minus" size={14} />
+                        </button>
+                        <span className="min-w-0 whitespace-nowrap text-center text-xs font-semibold text-neutral-800 sm:min-w-16">
+                            {quantity} unit
+                        </span>
+                        <button
+                            type="button"
+                            aria-label={`Tambah jumlah ${asset.name}`}
+                            onClick={() =>
+                                onQuantityChange(quantity + 1)
+                            }
+                            disabled={quantity >= asset.availableQuantity}
+                            className="borrowing-quantity-stepper flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 disabled:opacity-40"
+                        >
+                            <Icon name="plus" size={14} />
+                        </button>
+                    </div>
+                    {onRemove && (
+                        <button
+                            type="button"
+                            onClick={onRemove}
+                            className="borrowing-selected-asset-remove self-end whitespace-nowrap text-xs font-semibold text-neutral-500 underline underline-offset-2 hover:text-neutral-900 sm:self-auto"
+                        >
+                            Batalkan
+                        </button>
+                    )}
+                </div>
+            ) : action && onAction ? (
                 <div className="shrink-0 px-3 pb-3 sm:px-5 sm:pb-5">
                     <button
                         type="button"
                         onClick={onAction}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-primary-600"
+                        className="borrowing-add-asset-button flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 text-xs font-semibold text-white transition hover:bg-primary-600"
                     >
-                        <Icon name="plus" size={14} />
+                        <Icon name="plus" size={15} />
                         {action}
                     </button>
                 </div>
-            )}
+            ) : null}
         </article>
     );
 }
@@ -377,15 +509,30 @@ export default function PengaduanIndex() {
     const [page, setPage] = useState(1);
     const [reportFormOpen, setReportFormOpen] = useState(false);
     const [assetSearch, setAssetSearch] = useState('');
-    const [reportAsset, setReportAsset] = useState<CatalogAsset | null>(null);
+    const [reportAssetTypeFilter, setReportAssetTypeFilter] =
+        useState<ReportAssetTypeFilter>('Semua');
+    const [selectedReportAssets, setSelectedReportAssets] = useState<
+        SelectedMaintenanceAsset[]
+    >([]);
+    const [reportStep, setReportStep] = useState(0);
+    const [reportUnitOptions, setReportUnitOptions] = useState<
+        Record<string, MaintenanceUnitOption[]>
+    >({});
+    const [reportUnitsLoading, setReportUnitsLoading] = useState(false);
     const [selectedAsset, setSelectedAsset] =
         useState<CatalogAsset | null>(null);
     const [reportTitle, setReportTitle] = useState('');
     const [reportDescription, setReportDescription] = useState('');
-    const [reportQuantity, setReportQuantity] = useState('1');
     const [reportPhotos, setReportPhotos] = useState<File[]>([]);
     const [reportPriority, setReportPriority] =
         useState<ComplaintPriority>('Sedang');
+    const [reporterProfile, setReporterProfile] =
+        useState<ReporterProfile | null>(null);
+    const [reporterProfileLoading, setReporterProfileLoading] =
+        useState(true);
+    const [reporterProfileError, setReporterProfileError] = useState('');
+    const [reporterProfileReloadKey, setReporterProfileReloadKey] =
+        useState(0);
     const [selectedComplaint, setSelectedComplaint] =
         useState<Complaint | null>(null);
     const [reviewNote, setReviewNote] = useState('');
@@ -403,6 +550,29 @@ export default function PengaduanIndex() {
     const [successModalCode, setSuccessModalCode] = useState<string | null>(null);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
+
+    useEffect(() => {
+        let active = true;
+        setReporterProfileLoading(true);
+        setReporterProfileError('');
+        managementRequest<{ user: ReporterProfile }>('/api/profile')
+            .then(({ user }) => {
+                if (active) setReporterProfile(user);
+            })
+            .catch((cause: unknown) => {
+                if (active) {
+                    setReporterProfileError(
+                        managementErrorMessage(cause),
+                    );
+                }
+            })
+            .finally(() => {
+                if (active) setReporterProfileLoading(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, [reporterProfileReloadKey]);
 
     useEffect(() => {
         const requestedTab = new URLSearchParams(window.location.search).get(
@@ -427,9 +597,12 @@ export default function PengaduanIndex() {
         setLoadError('');
 
         Promise.all([
-            managementRequest<ComplaintResponse>('/api/complaints'),
+            managementRequest<ComplaintResponse>('/api/complaints', {
+                cacheDurationMs: 0,
+            }),
             managementRequest<{ assets: CatalogAsset[] }>(
                 '/api/catalog/assets',
+                { cacheDurationMs: 0 },
             ),
         ])
             .then(([complaintResult, assetResult]) => {
@@ -443,6 +616,23 @@ export default function PengaduanIndex() {
                 setComplaints(complaintResult.complaints);
                 setCanManage(complaintResult.canManage);
                 setAssets(assetResult.assets);
+                setSelectedAsset((current) =>
+                    current
+                        ? assetResult.assets.find(
+                              (asset) => asset.id === current.id,
+                          ) ?? current
+                        : null,
+                );
+                setSelectedReportAssets((current) =>
+                    current.map((selection) => {
+                        const latest = assetResult.assets.find(
+                            (asset) => asset.id === selection.asset.id,
+                        );
+                        return latest
+                            ? { ...selection, asset: latest }
+                            : selection;
+                    }),
+                );
             })
             .catch((cause: unknown) => {
                 if (active) setLoadError(managementErrorMessage(cause));
@@ -517,12 +707,21 @@ export default function PengaduanIndex() {
             complaint.assetName,
             complaint.assetCode,
             complaint.location,
+            ...(complaint.assets ?? []).flatMap((asset) => [
+                asset.name,
+                asset.code,
+                asset.location,
+                asset.category,
+            ]),
         ]
             .join(' ')
             .toLowerCase()
             .includes(keyword);
-    const filteredReportableAssets = reportableAssets.filter((asset) =>
-        [
+    const filteredReportableAssets = reportableAssets.filter((asset) => {
+        const matchesType =
+            reportAssetTypeFilter === 'Semua' ||
+            asset.category === reportAssetTypeFilter;
+        const matchesSearch = [
             asset.code,
             asset.name,
             asset.category,
@@ -533,8 +732,9 @@ export default function PengaduanIndex() {
         ]
             .join(' ')
             .toLowerCase()
-            .includes(assetSearch.trim().toLowerCase()),
-    );
+            .includes(assetSearch.trim().toLowerCase());
+        return matchesType && matchesSearch;
+    });
     const filteredPending = pendingComplaints.filter(matchesComplaint);
     const filteredMaintenance = maintenanceComplaints.filter(
         matchesComplaint,
@@ -590,20 +790,209 @@ export default function PengaduanIndex() {
     ];
 
     function openReportForm(asset?: CatalogAsset) {
-        setReportAsset(asset ?? null);
+        setSelectedReportAssets(
+            asset
+                ? [
+                      {
+                          asset,
+                          quantity: 1,
+                          unitIds: [],
+                          unitCodes: [],
+                      },
+                  ]
+                : [],
+        );
+        setReportStep(0);
+        setReportUnitOptions({});
         setReportFormOpen(true);
         setAssetSearch('');
+        setReportAssetTypeFilter('Semua');
         setReportTitle('');
         setReportDescription('');
-        setReportQuantity('1');
         setReportPhotos([]);
         setReportPriority('Sedang');
         setError('');
     }
 
+    function changeReportAssetFilter(type: ReportAssetTypeFilter) {
+        setReportAssetTypeFilter(type);
+        setAssetSearch('');
+        setError('');
+    }
+
+    function toggleReportAsset(asset: CatalogAsset) {
+        setSelectedReportAssets((current) => {
+            const alreadySelected = current.some(
+                (selection) => selection.asset.id === asset.id,
+            );
+            return alreadySelected
+                ? current.filter(
+                      (selection) => selection.asset.id !== asset.id,
+                  )
+                : [
+                      ...current,
+                      {
+                          asset,
+                          quantity: 1,
+                          unitIds: [],
+                          unitCodes: [],
+                      },
+                  ];
+        });
+        setError('');
+    }
+
+    function changeReportQuantity(assetId: string, quantity: number) {
+        setSelectedReportAssets((current) =>
+            current.map((selection) => {
+                if (selection.asset.id !== assetId) return selection;
+                const nextQuantity = Math.max(
+                    1,
+                    Math.min(quantity, selection.asset.availableQuantity),
+                );
+                return {
+                    ...selection,
+                    quantity: nextQuantity,
+                    unitIds: selection.unitIds.slice(0, nextQuantity),
+                    unitCodes: selection.unitCodes.slice(0, nextQuantity),
+                };
+            }),
+        );
+        setError('');
+    }
+
+    async function loadReportUnitOptions() {
+        setReportUnitsLoading(true);
+        setError('');
+        try {
+            const result = await managementRequest<{
+                assets: {
+                    assetId: string;
+                    availableQuantity: number;
+                    units: MaintenanceUnitOption[];
+                }[];
+            }>('/api/complaints/available-units', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    assets: selectedReportAssets.map(
+                        ({ asset, quantity }) => ({
+                            id: asset.id,
+                            quantity,
+                        }),
+                    ),
+                }),
+            });
+            const options = Object.fromEntries(
+                result.assets.map((item) => [item.assetId, item.units]),
+            );
+            setReportUnitOptions(options);
+            setSelectedReportAssets((current) =>
+                current.map((selection) => {
+                    const availableIds = new Set(
+                        (options[selection.asset.id] ?? []).map(
+                            (unit) => unit.id,
+                        ),
+                    );
+                    const unitIds = selection.unitIds
+                        .filter((id) => availableIds.has(id))
+                        .slice(0, selection.quantity);
+                    return {
+                        ...selection,
+                        unitIds,
+                        unitCodes: unitIds
+                            .map((id) =>
+                                (options[selection.asset.id] ?? []).find(
+                                    (unit) => unit.id === id,
+                                )?.code,
+                            )
+                            .filter(
+                                (code): code is string =>
+                                    typeof code === 'string',
+                            ),
+                    };
+                }),
+            );
+            return true;
+        } catch (cause) {
+            setError(managementErrorMessage(cause));
+            return false;
+        } finally {
+            setReportUnitsLoading(false);
+        }
+    }
+
+    async function advanceReportStep() {
+        if (reportStep === 0) {
+            if (!selectedReportAssets.length) {
+                setError('Pilih setidaknya satu aset.');
+                return;
+            }
+            if (
+                selectedReportAssets.some(
+                    ({ quantity, asset }) =>
+                        !Number.isSafeInteger(quantity) ||
+                        quantity < 1 ||
+                        quantity > asset.availableQuantity,
+                )
+            ) {
+                setError('Periksa kembali kuantitas setiap aset.');
+                return;
+            }
+            if (await loadReportUnitOptions()) setReportStep(1);
+            return;
+        }
+
+        if (reportStep === 1) {
+            const incompleteSelection = selectedReportAssets.find(
+                (selection) =>
+                    selection.unitIds.length !== selection.quantity,
+            );
+            if (incompleteSelection) {
+                setError(
+                    `Pilih ${incompleteSelection.quantity} ID unit untuk ${incompleteSelection.asset.name}.`,
+                );
+                return;
+            }
+            setReportStep(2);
+            setError('');
+        }
+    }
+
+    function toggleReportUnit(
+        assetId: string,
+        unit: MaintenanceUnitOption,
+    ) {
+        setSelectedReportAssets((current) =>
+            current.map((selection) => {
+                if (selection.asset.id !== assetId) return selection;
+                const selected = selection.unitIds.includes(unit.id);
+                if (
+                    !selected &&
+                    selection.unitIds.length >= selection.quantity
+                ) {
+                    return selection;
+                }
+                const unitIds = selected
+                    ? selection.unitIds.filter((id) => id !== unit.id)
+                    : [...selection.unitIds, unit.id];
+                const unitCodes = selected
+                    ? selection.unitCodes.filter(
+                          (_, index) =>
+                              selection.unitIds[index] !== unit.id,
+                      )
+                    : [...selection.unitCodes, unit.code];
+                return { ...selection, unitIds, unitCodes };
+            }),
+        );
+        setError('');
+    }
+
     function closeReportForm() {
         setReportFormOpen(false);
-        setReportAsset(null);
+        setSelectedReportAssets([]);
+        setReportStep(0);
+        setReportUnitOptions({});
         setAssetSearch('');
         setReportPhotos([]);
         setError('');
@@ -611,26 +1000,26 @@ export default function PengaduanIndex() {
 
     async function submitReport(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!reportAsset) {
-            setError('Pilih aset yang akan diajukan untuk pemeliharaan.');
+        if (reportStep < reportSteps.length - 1) {
+            await advanceReportStep();
+            return;
+        }
+        if (
+            !selectedReportAssets.length ||
+            selectedReportAssets.some(
+                (selection) =>
+                    selection.unitIds.length !== selection.quantity,
+            )
+        ) {
+            setError(
+                'Pilih aset dan ID unit sesuai jumlah sebelum mengirim pengajuan.',
+            );
             return;
         }
         setSaving(true);
         setError('');
         setNotice('');
         try {
-            const quantity = Number(reportQuantity);
-            const maximumQuantity = reportAsset.quantity;
-            if (
-                !Number.isInteger(quantity) ||
-                quantity < 1 ||
-                quantity > maximumQuantity
-            ) {
-                setError(
-                    `Jumlah unit harus di antara 1 dan ${maximumQuantity}.`,
-                );
-                return;
-            }
             if (
                 reportPhotos.length > 10 ||
                 reportPhotos.some(
@@ -648,11 +1037,21 @@ export default function PengaduanIndex() {
                 return;
             }
             const form = new FormData();
-            form.set('assetId', reportAsset.id);
+            form.set(
+                'assets',
+                JSON.stringify(
+                    selectedReportAssets.map(
+                        ({ asset, quantity, unitIds }) => ({
+                            id: asset.id,
+                            quantity,
+                            unitIds,
+                        }),
+                    ),
+                ),
+            );
             form.set('title', reportTitle);
             form.set('description', reportDescription);
             form.set('priority', reportPriority);
-            form.set('quantity', String(quantity));
             reportPhotos.forEach((photo) => form.append('photos', photo));
             const result = await managementRequest<{ complaint: Complaint }>(
                 '/api/complaints',
@@ -768,17 +1167,24 @@ export default function PengaduanIndex() {
             if (status === 'Diproses') {
                 setAssets((previous) =>
                     previous.map((asset) =>
-                        asset.id === result.complaint.assetId
+                        (result.complaint.assets ?? []).some(
+                            (complaintAsset) =>
+                                complaintAsset.id === asset.id,
+                        ) || asset.id === result.complaint.assetId
                             ? { ...asset, status: 'Maintenance' }
                             : asset,
                     ),
                 );
                 setNotice(
-                    `${result.complaint.quantity ?? 'Seluruh'} unit ${result.complaint.assetName} disetujui untuk maintenance. Stok tersedia berkurang sesuai jumlah unit dan jadwal sudah tersimpan.`,
+                    `${result.complaint.assets?.length ?? 1} aset disetujui untuk maintenance. Stok tersedia berkurang sesuai unit yang disetujui dan jadwal sudah tersimpan.`,
                 );
             } else {
                 setAssets((previous) =>
                     previous.map((asset) =>
+                        (result.complaint.assets ?? []).some(
+                            (complaintAsset) =>
+                                complaintAsset.id === asset.id,
+                        ) ||
                         asset.id === result.complaint.assetId
                             ? {
                                   ...asset,
@@ -796,6 +1202,7 @@ export default function PengaduanIndex() {
                         : `Pengajuan ${result.complaint.code} ditolak dengan catatan.`,
                 );
             }
+            setReloadKey((current) => current + 1);
             setSelectedComplaint(null);
         } catch (cause) {
             setError(managementErrorMessage(cause));
@@ -1117,7 +1524,7 @@ export default function PengaduanIndex() {
 
             {reportFormOpen && (
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-6"
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-3"
                     onMouseDown={(event) => {
                         if (
                             event.target === event.currentTarget &&
@@ -1129,22 +1536,22 @@ export default function PengaduanIndex() {
                 >
                     <form
                         onSubmit={submitReport}
-                        className="mobile-roomy-dialog flex min-h-0 max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                        className="mobile-roomy-dialog flex min-h-0 max-h-[96dvh] w-full max-w-[1800px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="create-complaint-title"
                     >
-                        <div className="flex shrink-0 items-start justify-between border-b border-neutral-100 px-5 py-4 sm:px-7">
-                            <div>
+                        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-neutral-100 px-5 py-3 sm:px-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] md:gap-x-5">
+                            <div className="min-w-0">
                                 <h2
                                     id="create-complaint-title"
-                                    className="text-lg font-bold text-neutral-900"
+                                    className="text-base font-semibold text-neutral-900 md:text-lg"
                                 >
                                     Ajukan Pemeliharaan
                                 </h2>
-                                <p className="mt-1 text-sm text-neutral-500">
-                                    {reportAsset
-                                        ? `${reportAsset.name} · ${reportAsset.code}`
+                                <p className="mt-0.5 text-xs text-neutral-500">
+                                    {selectedReportAssets.length
+                                        ? `${selectedReportAssets.length} aset · ${selectedReportAssets.reduce((total, selection) => total + selection.quantity, 0)} unit dipilih`
                                         : 'Pilih aset yang kondisinya perlu ditangani.'}
                                 </p>
                             </div>
@@ -1153,65 +1560,342 @@ export default function PengaduanIndex() {
                                 onClick={closeReportForm}
                                 disabled={saving}
                                 aria-label="Tutup form pengajuan"
-                                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 text-neutral-500 transition hover:bg-neutral-100 disabled:opacity-50"
+                                className="col-start-2 row-start-1 flex size-9 shrink-0 items-center justify-center self-start rounded-lg border border-neutral-200 text-neutral-500 transition hover:bg-neutral-100 disabled:opacity-50 md:col-start-3 md:row-start-1"
                             >
                                 <Icon name="x" size={18} />
                             </button>
-                        </div>
-                        {reportAsset ? (
-                            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
-                                    <div className="min-w-0">
-                                        <p className="text-xs font-medium text-neutral-500">
-                                            Aset yang dipilih
-                                        </p>
-                                        <p className="mt-1 truncate text-sm font-semibold text-neutral-900">
-                                            {reportAsset.name} · {reportAsset.code}
-                                        </p>
-                                        <p className="mt-1 text-xs text-neutral-500">
-                                            Stok unit berkurang setelah pengajuan disetujui.
-                                        </p>
-                                    </div>
+                            <div className="col-span-2 min-w-0 md:col-span-1 md:col-start-2 md:row-start-1">
+                                <div className="relative mt-1.5 grid grid-cols-3">
+                                    {reportSteps.map((step, index) => (
                                     <button
                                         type="button"
+                                        key={step.title}
                                         onClick={() => {
-                                            setReportAsset(null);
+                                            if (index >= reportStep) return;
+                                            setReportStep(index);
                                             setError('');
                                         }}
-                                        className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100"
+                                        disabled={index >= reportStep}
+                                        title={step.title}
+                                        aria-label={`${step.title}${index < reportStep ? ', selesai' : index === reportStep ? ', tahap aktif' : ', belum dimulai'}`}
+                                        className="mobile-stepper-button group relative flex min-w-0 flex-col items-center gap-1 disabled:cursor-not-allowed"
                                     >
-                                        <Icon name="refresh-cw" size={14} />
-                                        Ganti aset
+                                        {index > 0 && (
+                                            <span
+                                                aria-hidden="true"
+                                                className={`absolute left-0 right-1/2 top-3.5 z-0 h-0.5 transition-colors md:top-4 ${
+                                                    index <= reportStep
+                                                        ? 'bg-primary-500'
+                                                        : 'bg-neutral-200'
+                                                }`}
+                                            />
+                                        )}
+                                        {index < reportSteps.length - 1 && (
+                                            <span
+                                                aria-hidden="true"
+                                                className={`absolute left-1/2 right-0 top-3.5 z-0 h-0.5 transition-colors md:top-4 ${
+                                                    index < reportStep
+                                                        ? 'bg-primary-500'
+                                                        : 'bg-neutral-200'
+                                                }`}
+                                            />
+                                        )}
+                                        <span
+                                            className={`relative z-10 flex size-7 items-center justify-center rounded-full text-xs transition md:size-8 ${
+                                                reportStep === index
+                                                    ? 'bg-primary-500 text-white'
+                                                    : index < reportStep
+                                                      ? 'bg-primary-100 text-primary-700 ring-2 ring-primary-200'
+                                                      : 'bg-neutral-100 text-neutral-400'
+                                            }`}
+                                        >
+                                            {index < reportStep ? (
+                                                <Icon
+                                                    name="check"
+                                                    size={15}
+                                                />
+                                            ) : (
+                                                <Icon
+                                                    name={step.icon}
+                                                    size={14}
+                                                />
+                                            )}
+                                        </span>
+                                        <span
+                                            className={`hidden text-center text-[10px] leading-tight md:block ${
+                                                reportStep === index
+                                                    ? 'font-semibold text-neutral-900'
+                                                    : 'text-neutral-400'
+                                            }`}
+                                        >
+                                            {step.title}
+                                        </span>
                                     </button>
+                                ))}
                                 </div>
-                            <label className="block space-y-2">
-                                <span className="text-sm font-medium text-neutral-700">
-                                    Jumlah unit yang perlu maintenance
-                                </span>
-                                <input
-                                    required
-                                    type="number"
-                                    min={1}
-                                    max={
-                                        reportAsset.category === 'Ruangan'
-                                            ? 1
-                                            : reportAsset.quantity
-                                    }
-                                    step={1}
-                                    value={reportQuantity}
-                                    onChange={(event) =>
-                                        setReportQuantity(event.target.value)
-                                    }
-                                    className={inputClass}
-                                />
-                                <span className="block text-xs text-neutral-500">
-                                    Maksimal{' '}
-                                    {reportAsset.category === 'Ruangan'
-                                        ? 1
-                                        : reportAsset.quantity}{' '}
-                                    unit.
-                                </span>
-                            </label>
+                                <p className="mt-2 text-center text-[10px] text-neutral-600">
+                                    Langkah {reportStep + 1}:{' '}
+                                    {reportSteps[reportStep].description}
+                                </p>
+                            </div>
+                        </div>
+                        {error && (
+                            <div
+                                role="alert"
+                                className="shrink-0 px-4 pt-3 sm:px-7"
+                            >
+                                <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                                    {error}
+                                </p>
+                            </div>
+                        )}
+                        {reportStep > 0 ? (
+                            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+                                {reportStep === 1 ? (
+                                    <div className="space-y-4">
+                                        <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+                                            Pilih ID unit sesuai kuantitas setiap
+                                            aset. ID pilihan belum mengurangi stok
+                                            dan akan divalidasi kembali saat
+                                            disetujui.
+                                        </div>
+                                        {reportUnitsLoading && (
+                                            <p className="text-sm text-neutral-500">
+                                                Memuat ID unit yang tersedia...
+                                            </p>
+                                        )}
+                                        {selectedReportAssets.map(
+                                            (selection) => {
+                                                const options =
+                                                    reportUnitOptions[
+                                                        selection.asset.id
+                                                    ] ?? [];
+                                                return (
+                                                    <section
+                                                        key={selection.asset.id}
+                                                        className="rounded-xl border border-neutral-200 bg-white p-4"
+                                                    >
+                                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                                            <div>
+                                                                <h3 className="text-sm font-semibold text-neutral-900">
+                                                                    {selection.asset.name}
+                                                                </h3>
+                                                                <p className="mt-1 text-xs text-neutral-500">
+                                                                    {selection.asset.code}
+                                                                    {' · '}
+                                                                    {selection.quantity}
+                                                                    {' unit perlu dipilih'}
+                                                                </p>
+                                                            </div>
+                                                            <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-700">
+                                                                {selection.unitIds.length}
+                                                                {' / '}
+                                                                {selection.quantity}
+                                                                {' ID'}
+                                                            </span>
+                                                        </div>
+                                                        {options.length ? (
+                                                            <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                                                {options.map(
+                                                                    (unit) => {
+                                                                        const checked =
+                                                                            selection.unitIds.includes(
+                                                                                unit.id,
+                                                                            );
+                                                                        const limitReached =
+                                                                            selection.unitIds.length >=
+                                                                                selection.quantity &&
+                                                                            !checked;
+                                                                        return (
+                                                                            <button
+                                                                                key={unit.id}
+                                                                                type="button"
+                                                                                onClick={() =>
+                                                                                    toggleReportUnit(
+                                                                                        selection.asset.id,
+                                                                                        unit,
+                                                                                    )
+                                                                                }
+                                                                                disabled={
+                                                                                    limitReached
+                                                                                }
+                                                                                aria-pressed={
+                                                                                    checked
+                                                                                }
+                                                                                className={`flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                                                                                    checked
+                                                                                        ? 'border-primary-500 bg-primary-50 text-primary-800'
+                                                                                        : 'border-neutral-200 bg-white text-neutral-700 hover:border-primary-300'
+                                                                                }`}
+                                                                            >
+                                                                                <span className="font-semibold">
+                                                                                    {unit.code}
+                                                                                </span>
+                                                                                <Icon
+                                                                                    name={
+                                                                                        checked
+                                                                                            ? 'check-circle'
+                                                                                            : 'circle'
+                                                                                    }
+                                                                                    size={17}
+                                                                                />
+                                                                            </button>
+                                                                        );
+                                                                    },
+                                                                )}
+                                                            </div>
+                                                        ) : (
+                                                            <p className="mt-3 text-sm text-amber-700">
+                                                                Tidak ada ID unit
+                                                                tersedia. Kembali ke
+                                                                pemilihan aset dan
+                                                                perbarui kuantitas.
+                                                            </p>
+                                                        )}
+                                                    </section>
+                                                );
+                                            },
+                                        )}
+                                    </div>
+                                ) : (
+                                    <>
+                                <section className="rounded-xl border border-neutral-200 bg-white p-4">
+                                    <div className="mb-3">
+                                        <h3 className="text-sm font-semibold text-neutral-900">
+                                            Informasi Pemohon
+                                        </h3>
+                                        <p className="mt-1 text-xs text-neutral-500">
+                                            Diambil otomatis dari profil akun, tanpa
+                                            langkah formulir terpisah.
+                                        </p>
+                                    </div>
+                                    {reporterProfileLoading ? (
+                                        <p className="text-sm text-neutral-500">
+                                            Memuat informasi profil...
+                                        </p>
+                                    ) : reporterProfileError ? (
+                                        <div
+                                            role="alert"
+                                            className="flex flex-wrap items-center justify-between gap-2 text-sm text-red-700"
+                                        >
+                                            <span>
+                                                Profil gagal dimuat:{' '}
+                                                {reporterProfileError}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setReporterProfileReloadKey(
+                                                        (key) => key + 1,
+                                                    )
+                                                }
+                                                className="font-semibold underline underline-offset-2"
+                                            >
+                                                Coba lagi
+                                            </button>
+                                        </div>
+                                    ) : reporterProfile ? (
+                                        <div>
+                                            <div className="mb-4 flex items-center gap-3 border-b border-neutral-100 pb-4">
+                                                <FallbackImage
+                                                    src={reporterProfile.avatar}
+                                                    fallback="profile"
+                                                    alt={`Foto ${reporterProfile.name}`}
+                                                    className="size-12 shrink-0 rounded-full object-cover"
+                                                />
+                                                <p className="text-sm font-semibold text-neutral-800">
+                                                    {reporterProfile.name}
+                                                </p>
+                                            </div>
+                                            <div className="grid gap-3 sm:grid-cols-2">
+                                                {[
+                                                    [
+                                                        'NIM / NIP / NIK',
+                                                        reporterProfile.identityNumber,
+                                                    ],
+                                                    [
+                                                        'Jenis Pemohon',
+                                                        reporterProfile.borrowerType,
+                                                    ],
+                                                    [
+                                                        'Nomor HP',
+                                                        reporterProfile.phone,
+                                                    ],
+                                                    [
+                                                        'Email',
+                                                        reporterProfile.email,
+                                                    ],
+                                                    [
+                                                        'Fakultas / Instansi',
+                                                        reporterProfile.faculty,
+                                                    ],
+                                                    [
+                                                        'Program Studi',
+                                                        reporterProfile.studyProgram,
+                                                    ],
+                                                    [
+                                                        'Jabatan',
+                                                        reporterProfile.position,
+                                                    ],
+                                                    [
+                                                        'Alamat',
+                                                        reporterProfile.address,
+                                                    ],
+                                                ].map(([label, value]) => (
+                                                    <div
+                                                        key={label}
+                                                        className="min-w-0"
+                                                    >
+                                                        <p className="text-xs text-neutral-500">
+                                                            {label}
+                                                        </p>
+                                                        <p className="mt-1 break-words text-sm font-medium text-neutral-800">
+                                                            {value || '-'}
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ) : null}
+                                </section>
+
+                                <section className="rounded-xl border border-neutral-200 p-4">
+                                    <h3 className="text-sm font-semibold text-neutral-900">
+                                        Aset dan ID unit yang diajukan
+                                    </h3>
+                                    <div className="mt-3 space-y-3">
+                                        {selectedReportAssets.map(
+                                            (selection) => (
+                                                <div
+                                                    key={selection.asset.id}
+                                                    className="rounded-lg bg-neutral-50 p-3"
+                                                >
+                                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                                        <p className="text-sm font-semibold text-neutral-800">
+                                                            {selection.asset.name}
+                                                            {' · '}
+                                                            {selection.asset.code}
+                                                        </p>
+                                                        <p className="text-xs text-neutral-600">
+                                                            {selection.quantity}
+                                                            {' unit'}
+                                                        </p>
+                                                    </div>
+                                                    <p className="mt-1 break-words text-xs text-neutral-600">
+                                                        ID unit:{' '}
+                                                        {selection.unitCodes.join(
+                                                            ', ',
+                                                        )}
+                                                    </p>
+                                                </div>
+                                            ),
+                                        )}
+                                    </div>
+                                    <p className="mt-3 text-xs text-neutral-500">
+                                        Seluruh unit baru masuk Maintenance
+                                        setelah pengajuan ini disetujui.
+                                    </p>
+                                </section>
                             <label className="block space-y-2">
                                 <span className="text-sm font-medium text-neutral-700">
                                     Judul kerusakan
@@ -1228,40 +1912,105 @@ export default function PengaduanIndex() {
                                     className={inputClass}
                                 />
                             </label>
-                            <label className="block space-y-2">
-                                <span className="text-sm font-medium text-neutral-700">
-                                    Foto kerusakan (opsional)
-                                </span>
-                                <input
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    multiple
-                                    onChange={(event) => {
-                                        const files = Array.from(
-                                            event.target.files ?? [],
-                                        );
-                                        setReportPhotos(files);
-                                        setError('');
-                                    }}
-                                    className={inputClass}
-                                />
-                                <span className="block text-xs text-neutral-500">
-                                    Maksimal 10 foto JPG, PNG, atau WEBP, 5 MB
-                                    per foto.
-                                </span>
+                            <div className="space-y-2">
+                                <label className="block space-y-2">
+                                    <span className="text-sm font-medium text-neutral-700">
+                                        Foto kerusakan (opsional)
+                                    </span>
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        multiple
+                                        onChange={(event) => {
+                                            const files = Array.from(
+                                                event.target.files ?? [],
+                                            );
+                                            event.target.value = '';
+                                            const invalidFile = files.find(
+                                                (file) =>
+                                                    ![
+                                                        'image/jpeg',
+                                                        'image/png',
+                                                        'image/webp',
+                                                    ].includes(file.type) ||
+                                                    file.size < 1 ||
+                                                    file.size >
+                                                        5 * 1024 * 1024,
+                                            );
+                                            if (invalidFile) {
+                                                setError(
+                                                    `${invalidFile.name}: pilih foto JPG, PNG, atau WEBP maksimal 5 MB.`,
+                                                );
+                                                return;
+                                            }
+                                            const existingFiles = new Set(
+                                                reportPhotos.map(
+                                                    (photo) =>
+                                                        `${photo.name}:${photo.size}:${photo.lastModified}`,
+                                                ),
+                                            );
+                                            const newFiles = files.filter(
+                                                (file) =>
+                                                    !existingFiles.has(
+                                                        `${file.name}:${file.size}:${file.lastModified}`,
+                                                    ),
+                                            );
+                                            if (
+                                                reportPhotos.length +
+                                                    newFiles.length >
+                                                10
+                                            ) {
+                                                setError(
+                                                    'Maksimal 10 foto dapat dilampirkan.',
+                                                );
+                                                return;
+                                            }
+                                            setReportPhotos([
+                                                ...reportPhotos,
+                                                ...newFiles,
+                                            ]);
+                                            setError('');
+                                        }}
+                                        className={inputClass}
+                                    />
+                                    <span className="block text-xs text-neutral-500">
+                                        Pilih beberapa foto sekaligus atau
+                                        tambahkan lagi nanti. Maksimal 10 foto
+                                        JPG, PNG, atau WEBP, 5 MB per foto.
+                                    </span>
+                                </label>
                                 {reportPhotos.length > 0 && (
                                     <ul className="space-y-1 text-xs text-neutral-600">
                                         {reportPhotos.map((photo) => (
                                             <li
-                                                key={`${photo.name}-${photo.lastModified}`}
-                                                className="truncate"
+                                                key={`${photo.name}-${photo.size}-${photo.lastModified}`}
+                                                className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-2.5 py-1.5"
                                             >
-                                                {photo.name}
+                                                <span className="min-w-0 truncate">
+                                                    {photo.name}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Hapus foto ${photo.name}`}
+                                                    onClick={() => {
+                                                        setReportPhotos(
+                                                            reportPhotos.filter(
+                                                                (selected) =>
+                                                                    selected !==
+                                                                    photo,
+                                                            ),
+                                                        );
+                                                        setError('');
+                                                    }}
+                                                    className="flex size-6 shrink-0 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                                                >
+                                                    <Icon name="x" size={14} />
+                                                </button>
                                             </li>
                                         ))}
                                     </ul>
                                 )}
-                            </label>
+                            </div>
                             <label className="block space-y-2">
                                 <span className="text-sm font-medium text-neutral-700">
                                     Prioritas
@@ -1299,63 +2048,160 @@ export default function PengaduanIndex() {
                                     className={inputClass}
                                 />
                             </label>
-                            {error && (
-                                <p
-                                    role="alert"
-                                    className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-                                >
-                                    {error}
-                                </p>
-                            )}
+                                    </>
+                                )}
                         </div>
                         ) : (
                             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                                <div>
+                                    <h3 className="text-sm font-semibold text-neutral-900">
+                                        Pilih Aset
+                                    </h3>
+                                    <p className="mt-1 text-xs text-neutral-500">
+                                        Pilih barang dan ruangan sekaligus.
+                                        Atur jumlah setiap aset secara terpisah.
+                                    </p>
+                                </div>
+                                <div className="borrowing-asset-type-grid grid grid-cols-3 gap-3">
+                                    {reportAssetTypeFilters.map(
+                                        ({ value, description, icon }) => (
+                                            <button
+                                                type="button"
+                                                key={value}
+                                                aria-label={value}
+                                                title={value}
+                                                aria-pressed={
+                                                    reportAssetTypeFilter ===
+                                                    value
+                                                }
+                                                onClick={() =>
+                                                    changeReportAssetFilter(
+                                                        value,
+                                                    )
+                                                }
+                                                className={`borrowing-asset-type-option flex items-center gap-3 rounded-xl border p-4 text-left transition ${
+                                                    reportAssetTypeFilter ===
+                                                    value
+                                                        ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                        : 'border-gray-200 hover:bg-gray-50'
+                                                }`}
+                                            >
+                                                <div className="borrowing-asset-type-icon flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-600 shadow-sm">
+                                                    <Icon
+                                                        name={icon}
+                                                        size={20}
+                                                    />
+                                                </div>
+                                                <div className="borrowing-asset-type-copy">
+                                                    <p className="text-sm font-semibold text-gray-800">
+                                                        {value}
+                                                    </p>
+                                                    <p className="mt-1 text-xs text-gray-400">
+                                                        {description}
+                                                    </p>
+                                                </div>
+                                            </button>
+                                        ),
+                                    )}
+                                </div>
+                                <div className="mb-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(240px,360px)] md:items-end">
                                     <div>
                                         <h3 className="text-sm font-semibold text-neutral-900">
-                                            Pilih aset untuk diajukan
+                                            Katalog{' '}
+                                            {reportAssetTypeFilter === 'Semua'
+                                                ? 'Aset'
+                                                : reportAssetTypeFilter}
                                         </h3>
                                         <p className="mt-1 text-xs text-neutral-500">
-                                            Hanya aset berkondisi baik dan memiliki unit tersedia yang dapat dipilih.
+                                            Cari nama, kode, lokasi, atau
+                                            detail aset yang akan dipelihara.
                                         </p>
                                     </div>
-                                    <input
-                                        type="search"
-                                        value={assetSearch}
-                                        onChange={(event) =>
-                                            setAssetSearch(event.target.value)
-                                        }
-                                        placeholder="Cari nama, kode, lokasi..."
-                                        aria-label="Cari aset yang dapat diajukan"
-                                        className={`${inputClass} h-10 w-full sm:max-w-xs`}
-                                    />
+                                    <label className="relative block">
+                                        <span className="sr-only">
+                                            Cari{' '}
+                                            {reportAssetTypeFilter === 'Semua'
+                                                ? 'aset'
+                                                : reportAssetTypeFilter.toLowerCase()}
+                                        </span>
+                                        <Icon
+                                            name="search"
+                                            size={16}
+                                            className="absolute top-1/2 left-3.5 -translate-y-1/2 text-gray-400"
+                                        />
+                                        <input
+                                            type="search"
+                                            value={assetSearch}
+                                            onChange={(event) =>
+                                                setAssetSearch(
+                                                    event.target.value,
+                                                )
+                                            }
+                                            placeholder={`Cari ${
+                                                reportAssetTypeFilter ===
+                                                'Semua'
+                                                    ? 'aset'
+                                                    : reportAssetTypeFilter.toLowerCase()
+                                            }...`}
+                                            className="h-10 w-full rounded-xl border border-gray-200 bg-white pr-3 pl-10 text-xs text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
+                                        />
+                                    </label>
                                 </div>
                                 {filteredReportableAssets.length ? (
                                     <div
-                                        className={`grid gap-4 ${getAdaptiveAssetGridClass(filteredReportableAssets.length)}`}
+                                        className={`mobile-two-column-card-grid grid gap-4 ${getAdaptiveAssetGridClass(filteredReportableAssets.length)}`}
                                     >
                                         {filteredReportableAssets.map(
-                                            (asset) => (
-                                                <CatalogStyleCard
-                                                    key={asset.id}
-                                                    asset={asset}
-                                                    topRightBadges={getAvailabilityBadges(
-                                                        asset,
-                                                    )}
-                                                    action="Pilih aset"
-                                                    className={getAdaptiveAssetCardClass(
-                                                        filteredReportableAssets.length,
-                                                    )}
-                                                    onAction={() => {
-                                                        setReportAsset(asset);
-                                                        setReportQuantity('1');
-                                                        setError('');
-                                                    }}
-                                                    onCardClick={() =>
-                                                        setSelectedAsset(asset)
-                                                    }
-                                                />
-                                            ),
+                                            (asset) => {
+                                                const selection =
+                                                    selectedReportAssets.find(
+                                                        ({ asset: selected }) =>
+                                                            selected.id ===
+                                                            asset.id,
+                                                    );
+                                                return (
+                                                    <CatalogStyleCard
+                                                        key={asset.id}
+                                                        asset={asset}
+                                                        topRightBadges={getAvailabilityBadges(
+                                                            asset,
+                                                        )}
+                                                        action="Pilih aset"
+                                                        quantity={
+                                                            selection?.quantity
+                                                        }
+                                                        onQuantityChange={(
+                                                            quantity,
+                                                        ) =>
+                                                            changeReportQuantity(
+                                                                asset.id,
+                                                                quantity,
+                                                            )
+                                                        }
+                                                        onRemove={() =>
+                                                            toggleReportAsset(
+                                                                asset,
+                                                            )
+                                                        }
+                                                        className={`mobile-icon-only-badges ${getAdaptiveAssetCardClass(filteredReportableAssets.length)} ${
+                                                            selection
+                                                                ? 'border-primary-500 ring-1 ring-primary-500 shadow-md'
+                                                                : ''
+                                                        }`}
+                                                        showArrow={false}
+                                                        onAction={() =>
+                                                            toggleReportAsset(
+                                                                asset,
+                                                            )
+                                                        }
+                                                        onCardClick={() =>
+                                                            setSelectedAsset(
+                                                                asset,
+                                                            )
+                                                        }
+                                                    />
+                                                );
+                                            },
                                         )}
                                     </div>
                                 ) : (
@@ -1375,7 +2221,7 @@ export default function PengaduanIndex() {
                                 )}
                             </div>
                         )}
-                        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-neutral-100 p-5 sm:flex-row sm:justify-end">
+                        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-neutral-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                             <button
                                 type="button"
                                 onClick={closeReportForm}
@@ -1385,14 +2231,63 @@ export default function PengaduanIndex() {
                                 <Icon name="x-circle" size={16} />
                                 Batal
                             </button>
-                            <button
-                                type="submit"
-                                disabled={saving || !reportAsset}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <Icon name="send" size={16} />
-                                {saving ? 'Mengirim...' : 'Kirim Pengajuan'}
-                            </button>
+                            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                                {reportStep > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setReportStep((step) =>
+                                                Math.max(0, step - 1),
+                                            );
+                                            setError('');
+                                        }}
+                                        disabled={saving}
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 px-4 py-3 text-sm font-semibold text-neutral-700 disabled:opacity-50"
+                                    >
+                                        <Icon name="arrow-left" size={16} />
+                                        Kembali
+                                    </button>
+                                )}
+                                {reportStep < reportSteps.length - 1 ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => void advanceReportStep()}
+                                        disabled={
+                                            reportUnitsLoading ||
+                                            (reportStep === 0 &&
+                                                !selectedReportAssets.length) ||
+                                            (reportStep === 1 &&
+                                                selectedReportAssets.some(
+                                                    (selection) =>
+                                                        selection.unitIds
+                                                            .length !==
+                                                        selection.quantity,
+                                                ))
+                                        }
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {reportUnitsLoading
+                                            ? 'Memuat ID unit...'
+                                            : 'Lanjut'}
+                                        <Icon name="arrow-right" size={16} />
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="submit"
+                                        disabled={
+                                            saving ||
+                                            reporterProfileLoading ||
+                                            !reporterProfile
+                                        }
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        <Icon name="send" size={16} />
+                                        {saving
+                                            ? 'Mengirim...'
+                                            : 'Kirim Pengajuan'}
+                                    </button>
+                                )}
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -1403,7 +2298,10 @@ export default function PengaduanIndex() {
                     asset={selectedAsset}
                     maintenanceComplaint={complaints.find(
                         (complaint) =>
-                            complaint.assetId === selectedAsset.id &&
+                            (complaint.assetId === selectedAsset.id ||
+                                complaint.assets?.some(
+                                    (asset) => asset.id === selectedAsset.id,
+                                )) &&
                             complaint.status === 'Diproses',
                     )}
                     onClose={() => setSelectedAsset(null)}
@@ -1520,6 +2418,80 @@ export default function PengaduanIndex() {
                                     </Detail>
                                 ) : null}
                             </div>
+                            {selectedComplaint.assets?.length ? (
+                                <section className="rounded-xl border border-neutral-200 p-4">
+                                    <h3 className="text-sm font-semibold text-neutral-900">
+                                        Daftar Aset dan ID Unit
+                                    </h3>
+                                    <div className="mt-3 space-y-3">
+                                        {selectedComplaint.assets.map(
+                                            (asset) => (
+                                                <div
+                                                    key={asset.id}
+                                                    className="rounded-lg bg-neutral-50 p-3"
+                                                >
+                                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                                        <p className="text-sm font-semibold text-neutral-800">
+                                                            {asset.name}
+                                                            {' · '}
+                                                            {asset.code}
+                                                        </p>
+                                                        <p className="text-xs text-neutral-600">
+                                                            {asset.quantity}
+                                                            {' unit'}
+                                                        </p>
+                                                    </div>
+                                                    <p className="mt-1 break-words text-xs text-neutral-600">
+                                                        ID unit:{' '}
+                                                        {asset.unitCodes.join(
+                                                            ', ',
+                                                        ) || '-'}
+                                                    </p>
+                                                </div>
+                                            ),
+                                        )}
+                                    </div>
+                                </section>
+                            ) : null}
+                            <section className="rounded-xl border border-neutral-200 p-4">
+                                <h3 className="text-sm font-semibold text-neutral-900">
+                                    Informasi Pemohon
+                                </h3>
+                                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <Detail label="Nama">
+                                        {selectedComplaint.reporter || '-'}
+                                    </Detail>
+                                    <Detail label="NIM / NIP / NIK">
+                                        {selectedComplaint.reporterIdentity ||
+                                            selectedComplaint.reporterId ||
+                                            '-'}
+                                    </Detail>
+                                    <Detail label="Jenis Pemohon">
+                                        {selectedComplaint.reporterType || '-'}
+                                    </Detail>
+                                    <Detail label="Nomor HP">
+                                        {selectedComplaint.reporterPhone || '-'}
+                                    </Detail>
+                                    <Detail label="Email">
+                                        {selectedComplaint.reporterEmail || '-'}
+                                    </Detail>
+                                    <Detail label="Fakultas / Instansi">
+                                        {selectedComplaint.reporterFaculty ||
+                                            '-'}
+                                    </Detail>
+                                    <Detail label="Program Studi">
+                                        {selectedComplaint.reporterStudyProgram ||
+                                            '-'}
+                                    </Detail>
+                                    <Detail label="Jabatan">
+                                        {selectedComplaint.reporterPosition ||
+                                            '-'}
+                                    </Detail>
+                                    <Detail label="Alamat">
+                                        {selectedComplaint.reporterAddress || '-'}
+                                    </Detail>
+                                </div>
+                            </section>
                             <details className="group rounded-xl border border-neutral-200">
                                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-neutral-800 [&::-webkit-details-marker]:hidden">
                                     <span>Lihat lokasi dan rincian pengajuan</span>

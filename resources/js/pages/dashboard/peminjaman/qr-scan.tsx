@@ -237,7 +237,7 @@ export default function BorrowingQrScanPage() {
                             label: 'Pengembalian Aset',
                             value: returnReadyCount,
                             icon: 'rotate-ccw',
-                            description: 'Siap ditandai tersedia',
+                            description: 'Siap masuk pemeriksaan',
                         },
                         {
                             label: 'Jumlah Aset',
@@ -254,9 +254,9 @@ export default function BorrowingQrScanPage() {
                             Scan QR Peminjaman
                         </h2>
                         <p className="mt-1 max-w-2xl text-sm leading-6 text-neutral-500">
-                            Untuk penyerahan, pengajuan harus disetujui. Untuk
-                            pengembalian, kirim form dan periksa kondisi aset
-                            terlebih dahulu.
+                            Pindai QR peminjaman yang telah disetujui saat
+                            penyerahan aset. Pindai QR yang sama kembali saat
+                            aset fisik diterima untuk memulai pemeriksaan.
                         </p>
                     </div>
                     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,440px)_minmax(320px,1fr)]">

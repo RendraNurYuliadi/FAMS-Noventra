@@ -11,11 +11,13 @@ import {
 import { reportManagementError } from '@/lib/server/management';
 import {
     ensureBorrowingApprovalStatuses,
+    getBorrowedUnitCodes,
     type BorrowingDocument,
 } from '@/lib/server/borrowings';
 import {
     getBorrowingAssetAvailability,
     type BorrowingAssetAvailability,
+    getAssetAvailabilityStatus,
 } from '@/lib/server/borrowing-availability';
 import {
     displayManagedUser,
@@ -33,42 +35,6 @@ function isValidDate(value: string) {
         !Number.isNaN(date.getTime()) &&
         date.toISOString().slice(0, 10) === value
     );
-}
-
-function availabilityStatus(
-    asset: AssetDocument,
-    availability: Pick<
-        BorrowingAssetAvailability,
-        | 'availableQuantity'
-        | 'totalQuantity'
-        | 'reservedQuantity'
-        | 'borrowedQuantity'
-        | 'pendingBorrowingQuantity'
-        | 'returnPendingQuantity'
-        | 'maintenanceQuantity'
-    >,
-) {
-    if (asset.status === 'Tidak Aktif') return 'Tidak Aktif';
-    if (availability.availableQuantity > 0) return 'Tersedia';
-    if (availability.returnPendingQuantity > 0) {
-        return 'Diproses Pengembalian';
-    }
-    if (availability.borrowedQuantity > 0) return 'Dipinjam';
-    if (availability.pendingBorrowingQuantity > 0) {
-        return 'Diproses Peminjam';
-    }
-    if (availability.maintenanceQuantity >= availability.totalQuantity) {
-        return asset.status === 'Maintenance'
-            ? 'Maintenance'
-            : 'Diproses Maintenance';
-    }
-    if (asset.status === 'Diproses Pengembalian') {
-        return 'Diproses Pengembalian';
-    }
-    if (asset.status === 'Dipinjam' && availability.reservedQuantity > 0) {
-        return 'Dipinjam';
-    }
-    return 'Diproses Peminjam';
 }
 
 async function GETHandler(request: Request) {
@@ -281,8 +247,8 @@ async function GETHandler(request: Request) {
                         currentAvailability.maintenanceQuantity,
                     statusBreakdown:
                         currentAvailability.statusBreakdown,
-                    availabilityStatus: availabilityStatus(
-                        asset,
+                    availabilityStatus: getAssetAvailabilityStatus(
+                        asset.status,
                         currentAvailability,
                     ),
                     condition: display.condition,
@@ -318,6 +284,10 @@ async function GETHandler(request: Request) {
                         return {
                             code: borrowing.code,
                             quantity: borrowedAsset.quantity,
+                            unitCodes: getBorrowedUnitCodes(
+                                borrowedAsset,
+                                asset,
+                            ),
                             approvalStatus: borrowing.approvalStatus,
                             borrower: borrowing.borrower,
                             borrowerPhoto: borrower?.avatar ?? '',

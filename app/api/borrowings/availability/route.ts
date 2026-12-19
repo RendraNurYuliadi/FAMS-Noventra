@@ -105,10 +105,11 @@ async function GETHandler(request: Request) {
                         id: selection.id,
                         requestedQuantity: selection.quantity,
                         status: 'Tidak ditemukan',
+                        availabilityStatus: 'Tidak ditemukan',
                         totalQuantity: 0,
                         reservedQuantity: 0,
                         availableQuantity: 0,
-                        availableUnits: [],
+                        statusBreakdown: [],
                         canBorrow: false,
                     };
                 }
@@ -120,11 +121,12 @@ async function GETHandler(request: Request) {
                     type: asset.type,
                     requestedQuantity: selection.quantity,
                     status: asset.status,
+                    availabilityStatus: asset.availabilityStatus,
                     totalQuantity: asset.totalQuantity,
                     reservedQuantity: asset.reservedQuantity,
                     maintenanceQuantity: asset.maintenanceQuantity,
                     availableQuantity: asset.availableQuantity,
-                    availableUnits: asset.availableUnits,
+                    statusBreakdown: asset.statusBreakdown,
                     canBorrow:
                         asset.status !== 'Tidak Aktif' &&
                         asset.availableQuantity >= selection.quantity,

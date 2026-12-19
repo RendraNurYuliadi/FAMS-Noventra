@@ -19,6 +19,7 @@ import {
     storeManagementImage,
 } from '@/lib/server/management';
 import { getDb } from '@/lib/server/db';
+import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -56,8 +57,27 @@ async function GETHandler(_request: Request) {
             .find({})
             .sort({ createdAt: -1 })
             .toArray();
+        const availability = await getBorrowingAssetAvailability(
+            db,
+            undefined,
+            assets.map((asset) => asset._id),
+        );
+        const availabilityById = new Map(
+            availability.map((item) => [item.id, item]),
+        );
+        const displays = await listAssetDisplays(db, assets);
         return NextResponse.json({
-            assets: await listAssetDisplays(db, assets),
+            assets: displays.map((asset) => {
+                const current = availabilityById.get(asset.id);
+                return {
+                    ...asset,
+                    totalQuantity: current?.totalQuantity ?? asset.quantity,
+                    availableQuantity: current?.availableQuantity ?? 0,
+                    availabilityStatus:
+                        current?.availabilityStatus ?? asset.status,
+                    statusBreakdown: current?.statusBreakdown ?? [],
+                };
+            }),
         });
     } catch (error) {
         return reportManagementError('asset listing', error);

@@ -1,145 +1,231 @@
 import 'server-only';
-import { createTransport } from 'nodemailer';
 import { getDb } from '@/lib/server/db';
 import type { BorrowingDocument } from '@/lib/server/borrowings';
+import { ObjectId } from 'mongodb';
+import type { AssetDocument } from './assets';
+import type { UserNotification } from './activity';
 
-const MAX_OVERDUE_REMINDERS = 3;
-const MIN_REMINDER_INTERVAL_MS = 20 * 60 * 60 * 1000; // ~1x sehari
+type OverdueBorrowing = BorrowingDocument & {
+    returnedAt?: Date;
+    lastOverdueMorningReminderDate?: string;
+    lastOverdueAfternoonReminderDate?: string;
+};
 
-function jakartaTodayDate(now = new Date()): string {
+function jakartaDateParts(now: Date) {
     const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Jakarta',
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
+        hour: '2-digit',
+        hourCycle: 'h23',
     }).formatToParts(now);
     const part = (type: Intl.DateTimeFormatPartTypes) =>
         parts.find((item) => item.type === type)?.value ?? '';
-    return `${part('year')}-${part('month')}-${part('day')}`;
+    return {
+        date: `${part('year')}-${part('month')}-${part('day')}`,
+        hour: part('hour'),
+    };
 }
 
-function configuredTransport() {
-    const { SMTP_HOST, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
-    if (!SMTP_HOST || !SMTP_USER || !SMTP_PASSWORD || !SMTP_FROM) return null;
-    return createTransport({
-        host: SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 587),
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
-        connectionTimeout: 10_000,
-        greetingTimeout: 10_000,
-        socketTimeout: 10_000,
-    });
+function getReminderSlot(hour: string) {
+    if (hour === '09') {
+        return {
+            field: 'lastOverdueMorningReminderDate',
+            time: '09.00',
+        } as const;
+    }
+    if (hour === '15') {
+        return {
+            field: 'lastOverdueAfternoonReminderDate',
+            time: '15.00',
+        } as const;
+    }
+    return null;
 }
 
 export async function processOverdueBorrowingReminders() {
-    const db = await getDb();
-    const borrowings = db.collection<
-        BorrowingDocument & {
-            lastOverdueNotifiedAt?: Date;
-            overdueNotifiedCount?: number;
-        }
-    >('borrowings');
-    const returns = db.collection('returns');
-
     const now = new Date();
-    const today = jakartaTodayDate(now);
-    const cutoff = new Date(now.getTime() - MIN_REMINDER_INTERVAL_MS);
+    const { date: today, hour } = jakartaDateParts(now);
+    const slot = getReminderSlot(hour);
+    if (!slot) {
+        return {
+            today,
+            checked: 0,
+            notifiedBorrowings: 0,
+            notifiedUsers: 0,
+            skippedNoBorrowedAssets: 0,
+            skippedOutsideSchedule: true,
+        };
+    }
 
-    // Cari peminjaman yang sudah disetujui, sudah diambil (Dipinjam), belum dikembalikan,
-    // dan melewati batas tanggal pengembalian (endDate < today)
+    const db = await getDb();
+    const borrowings = db.collection<OverdueBorrowing>('borrowings');
+    const dueDateFilter = {
+        $or: [
+            { returnDate: { $lt: today } },
+            {
+                returnDate: { $exists: false },
+                endDate: { $lt: today },
+            },
+        ],
+    };
     const candidates = await borrowings
         .find({
             approvalStatus: 'Disetujui',
             pickedUpAt: { $exists: true },
             returnedAt: { $exists: false },
-            endDate: { $lt: today },
-            $and: [
-                {
-                    $or: [
-                        { overdueNotifiedCount: { $exists: false } },
-                        { overdueNotifiedCount: { $lt: MAX_OVERDUE_REMINDERS } },
-                    ],
-                },
-                {
-                    $or: [
-                        { lastOverdueNotifiedAt: { $exists: false } },
-                        { lastOverdueNotifiedAt: { $lte: cutoff } },
-                    ],
-                },
-            ],
+            ...dueDateFilter,
+            [slot.field]: { $ne: today },
         })
         .toArray();
+    const assetIds = Array.from(
+        new Set(
+            candidates.flatMap((borrowing) =>
+                (borrowing.assets ?? [])
+                    .map((asset) => asset.id)
+                    .filter(ObjectId.isValid),
+            ),
+        ),
+    ).map((id) => new ObjectId(id));
+    const assetDocuments = assetIds.length
+        ? await db
+              .collection<AssetDocument>('assets')
+              .find({ _id: { $in: assetIds } })
+              .toArray()
+        : [];
+    const assetsById = new Map(
+        assetDocuments.map((asset) => [asset._id.toString(), asset]),
+    );
+    const managers = await db
+        .collection<{ _id: ObjectId }>('users')
+        .find(
+            { role: { $in: ['admin', 'pengelola'] } },
+            { projection: { _id: 1 } },
+        )
+        .toArray();
+    const notifications = db.collection<UserNotification>('notifications');
 
-    const transport = configuredTransport();
-    const fromAddress = process.env.SMTP_FROM || 'no-reply@fams.local';
-    const adminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_FROM;
+    let notifiedBorrowings = 0;
+    let notifiedUsers = 0;
+    let skippedNoBorrowedAssets = 0;
 
-    let notified = 0;
-    let escalated = 0;
-    let skippedReturnSubmitted = 0;
-
-    for (const item of candidates) {
-        // Berhenti otomatis jika peminjam sudah mengisi form pengajuan pengembalian
-        // (status Diproses Pengembalian atau Dikembalikan)
-        const existingReturn = await returns.findOne({
-            borrowingId: item._id,
-            status: { $in: ['Diproses Pengembalian', 'Menunggu Pemeriksaan', 'Dikembalikan', 'Selesai'] },
+    for (const borrowing of candidates) {
+        const borrowedAssets = (borrowing.assets ?? []).filter((snapshot) => {
+            const asset = assetsById.get(snapshot.id);
+            if (!asset) return false;
+            if (snapshot.unitIds?.length) {
+                return snapshot.unitIds.some((unitId) =>
+                    asset.units?.some(
+                        (unit) =>
+                            unit.id === unitId &&
+                            unit.status === 'Dipinjam',
+                    ),
+                );
+            }
+            return asset.status === 'Dipinjam';
         });
-        if (existingReturn) {
-            skippedReturnSubmitted += 1;
+        if (!borrowedAssets.length) {
+            skippedNoBorrowedAssets += 1;
             continue;
         }
 
-        const nextCount = (item.overdueNotifiedCount ?? 0) + 1;
-        const assetNames = (item.assets ?? []).map((a: { name: string }) => a.name).join(', ') || item.asset;
-
-        if (transport && item.email) {
-            await transport.sendMail({
-                from: fromAddress,
-                to: item.email,
-                subject: `Pengingat Pengembalian Aset Terlambat (${item.code})`,
-                text: [
-                    `Halo ${item.borrower},`,
-                    '',
-                    `Peminjaman aset Anda (${assetNames}) dengan kode ${item.code} untuk jadwal ${item.borrowDate} s/d ${item.endDate} telah melewati batas waktu pengembalian.`,
-                    'Mohon segera ajukan form pengembalian di sistem FAMS dan kembalikan aset kepada petugas.',
-                    '',
-                    `Ini adalah pengingat ke-${nextCount} dari maksimal ${MAX_OVERDUE_REMINDERS} pengingat otomatis.`,
-                    'Terima kasih.',
-                ].join('\n'),
-            });
-
-            if (nextCount >= MAX_OVERDUE_REMINDERS && adminEmail) {
-                await transport.sendMail({
-                    from: fromAddress,
-                    to: adminEmail,
-                    subject: `[Eskalasi Admin] Peminjaman Overdue ${MAX_OVERDUE_REMINDERS}x (${item.code})`,
-                    text: [
-                        `Peminjaman ${item.code} atas nama ${item.borrower} (${item.email}) untuk aset ${assetNames} telah melewati batas pengembalian (${item.endDate}) dan sudah dikirimi ${MAX_OVERDUE_REMINDERS}x pengingat otomatis tanpa pengajuan pengembalian.`,
-                        'Mohon tindak lanjut manual oleh Admin/Petugas.',
-                    ].join('\n'),
-                });
-                escalated += 1;
-            }
-        }
-
-        await borrowings.updateOne(
-            { _id: item._id },
+        const borrowedAssetNames = borrowedAssets
+            .map((asset) => asset.name)
+            .join(', ');
+        const notificationPath =
+            `/events/overdue-borrowings/${borrowing._id.toString()}/` +
+            `${today}/${slot.time.replace('.', '')}`;
+        const recipients = [
             {
-                $set: { lastOverdueNotifiedAt: now },
-                $inc: { overdueNotifiedCount: 1 },
+                userId: borrowing.userId,
+                title: 'Peringatan: aset belum dikembalikan',
+                description:
+                    `Peminjaman ${borrowing.code} telah melewati tanggal pengembalian ` +
+                    `${borrowing.returnDate || borrowing.endDate}. ` +
+                    `Aset: ${borrowedAssetNames}. Segera kembalikan kepada pengelola ` +
+                    'dan tunjukkan QR peminjaman untuk dipindai.',
+                href: '/dashboard/peminjaman',
             },
+            ...managers.map((manager) => ({
+                userId: manager._id,
+                title: 'Peminjaman terlambat perlu ditindaklanjuti',
+                description:
+                    `${borrowing.borrower} (${borrowing.identity}) belum mengembalikan ` +
+                    `${borrowedAssetNames} pada peminjaman ${borrowing.code}, melewati batas ` +
+                    `${borrowing.returnDate || borrowing.endDate}. ` +
+                    'Mohon hubungi peminjam dan ingatkan untuk mengembalikan aset serta menunjukkan QR.',
+                href: '/dashboard/peminjaman/persetujuan',
+            })),
+        ];
+
+        const claimed = await borrowings.updateOne(
+            {
+                _id: borrowing._id,
+                approvalStatus: 'Disetujui',
+                pickedUpAt: { $exists: true },
+                returnedAt: { $exists: false },
+                ...dueDateFilter,
+                [slot.field]: { $ne: today },
+            },
+            { $set: { [slot.field]: today } },
         );
-        notified += 1;
+        if (claimed.modifiedCount !== 1) continue;
+
+        try {
+            let notificationsForBorrowing = 0;
+            for (const recipient of recipients) {
+                const exists = await notifications.findOne(
+                    {
+                        userId: recipient.userId,
+                        path: notificationPath,
+                    },
+                    { projection: { _id: 1 } },
+                );
+                if (exists) continue;
+
+                await notifications.insertOne({
+                    userId: recipient.userId,
+                    title: recipient.title,
+                    description:
+                        `${recipient.description} Pengingat otomatis pukul ${slot.time} WIB.`,
+                    severity: 'warning',
+                    href: recipient.href,
+                    actorName: 'Sistem FAMS',
+                    method: '',
+                    path: notificationPath,
+                    status: 'unread',
+                    createdAt: now,
+                    readAt: null,
+                });
+                notificationsForBorrowing += 1;
+            }
+            notifiedBorrowings += 1;
+            notifiedUsers += notificationsForBorrowing;
+        } catch (error) {
+            const released = await borrowings.updateOne(
+                {
+                    _id: borrowing._id,
+                    [slot.field]: today,
+                },
+                { $unset: { [slot.field]: '' } },
+            );
+            if (released.modifiedCount !== 1) {
+                throw new Error(
+                    'Notifikasi keterlambatan gagal dibuat dan penanda jadwal tidak dapat dipulihkan.',
+                    { cause: error },
+                );
+            }
+            throw error;
+        }
     }
 
     return {
         today,
         checked: candidates.length,
-        notified,
-        escalated,
-        skippedReturnSubmitted,
-        emailConfigured: Boolean(transport),
+        notifiedBorrowings,
+        notifiedUsers,
+        skippedNoBorrowedAssets,
+        skippedOutsideSchedule: false,
     };
 }

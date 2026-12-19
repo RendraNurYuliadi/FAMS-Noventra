@@ -172,7 +172,9 @@ export default function KatalogAset() {
         if (reloadKey === 0) setLoading(true);
         setLoadError('');
 
-        managementRequest<{ assets: Asset[] }>(endpoint)
+        managementRequest<{ assets: Asset[] }>(endpoint, {
+            cacheDurationMs: 0,
+        })
             .then((response) => {
                 if (!Array.isArray(response.assets)) {
                     throw new Error('Data katalog aset tidak valid.');
@@ -222,6 +224,7 @@ export default function KatalogAset() {
 
         managementRequest<{ complaints: MaintenanceComplaint[] }>(
             '/api/complaints',
+            { cacheDurationMs: 0 },
         )
             .then((response) => {
                 if (!Array.isArray(response.complaints)) {
@@ -305,6 +308,10 @@ export default function KatalogAset() {
 
     const totalBarang = assets.filter((asset) => asset.category === 'Barang').length;
     const totalRuangan = assets.filter((asset) => asset.category === 'Ruangan').length;
+    const totalMaintenance = assets.reduce(
+        (total, asset) => total + asset.maintenanceQuantity,
+        0,
+    );
     const stats: {
         label: string;
         value: number;
@@ -332,6 +339,13 @@ export default function KatalogAset() {
             description: 'Jenis aset ruangan',
             icon: 'building',
             iconStyle: 'bg-neutral-100 text-neutral-700',
+        },
+        {
+            label: 'Unit Maintenance',
+            value: totalMaintenance,
+            description: 'Unit dalam pemeliharaan',
+            icon: 'wrench',
+            iconStyle: 'bg-orange-100 text-orange-700',
         },
     ];
 
@@ -404,9 +418,6 @@ export default function KatalogAset() {
                                         <option value="Dipinjam">Dipinjam</option>
                                         <option value="Diproses Pengembalian">
                                             {getStatusLabel('Diproses Pengembalian')}
-                                        </option>
-                                        <option value="Diproses Maintenance">
-                                            {getStatusLabel('Diproses Maintenance')}
                                         </option>
                                         <option value="Maintenance">
                                             {getStatusLabel('Maintenance')}
@@ -564,11 +575,6 @@ export default function KatalogAset() {
                                             <option value="Diproses Pengembalian">
                                                 {getStatusLabel(
                                                     'Diproses Pengembalian',
-                                                )}
-                                            </option>
-                                            <option value="Diproses Maintenance">
-                                                {getStatusLabel(
-                                                    'Diproses Maintenance',
                                                 )}
                                             </option>
                                             <option value="Maintenance">

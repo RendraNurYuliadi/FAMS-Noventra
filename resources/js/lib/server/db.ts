@@ -8,10 +8,6 @@ type MongoCache = typeof globalThis & {
     famsMongoClient?: MongoClient;
     famsMongoPromise?: Promise<MongoClient>;
     famsMongoDb?: Db;
-    famsLegacyRfidCleanupPromise?: Promise<void>;
-    famsLocationIndexPromise?: Promise<void>;
-    famsRoomIndexPromise?: Promise<void>;
-    famsItemIndexPromise?: Promise<void>;
     famsAssetIndexPromise?: Promise<void>;
     famsActivityIndexPromise?: Promise<void>;
     famsLandingContentIndexPromise?: Promise<void>;
@@ -19,87 +15,6 @@ type MongoCache = typeof globalThis & {
 };
 
 const cache = globalThis as MongoCache;
-
-function removeLegacyRfidData(db: Db) {
-    cache.famsLegacyRfidCleanupPromise ??= Promise.all(
-        ['items', 'rooms'].map(async (collectionName) => {
-            const collection = db.collection(collectionName);
-            const indexes = await collection.listIndexes().toArray();
-            for (const index of indexes) {
-                if (
-                    index.name &&
-                    index.key &&
-                    'rfidCode' in index.key
-                ) {
-                    await collection.dropIndex(index.name);
-                }
-            }
-            await collection.updateMany(
-                { rfidCode: { $exists: true } },
-                { $unset: { rfidCode: '' } },
-            );
-        }),
-    )
-        .then(() => undefined)
-        .catch((error: unknown) => {
-            cache.famsLegacyRfidCleanupPromise = undefined;
-            throw error;
-        });
-    return cache.famsLegacyRfidCleanupPromise;
-}
-
-function ensureLocationCodeIndex(db: Db) {
-    cache.famsLocationIndexPromise ??= db
-        .collection('locations')
-        .createIndex(
-            { code: 1 },
-            { unique: true, name: 'locations_code_unique' },
-        )
-        .then(() => undefined)
-        .catch((error: unknown) => {
-            cache.famsLocationIndexPromise = undefined;
-            throw error;
-        });
-    return cache.famsLocationIndexPromise;
-}
-
-function ensureRoomIndexes(db: Db) {
-    cache.famsRoomIndexPromise ??= Promise.all([
-        db.collection('rooms').createIndex(
-            { code: 1 },
-            { unique: true, name: 'rooms_code_unique' },
-        ),
-        db.collection('rooms').createIndex(
-            { locationId: 1, roomNumber: 1 },
-            { unique: true, name: 'rooms_location_room_number_unique' },
-        ),
-    ])
-        .then(() => undefined)
-        .catch((error: unknown) => {
-            cache.famsRoomIndexPromise = undefined;
-            throw error;
-        });
-    return cache.famsRoomIndexPromise;
-}
-
-function ensureItemIndexes(db: Db) {
-    cache.famsItemIndexPromise ??= Promise.all([
-        db.collection('items').createIndex(
-            { code: 1 },
-            { unique: true, name: 'items_code_unique' },
-        ),
-        db.collection('items').createIndex(
-            { locationId: 1 },
-            { name: 'items_location_id' },
-        ),
-    ])
-        .then(() => undefined)
-        .catch((error: unknown) => {
-            cache.famsItemIndexPromise = undefined;
-            throw error;
-        });
-    return cache.famsItemIndexPromise;
-}
 
 function ensureAssetIndexes(db: Db) {
     cache.famsAssetIndexPromise ??= Promise.all([
@@ -110,6 +25,16 @@ function ensureAssetIndexes(db: Db) {
         db.collection('assets').createIndex(
             { 'units.code': 1 },
             { unique: true, name: 'assets_unit_code_unique' },
+        ),
+        db.collection('assets').createIndex(
+            { demoSeedKey: 1 },
+            {
+                unique: true,
+                partialFilterExpression: {
+                    demoSeedKey: { $type: 'string' },
+                },
+                name: 'assets_demo_seed_key_unique',
+            },
         ),
     ])
         .then(() => undefined)
@@ -204,10 +129,6 @@ function ensureEmailVerificationIndexes(db: Db) {
 export async function getDb(): Promise<Db> {
     if (cache.famsMongoDb) {
         await Promise.all([
-            removeLegacyRfidData(cache.famsMongoDb),
-            ensureLocationCodeIndex(cache.famsMongoDb),
-            ensureRoomIndexes(cache.famsMongoDb),
-            ensureItemIndexes(cache.famsMongoDb),
             ensureAssetIndexes(cache.famsMongoDb),
             ensureActivityIndexes(cache.famsMongoDb),
             ensureLandingContentIndexes(cache.famsMongoDb),
@@ -237,7 +158,6 @@ export async function getDb(): Promise<Db> {
     const client = await cache.famsMongoPromise;
     const db = client.db(databaseName);
     await Promise.all([
-        removeLegacyRfidData(db),
         db.collection('users').createIndex(
             { email: 1 },
             { unique: true, name: 'users_email_unique' },
@@ -288,37 +208,23 @@ export async function getDb(): Promise<Db> {
             { code: 1 },
             { unique: true, name: 'organizations_code_unique' },
         ),
-        db.collection('locations').createIndex(
-            { code: 1 },
-            { unique: true, name: 'locations_code_unique' },
-        ),
-        db.collection('rooms').createIndex(
-            { code: 1 },
-            { unique: true, name: 'rooms_code_unique' },
-        ),
-        db.collection('rooms').createIndex(
-            { locationId: 1, roomNumber: 1 },
-            { unique: true, name: 'rooms_location_room_number_unique' },
-        ),
-        db.collection('items').createIndex(
-            { code: 1 },
-            { unique: true, name: 'items_code_unique' },
-        ),
-        db.collection('items').createIndex(
-            { locationId: 1 },
-            { name: 'items_location_id' },
-        ),
         db.collection('assets').createIndex(
             { code: 1 },
             { unique: true, name: 'assets_code_unique' },
         ),
         db.collection('assets').createIndex(
-            { itemId: 1 },
-            { name: 'assets_item_id' },
+            { 'units.code': 1 },
+            { unique: true, name: 'assets_unit_code_unique' },
         ),
         db.collection('assets').createIndex(
-            { roomId: 1 },
-            { name: 'assets_room_id' },
+            { demoSeedKey: 1 },
+            {
+                unique: true,
+                partialFilterExpression: {
+                    demoSeedKey: { $type: 'string' },
+                },
+                name: 'assets_demo_seed_key_unique',
+            },
         ),
         db.collection('activity_logs').createIndex(
             { expiresAt: 1 },
@@ -362,9 +268,6 @@ export async function getDb(): Promise<Db> {
         ),
     ]);
     cache.famsMongoDb = db;
-    cache.famsLocationIndexPromise = Promise.resolve();
-    cache.famsRoomIndexPromise = Promise.resolve();
-    cache.famsItemIndexPromise = Promise.resolve();
     cache.famsAssetIndexPromise = Promise.resolve();
     cache.famsActivityIndexPromise = Promise.resolve();
     cache.famsLandingContentIndexPromise = Promise.resolve();

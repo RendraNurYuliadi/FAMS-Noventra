@@ -32,10 +32,11 @@ export default function AssetManagementBanner({
     const { url } = usePage();
     const metricVisibility = useDashboardMetricVisibility();
     const sidebarIcon = dashboardMenuIconForPath(url) ?? icon;
-    const bannerMetrics =
-        metrics && metrics.length > 0
-            ? metrics
-            : (metricVisibility?.registeredMetrics ?? []);
+    const bannerMetrics = metricVisibility?.isBorrower
+        ? []
+        : metrics && metrics.length > 0
+          ? metrics
+          : (metricVisibility?.registeredMetrics ?? []);
     const hasMetrics = bannerMetrics.length > 0;
     useEffect(
         () => metricVisibility?.registerBanner(),

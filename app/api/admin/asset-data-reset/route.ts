@@ -6,17 +6,25 @@ import {
     requireClearConfirmation,
     reportManagementError,
 } from '@/lib/server/management';
+import type { AssetDocument, AssetStatus } from '@/lib/server/assets';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const operationalAssetStatuses = [
+const operationalAssetStatuses: AssetStatus[] = [
     'Diproses Peminjam',
     'Dipinjam',
     'Diproses Pengembalian',
     'Diproses Maintenance',
     'Maintenance',
 ];
+
+const operationalAssetsFilter = {
+    $or: [
+        { status: { $in: operationalAssetStatuses } },
+        { 'units.status': { $in: operationalAssetStatuses } },
+    ],
+};
 
 async function getResetCounts() {
     const db = await getDb();
@@ -33,9 +41,7 @@ async function getResetCounts() {
         db.collection('complaints').countDocuments({}),
         db.collection('notifications').countDocuments({}),
         db.collection('activity_logs').countDocuments({}),
-        db.collection('assets').countDocuments({
-            status: { $in: operationalAssetStatuses },
-        }),
+        db.collection('assets').countDocuments(operationalAssetsFilter),
     ]);
 
     return {
@@ -87,7 +93,12 @@ async function DELETEHandler(request: Request) {
                 const activityLogs = await db
                     .collection('activity_logs')
                     .deleteMany({}, { session });
-                const assets = await db.collection('assets').updateMany(
+                const assets = db.collection<AssetDocument>('assets');
+                const assetsToRelease = await assets.countDocuments(
+                    operationalAssetsFilter,
+                    { session },
+                );
+                await assets.updateMany(
                     { status: { $in: operationalAssetStatuses } },
                     {
                         $set: {
@@ -97,6 +108,25 @@ async function DELETEHandler(request: Request) {
                     },
                     { session },
                 );
+                await assets.updateMany(
+                    { 'units.status': { $in: operationalAssetStatuses } },
+                    {
+                        $set: {
+                            'units.$[unit].status': 'Tersedia',
+                            updatedAt: new Date(),
+                        },
+                    },
+                    {
+                        arrayFilters: [
+                            {
+                                'unit.status': {
+                                    $in: operationalAssetStatuses,
+                                },
+                            },
+                        ],
+                        session,
+                    },
+                );
 
                 return {
                     borrowings: borrowings.deletedCount,
@@ -104,7 +134,7 @@ async function DELETEHandler(request: Request) {
                     complaints: complaints.deletedCount,
                     notifications: notifications.deletedCount,
                     activityLogs: activityLogs.deletedCount,
-                    assetsReleased: assets.modifiedCount,
+                    assetsReleased: assetsToRelease,
                 };
             });
         } finally {

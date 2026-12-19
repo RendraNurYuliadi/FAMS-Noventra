@@ -10,8 +10,26 @@ export type MaintenanceComplaint = {
     reporter: string;
     reporterImage?: string;
     reporterIdentity?: string;
+    reporterPhone?: string;
+    reporterEmail?: string;
+    reporterType?: string;
+    reporterFaculty?: string;
+    reporterStudyProgram?: string;
+    reporterPosition?: string;
+    reporterAddress?: string;
     assetCode: string;
     assetName: string;
+    assets?: {
+        id: string;
+        code: string;
+        name: string;
+        category: string;
+        location: string;
+        conditionAtReport: string;
+        quantity: number;
+        unitIds: string[];
+        unitCodes: string[];
+    }[];
     assetImage?: string;
     category: string;
     location: string;
@@ -176,6 +194,30 @@ export default function MaintenanceDetails({
                                 </div>
                             </div>
                             <InfoRow
+                                label="Jenis Pemohon"
+                                value={complaint.reporterType || '-'}
+                            />
+                            <InfoRow
+                                label="Nomor HP"
+                                value={complaint.reporterPhone || '-'}
+                            />
+                            <InfoRow
+                                label="Email"
+                                value={complaint.reporterEmail || '-'}
+                            />
+                            <InfoRow
+                                label="Fakultas / Instansi"
+                                value={complaint.reporterFaculty || '-'}
+                            />
+                            <InfoRow
+                                label="Program Studi"
+                                value={complaint.reporterStudyProgram || '-'}
+                            />
+                            <InfoRow
+                                label="Jabatan"
+                                value={complaint.reporterPosition || '-'}
+                            />
+                            <InfoRow
                                 label="Tanggal laporan"
                                 value={formatDateTime(complaint.reportedAt)}
                             />
@@ -203,6 +245,38 @@ export default function MaintenanceDetails({
                             ) : null}
                         </div>
                     </div>
+
+                    {complaint.assets && complaint.assets.length > 0 && (
+                        <div className="rounded-xl border border-amber-200/80 bg-white p-4">
+                            <h5 className="text-xs font-bold uppercase tracking-wide text-neutral-800">
+                                Aset dan ID unit yang diajukan
+                            </h5>
+                            <div className="mt-3 space-y-3">
+                                {complaint.assets.map((asset) => (
+                                    <div
+                                        key={asset.id}
+                                        className="rounded-lg bg-neutral-50 p-3"
+                                    >
+                                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                            <p className="text-sm font-semibold text-neutral-800">
+                                                {asset.name}
+                                                {' · '}
+                                                {asset.code}
+                                            </p>
+                                            <p className="text-xs text-neutral-600">
+                                                {asset.quantity}
+                                                {' unit'}
+                                            </p>
+                                        </div>
+                                        <p className="mt-1 break-words text-xs text-neutral-600">
+                                            ID unit:{' '}
+                                            {asset.unitCodes.join(', ') || '-'}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
                     <MaintenanceProgress complaint={complaint} />
 

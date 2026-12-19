@@ -78,97 +78,6 @@ function createImportPayload(
         formData.set('imageUrls', JSON.stringify(url ? [url] : []));
     };
 
-    if (entity === 'locations') {
-        for (const key of [
-            'code',
-            'name',
-            'type',
-            'address',
-            'area',
-            'responsible',
-            'phone',
-            'description',
-        ]) {
-            set(key, values[key]);
-        }
-        setImageUrl();
-        return { body: formData, headers: {} };
-    }
-
-    if (entity === 'rooms' || entity === 'items') {
-        const locationCode = values.locationCode?.trim().toUpperCase() ?? '';
-        const locationId = referenceIds.get(locationCode);
-        if (!locationId) {
-            throw new Error(
-                `Kode lokasi "${values.locationCode?.trim() || '-'}" tidak ditemukan. Buat lokasi terlebih dahulu atau periksa kembali kodenya.`,
-            );
-        }
-        set('locationId', locationId);
-
-        if (entity === 'rooms') {
-            for (const key of [
-                'code',
-                'name',
-                'type',
-                'floor',
-                'roomNumber',
-                'capacity',
-                'area',
-                'responsiblePerson',
-                'facilities',
-                'description',
-            ]) {
-                set(key, values[key]);
-            }
-            setImageUrl();
-            return { body: formData, headers: {} };
-        }
-
-        for (const key of [
-            'code',
-            'name',
-            'category',
-            'brand',
-            'model',
-            'specification',
-            'unit',
-            'responsiblePerson',
-            'description',
-            'status',
-        ]) {
-            set(key, values[key]);
-        }
-        setImageUrl();
-        return { body: formData, headers: {} };
-    }
-
-    if (entity === 'assets') {
-        const category = values.category?.trim() ?? '';
-        const sourceCode = values.sourceCode?.trim().toUpperCase() ?? '';
-        const sourceId = referenceIds.get(`${category}:${sourceCode}`);
-        if (!sourceId) {
-            throw new Error(
-                `Kode ${category === 'Ruangan' ? 'ruangan' : 'barang'} "${values.sourceCode?.trim() || '-'}" tidak ditemukan. Pastikan kategori sesuai dan data master sudah terdaftar.`,
-            );
-        }
-        set('category', category);
-        set('itemId', category === 'Barang' ? sourceId : '');
-        set('roomId', category === 'Ruangan' ? sourceId : '');
-        for (const key of [
-            'code',
-            'quantity',
-            'condition',
-            'status',
-            'acquisitionDate',
-            'price',
-            'fundingSource',
-            'description',
-        ]) {
-            set(key, values[key]);
-        }
-        return { body: formData, headers: {} };
-    }
-
     if (entity === 'users') {
         for (const key of [
             'name',
@@ -298,17 +207,7 @@ export default function MasterDataImportControls({
             setProgress({ completed: 0, total: rows.length });
 
             let referenceIds = new Map<string, string>();
-            if (entity === 'rooms' || entity === 'items') {
-                const response = await managementRequest<{
-                    locations: Array<{ id: string; code: string }>;
-                }>('/api/admin/locations', { cacheDurationMs: 0 });
-                referenceIds = new Map(
-                    response.locations.map((location) => [
-                        location.code.trim().toUpperCase(),
-                        location.id,
-                    ]),
-                );
-            } else if (entity === 'study-programs') {
+            if (entity === 'study-programs') {
                 const response = await managementRequest<{
                     faculties: Array<{ id: string; code: string }>;
                 }>('/api/admin/faculties', { cacheDurationMs: 0 });
@@ -318,25 +217,6 @@ export default function MasterDataImportControls({
                         faculty.id,
                     ]),
                 );
-            } else if (entity === 'assets') {
-                const [items, rooms] = await Promise.all([
-                    managementRequest<{
-                        items: Array<{ id: string; code: string }>;
-                    }>('/api/admin/items', { cacheDurationMs: 0 }),
-                    managementRequest<{
-                        rooms: Array<{ id: string; code: string }>;
-                    }>('/api/admin/rooms', { cacheDurationMs: 0 }),
-                ]);
-                referenceIds = new Map([
-                    ...items.items.map((item) => [
-                        `Barang:${item.code.trim().toUpperCase()}`,
-                        item.id,
-                    ] as const),
-                    ...rooms.rooms.map((room) => [
-                        `Ruangan:${room.code.trim().toUpperCase()}`,
-                        room.id,
-                    ] as const),
-                ]);
             }
 
             const errors: string[] = [];

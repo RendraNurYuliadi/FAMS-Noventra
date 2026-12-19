@@ -39,6 +39,14 @@ type NotificationResponse = {
 
 const pageSize = 10;
 
+function isTestimonialRequest(notification: NotificationItem) {
+    return notification.path.startsWith('/events/testimonial/return/');
+}
+
+function isOverdueReminder(notification: NotificationItem) {
+    return notification.path.startsWith('/events/overdue-borrowings/');
+}
+
 const severityStyles: Record<NotificationItem['severity'], string> = {
     info: 'border border-blue-200 bg-blue-50 text-blue-700 ring-blue-200',
     success:
@@ -47,6 +55,13 @@ const severityStyles: Record<NotificationItem['severity'], string> = {
         'border border-amber-200 bg-amber-50 text-amber-800 ring-amber-200',
     error: 'border border-red-200 bg-red-50 text-red-700 ring-red-200',
 };
+
+function notificationSeverityStyle(notification: NotificationItem) {
+    return notification.severity === 'warning' &&
+        isOverdueReminder(notification)
+        ? 'border border-red-200 bg-red-50 text-red-700 ring-red-200'
+        : severityStyles[notification.severity];
+}
 
 function readStatusStyles(status: NotificationItem['status']) {
     return status === 'unread'
@@ -113,6 +128,20 @@ export default function Notifications() {
     }, [loadNotifications]);
 
     async function openNotification(notification: NotificationItem) {
+        if (isTestimonialRequest(notification)) {
+            try {
+                if (notification.status === 'unread') {
+                    await managementRequest(
+                        `/api/notifications/${notification.id}`,
+                        { method: 'PATCH' },
+                    );
+                }
+                window.location.assign(notification.href);
+            } catch (requestError) {
+                setError(managementErrorMessage(requestError));
+            }
+            return;
+        }
         if (notification.status === 'unread') {
             try {
                 await managementRequest(`/api/notifications/${notification.id}`, {
@@ -407,9 +436,9 @@ export default function Notifications() {
                                                 <div className="flex items-start justify-between gap-2">
                                                     <span
                                                         className={`flex size-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
-                                                            severityStyles[
-                                                                item.severity
-                                                            ]
+                                                            notificationSeverityStyle(
+                                                                item,
+                                                            )
                                                         }`}
                                                     >
                                                         <Icon
@@ -426,9 +455,9 @@ export default function Notifications() {
                                                     </span>
                                                     <span
                                                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ring-1 ${
-                                                            severityStyles[
-                                                                item.severity
-                                                            ]
+                                                            notificationSeverityStyle(
+                                                                item,
+                                                            )
                                                         }`}
                                                     >
                                                         {item.severity}
@@ -472,7 +501,7 @@ export default function Notifications() {
                                     >
                                         <span
                                             className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ${
-                                                severityStyles[item.severity]
+                                                notificationSeverityStyle(item)
                                             }`}
                                         >
                                             <Icon
@@ -492,9 +521,9 @@ export default function Notifications() {
                                                 </span>
                                                 <span
                                                     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ring-1 ${
-                                                        severityStyles[
-                                                            item.severity
-                                                        ]
+                                                        notificationSeverityStyle(
+                                                            item,
+                                                        )
                                                     }`}
                                                 >
                                                     {item.severity}
@@ -560,7 +589,7 @@ export default function Notifications() {
                             <div>
                                 <span
                                     className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ring-1 ${
-                                        severityStyles[selected.severity]
+                                        notificationSeverityStyle(selected)
                                     }`}
                                 >
                                     {selected.severity}

@@ -49,11 +49,12 @@ Untuk login, buat akun melalui halaman pendaftaran. Pendaftaran publik selalu me
 | `SESSION_SECRET` | Rahasia acak minimal 32 karakter untuk menandatangani cookie sesi. |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Kredensial Cloudinary untuk upload foto aset, profil, dan konten. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Konfigurasi SMTP untuk email reset password. |
+| `CRON_SECRET` | Rahasia untuk mengautentikasi pemanggilan jadwal pengingat keterlambatan. |
 | `NEXT_PUBLIC_FAMS_DESKTOP_DOWNLOAD_URL` | Opsional; mengganti tautan installer desktop Windows pada landing page. |
 
 Reset password membutuhkan SMTP yang valid. Jika menggunakan Gmail, aktifkan Verifikasi 2 Langkah dan gunakan App Password. Upload foto terkelola memerlukan konfigurasi Cloudinary. Ganti semua nilai contoh sebelum menjalankan atau deploy aplikasi; jangan commit `.env`, `.env.local`, atau kredensial.
 
-Untuk Vercel, atur seluruh variabel yang dibutuhkan pada **Project → Settings → Environment Variables**. Jangan gunakan URI `localhost` untuk MongoDB di deployment; gunakan database yang dapat diakses dari Vercel, misalnya MongoDB Atlas. Atur Cloudinary untuk upload persisten dan SMTP untuk reset password.
+Untuk Vercel, atur seluruh variabel yang dibutuhkan pada **Project → Settings → Environment Variables**. Jangan gunakan URI `localhost` untuk MongoDB di deployment; gunakan database yang dapat diakses dari Vercel, misalnya MongoDB Atlas. Atur Cloudinary untuk upload persisten dan SMTP untuk reset password. `vercel.json` menjalankan pengingat keterlambatan setiap hari pukul 09.00 dan 15.00 WIB melalui notifikasi dalam aplikasi; cron Vercel menggunakan UTC dan jadwal lebih dari sekali sehari memerlukan paket Pro. Pengingat hanya berlaku selama aset masih berstatus `Dipinjam` setelah tanggal pengembalian.
 
 ## Akses pengguna dan menu
 
@@ -84,7 +85,7 @@ Landing page, halaman autentikasi, dan dashboard menggunakan route catch-all Nex
 - `/dashboard/peminjaman`, `/dashboard/peminjaman/kalender`, `/dashboard/peminjaman/persetujuan`, `/dashboard/peminjaman/qr-scan`
 - `/dashboard/pengembalian`, `/dashboard/pengembalian/pemeriksaan`, `/dashboard/pengembalian/testimoni`
 - `/dashboard/pengaduan`, `/dashboard/pengaduan/riwayat`, `/dashboard/pemeliharaan`
-- `/dashboard/laporan` serta subhalaman `/aset`, `/peminjaman`, `/pengembalian`, `/kerusakan`, `/pemeliharaan`, `/pengguna`, `/organisasi`, dan `/lokasi`
+- `/dashboard/laporan` serta subhalaman `/aset`, `/peminjaman`, `/pengembalian`, `/kerusakan`, `/pemeliharaan`, `/pengguna`, dan `/organisasi`
 - `/dashboard/notifikasi`, `/dashboard/log-aktivitas`
 - `/dashboard/pengguna`, `/dashboard/pengguna/organisasi`, `/dashboard/pengguna/fakultas`, `/dashboard/pengguna/prodi`
 - `/dashboard/pengaturan`, `/dashboard/pengaturan/profil`, `/dashboard/pengaturan/pesan-kontak`, `/dashboard/pengaturan/artikel`, `/dashboard/pengaturan/faq`, `/dashboard/pengaturan/testimoni`, `/dashboard/pengaturan/subscriber`
@@ -96,11 +97,11 @@ Route lama `/dashboard/peminjaman/pengajuan` diarahkan ke `/dashboard/peminjaman
 - **Akun dan profil:** pendaftaran peminjam, login/logout, pengaturan profil dan password, sesi yang dapat dicabut, serta reset password melalui kode email. Password disimpan sebagai hash; cookie sesi menggunakan `HttpOnly`.
 - **Manajemen data:** CRUD pengguna, organisasi, fakultas, program studi, dan aset. Semua informasi barang/ruangan, jenis, lokasi, pengadaan, dan dokumentasi dimasukkan langsung pada formulir aset.
 - **Identitas aset:** setiap unit memiliki ID dan kode QR unik; foto aset dan foto lokasi dapat disimpan dalam beberapa gambar.
-- **Katalog dan pemrosesan QR:** katalog aset serta pemindaian QR peminjaman untuk serah terima dan penyelesaian pengembalian.
-- **Peminjaman dan pengembalian:** pengajuan, pemeriksaan ketersediaan, persetujuan/penolakan, kalender, pengajuan pengembalian, pemeriksaan kondisi, dan pelepasan pengembalian.
-- **Pengaduan dan pemeliharaan:** pelaporan kerusakan dan tindak lanjut pengaduan/pemeliharaan.
+- **Katalog dan pemrosesan QR:** katalog aset serta pemindaian QR peminjaman saat serah terima dan penerimaan aset kembali.
+- **Peminjaman dan pengembalian:** peminjaman melalui persetujuan; saat aset fisik dikembalikan, pengelola memindai QR peminjaman yang sama lalu memeriksa kondisinya. Kondisi baik langsung tersedia; kerusakan langsung masuk Maintenance.
+- **Pengaduan dan pemeliharaan:** laporan kerusakan yang diajukan peminjam menunggu persetujuan sebelum masuk Maintenance; kerusakan hasil pemeriksaan pengelola saat pengembalian langsung ditangani.
 - **Notifikasi dan log aktivitas:** notifikasi per pengguna, status baca, serta pencatatan aktivitas yang dapat dilihat sesuai role.
-- **Laporan:** ringkasan dan laporan aset, transaksi, pemeliharaan, pengguna, organisasi, serta lokasi.
+- **Laporan:** ringkasan dan laporan aset, transaksi, pemeliharaan, pengguna, dan organisasi.
 - **Konten landing page:** pengelolaan artikel, FAQ, testimoni, pesan kontak, dan subscriber. Pendaftaran subscriber tersimpan; pengiriman newsletter massal memerlukan integrasi tambahan.
 - **Foto dan file:** upload foto profil, aset, dan konten menggunakan Cloudinary.
 
@@ -116,7 +117,7 @@ Endpoint admin mengelola data dan konten; endpoint operasional menangani transak
 
 - MongoDB adalah sumber data aplikasi web. Data utama mencakup pengguna/sesi, master organisasi dan aset, peminjaman/pengembalian, pengaduan/pemeliharaan, notifikasi, log aktivitas, serta konten landing page.
 - Migrasi dari aplikasi Laravel/MySQL lama tidak otomatis dilakukan. Data lama harus diekspor dan dimigrasikan terpisah jika masih dibutuhkan.
-- Newsletter tidak otomatis dikirim hanya dengan menyimpan subscriber. SMTP yang tersedia digunakan untuk kebutuhan reset password.
+- Newsletter tidak otomatis dikirim hanya dengan menyimpan subscriber. SMTP yang tersedia digunakan untuk kebutuhan reset password; pengingat keterlambatan disampaikan lewat notifikasi internal.
 - Deployment memerlukan MongoDB yang dapat dijangkau. Penyimpanan foto persisten menggunakan Cloudinary, bukan filesystem sementara serverless.
 - Verifikasi role, data, email, dan upload di environment target sebelum rilis.
 

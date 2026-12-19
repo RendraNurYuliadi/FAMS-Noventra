@@ -30,7 +30,6 @@ const ASSET_STATUSES = [
     'Diproses Peminjam',
     'Dipinjam',
     'Diproses Pengembalian',
-    'Diproses Maintenance',
     'Maintenance',
     'Tidak Aktif',
 ];
@@ -156,8 +155,8 @@ function getStatusStyle(status: string) {
         Maintenance: 'Dalam perawatan',
         Dipinjam: 'Sedang digunakan',
         'Diproses Peminjam': 'Menunggu persetujuan',
-        'Diproses Pengembalian': 'Menunggu pemeriksaan',
-        'Diproses Maintenance': 'Menunggu persetujuan pemeliharaan',
+        'Diproses Pengembalian': 'Pemeriksaan pengembalian',
+        'Diproses Maintenance': 'Dalam pemeliharaan',
         'Tidak Aktif': 'Tidak dapat digunakan',
     };
 

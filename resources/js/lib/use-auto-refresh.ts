@@ -35,14 +35,19 @@ export function useAutoRefresh(
                 void trigger();
             }
         };
+        const handleDataChanged = () => {
+            void trigger();
+        };
 
         document.addEventListener('visibilitychange', handleVisibility);
         window.addEventListener('focus', handleVisibility);
+        window.addEventListener('fams:data-changed', handleDataChanged);
 
         return () => {
             window.clearInterval(timer);
             document.removeEventListener('visibilitychange', handleVisibility);
             window.removeEventListener('focus', handleVisibility);
+            window.removeEventListener('fams:data-changed', handleDataChanged);
         };
     }, [intervalMs, enabled]);
 }

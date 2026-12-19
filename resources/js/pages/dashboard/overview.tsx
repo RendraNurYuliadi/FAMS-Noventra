@@ -121,7 +121,7 @@ const flows: Record<RoleKey, Flow> = {
             {
                 title: 'Periksa Pengembalian',
                 description:
-                    'Catat kondisi aset saat dikembalikan dan tentukan apakah aset dapat digunakan kembali.',
+                    'Pindai ulang QR peminjaman saat menerima aset fisik, lalu catat kondisinya. Aset rusak langsung masuk Maintenance.',
                 icon: 'package',
                 label: 'Periksa aset',
                 href: '/dashboard/pengembalian/pemeriksaan',
@@ -147,7 +147,7 @@ const flows: Record<RoleKey, Flow> = {
     peminjam: {
         title: 'Alur Kerja Peminjam',
         subtitle:
-            'Temukan aset, ajukan peminjaman, pantau status, dan kembalikan aset dengan proses yang jelas.',
+            'Temukan aset, ajukan peminjaman, pantau status, lalu serahkan aset fisik untuk diperiksa pengelola.',
         accent: 'bg-primary-300',
         accentSoft: 'bg-primary-50 text-primary-700',
         accentBorder: 'border-primary-200',
@@ -188,9 +188,9 @@ const flows: Record<RoleKey, Flow> = {
             {
                 title: 'Kembalikan Aset',
                 description:
-                    'Ajukan pengembalian tepat waktu dan sertakan kondisi aset yang sebenarnya.',
+                    'Kembalikan aset fisik tepat waktu dan tunjukkan QR peminjaman yang disetujui kepada pengelola.',
                 icon: 'rotate-ccw',
-                label: 'Ajukan pengembalian',
+                label: 'Lihat pengembalian',
                 href: '/dashboard/pengembalian',
             },
             {

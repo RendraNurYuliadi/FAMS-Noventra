@@ -22,8 +22,9 @@ import {
     ensureReturnDataModel,
     getQrProcessedReturnAssetKeys,
 } from '@/lib/server/returns';
+import { getQrReadyBorrowings } from '@/lib/server/qr-ready-borrowings';
 import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
-import { transitionAssetUnits } from '@/lib/server/asset-units';
+import { selectRandomAssetUnits } from '@/lib/server/asset-units';
 import {
     displayManagedUser,
     type ManagedUserDocument,
@@ -43,13 +44,10 @@ const documentFields = [
 ] as const;
 const maxSupportingDocuments = 10;
 
-type BorrowingAssetOption = Omit<BorrowingAssetSnapshot, 'quantity'> & {
-    availableUnits: { id: string; code: string }[];
-};
+type BorrowingAssetOption = Omit<BorrowingAssetSnapshot, 'quantity'>;
 type SelectedBorrowingAsset = {
     id: string;
     quantity: number;
-    unitIds: string[];
 };
 type ValidatedRequest =
     | { ok: false; error: string }
@@ -88,12 +86,7 @@ type BorrowerAccountProfile = {
     organizationName: string;
     borrowingContext: string;
     address: string;
-    avatar: string;
-    photo: string;
-    hasAvatar: boolean;
 };
-
-class BorrowingUnitConflictError extends Error {}
 
 function errorResponse(message: string, status = 422) {
     return NextResponse.json({ message }, { status });
@@ -132,7 +125,6 @@ function formatBorrowerType(value: string | null | undefined) {
 function borrowerAccountProfile(
     user: ManagedUserDocument,
 ): BorrowerAccountProfile {
-    const displayedUser = displayManagedUser(user);
     return {
         name: user.name,
         identity: user.identity_number ?? '',
@@ -145,9 +137,6 @@ function borrowerAccountProfile(
         organizationName: user.organization_name ?? '',
         borrowingContext: user.borrowing_context ?? '',
         address: user.address ?? '',
-        avatar: displayedUser.avatar,
-        photo: displayedUser.avatar,
-        hasAvatar: Boolean(displayedUser.avatar),
     };
 }
 
@@ -171,8 +160,16 @@ async function getBorrowableAssets(
             ({
                 reservedQuantity,
                 maintenanceQuantity,
+                availableUnits,
+                unitIds,
+                unitCodes,
                 ...asset
-            }) => asset,
+            }) => {
+                void availableUnits;
+                void unitIds;
+                void unitCodes;
+                return asset;
+            },
         );
 }
 
@@ -196,23 +193,13 @@ function parseSelectedAssets(form: FormData) {
                 !('quantity' in item) ||
                 typeof item.quantity !== 'number' ||
                 !Number.isSafeInteger(item.quantity) ||
-                item.quantity < 1 ||
-                !('unitIds' in item) ||
-                !Array.isArray(item.unitIds) ||
-                item.unitIds.length !== item.quantity ||
-                !item.unitIds.every(
-                    (unitId: unknown): unitId is string =>
-                        typeof unitId === 'string' &&
-                        unitId.length <= 100,
-                ) ||
-                new Set(item.unitIds).size !== item.unitIds.length
+                item.quantity < 1
             ) {
                 return null;
             }
             return {
                 id: item.id,
                 quantity: item.quantity,
-                unitIds: item.unitIds,
             };
         });
 
@@ -243,7 +230,6 @@ function readUpload(form: FormData, field: string) {
 function validateRequest(
     form: FormData,
     profile: BorrowerAccountProfile,
-    imageUrls: Record<string, string[]>,
 ): ValidatedRequest {
     const borrower = profile.name.trim();
     const identity = profile.identity.trim();
@@ -345,13 +331,6 @@ function validateRequest(
     if (readText(form, 'agreement') !== 'true') {
         return { ok: false, error: 'Persetujuan peminjaman wajib diberikan.' };
     }
-    if (
-        !profile.hasAvatar &&
-        !readUpload(form, 'photo') &&
-        !imageUrls.photo?.length
-    ) {
-        return { ok: false, error: 'Foto profil peminjam wajib diunggah.' };
-    }
     return {
         ok: true,
         assets,
@@ -438,36 +417,86 @@ async function GETHandler(request: Request) {
                 .toArray(),
             getBorrowableAssets(db),
         ]);
+        const qrReadyBorrowings = await getQrReadyBorrowings(
+            db,
+            showAll ? undefined : userId,
+        );
+        const qrReadyActionByBorrowingId = new Map(
+            qrReadyBorrowings.map((borrowing) => [
+                borrowing.id,
+                borrowing.action,
+            ]),
+        );
 
         if (!profile) {
             return errorResponse('Data akun tidak ditemukan.', 404);
         }
 
-        const account = borrowerAccountProfile(profile);
+        const borrowerAvatarById = new Map([
+            [userId.toString(), displayManagedUser(profile).avatar],
+        ]);
+        const otherBorrowerIds = Array.from(
+            new Set(
+                borrowings
+                    .map((borrowing) => borrowing.userId.toString())
+                    .filter((borrowerId) => borrowerId !== userId.toString()),
+            ),
+        )
+            .filter(ObjectId.isValid)
+            .map((borrowerId) => new ObjectId(borrowerId));
+        if (otherBorrowerIds.length) {
+            const borrowerProfiles = await db
+                .collection<ManagedUserDocument>('users')
+                .find(
+                    { _id: { $in: otherBorrowerIds } },
+                    {
+                        projection: {
+                            _id: 1,
+                            avatar: 1,
+                            imageUrls: 1,
+                            hasAvatar: 1,
+                        },
+                    },
+                )
+                .toArray();
+            for (const borrowerProfile of borrowerProfiles) {
+                borrowerAvatarById.set(
+                    borrowerProfile._id.toString(),
+                    displayManagedUser(borrowerProfile).avatar,
+                );
+            }
+        }
+
         const processedReturnAssetKeys = await getQrProcessedReturnAssetKeys(
             db,
             borrowings.map((borrowing) => borrowing._id),
         );
         return NextResponse.json({
             profile: {
-                name: account.name,
-                email: account.email,
-                phone: account.phone,
-                borrowerType: account.borrowerType,
-                identity: account.identity,
-                faculty: account.faculty,
-                studyProgram: account.studyProgram,
-                position: account.position,
-                organizationName: account.organizationName,
-                borrowingContext: account.borrowingContext,
-                address: account.address,
-                avatar: account.avatar,
+                name: profile.name,
+                identity: profile.identity_number ?? '',
+                borrowerType: formatBorrowerType(profile.borrower_type),
+                avatar: displayManagedUser(profile).avatar,
+                phone: profile.phone ?? '',
+                email: profile.email,
+                faculty: profile.faculty ?? '',
+                studyProgram: profile.study_program ?? '',
+                position: profile.position ?? '',
+                address: profile.address ?? '',
+                organizationName: profile.organization_name ?? '',
+                borrowingContext: profile.borrowing_context ?? '',
             },
             borrowings: borrowings.map((borrowing) => ({
                 ...displayBorrowing(borrowing),
+                borrowerAvatar:
+                    borrowerAvatarById.get(borrowing.userId.toString()) ?? '',
+                readyScanAction: qrReadyActionByBorrowingId.get(
+                    borrowing._id.toString(),
+                ),
                 isReturned:
-                    borrowing.assets.length > 0 &&
-                    borrowing.assets.every((asset) =>
+                    borrowing.status === 'Selesai' ||
+                    (borrowing.assets.length > 0 &&
+                        borrowing.assets.every((asset) =>
                         asset.unitIds?.length
                             ? asset.unitIds.every((unitId) =>
                                   processedReturnAssetKeys.has(
@@ -477,7 +506,7 @@ async function GETHandler(request: Request) {
                             : processedReturnAssetKeys.has(
                                   `${borrowing._id.toString()}:${asset.id}`,
                               ),
-                    ),
+                        )),
                 isCurrentUser: borrowing.userId.equals(userId),
             })),
             borrowableAssets,
@@ -489,7 +518,6 @@ async function GETHandler(request: Request) {
 
 async function POSTHandler(request: Request) {
     const storedUploads: string[] = [];
-    const reservedUnitGroups: { assetId: ObjectId; unitIds: string[] }[] = [];
     try {
         const user = await getSessionUser();
         if (!user) {
@@ -564,21 +592,22 @@ async function POSTHandler(request: Request) {
         }
 
         const account = borrowerAccountProfile(profile);
-        const validated = validateRequest(form, account, imageUrls);
+        const validated = validateRequest(form, account);
         if (!validated.ok) return errorResponse(validated.error);
 
-        const availableAssets = await getBorrowableAssets(db, {
+        const selectedAvailability = await getBorrowingAssetAvailability(db, {
             start: validated.borrowDate,
             startTime: validated.startTime,
             end: validated.returnDate,
             endTime: '23:59',
-        });
+        }, validated.assets.map((asset) => new ObjectId(asset.id)));
+        const availabilityById = new Map(
+            selectedAvailability.map((asset) => [asset.id, asset]),
+        );
         const selectedAssets: BorrowingAssetSnapshot[] = [];
 
         for (const selection of validated.assets) {
-            const availableAsset = availableAssets.find(
-                (asset) => asset.id === selection.id,
-            );
+            const availableAsset = availabilityById.get(selection.id);
             if (!availableAsset) {
                 const currentAsset = await db
                     .collection<AssetDocument>('assets')
@@ -603,50 +632,58 @@ async function POSTHandler(request: Request) {
                     409,
                 );
             }
+            if (availableAsset.status === 'Tidak Aktif') {
+                return errorResponse(
+                    `Status aset ${availableAsset.code} sekarang ${availableAsset.status}. Muat ulang daftar aset dan pilih aset yang tersedia.`,
+                    409,
+                );
+            }
             if (selection.quantity > availableAsset.availableQuantity) {
                 return errorResponse(
                     `Jumlah ${availableAsset.name} melebihi stok yang tersedia (${availableAsset.availableQuantity}).`,
                     409,
                 );
             }
-            const availableUnitIds = new Set(
-                availableAsset.availableUnits.map((unit) => unit.id),
+            const selectedUnits = selectRandomAssetUnits(
+                availableAsset.availableUnits,
+                selection.quantity,
             );
-            if (
-                selection.unitIds.some(
-                    (unitId) => !availableUnitIds.has(unitId),
-                )
-            ) {
+            if (selectedUnits.length !== selection.quantity) {
                 return errorResponse(
-                    `Kode unit ${availableAsset.name} berubah atau sudah digunakan. Pilih ulang unit yang tersedia.`,
+                    `ID unit untuk aset ${availableAsset.code} tidak cukup tersedia. Muat ulang daftar aset.`,
                     409,
                 );
             }
-            const { availableUnits, ...assetSnapshot } = availableAsset;
+            const {
+                availableUnits,
+                reservedQuantity,
+                borrowedQuantity,
+                pendingBorrowingQuantity,
+                returnPendingQuantity,
+                maintenanceQuantity,
+                ...assetSnapshot
+            } = availableAsset;
+            void availableUnits;
+            void reservedQuantity;
+            void borrowedQuantity;
+            void pendingBorrowingQuantity;
+            void returnPendingQuantity;
+            void maintenanceQuantity;
             selectedAssets.push({
                 ...assetSnapshot,
                 quantity: selection.quantity,
-                unitIds: selection.unitIds,
-                unitCodes: selection.unitIds.map(
-                    (unitId) =>
-                        availableUnits.find(
-                            (unit) => unit.id === unitId,
-                        )?.code ?? '',
-                ),
+                unitIds: selectedUnits.map((unit) => unit.id),
+                unitCodes: selectedUnits.map((unit) => unit.code),
             });
         }
 
         const documents: Record<string, string> = {};
         for (const field of documentFields) {
-            if (field === 'photo' && account.hasAvatar) continue;
             const file = readUpload(form, field);
             if (!file) continue;
             const path = await storeBorrowingUpload(file, field === 'photo');
             documents[field] = path;
             storedUploads.push(path);
-        }
-        if (account.hasAvatar) {
-            documents.photo = account.photo;
         }
         for (const [index, file] of supportingFiles.entries()) {
             const path = await storeBorrowingUpload(file);
@@ -727,25 +764,6 @@ async function POSTHandler(request: Request) {
             updatedAt: now,
         };
 
-        for (const asset of selectedAssets) {
-            const transitioned = await transitionAssetUnits(
-                db,
-                new ObjectId(asset.id),
-                asset.unitIds ?? [],
-                ['Tersedia'],
-                'Diproses Peminjam',
-            );
-            if (!transitioned) {
-                throw new BorrowingUnitConflictError(
-                    `Unit aset ${asset.code} berubah saat pengajuan disimpan.`,
-                );
-            }
-            reservedUnitGroups.push({
-                assetId: new ObjectId(asset.id),
-                unitIds: asset.unitIds ?? [],
-            });
-        }
-
         await borrowings.insertOne(document);
         storedUploads.length = 0;
         return NextResponse.json(
@@ -758,29 +776,6 @@ async function POSTHandler(request: Request) {
             { status: 201 },
         );
     } catch (error) {
-        const rollbackErrors: unknown[] = [];
-        for (const group of [...reservedUnitGroups].reverse()) {
-            try {
-                const rolledBack = await transitionAssetUnits(
-                    await getDb(),
-                    group.assetId,
-                    group.unitIds,
-                    ['Diproses Peminjam'],
-                    'Tersedia',
-                );
-                if (!rolledBack) {
-                    throw new Error(
-                        'Unit aset tidak dapat dilepas setelah pengajuan gagal.',
-                    );
-                }
-            } catch (rollbackError) {
-                rollbackErrors.push(rollbackError);
-                console.error(
-                    'FAMS could not release reserved borrowing units:',
-                    rollbackError,
-                );
-            }
-        }
         await Promise.all(
             storedUploads.map(async (path) => {
                 try {
@@ -795,20 +790,6 @@ async function POSTHandler(request: Request) {
         );
         if (error instanceof InvalidBorrowingUploadError) {
             return errorResponse(error.message);
-        }
-        if (
-            error instanceof BorrowingUnitConflictError &&
-            rollbackErrors.length === 0
-        ) {
-            return errorResponse(error.message, 409);
-        }
-        if (rollbackErrors.length) {
-            throw new Error(
-                'Pengajuan peminjaman gagal dan status unit tidak dapat dipulihkan.',
-                {
-                    cause: new AggregateError([error, ...rollbackErrors]),
-                },
-            );
         }
         return reportManagementError('borrowing submission', error);
     }

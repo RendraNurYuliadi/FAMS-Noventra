@@ -232,7 +232,12 @@ export default function PemeriksaanPengembalian() {
         setSaving(true);
         setFormError('');
         try {
-            await managementRequest<{ saved: boolean }>(
+            const result = await managementRequest<{
+                saved: boolean;
+                status: string;
+                message: string;
+                testimonialNotificationWarning?: string;
+            }>(
                 `/api/returns/${encodeURIComponent(selectedReturn.id)}/inspection`,
                 {
                     method: 'PATCH',
@@ -251,6 +256,10 @@ export default function PemeriksaanPengembalian() {
                 inspectionCondition: condition,
                 inspectionNotes: notes.trim(),
                 inspectedAt,
+                qrProcessedAt: inspectedAt,
+                ...(condition === 'Baik'
+                    ? { availableAt: inspectedAt }
+                    : {}),
             };
             const updateReturn = (item: ReturnRequest): ReturnRequest =>
                 item.id === selectedReturn.id
@@ -271,7 +280,9 @@ export default function PemeriksaanPengembalian() {
             );
             setSelectedAsset(null);
             setNotice(
-                'Pemeriksaan tersimpan. Aset masih Diproses Pengembalian. Lanjutkan melalui menu Proses QR Peminjaman.',
+                result.testimonialNotificationWarning
+                    ? `${result.message} ${result.testimonialNotificationWarning}`
+                    : result.message,
             );
             setReloadKey((value) => value + 1);
         } catch (error) {
@@ -286,7 +297,7 @@ export default function PemeriksaanPengembalian() {
             <div className="w-full min-w-0 space-y-6">
                 <AssetManagementBanner
                     title="Pemeriksaan Aset."
-                    description="Periksa kondisi aset terlebih dahulu. Jika kondisinya Baik, selesaikan pengembalian melalui QR Peminjaman."
+                    description="Catat kondisi fisik aset yang diterima. Kondisi Baik langsung menjadi Tersedia; kerusakan langsung masuk Maintenance tanpa persetujuan tambahan."
                     contextLabel="Pemeriksaan pengembalian"
                     icon="clipboard-check"
                     statusLabel="Data berasal dari pengembalian"
@@ -341,8 +352,8 @@ export default function PemeriksaanPengembalian() {
                                 Data Pengembalian
                             </h2>
                             <p className="mt-1 text-sm text-neutral-500">
-                                Setiap baris adalah satu pengajuan; periksa aset
-                                di dalamnya satu per satu.
+                                Setiap baris berasal dari pemindaian QR peminjaman;
+                                periksa aset di dalamnya satu per satu.
                             </p>
                         </div>
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -518,19 +529,10 @@ export default function PemeriksaanPengembalian() {
                                 visibleReturns.map((item) => (
                                     <article
                                         key={item.id}
-                                        className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(visibleReturns.length)}`}
+                                        className={`overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(visibleReturns.length)}`}
                                     >
-                                        <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
-                                            <FallbackImage
-                                                src={item.assets[0]?.image ?? ''}
-                                                fallback="asset"
-                                                alt={
-                                                    item.assets[0]?.name ??
-                                                    'Foto aset pengembalian'
-                                                }
-                                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                            />
-                                            <div className="absolute right-3 top-3">
+                                        <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
+                                            <div className="flex items-center justify-between gap-2">
                                                 <StatusBadge
                                                     status={
                                                         isInspectionComplete(item)
@@ -544,14 +546,12 @@ export default function PemeriksaanPengembalian() {
                                                         ? 'Selesai'
                                                         : 'Menunggu'}
                                                 </StatusBadge>
+                                                {item.assets.length > 1 && (
+                                                    <span className="inline-flex shrink-0 items-center rounded-lg border border-primary-200 bg-primary-50 px-2 py-1 text-[10px] font-semibold text-primary-700">
+                                                        {item.assets.length} aset
+                                                    </span>
+                                                )}
                                             </div>
-                                            {item.assets.length > 1 && (
-                                                <span className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
-                                                    {item.assets.length} aset
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
                                             <div>
                                                 <p className="text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
                                                     Peminjaman {item.borrowingCode}
@@ -663,9 +663,8 @@ export default function PemeriksaanPengembalian() {
                                         aset untuk mencatat kondisinya.
                                     </p>
                                     <p className="text-xs text-neutral-500">
-                                        Setelah diperiksa, selesaikan
-                                        pengembalian melalui menu Proses QR
-                                        Peminjaman.
+                                        Hasil pemeriksaan langsung diterapkan
+                                        tanpa pemindaian QR kedua.
                                     </p>
                                 </div>
                                 <div className="space-y-3">
@@ -733,7 +732,7 @@ export default function PemeriksaanPengembalian() {
                                                 >
                                                     {asset.availableAt ||
                                                     asset.qrProcessedAt
-                                                        ? 'Sudah diproses QR'
+                                                        ? 'Sudah diproses'
                                                         : asset.inspectedAt
                                                         ? 'Ubah pemeriksaan'
                                                         : 'Periksa aset'}
@@ -744,9 +743,9 @@ export default function PemeriksaanPengembalian() {
                                                     asset.inspectionCondition !==
                                                         'Baik' && (
                                                         <p className="text-xs leading-5 text-amber-700">
-                                                            Setelah dipindai,
-                                                            aset akan masuk
-                                                            Maintenance.
+                                                            Aset langsung masuk
+                                                            Maintenance tanpa
+                                                            persetujuan tambahan.
                                                         </p>
                                                     )}
                                             </div>

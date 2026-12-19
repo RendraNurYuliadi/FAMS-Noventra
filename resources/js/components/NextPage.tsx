@@ -116,7 +116,6 @@ const pages: Record<string, ComponentType<PageProps>> = {
     '/dashboard/laporan/pemeliharaan': reportPage('maintenance'),
     '/dashboard/laporan/pengguna': reportPage('users'),
     '/dashboard/laporan/organisasi': reportPage('organizations'),
-    '/dashboard/laporan/lokasi': reportPage('locations'),
     '/dashboard/pengaturan': ({ title }) => (
         <Placeholder title={title ?? 'Manual Book'} />
     ),
@@ -140,7 +139,6 @@ const placeholderTitles: Record<string, string> = {
     '/dashboard/laporan/pemeliharaan': 'Laporan Pemeliharaan',
     '/dashboard/laporan/pengguna': 'Laporan Pengguna',
     '/dashboard/laporan/organisasi': 'Laporan Organisasi',
-    '/dashboard/laporan/lokasi': 'Laporan Lokasi',
     '/dashboard/pengaturan': 'Manual Book',
     '/dashboard/pengaturan/profil': 'Profil Saya',
     '/dashboard/pengaturan/pesan-kontak': 'Pesan Kontak',

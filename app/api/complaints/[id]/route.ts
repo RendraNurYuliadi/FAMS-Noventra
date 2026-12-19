@@ -13,7 +13,10 @@ import {
     type AssetDocument,
     type AssetStatus,
 } from '@/lib/server/assets';
-import { transitionAssetUnits } from '@/lib/server/asset-units';
+import {
+    selectRandomAssetUnits,
+    transitionAssetUnits,
+} from '@/lib/server/asset-units';
 import {
     reportManagementError,
     requireBorrowingManager,
@@ -24,7 +27,10 @@ import {
 } from '@/lib/server/qr-returns';
 import type { ManagedUserDocument } from '@/lib/server/user-management';
 import type { ReturnDocument } from '@/lib/server/returns';
-import type { ComplaintDocument } from '../route';
+import type {
+    ComplaintAssetDocument,
+    ComplaintDocument,
+} from '../route';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -61,6 +67,13 @@ function displayComplaint(complaint: ComplaintDocument) {
         code: complaint.code,
         reporter: complaint.reporter,
         reporterId: complaint.reporterId,
+        reporterPhone: complaint.reporterPhone ?? '',
+        reporterEmail: complaint.reporterEmail ?? '',
+        reporterType: complaint.reporterType ?? '',
+        reporterFaculty: complaint.reporterFaculty ?? '',
+        reporterStudyProgram: complaint.reporterStudyProgram ?? '',
+        reporterPosition: complaint.reporterPosition ?? '',
+        reporterAddress: complaint.reporterAddress ?? '',
         assetId: complaint.assetId,
         assetCode: complaint.assetCode,
         assetName: complaint.assetName,
@@ -81,6 +94,21 @@ function displayComplaint(complaint: ComplaintDocument) {
             ? {
                   unitIds: complaint.unitIds,
                   unitCodes: complaint.unitCodes ?? [],
+              }
+            : {}),
+        ...(complaint.assets?.length
+            ? {
+                  assets: complaint.assets.map((asset) => ({
+                      id: asset.id,
+                      code: asset.code,
+                      name: asset.name,
+                      category: asset.category,
+                      location: asset.location,
+                      conditionAtReport: asset.conditionAtReport,
+                      quantity: asset.quantity,
+                      unitIds: asset.unitIds,
+                      unitCodes: asset.unitCodes,
+                  })),
               }
             : {}),
         photos: [
@@ -124,6 +152,264 @@ function displayComplaint(complaint: ComplaintDocument) {
             date: event.createdAt.toISOString(),
         })),
     };
+}
+
+async function processMultiAssetComplaintDecision({
+    db,
+    complaint,
+    status,
+    followUp,
+    condition,
+    userId,
+    actorName,
+    scheduleStartDate,
+    scheduleEndDate,
+    scheduleStartTime,
+    scheduleEndTime,
+    technician,
+    scheduleNotes,
+    today,
+}: {
+    db: Awaited<ReturnType<typeof getDb>>;
+    complaint: ComplaintDocument;
+    status: ComplaintDecision;
+    followUp: string;
+    condition: unknown;
+    userId: ObjectId;
+    actorName: string;
+    scheduleStartDate: string;
+    scheduleEndDate: string;
+    scheduleStartTime: string;
+    scheduleEndTime: string;
+    technician: string;
+    scheduleNotes: string;
+    today: string;
+}) {
+    const complaintCollection = db.collection<ComplaintDocument>('complaints');
+    const isStarting = complaint.status === 'Menunggu' && status === 'Diproses';
+    const isCompleting = complaint.status === 'Diproses' && status === 'Selesai';
+    if (isCompleting && condition !== 'Baik') {
+        return errorResponse(
+            'Penyelesaian wajib mengonfirmasi kondisi Baik.',
+        );
+    }
+
+    let maintenanceSchedule:
+        | ComplaintDocument['maintenanceSchedule']
+        | undefined;
+    if (
+        isStarting &&
+        (!isValidDate(scheduleStartDate) ||
+            !isValidDate(scheduleEndDate) ||
+            scheduleStartDate < today ||
+            scheduleEndDate < scheduleStartDate ||
+            !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(scheduleStartTime) ||
+            !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(scheduleEndTime) ||
+            (scheduleEndDate === scheduleStartDate &&
+                scheduleEndTime <= scheduleStartTime) ||
+            technician.length < 2 ||
+            technician.length > 120 ||
+            scheduleNotes.length > 1000)
+    ) {
+        return errorResponse(
+            'Jadwal tanggal, jam, teknisi, dan catatan pemeliharaan wajib valid.',
+        );
+    }
+    if (isStarting) {
+        maintenanceSchedule = {
+            startDate: scheduleStartDate,
+            endDate: scheduleEndDate,
+            startTime: scheduleStartTime,
+            endTime: scheduleEndTime,
+            technician,
+            notes: scheduleNotes,
+            scheduledBy: userId,
+            updatedAt: new Date(),
+        };
+    }
+
+    const transitions: {
+        assetId: ObjectId;
+        unitIds: string[];
+        from: AssetStatus;
+        to: AssetStatus;
+        previousCondition?: AssetCondition;
+    }[] = [];
+    const rollback = async () => {
+        const rollbackErrors: unknown[] = [];
+        for (const transition of [...transitions].reverse()) {
+            try {
+                const restored = await transitionAssetUnits(
+                    db,
+                    transition.assetId,
+                    transition.unitIds,
+                    [transition.to],
+                    transition.from,
+                    transition.previousCondition,
+                );
+                if (!restored) {
+                    throw new Error(
+                        'Status unit tidak dapat dipulihkan.',
+                    );
+                }
+            } catch (error) {
+                rollbackErrors.push(error);
+            }
+        }
+        transitions.length = 0;
+        if (rollbackErrors.length) {
+            throw new Error(
+                'Keputusan pengajuan gagal dan sebagian unit tidak dapat dipulihkan.',
+                { cause: new AggregateError(rollbackErrors) },
+            );
+        }
+    };
+
+    try {
+        if (isStarting || isCompleting) {
+            const complaintAssets = complaint.assets ?? [];
+            if (
+                !complaintAssets.length ||
+                complaintAssets.some(
+                    (asset) =>
+                        !ObjectId.isValid(asset.id) ||
+                        !asset.unitIds.length ||
+                        asset.unitIds.length !== asset.quantity,
+                )
+            ) {
+                return errorResponse(
+                    'Daftar ID unit pada pengajuan tidak valid.',
+                    409,
+                );
+            }
+            const assetDocuments = await db
+                .collection<AssetDocument>('assets')
+                .find({
+                    _id: {
+                        $in: complaintAssets.map(
+                            (asset) => new ObjectId(asset.id),
+                        ),
+                    },
+                }, { projection: { status: 1 } })
+                .toArray();
+            const assetDocumentsById = new Map(
+                assetDocuments.map((asset) => [
+                    asset._id.toString(),
+                    asset,
+                ]),
+            );
+            for (const asset of complaintAssets) {
+                const assetDocument = assetDocumentsById.get(asset.id);
+                if (!assetDocument) {
+                    return errorResponse(
+                        `Aset ${asset.code} tidak ditemukan.`,
+                        404,
+                    );
+                }
+                if (isStarting && assetDocument.status === 'Tidak Aktif') {
+                    return errorResponse(
+                        `Aset ${asset.code} sudah tidak aktif.`,
+                        409,
+                    );
+                }
+            }
+
+            for (const asset of complaintAssets) {
+                const assetDocument = assetDocumentsById.get(asset.id);
+                if (!assetDocument) {
+                    throw new Error(
+                        `Aset ${asset.code} tidak ditemukan saat proses keputusan.`,
+                    );
+                }
+
+                const from: AssetStatus = isStarting
+                    ? 'Tersedia'
+                    : 'Maintenance';
+                const to: AssetStatus = isStarting
+                    ? 'Maintenance'
+                    : 'Tersedia';
+                const transitioned = await transitionAssetUnits(
+                    db,
+                    new ObjectId(asset.id),
+                    asset.unitIds,
+                    [from],
+                    to,
+                    isCompleting ? 'Baik' : undefined,
+                );
+                if (!transitioned) {
+                    throw new Error(
+                        `ID unit aset ${asset.code} tidak lagi tersedia untuk diproses.`,
+                    );
+                }
+                transitions.push({
+                    assetId: new ObjectId(asset.id),
+                    unitIds: asset.unitIds,
+                    from,
+                    to,
+                    ...(isCompleting
+                        ? { previousCondition: asset.conditionAtReport }
+                        : {}),
+                });
+            }
+        }
+
+        const now = new Date();
+        const action =
+            status === 'Diproses'
+                ? isStarting
+                    ? 'Disetujui dan jadwal maintenance ditetapkan'
+                    : 'Progres maintenance diperbarui'
+                : status === 'Ditolak'
+                  ? 'Laporan ditolak'
+                  : 'Perbaikan selesai dan aset tersedia';
+        const event: ComplaintHistoryEvent = {
+            status,
+            action,
+            note: followUp,
+            actorId: userId,
+            actorName,
+            createdAt: now,
+        };
+        const result = await complaintCollection.updateOne(
+            { _id: complaint._id, status: complaint.status },
+            {
+                $set: {
+                    status,
+                    handler: actorName,
+                    followUp,
+                    updatedAt: now,
+                    ...(maintenanceSchedule
+                        ? { maintenanceSchedule }
+                        : {}),
+                },
+                $push: { history: event },
+            },
+        );
+        if (result.modifiedCount !== 1) {
+            await rollback();
+            return errorResponse(
+                'Pengajuan sudah berubah. Muat ulang data sebelum mencoba lagi.',
+                409,
+            );
+        }
+
+        return NextResponse.json({
+            complaint: displayComplaint({
+                ...complaint,
+                status,
+                handler: actorName,
+                followUp,
+                updatedAt: now,
+                ...(maintenanceSchedule
+                    ? { maintenanceSchedule }
+                    : {}),
+                history: [...(complaint.history ?? []), event],
+            }),
+        });
+    } catch (error) {
+        await rollback();
+        throw error;
+    }
 }
 
 async function PATCHHandler(request: Request, { params }: RouteContext) {
@@ -248,6 +534,31 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             );
         }
 
+        if (complaint.assets?.length) {
+            const user = await db
+                .collection<ManagedUserDocument>('users')
+                .findOne(
+                    { _id: new ObjectId(access.user.id) },
+                    { projection: { name: 1 } },
+                );
+            return processMultiAssetComplaintDecision({
+                db,
+                complaint,
+                status,
+                followUp,
+                condition,
+                userId: new ObjectId(access.user.id),
+                actorName: user?.name || access.user.name,
+                scheduleStartDate,
+                scheduleEndDate,
+                scheduleStartTime,
+                scheduleEndTime,
+                technician,
+                scheduleNotes,
+                today,
+            });
+        }
+
         const assets = db.collection<AssetDocument>('assets');
         const assetId = new ObjectId(complaint.assetId);
         const asset = await assets.findOne({ _id: assetId });
@@ -266,9 +577,11 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
         let nextAssetStatus: AssetStatus | null = null;
         let nextAssetCondition: AssetCondition = asset.condition;
         const isReturnDamageCase = Boolean(complaint.sourceReturnAssetKey);
-        const hasTrackedUnits =
+        let hasTrackedUnits =
             Boolean(complaint.unitIds?.length) &&
             complaint.unitIds?.length === (complaint.quantity ?? 0);
+        let maintenanceUnitIds = complaint.unitIds ?? [];
+        let maintenanceUnitCodes = complaint.unitCodes ?? [];
         const totalAssetQuantity = asset.quantity;
         let maintenanceQuantity =
             complaint.quantity ?? totalAssetQuantity;
@@ -384,11 +697,13 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                         unit.status,
                     ]),
                 );
+                const expectedUnitStatus = isReturnDamageCase
+                    ? 'Diproses Maintenance'
+                    : 'Tersedia';
                 if (
                     complaint.unitIds?.some(
                         (unitId) =>
-                            unitStatuses.get(unitId) !==
-                            'Diproses Maintenance',
+                            unitStatuses.get(unitId) !== expectedUnitStatus,
                     )
                 ) {
                     return errorResponse(
@@ -410,6 +725,25 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                         `Jumlah unit yang akan di-maintenance melebihi stok tersedia saat ini${availability ? ` (${availability.availableQuantity} unit tersedia)` : ''}.`,
                         409,
                     );
+                }
+                if (!isReturnDamageCase) {
+                    const selectedUnits = selectRandomAssetUnits(
+                        availability.availableUnits,
+                        maintenanceQuantity,
+                    );
+                    if (selectedUnits.length !== maintenanceQuantity) {
+                        return errorResponse(
+                            'Unit aset tidak cukup tersedia. Coba proses pengajuan kembali.',
+                            409,
+                        );
+                    }
+                    maintenanceUnitIds = selectedUnits.map(
+                        (unit) => unit.id,
+                    );
+                    maintenanceUnitCodes = selectedUnits.map(
+                        (unit) => unit.code,
+                    );
+                    hasTrackedUnits = true;
                 }
             }
             if (
@@ -565,11 +899,11 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
               }
             | undefined;
         const rollbackUnitStatuses = async () => {
-            if (!transitionedUnitStatus || !complaint.unitIds?.length) return;
+            if (!transitionedUnitStatus || !maintenanceUnitIds.length) return;
             const rolledBack = await transitionAssetUnits(
                 db,
                 assetId,
-                complaint.unitIds,
+                maintenanceUnitIds,
                 [transitionedUnitStatus.to],
                 transitionedUnitStatus.from,
                 transitionedUnitStatus.previousCondition,
@@ -584,15 +918,19 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             const transition =
                 status === 'Diproses' && isStartingMaintenance
                     ? {
-                          from: 'Diproses Maintenance' as const,
+                          from: (isReturnDamageCase
+                              ? 'Diproses Maintenance'
+                              : 'Tersedia') as AssetStatus,
                           to: 'Maintenance' as const,
                       }
                     : status === 'Ditolak'
-                      ? {
-                            from: 'Diproses Maintenance' as const,
-                            to: 'Tersedia' as const,
-                            condition: 'Baik' as const,
-                        }
+                    ? isReturnDamageCase
+                        ? {
+                              from: 'Diproses Maintenance' as const,
+                              to: 'Tersedia' as const,
+                              condition: 'Baik' as const,
+                          }
+                        : null
                       : status === 'Selesai'
                         ? {
                               from: 'Maintenance' as const,
@@ -610,7 +948,7 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                 const transitioned = await transitionAssetUnits(
                     db,
                     assetId,
-                    complaint.unitIds ?? [],
+                    maintenanceUnitIds,
                     [transition.from],
                     transition.to,
                     transition.condition,
@@ -710,6 +1048,12 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                         handler: actorName,
                         followUp,
                         quantity: maintenanceQuantity,
+                        ...(maintenanceUnitIds.length
+                            ? {
+                                  unitIds: maintenanceUnitIds,
+                                  unitCodes: maintenanceUnitCodes,
+                              }
+                            : {}),
                         ...(complaint.photos?.length
                             ? {}
                             : {
@@ -744,6 +1088,12 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                 handler: actorName,
                 followUp,
                 quantity: maintenanceQuantity,
+                ...(maintenanceUnitIds.length
+                    ? {
+                          unitIds: maintenanceUnitIds,
+                          unitCodes: maintenanceUnitCodes,
+                      }
+                    : {}),
                 photos: complaint.photos?.length
                     ? complaint.photos
                     : returnEvidence?.photos ?? [],

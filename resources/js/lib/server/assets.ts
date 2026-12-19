@@ -67,14 +67,16 @@ export type AssetDocument = {
     location?: LocationDisplay | AssetLocationSnapshot | null;
     name?: string;
     locationName?: string;
-    locationImages?: string[];
+    locationImages?: string[] | null;
     type?: string;
     brand?: string;
     model?: string;
     specification?: string;
     unit?: string;
     responsiblePerson?: string;
-    images?: string[];
+    images?: string[] | null;
+    demoSeedBatch?: string;
+    demoSeedKey?: string;
     units?: AssetUnitDocument[];
     unitTrackingVersion?: number;
     quantity: number;
@@ -238,6 +240,7 @@ async function migrateLegacyAssetDetails(db: Db) {
             $or: [
                 { itemId: { $exists: true } },
                 { roomId: { $exists: true } },
+                { locationId: { $exists: true } },
             ],
         })
         .toArray();
@@ -251,14 +254,13 @@ async function migrateLegacyAssetDetails(db: Db) {
             category: asset.category,
             sourceId,
         });
-        if (!source) continue;
-
+        const locationId = source?.locationId ?? asset.locationId ?? '';
         const locationMap = await getLocationDisplays(
             db,
-            ObjectId.isValid(source.locationId) ? [source.locationId] : [],
+            ObjectId.isValid(locationId) ? [locationId] : [],
         );
-        const location = locationMap.get(source.locationId) ?? null;
-        const images = sourceImages(source, asset.category);
+        const location = locationMap.get(locationId) ?? null;
+        const images = source ? sourceImages(source, asset.category) : [];
         await db.collection<AssetDocument>('assets').updateOne(
             {
                 _id: asset._id,
@@ -269,27 +271,58 @@ async function migrateLegacyAssetDetails(db: Db) {
             },
             {
                 $set: {
-                    name: asset.name ?? source.name,
+                    name: asset.name ?? source?.name ?? 'Aset',
                     locationName:
                         asset.locationName ?? location?.name ?? '',
                     locationImages:
                         asset.locationImages ??
                         (location ? location.images : []),
-                    type: source.category ?? source.type ?? '',
-                    brand: source.brand ?? '',
-                    model: source.model ?? '',
-                    specification: source.specification ?? '',
-                    unit: source.unit ?? '',
-                    responsiblePerson: source.responsiblePerson ?? '',
+                    type: source?.category ?? source?.type ?? asset.type ?? '',
+                    brand: source?.brand ?? asset.brand ?? '',
+                    model: source?.model ?? asset.model ?? '',
+                    specification:
+                        source?.specification ?? asset.specification ?? '',
+                    unit: source?.unit ?? asset.unit ?? '',
+                    responsiblePerson:
+                        source?.responsiblePerson ??
+                        asset.responsiblePerson ??
+                        '',
                     images:
                         Array.isArray(asset.images) && asset.images.length
                             ? asset.images
                             : images,
-                    description: asset.description || source.description || '',
+                    description:
+                        asset.description || source?.description || '',
                 },
                 $unset: { itemId: '', roomId: '', locationId: '' },
             },
         );
+    }
+}
+
+async function removeLegacyAssetMasterCollections(db: Db) {
+    const legacyCollections = new Set(
+        ['items', 'rooms', 'locations'],
+    );
+    const existingCollections = await db
+        .listCollections({}, { nameOnly: true })
+        .toArray();
+    for (const { name } of existingCollections) {
+        if (legacyCollections.has(name)) {
+            await db.collection(name).drop();
+        }
+    }
+}
+
+async function removeLegacyAssetIndexes(db: Db) {
+    const indexes = await db
+        .collection<AssetDocument>('assets')
+        .listIndexes()
+        .toArray();
+    for (const index of indexes) {
+        if (index.name === 'assets_item_id' || index.name === 'assets_room_id') {
+            await db.collection<AssetDocument>('assets').dropIndex(index.name);
+        }
     }
 }
 
@@ -307,6 +340,8 @@ export async function ensureAssetDataModel(db: Db) {
             );
             await migrateLegacyAssetDetails(db);
             await ensureLegacyAssetUnits(db);
+            await removeLegacyAssetIndexes(db);
+            await removeLegacyAssetMasterCollections(db);
         })()
             .then(() => undefined)
             .catch((error: unknown) => {

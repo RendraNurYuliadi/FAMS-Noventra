@@ -12,6 +12,7 @@ import type { IconName } from '../Icon';
 
 type DashboardMetricVisibilityContextValue = {
     visible: boolean;
+    isBorrower: boolean;
     hasBanner: boolean;
     hasMetricGroups: boolean;
     registeredMetrics: DashboardMetric[];
@@ -46,6 +47,11 @@ export function DashboardMetricVisibilityProvider({
     children: ReactNode;
     pathname: string;
 }) {
+    const { props } = usePage<{
+        auth: { user: { role?: string } | null };
+    }>();
+    const isBorrower =
+        props.auth.user?.role?.trim().toLowerCase() === 'peminjam';
     const [visible, setVisible] = useState(pathname === '/dashboard');
     const [bannerCount, setBannerCount] = useState(0);
     const [metricGroupCount, setMetricGroupCount] = useState(0);
@@ -85,6 +91,7 @@ export function DashboardMetricVisibilityProvider({
     const value = useMemo(
         () => ({
             visible,
+            isBorrower,
             hasBanner: bannerCount > 0,
             hasMetricGroups: metricGroupCount > 0,
             registeredMetrics,
@@ -95,6 +102,7 @@ export function DashboardMetricVisibilityProvider({
         }),
         [
             bannerCount,
+            isBorrower,
             metricGroupCount,
             registerBanner,
             registerMetricGroup,
@@ -183,7 +191,8 @@ export default function DashboardMetricVisibility({
                     </>
                 )}
             </div>
-            {(visible || (!isDashboard && showChildrenOnNonDashboard)) &&
+            {!sharedVisibility?.isBorrower &&
+                (visible || (!isDashboard && showChildrenOnNonDashboard)) &&
                 children}
         </div>
     );

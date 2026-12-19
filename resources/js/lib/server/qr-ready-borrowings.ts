@@ -33,6 +33,7 @@ export type QrReadyBorrowing = {
 
 export async function getQrReadyBorrowings(
     db: Db,
+    borrowerId?: ObjectId,
 ): Promise<QrReadyBorrowing[]> {
     const borrowingCollection =
         db.collection<BorrowingDocument>('borrowings');
@@ -43,7 +44,10 @@ export async function getQrReadyBorrowings(
     ]);
 
     const borrowings = await borrowingCollection
-        .find({ approvalStatus: 'Disetujui' })
+        .find({
+            approvalStatus: 'Disetujui',
+            ...(borrowerId ? { userId: borrowerId } : {}),
+        })
         .sort({ createdAt: -1 })
         .toArray();
     const assetIds = Array.from(
@@ -124,37 +128,76 @@ export async function getQrReadyBorrowings(
             unitCodes?: string[];
         }[];
         if (pendingReturns.length) {
-            const uniquePendingReturnUnits = new Set(
-                pendingReturns.map(({ returnAsset }) =>
-                    `${returnAsset.id}:${returnAsset.unitIds?.[0] ?? ''}`,
-                ),
-            );
-            const allReturnsInspected = pendingReturns.every(
-                ({ returnAsset }) =>
-                    Boolean(returnAsset.inspectedAt) &&
-                    (returnAsset.inspectionCondition === 'Baik' ||
-                        returnAsset.inspectionCondition === 'Rusak Ringan' ||
-                        returnAsset.inspectionCondition === 'Rusak Berat'),
-            );
-            if (
-                !allReturnsInspected ||
-                uniquePendingReturnUnits.size !== pendingReturns.length
-            ) {
-                continue;
+            continue;
+        }
+
+        const pickupAssetsReady = borrowingAssets.every((snapshot) => {
+            const asset = assetsById.get(snapshot.id);
+            if (!asset) return false;
+            if (snapshot.unitIds?.length) {
+                return (
+                    snapshot.unitIds.length === snapshot.quantity &&
+                    snapshot.unitIds.every((unitId) =>
+                        asset.units?.some(
+                            (unit) =>
+                                unit.id === unitId &&
+                                unit.status === 'Diproses Peminjam',
+                        ),
+                    )
+                );
             }
-            action = 'return';
-            readyAssetRecords = pendingReturns.map(({ returnAsset }) => ({
-                id: returnAsset.id,
-                quantity: returnAsset.quantity,
-                unitIds: returnAsset.unitIds,
-                unitCodes: returnAsset.unitCodes,
-            }));
-        } else if (
-            !borrowing.pickedUpAt &&
-            currentAssets.every((asset) => asset.status !== 'Tidak Aktif')
-        ) {
+            return asset.status === 'Diproses Peminjam';
+        });
+
+        if (!borrowing.pickedUpAt && pickupAssetsReady) {
             action = 'pickup';
             readyAssetRecords = borrowingAssets;
+        } else if (borrowing.pickedUpAt) {
+            readyAssetRecords = borrowingAssets.flatMap<{
+                id: string;
+                quantity: number;
+                unitIds?: string[];
+                unitCodes?: string[];
+            }>((snapshot) => {
+                const asset = assetsById.get(snapshot.id);
+                if (!asset) return [];
+
+                if (snapshot.unitIds?.length) {
+                    const unitsBeingReturned = snapshot.unitIds
+                        .map((unitId, index) => ({
+                            id: unitId,
+                            code: snapshot.unitCodes?.[index] ?? '',
+                        }))
+                        .filter(
+                            ({ id }) =>
+                                asset.units?.some(
+                                    (unit) =>
+                                        unit.id === id &&
+                                        unit.status === 'Dipinjam',
+                                ),
+                        );
+                    return unitsBeingReturned.length
+                        ? [
+                              {
+                                  id: snapshot.id,
+                                  quantity: unitsBeingReturned.length,
+                                  unitIds: unitsBeingReturned.map(
+                                      (unit) => unit.id,
+                                  ),
+                                  unitCodes: unitsBeingReturned.map(
+                                      (unit) => unit.code,
+                                  ),
+                              },
+                          ]
+                        : [];
+                }
+
+                return asset.status === 'Dipinjam'
+                    ? [snapshot]
+                    : [];
+            });
+            if (!readyAssetRecords.length) continue;
+            action = 'return';
         } else {
             continue;
         }

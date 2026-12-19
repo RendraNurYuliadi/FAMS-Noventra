@@ -303,14 +303,6 @@ function isReturnProcessed(returnRequest: ReturnRequest) {
     );
 }
 
-function isReturnReadyToScan(returnRequest: ReturnRequest) {
-    return (
-        returnRequest.assets.length > 0 &&
-        returnRequest.assets.every((asset) => Boolean(asset.inspectedAt)) &&
-        !isReturnProcessed(returnRequest)
-    );
-}
-
 export default function PengembalianPage() {
     const { auth } = usePage<{
         auth: { user: { role: string } | null };
@@ -340,9 +332,9 @@ export default function PengembalianPage() {
     const [submitting, setSubmitting] = useState(false);
     const [notice, setNotice] = useState('');
     const [search, setSearch] = useState('');
-    const [activeTab, setActiveTab] = useState<
-        'inspection' | 'scan' | 'history'
-    >('inspection');
+    const [activeTab, setActiveTab] = useState<'inspection' | 'history'>(
+        'inspection',
+    );
     const [dataScope, setDataScope] = useState<'mine' | 'all'>('mine');
     const [page, setPage] = useState(1);
     const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
@@ -391,10 +383,6 @@ export default function PengembalianPage() {
             ),
         [returns],
     );
-    const scanReturns = useMemo(
-        () => returns.filter(isReturnReadyToScan),
-        [returns],
-    );
     const historyReturns = useMemo(
         () => returns.filter(isReturnProcessed),
         [returns],
@@ -402,9 +390,7 @@ export default function PengembalianPage() {
     const tabReturns =
         activeTab === 'inspection'
             ? inspectionReturns
-            : activeTab === 'scan'
-              ? scanReturns
-              : historyReturns;
+            : historyReturns;
     const filteredReturns = useMemo(() => {
         const query = search.trim().toLowerCase();
         return tabReturns.filter(
@@ -433,12 +419,9 @@ export default function PengembalianPage() {
     const emptyReturnsMessage = search.trim()
         ? 'Tidak ada data pengembalian yang cocok dengan pencarian.'
         : activeTab === 'inspection'
-          ? 'Belum ada pengajuan yang menunggu pemeriksaan.'
-          : activeTab === 'scan'
-            ? 'Belum ada pengembalian yang siap di-scan.'
-            : 'Belum ada riwayat pengembalian yang selesai diproses.';
+          ? 'Belum ada pengembalian yang menunggu pemeriksaan.'
+          : 'Belum ada riwayat pengembalian yang selesai diproses.';
     const pendingReturns = inspectionReturns.length;
-    const scanReadyReturns = scanReturns.length;
     const inspectedAssets = returns.reduce(
         (total, item) =>
             total +
@@ -447,7 +430,7 @@ export default function PengembalianPage() {
     );
     const metrics = [
         {
-            label: 'Pengajuan pengembalian',
+            label: 'Pengembalian tercatat',
             value: returns.length,
             icon: 'clipboard-check' as const,
             description: 'Pengajuan tercatat',
@@ -459,10 +442,10 @@ export default function PengembalianPage() {
             description: 'Aset belum diperiksa',
         },
         {
-            label: 'Peminjaman aktif',
+            label: 'Peminjaman berjalan',
             value: borrowings.length,
             icon: 'package' as const,
-            description: 'Dapat diajukan pengembaliannya',
+            description: 'Masih memiliki aset yang belum dikembalikan',
         },
         {
             label: 'Aset diperiksa',
@@ -488,7 +471,7 @@ export default function PengembalianPage() {
         setFormOpen(true);
     }
 
-    function selectReturnTab(tab: 'inspection' | 'scan' | 'history') {
+    function selectReturnTab(tab: 'inspection' | 'history') {
         setActiveTab(tab);
         setPage(1);
     }
@@ -496,7 +479,7 @@ export default function PengembalianPage() {
     function handleReturnTabKeyDown(
         event: ReactKeyboardEvent<HTMLButtonElement>,
     ) {
-        const tabs = ['inspection', 'scan', 'history'] as const;
+        const tabs = ['inspection', 'history'] as const;
         let nextTab: (typeof tabs)[number] | undefined;
         if (event.key === 'Home') {
             nextTab = tabs[0];
@@ -572,7 +555,7 @@ export default function PengembalianPage() {
             setCloseConfirmationOpen(false);
             setSuccessModalOpen(true);
             setNotice(
-                'Pengajuan tersimpan. Status aset tetap Diproses Pengembalian sampai pengelola memeriksa kondisi dan memproses QR peminjaman.',
+                'Pengembalian tercatat. Pengelola akan memeriksa kondisi aset dan langsung menerapkan status akhirnya.',
             );
             setActiveTab('inspection');
             setSearch('');
@@ -592,8 +575,8 @@ export default function PengembalianPage() {
                     title="Pengembalian Aset."
                     description={
                         dataScope === 'all'
-                            ? 'Lihat pengembalian semua pengguna. Pengajuan baru tetap dapat dibuat untuk peminjaman akun Anda sendiri.'
-                            : 'Ajukan pengembalian untuk aset yang sedang dipinjam. Aset tetap diproses sampai pengelola memeriksa dan menandainya tersedia.'
+                            ? 'Lihat pengembalian semua pengguna yang diterima melalui pemindaian QR peminjaman.'
+                            : 'Serahkan aset fisik kepada pengelola. Pengelola memindai QR peminjaman yang sama untuk memulai pemeriksaan.'
                     }
                     contextLabel="Data pengembalian"
                     icon="clipboard-check"
@@ -631,25 +614,19 @@ export default function PengembalianPage() {
                             </h2>
                             <p className="mt-1 break-words text-sm text-neutral-500">
                                 {activeTab === 'inspection'
-                                    ? 'Pengajuan yang menunggu pemeriksaan aset.'
-                                    : activeTab === 'scan'
-                                      ? 'Pengajuan yang sudah diperiksa dan siap diproses melalui QR.'
-                                      : 'Pengajuan pengembalian yang sudah selesai diproses.'}{' '}
+                                    ? 'Aset yang sudah diterima dan menunggu pemeriksaan kondisi.'
+                                    : 'Pengembalian yang sudah selesai diperiksa dan diterapkan.'}{' '}
                                 {dataScope === 'all'
                                     ? 'Data semua akun.'
                                     : 'Data akun Anda.'}
                             </p>
                         </div>
                         {isBorrower && (
-                            <button
-                                type="button"
-                                onClick={openForm}
-                                disabled={loading || borrowings.length === 0}
-                                className="inline-flex h-11 min-w-[12rem] shrink-0 items-center justify-center gap-2 self-end whitespace-nowrap rounded-xl bg-primary-500 px-4 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
-                            >
-                                <Icon name="file-check" size={16} />
-                                Ajukan Pengembalian
-                            </button>
+                            <p className="max-w-md rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-800">
+                                Pengembalian tidak perlu diajukan melalui
+                                formulir. Kembalikan aset fisik dan tunjukkan QR
+                                peminjaman kepada pengelola.
+                            </p>
                         )}
                     </div>
 
@@ -674,7 +651,7 @@ export default function PengembalianPage() {
                                     <div className="flex shrink-0 items-center justify-between border-b border-neutral-100 px-5 py-4 sm:px-7">
                                         <div>
                                             <h3 className="text-lg font-bold text-neutral-900">
-                                                Ajukan Pengembalian
+                                                Catat Pengembalian
                                             </h3>
                                             <p className="mt-1 text-xs text-neutral-500">
                                                 Pilih peminjaman yang sudah
@@ -1289,12 +1266,6 @@ export default function PengembalianPage() {
                                 icon: 'clock' as const,
                             },
                             {
-                                key: 'scan' as const,
-                                label: 'Siap Di-scan',
-                                count: scanReadyReturns,
-                                icon: 'qr-code' as const,
-                            },
-                            {
                                 key: 'history' as const,
                                 label: 'Riwayat',
                                 count: historyReturns.length,
@@ -1867,12 +1838,12 @@ export default function PengembalianPage() {
             <SubmissionSuccessModal
                 open={successModalOpen}
                 onClose={() => setSuccessModalOpen(false)}
-                title="Pengajuan Pengembalian Terkirim"
-                subtitle="Data pengajuan pengembalian aset Anda telah berhasil dikirim dan tercatat di sistem FAMS."
+                title="Pengembalian Aset Tercatat"
+                subtitle="Pengelola menerima aset melalui pemindaian QR peminjaman dan akan memeriksa kondisinya."
                 steps={[
-                    'Silakan datang ke fakultas dengan membawa aset yang akan dikembalikan.',
-                    'Tunjukkan kode QR peminjaman kepada pengelola untuk pemeriksaan kondisi aset.',
-                    'Status aset akan diperbarui menjadi Tersedia setelah proses pemeriksaan dan pemindaian QR selesai.',
+                    'Kondisi Baik langsung mengubah status aset menjadi Tersedia.',
+                    'Kondisi Rusak Ringan atau Rusak Berat langsung memasukkan aset ke Maintenance.',
+                    'Pengajuan kerusakan terpisah dari peminjam tetap menunggu persetujuan.',
                 ]}
             />
         </DashboardLayout>

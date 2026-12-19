@@ -1,10 +1,26 @@
 import 'server-only';
+import { randomInt } from 'node:crypto';
 import { ObjectId, type Db } from 'mongodb';
 import type {
     AssetCondition,
     AssetDocument,
     AssetStatus,
 } from './assets';
+
+export function selectRandomAssetUnits<T extends { id: string }>(
+    units: T[],
+    quantity: number,
+) {
+    const shuffled = [...units];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = randomInt(index + 1);
+        [shuffled[index], shuffled[swapIndex]] = [
+            shuffled[swapIndex],
+            shuffled[index],
+        ];
+    }
+    return shuffled.slice(0, quantity);
+}
 
 export async function transitionAssetUnits(
     db: Db,

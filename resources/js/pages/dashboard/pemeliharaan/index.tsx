@@ -251,9 +251,12 @@ export default function DataPemeliharaan() {
         if (reloadKey === 0) setLoading(true);
         setLoadError('');
         Promise.all([
-            managementRequest<ComplaintResponse>('/api/complaints'),
+            managementRequest<ComplaintResponse>('/api/complaints', {
+                cacheDurationMs: 0,
+            }),
             managementRequest<{ assets: CatalogAsset[] }>(
                 '/api/catalog/assets',
+                { cacheDurationMs: 0 },
             ),
         ])
             .then(([result, catalog]) => {
@@ -459,7 +462,7 @@ export default function DataPemeliharaan() {
             <div className="w-full min-w-0 space-y-6">
                 <AssetManagementBanner
                     title="Data Pemeliharaan."
-                    description="Pantau aset yang pengajuan pemeliharaannya telah disetujui dan sedang berstatus Maintenance."
+                    description="Pantau pekerjaan Maintenance, termasuk kerusakan yang dikonfirmasi pengelola saat pengembalian dan laporan peminjam yang telah disetujui."
                     contextLabel="Tindak lanjut maintenance"
                     icon="wrench"
                     statusLabel="Aset dalam pemeliharaan"
@@ -506,8 +509,8 @@ export default function DataPemeliharaan() {
                                 Daftar pekerjaan pemeliharaan
                             </h2>
                             <p className="mt-1 text-sm text-neutral-500">
-                                Hanya aset yang pengajuan pemeliharaannya telah
-                                disetujui tampil di sini.
+                                Hasil pemeriksaan pengembalian masuk langsung;
+                                laporan peminjam tampil setelah disetujui.
                             </p>
                         </div>
                         <input
@@ -561,8 +564,9 @@ export default function DataPemeliharaan() {
                                 Tidak ada pekerjaan maintenance aktif
                             </p>
                             <p className="mt-1 text-sm text-neutral-500">
-                                Setujui laporan kerusakan untuk memulai
-                                pemeliharaan aset.
+                                Belum ada aset yang masuk Maintenance. Periksa
+                                pengembalian atau setujui laporan kerusakan
+                                peminjam.
                             </p>
                         </div>
                     ) : null}

@@ -45,7 +45,10 @@ const resetItems: { key: keyof ResetCounts; label: string }[] = [
     { key: 'complaints', label: 'Laporan kerusakan dan riwayat pemeliharaan' },
     { key: 'notifications', label: 'Notifikasi seluruh role' },
     { key: 'activityLogs', label: 'Log aktivitas seluruh akun' },
-    { key: 'assetsToRelease', label: 'Status aset operasional yang dikembalikan ke Tersedia' },
+    {
+        key: 'assetsToRelease',
+        label: 'Data aset dengan status operasional',
+    },
 ];
 
 const inputClass =
@@ -142,7 +145,7 @@ export default function AssetDataSettings() {
                 <DashboardPageBanner
                     eyebrow="Administrasi"
                     title="Setting."
-                    description="Reset data operasional aset secara menyeluruh. Data master aset dan akun tidak akan dihapus."
+                    description="Bersihkan data transaksi aset, pemeliharaan, notifikasi, dan log aktivitas."
                     icon="settings"
                 />
 
@@ -156,8 +159,8 @@ export default function AssetDataSettings() {
                                 Reset seluruh data operasional aset
                             </h2>
                             <p className="mt-1 text-sm leading-6 text-neutral-600">
-                                Tindakan ini menghapus data semua akun dan tidak
-                                dapat dibatalkan.
+                                Tindakan ini menghapus data operasional dari
+                                semua akun dan tidak dapat dibatalkan.
                             </p>
                         </div>
                     </header>
@@ -189,23 +192,24 @@ export default function AssetDataSettings() {
 
                         <div className="space-y-2 text-sm leading-6 text-neutral-600">
                             <p>
-                                Data QR, pemeriksaan aset, dan persetujuan
-                                tersimpan bersama data pengembalian atau
-                                peminjaman, sehingga ikut terhapus. Riwayat
-                                pengajuan, laporan kerusakan, dan pemeliharaan
-                                berada di data pengaduan.
+                                Peminjaman dan persetujuan, pengembalian,
+                                pemeriksaan dan data QR, laporan kerusakan,
+                                riwayat pemeliharaan, notifikasi, serta log
+                                aktivitas yang ada akan dihapus. Reset berhasil
+                                tidak membuat log atau notifikasi baru.
                             </p>
                             <p>
-                                Status aset yang sedang diproses atau dalam
-                                Maintenance akan dikembalikan ke Tersedia.
-                                Data aset langsung, akun, dan pengaturan lain
-                                tetap dipertahankan. Status Tidak Aktif juga
-                                tidak diubah.
+                                Data pengguna, aset, organisasi, fakultas,
+                                program studi, pesan kontak, artikel, FAQ,
+                                testimoni, dan subscriber email tetap
+                                dipertahankan. Sesi login akun juga tidak
+                                dihapus.
                             </p>
                             <p>
-                                Tidak ada koleksi laporan atau scan QR terpisah
-                                yang perlu dihapus. Data laporan dihitung dari
-                                koleksi operasional di atas.
+                                Status aset dan unit yang sedang diproses,
+                                dipinjam, atau dalam pemeliharaan dikembalikan
+                                ke Tersedia. Jumlah inventaris, kondisi aset,
+                                dan status Tidak Aktif tidak diubah.
                             </p>
                         </div>
 
@@ -239,8 +243,9 @@ export default function AssetDataSettings() {
                                     {success.complaints} pengaduan,{' '}
                                     {success.notifications} notifikasi, dan{' '}
                                     {success.activityLogs} log aktivitas.
-                                    Status {success.assetsReleased} aset
-                                    diperbarui ke Tersedia.
+                                    Status operasional pada{' '}
+                                    {success.assetsReleased} data aset
+                                    dipulihkan.
                                 </p>
                             </div>
                         )}

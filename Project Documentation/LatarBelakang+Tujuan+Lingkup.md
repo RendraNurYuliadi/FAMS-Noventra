@@ -2,11 +2,11 @@
 
 ## 1. Latar belakang
 
-Aset fakultas merupakan sumber daya yang digunakan untuk mendukung kegiatan akademik dan operasional. Agar aset dapat digunakan dan dirawat dengan baik, institusi memerlukan informasi yang mudah ditelusuri tentang aset, asal/master datanya, lokasi, kondisi, ketersediaan, serta aktivitas peminjaman dan pemeliharaannya.
+Aset fakultas merupakan sumber daya yang digunakan untuk mendukung kegiatan akademik dan operasional. Agar aset dapat digunakan dan dirawat dengan baik, institusi memerlukan informasi yang mudah ditelusuri tentang kategori dan detail aset, lokasi, kondisi, ketersediaan, serta aktivitas peminjaman dan pemeliharaannya.
 
 Dalam proses yang tidak didukung sistem terpadu, informasi inventaris dan riwayat transaksi dapat tersebar, status aset bisa sulit diperbarui secara konsisten, dan permohonan peminjaman atau pengembalian dapat membutuhkan tindak lanjut manual. Kondisi tersebut dapat menyulitkan peminjam mengetahui perkembangan permohonannya dan pengelola memprioritaskan pekerjaan yang tertunda.
 
-FAMS (Faculty Asset Management System) dibangun sebagai aplikasi untuk menyatukan pencatatan aset dan sebagian alur layanan terkait dalam satu sistem. Data master aset menjadi dasar bagi katalog dan transaksi. Setiap proses memiliki status, akses berbasis role, dan tampilan pengelolaan agar informasi dapat diikuti oleh pihak yang berwenang.
+FAMS (Faculty Asset Management System) dibangun sebagai aplikasi untuk menyatukan pencatatan aset dan sebagian alur layanan terkait dalam satu sistem. Kategori, lokasi, dan detail inventaris dicatat langsung dalam CRUD Data Aset, yang menjadi dasar bagi katalog dan transaksi. Setiap proses memiliki status, akses berbasis role, dan tampilan pengelolaan agar informasi dapat diikuti oleh pihak yang berwenang.
 
 FAMS juga menyediakan halaman publik untuk mengenalkan sistem serta menayangkan informasi seperti katalog, jadwal peminjaman, artikel, FAQ, dan testimoni. Halaman publik memberi jalur interaksi melalui formulir kontak dan pendaftaran email. Konten yang memerlukan moderasi dikelola melalui area admin.
 
@@ -16,10 +16,10 @@ Dokumen ini menggambarkan **tujuan dan cakupan berdasarkan kondisi aplikasi web 
 
 Masalah yang menjadi sasaran penyelesaian oleh FAMS meliputi:
 
-1. **Data aset perlu dipusatkan.** Identitas, kategori, sumber barang/ruangan, lokasi, kondisi, status, nilai perolehan, dan keterangan perlu dikelola secara terstruktur.
+1. **Data aset perlu dipusatkan.** Identitas, kategori, lokasi, kondisi, status, nilai perolehan, dan keterangan perlu dikelola dalam satu catatan aset yang terstruktur.
 2. **Ketersediaan aset perlu terlihat.** Pengguna perlu mengetahui apakah aset tersedia, sedang dipinjam, menunggu pemeriksaan, dalam pemeliharaan, atau tidak aktif.
 3. **Pengajuan perlu memiliki alur dan keputusan.** Peminjaman perlu diperiksa terhadap informasi peminjam, aset, jumlah, tujuan, tanggal, dan ketersediaan sebelum disetujui atau ditolak.
-4. **Pengembalian memerlukan pemeriksaan.** Pengajuan return bukan berarti aset otomatis siap dipinjam kembali; kondisi tiap aset perlu diperiksa sebelum status ketersediaan dilepas.
+4. **Pengembalian memerlukan pemeriksaan.** Pengelola memindai ulang QR peminjaman saat menerima aset fisik; kondisi tiap aset diperiksa sebelum status akhirnya diterapkan.
 5. **Kerusakan memerlukan tindak lanjut.** Laporan kerusakan perlu memiliki prioritas, status, penanggung jawab/teknisi, jadwal, dan riwayat penanganan.
 6. **Hak akses perlu dibatasi.** Peminjam, pengelola, dan administrator memiliki kebutuhan dan kewenangan yang berbeda.
 7. **Aktivitas perlu dapat ditelusuri.** Pengguna memerlukan pemberitahuan; administrator memerlukan log aktivitas dan laporan untuk pemantauan.
@@ -33,12 +33,12 @@ Mengembangkan aplikasi web yang membantu pencatatan aset fakultas dan pengelolaa
 
 ### 3.2 Tujuan khusus
 
-- Menyediakan master lokasi, ruangan, barang, organisasi, fakultas, program studi, pengguna, dan aset.
-- Menghubungkan aset pada sumber master yang sesuai, sehingga informasi sumber dan lokasi dapat ditampilkan bersama.
+- Menyediakan CRUD aset terpadu untuk kategori Barang/Ruangan, detail inventaris, lokasi, dan foto.
+- Menyediakan pengelolaan pengguna, organisasi, fakultas, dan program studi secara terpisah dari inventaris.
 - Menyediakan katalog untuk menelusuri aset dan informasi statusnya.
 - Memungkinkan peminjam mengirim, melihat, dan mengikuti pengajuan peminjaman miliknya.
 - Memungkinkan admin/pengelola memeriksa ketersediaan, meninjau, dan memutuskan pengajuan.
-- Mencatat pengajuan pengembalian dan memisahkan tahap pengajuan, pemeriksaan, serta pelepasan aset.
+- Mencatat penerimaan aset kembali melalui pemindaian ulang QR peminjaman dan menerapkan status sesuai hasil pemeriksaan pengelola.
 - Memfasilitasi pelaporan kerusakan, triase prioritas, penjadwalan pemeliharaan, dan pencatatan hasil.
 - Mengatur akses halaman dan endpoint yang relevan berdasarkan sesi serta peran.
 - Menyediakan notifikasi per akun, histori aktivitas yang sesuai kewenangan, dan laporan operasional.
@@ -81,12 +81,11 @@ Mengembangkan aplikasi web yang membantu pencatatan aset fakultas dan pengelolaa
 - Data organisasi, fakultas, dan program studi.
 - Keterkaitan data akademik dengan profil pengguna sesuai tipe peminjam.
 
-#### D. Master dan inventaris
+#### D. Inventaris aset
 
-- Pengelolaan lokasi, barang, ruangan, dan data aset.
-- Relasi barang/ruangan ke lokasi dan relasi aset ke master sumber.
+- Pengelolaan kategori Barang/Ruangan dan lokasi langsung di formulir Data Aset; tidak ada CRUD master terpisah untuk barang, ruangan, atau lokasi.
 - Informasi kode, kategori/jenis, jumlah, kondisi, status, foto, spesifikasi atau fasilitas, penanggung jawab, tanggal/nilai perolehan, sumber dana, dan keterangan yang tersedia pada tiap form.
-- Validasi kode unik pada master data.
+- Validasi kode aset unik.
 - Katalog aset dan pencarian/filter yang disediakan antarmuka.
 
 #### E. Transaksi peminjaman
@@ -98,9 +97,9 @@ Mengembangkan aplikasi web yang membantu pencatatan aset fakultas dan pengelolaa
 
 #### F. Transaksi pengembalian
 
-- Pengajuan pengembalian atas peminjaman yang telah disetujui, termasuk tanggal/catatan/foto yang diizinkan.
+- Pemindaian ulang QR peminjaman yang disetujui saat aset fisik diterima pengelola; tidak ada formulir pengajuan pengembalian dari peminjam.
 - Pemeriksaan kondisi per aset oleh admin/pengelola.
-- Pelepasan status aset melalui alur yang tersedia. Aset tidak otomatis tersedia hanya karena formulir return diajukan atau inspeksi disimpan.
+- Kondisi Baik langsung menetapkan status Tersedia; kondisi rusak langsung menetapkan status Maintenance dan mencatat pekerjaan pemeliharaan tanpa persetujuan tambahan.
 - Riwayat progress yang dapat dilihat peminjam.
 
 #### G. Pengaduan dan pemeliharaan
@@ -148,11 +147,10 @@ Pendaftaran publik hanya membuat role `peminjam`. Pembuatan akun admin/pengelola
 
 #### Pengembalian
 
-1. Peminjam memilih peminjaman yang telah disetujui dan masih memiliki aset berstatus dipinjam.
-2. Peminjam mengajukan return dengan tanggal, catatan, dan bukti yang diizinkan.
-3. Aset masuk status proses pengembalian, bukan langsung tersedia.
-4. Admin/pengelola memeriksa kondisi setiap aset.
-5. Aset yang lolos kondisi pemeriksaan dapat dilepas menjadi tersedia dengan memproses QR peminjaman; aset rusak tetap memerlukan tindak lanjut.
+1. Aset fisik dikembalikan kepada admin/pengelola.
+2. Admin/pengelola memindai ulang QR peminjaman yang sama; aset masuk status Pemeriksaan Pengembalian.
+3. Admin/pengelola memeriksa kondisi setiap aset.
+4. Kondisi Baik langsung menjadi Tersedia; kondisi rusak langsung masuk Maintenance.
 
 #### Kerusakan dan pemeliharaan
 
@@ -191,7 +189,7 @@ Proyek dapat dipertimbangkan memenuhi tujuan UAT apabila:
 2. Pengguna tanpa sesi tidak dapat membuka dashboard/API privat.
 3. Peminjam tidak dapat melihat atau mengubah transaksi peminjam lain.
 4. Pengajuan dan perubahan status tersimpan konsisten serta ditampilkan dengan benar setelah refresh.
-5. Transisi status penting—persetujuan, pemeriksaan return, pelepasan return, pengaduan, dan maintenance—mengikuti aturan bisnis yang berlaku.
+5. Transisi status penting—persetujuan peminjaman, scan penerimaan, pemeriksaan return, pengaduan, dan maintenance—mengikuti aturan bisnis yang berlaku.
 6. Formulir menolak input invalid/duplikat dan menyampaikan error tanpa mengklaim keberhasilan.
 7. Data demo, pesan, subscriber, upload, dan email diberi interpretasi yang tepat; tidak ada klaim integrasi yang belum dibuktikan.
 8. Temuan UAT direkam dengan actual result, bukti, severity/priority, dan status tindak lanjut.

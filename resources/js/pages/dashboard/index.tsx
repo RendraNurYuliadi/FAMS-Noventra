@@ -2085,7 +2085,7 @@ function buildActivities(data: DashboardData, role: UserRole): Activity[] {
         ...data.returns.map((request) => ({
             id: `return-${request.id}`,
             category: 'return' as const,
-            title: 'Pengajuan pengembalian',
+            title: 'Pemeriksaan pengembalian',
             detail: `${request.assets.map((asset) => asset.name).join(', ') || request.code} · ${request.borrower}`,
             date: dateOnly(request.submittedAt),
             status: request.assets.some((asset) => asset.inspectionCondition)
@@ -2703,7 +2703,7 @@ export default function DashboardIndex() {
                   {
                       title: 'Pengembalian Tercatat',
                       value: pendingReturnScanCount,
-                      description: 'Pengajuan pengembalian pada akun Anda',
+                      description: 'Pengembalian aset yang tercatat',
                       icon: 'rotate-ccw',
                       trend: 'Pengembalian',
                   },
@@ -2726,7 +2726,7 @@ export default function DashboardIndex() {
                   {
                       title: 'Pengembalian Masuk',
                       value: pendingReturnScanCount,
-                      description: 'Pengajuan pengembalian menunggu proses',
+                      description: 'Aset menunggu pemeriksaan pengelola',
                       icon: 'rotate-ccw',
                       trend: 'Siap diperiksa',
                   },

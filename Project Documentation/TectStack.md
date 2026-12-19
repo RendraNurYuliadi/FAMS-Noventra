@@ -53,7 +53,7 @@ Kelompok endpoint utama:
 |---|---|
 | `/api/auth/*` | Login, registrasi, logout, upload foto pendaftaran, permintaan/verifikasi/reset password. |
 | `/api/profile/*` | Membaca/mengubah profil, avatar, dan password akun aktif. |
-| `/api/admin/*` | CRUD admin untuk pengguna, organisasi, master aset/akademik, dan konten landing page; otorisasi berbeda mengikuti modul. |
+| `/api/admin/*` | CRUD admin untuk pengguna, organisasi, inventaris aset terpadu, data akademik, dan konten landing page; otorisasi berbeda mengikuti modul. |
 | `/api/catalog/*`, `/api/academic-catalog` | Data katalog aset dan data akademik yang dipakai form/profil. |
 | `/api/borrowings/*` | Pengajuan, status, ketersediaan, kalender, dan persetujuan peminjaman. |
 | `/api/returns/*` | Pengajuan return, pemeriksaan dan pelepasan aset. |
@@ -73,7 +73,7 @@ Koleksi yang dibuat/digunakan oleh modul aplikasi antara lain:
 
 - **Akun dan sesi:** `users`, `auth_sessions`, `password_reset_codes`, `auth_rate_limits`, `profile_photo_uploads`.
 - **Master akademik/organisasi:** `organizations`, `faculties`, `study_programs`.
-- **Master aset:** `locations`, `rooms`, `items`, `assets`.
+- **Inventaris:** `assets` menyimpan kategori Barang/Ruangan, lokasi, dan seluruh detail aset dalam satu koleksi.
 - **Operasional:** `borrowings`, `returns`, `complaints`.
 - **Komunikasi dan audit:** `notifications`, `activity_logs`, `contact_submissions`.
 - **Konten publik:** `landing_articles`, `landing_faqs`, `landing_testimonials`, `landing_subscribers`, dan pengaturan konten terkait.

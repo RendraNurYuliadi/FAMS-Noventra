@@ -41,14 +41,26 @@ export default function AssetBorrowingDetails({
                                 <p className="truncate text-sm font-bold text-neutral-900">
                                     {item.borrower || 'Data peminjam belum tersedia'}
                                 </p>
-                                <p className="truncate text-xs text-neutral-500">
-                                    {[
-                                        item.borrowerType,
-                                        item.code || `Pengajuan ${index + 1}`,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' · ')}
-                                </p>
+                                {item.borrowerType && (
+                                    <p className="truncate text-xs text-neutral-500">
+                                        {item.borrowerType}
+                                    </p>
+                                )}
+                                {item.unitCodes?.length ? (
+                                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                        <span className="text-[10px] font-semibold text-blue-700">
+                                            ID Qty
+                                        </span>
+                                        {item.unitCodes.map((unitCode) => (
+                                            <span
+                                                key={unitCode}
+                                                className="inline-flex max-w-full items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-1 font-mono text-[10px] font-semibold text-blue-800"
+                                            >
+                                                {unitCode}
+                                            </span>
+                                        ))}
+                                    </div>
+                                ) : null}
                             </div>
                         </div>
                         <StatusBadge

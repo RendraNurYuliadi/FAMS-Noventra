@@ -74,15 +74,15 @@ Daftar ini merangkum pekerjaan implementasi dan tindak lanjut yang dapat diident
 | 57 | [Dashboard] Membuat layout dashboard, sidebar, header, breadcrumb, dan navigasi mobile |  | Ada di kode; perlu UAT lintas resolusi |
 | 58 | [Dashboard] Membuat ringkasan dashboard dan informasi aktivitas/tindak lanjut |  | Ada di kode; cocokkan hasil dengan data operasional |
 | 59 | [Dashboard] Membuat badge/pengingat menu dan refresh jumlah pekerjaan |  | Ada di kode; perlu uji gagal jaringan dan konsistensi jumlah |
-| 60 | [Master aset] Membuat CRUD lokasi beserta alamat, area, kontak, PIC, deskripsi, dan foto |  | Ada di kode; perlu UAT validasi dan relasi |
-| 61 | [Master aset] Membuat CRUD master barang beserta kategori, lokasi, spesifikasi, status, dan foto |  | Ada di kode; perlu UAT seluruh field |
-| 62 | [Master aset] Membuat CRUD master ruangan beserta gedung, lantai, nomor, kapasitas, dan fasilitas |  | Ada di kode; perlu UAT seluruh field |
-| 63 | [Master aset] Menghubungkan barang dan ruangan dengan lokasi terdaftar |  | Ada di kode; perlu uji relasi valid dan referensi terhapus |
-| 65 | [Master aset] Membuat CRUD aset yang bersumber dari barang atau ruangan |  | Ada di kode; perlu uji sumber, field otomatis, dan relasi |
+| 60 | [Inventaris] Mengelola kategori, lokasi, dan detail aset melalui satu CRUD terpadu |  | Ada di kode; CRUD master barang/lokasi/ruangan terpisah dihapus |
+| 61 | [Inventaris] Menyimpan seluruh informasi Barang atau Ruangan langsung pada aset |  | Ada di kode; perlu UAT formulir terpadu |
+| 62 | [Inventaris] Menyimpan lokasi dan dokumentasi foto langsung pada aset |  | Ada di kode; perlu UAT foto opsional |
+| 63 | [Inventaris] Menghapus ketergantungan aset pada master barang, ruangan, dan lokasi |  | Migrasi legacy dilakukan sebelum koleksi lama dihapus |
+| 65 | [Inventaris] Membuat CRUD aset terpadu untuk admin/pengelola |  | Ada di kode; perlu UAT hak akses dan validasi |
 | 66 | [Master aset] Menyimpan kode, kuantitas, kondisi, status, tanggal, harga, dana, dan keterangan aset |  | Ada di kode; perlu verifikasi aturan bisnis dan validasi angka |
-| 67 | [Master aset] Mencegah kode aset dan kode master yang duplikat |  | Ada di kode; perlu uji konflik aplikasi dan indeks database |
+| 67 | [Inventaris] Mencegah kode aset yang duplikat |  | Ada di kode; perlu uji konflik aplikasi dan indeks database |
 | 68 | [Master aset] Membuat pencarian, filter, pagination, detail, dan aksi CRUD tabel |  | Ada di kode; perlu uji daftar kosong dan jumlah halaman |
-| 69 | [Master aset] Membuat preview/gallery foto pada data aset dan master |  | Ada di kode; perlu uji file hilang, banyak foto, dan fallback |
+| 69 | [Inventaris] Membuat preview/gallery foto pada data aset |  | Ada di kode; perlu uji file hilang, banyak foto, dan fallback |
 | 70 | [Master aset] Melindungi penghapusan data yang masih direferensikan aset/transaksi |  | Ada di sebagian endpoint; perlu uji seluruh jenis relasi |
 | 71 | [Master aset] Membuat penghapusan massal dengan konfirmasi eksplisit `HAPUS` |  | Ada di kode untuk master tertentu; admin-only dan perlu uji environment aman |
 | 72 | [Katalog] Membuat katalog aset dashboard dan endpoint data katalog |  | Ada di kode; perlu uji data, filter, status, dan cakupan role |
@@ -118,7 +118,7 @@ Daftar ini merangkum pekerjaan implementasi dan tindak lanjut yang dapat diident
 | 109 | [Notifikasi] Membuat daftar, detail, tandai dibaca, unread count, dan hapus notifikasi |  | Ada di kode; perlu UAT privasi dan aksi hapus |
 | 110 | [Laporan] Membuat ringkasan dashboard/report untuk aset dan transaksi |  | Ada di kode; perlu rekonsiliasi angka terhadap data uji |
 | 111 | [Laporan] Membuat laporan peminjaman, pengembalian, kerusakan, dan pemeliharaan |  | Ada di kode; perlu validasi filter dan data sumber |
-| 112 | [Laporan] Membuat laporan pengguna, organisasi, dan lokasi sesuai role |  | Ada di kode; beberapa tab dibatasi role; perlu uji akses |
+| 112 | [Laporan] Membuat laporan pengguna dan organisasi sesuai role |  | Ada di kode; beberapa tab dibatasi role; perlu uji akses |
 | 113 | [Laporan] Membuat filter rentang tanggal, pencarian, dan kategori laporan |  | Ada di kode; perlu uji kombinasi filter dan batas tanggal |
 | 114 | [Laporan] Membuat ekspor CSV/XLS dan memvalidasi isi/encoding |  | Ada di kode; perlu uji hasil file di aplikasi spreadsheet |
 | 115 | [Laporan] Menangani sumber data kosong/gagal tanpa menampilkan sukses palsu |  | Ada sebagian; perlu uji kegagalan dan konsistensi seluruh report |

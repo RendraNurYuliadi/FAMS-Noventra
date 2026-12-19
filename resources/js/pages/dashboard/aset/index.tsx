@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { usePage } from '../../../lib/next-compat';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import FallbackImage from '../../../components/FallbackImage';
@@ -42,9 +43,9 @@ type AssetStatus =
     | 'Diproses Peminjam'
     | 'Dipinjam'
     | 'Diproses Pengembalian'
-    | 'Diproses Maintenance'
     | 'Maintenance'
     | 'Tidak Aktif';
+type LegacyAssetStatus = AssetStatus | 'Diproses Maintenance';
 
 type AssetPhoto = { url: string; name: string; file?: File };
 
@@ -62,8 +63,12 @@ type Asset = {
     unit: string;
     responsiblePerson: string;
     quantity: number;
+    totalQuantity?: number;
+    availableQuantity?: number;
+    availabilityStatus?: LegacyAssetStatus;
+    statusBreakdown?: { status: string; quantity: number }[];
     condition: AssetCondition;
-    status: AssetStatus;
+    status: LegacyAssetStatus;
     acquisitionDate: string;
     price: number;
     fundingSource: string;
@@ -73,6 +78,17 @@ type Asset = {
     createdAt: string;
     updatedAt: string;
 };
+
+function assetStatusItems(asset: Asset) {
+    return asset.statusBreakdown?.length
+        ? asset.statusBreakdown
+        : [
+              {
+                  status: asset.availabilityStatus ?? asset.status,
+                  quantity: asset.availableQuantity ?? asset.quantity,
+              },
+          ];
+}
 
 type AssetForm = {
     code: string;
@@ -234,6 +250,11 @@ function Field({
     );
 }
 
+function uniqueOptions(values: string[]) {
+    return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)))
+        .sort((left, right) => left.localeCompare(right));
+}
+
 const inputClass =
     'w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-100 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400';
 
@@ -247,7 +268,10 @@ export default function DataAset() {
     const [assets, setAssets] = useState<Asset[]>([]);
     const [locations, setLocations] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
+    const [reloadKey, setReloadKey] = useState(0);
     const [saving, setSaving] = useState(false);
+    const [seedingDemo, setSeedingDemo] = useState(false);
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('Semua');
     const [statusFilter, setStatusFilter] = useState('Semua');
@@ -261,16 +285,30 @@ export default function DataAset() {
     const [deleteId, setDeleteId] = useState<string | null>(null);
     const [imagePreview, setImagePreview] =
         useState<ImagePreviewState | null>(null);
+    useAutoRefresh(() => setReloadKey((current) => current + 1));
+    const unitOptions = useMemo(
+        () =>
+            uniqueOptions([
+                'Unit',
+                'Buah',
+                'Set',
+                'Pasang',
+                'Paket',
+                'Lusin',
+                'Meter',
+                'Roll',
+                'Lainnya',
+                form.unit,
+            ]),
+        [form.unit],
+    );
 
-    async function loadAssets() {
-        const result = await managementRequest<{ assets: Asset[] }>(
-            '/api/admin/assets',
-        );
-        setAssets(result.assets);
+    function applyAssets(assetRecords: Asset[]) {
+        setAssets(assetRecords);
         setLocations(
             Array.from(
                 new Set(
-                    result.assets
+                    assetRecords
                         .map((asset) => asset.locationName.trim())
                         .filter(Boolean),
                 ),
@@ -278,24 +316,52 @@ export default function DataAset() {
         );
     }
 
+    async function loadAssets() {
+        const result = await managementRequest<{ assets: Asset[] }>(
+            '/api/admin/assets',
+            { cacheDurationMs: 0 },
+        );
+        applyAssets(result.assets);
+    }
+
     useEffect(() => {
         let active = true;
-        managementRequest<{ assets: Asset[] }>('/api/admin/assets')
-            .then((assetResult) => {
-                if (!active) return;
-                setAssets(assetResult.assets);
-                setLocations(
-                    Array.from(
-                        new Set(
-                            assetResult.assets
-                                .map((asset) => asset.locationName.trim())
-                                .filter(Boolean),
-                        ),
-                    ).sort((left, right) => left.localeCompare(right)),
+        async function loadInitialAssets() {
+            if (reloadKey === 0) setLoading(true);
+            let result = await managementRequest<{ assets: Asset[] }>(
+                '/api/admin/assets',
+                { cacheDurationMs: 0 },
+            );
+            if (
+                result.assets.length === 0 &&
+                isAdmin &&
+                reloadKey === 0 &&
+                process.env.NODE_ENV === 'development'
+            ) {
+                await managementRequest('/api/admin/assets/seed-demo', {
+                    method: 'POST',
+                });
+                result = await managementRequest<{ assets: Asset[] }>(
+                    '/api/admin/assets',
+                    { cacheDurationMs: 0 },
                 );
-            })
+            }
+            if (active) {
+                applyAssets(result.assets);
+                setDetailAsset((current) =>
+                    current
+                        ? result.assets.find(
+                              (asset) => asset.id === current.id,
+                          ) ?? current
+                        : null,
+                );
+                setLoadError('');
+            }
+        }
+
+        void loadInitialAssets()
             .catch((error: unknown) => {
-                if (active) alert(managementErrorMessage(error));
+                if (active) setLoadError(managementErrorMessage(error));
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -303,7 +369,7 @@ export default function DataAset() {
         return () => {
             active = false;
         };
-    }, []);
+    }, [isAdmin, reloadKey]);
 
     useEffect(() => {
         if (!imagePreview) return;
@@ -334,8 +400,10 @@ export default function DataAset() {
                 asset.unit,
                 asset.responsiblePerson,
                 asset.quantity.toString(),
+                (asset.availableQuantity ?? asset.quantity).toString(),
                 asset.condition,
-                asset.status,
+                asset.availabilityStatus ?? asset.status,
+                ...(asset.statusBreakdown?.map(({ status }) => status) ?? []),
                 asset.acquisitionDate,
                 asset.price.toString(),
                 asset.fundingSource,
@@ -348,7 +416,10 @@ export default function DataAset() {
 
             const matchesStatus =
                 statusFilter === 'Semua' ||
-                asset.status === statusFilter;
+                (asset.availabilityStatus ?? asset.status) === statusFilter ||
+                asset.statusBreakdown?.some(
+                    (item) => item.status === statusFilter,
+                ) === true;
             const matchesLocation =
                 locationFilter === 'Semua' ||
                 asset.locationName === locationFilter;
@@ -398,8 +469,11 @@ export default function DataAset() {
             value: assets.filter(
                 (asset) =>
                     asset.condition !== 'Baik' ||
-                    asset.status === 'Diproses Maintenance' ||
-                    asset.status === 'Maintenance',
+                    assetStatusItems(asset).some(
+                        ({ status }) =>
+                            status === 'Diproses Maintenance' ||
+                            status === 'Maintenance',
+                    ),
             ).length,
             icon: 'alert-circle',
             iconStyle: 'bg-neutral-200 text-neutral-700',
@@ -431,7 +505,10 @@ export default function DataAset() {
             locationName: asset.locationName,
             quantity: asset.quantity.toString(),
             condition: asset.condition,
-            status: asset.status,
+            status:
+                asset.status === 'Diproses Maintenance'
+                    ? 'Maintenance'
+                    : asset.status,
             acquisitionDate: asset.acquisitionDate,
             price: asset.price.toString(),
             fundingSource: asset.fundingSource,
@@ -465,7 +542,10 @@ export default function DataAset() {
             locationName: '',
             quantity: asset.quantity.toString(),
             condition: asset.condition,
-            status: asset.status,
+            status:
+                asset.status === 'Diproses Maintenance'
+                    ? 'Maintenance'
+                    : asset.status,
             acquisitionDate: asset.acquisitionDate,
             price: asset.price.toString(),
             fundingSource: asset.fundingSource,
@@ -629,6 +709,29 @@ export default function DataAset() {
         }
     }
 
+    async function seedDemoAssets() {
+        if (seedingDemo) return;
+        setSeedingDemo(true);
+        try {
+            const result = await managementRequest<{
+                created: number;
+                total: number;
+                alreadySeeded: boolean;
+            }>('/api/admin/assets/seed-demo', { method: 'POST' });
+            await loadAssets();
+            setCurrentPage(1);
+            alert(
+                result.alreadySeeded
+                    ? `${result.total} data dummy sudah tersedia.`
+                    : `${result.created} data dummy ditambahkan. Total target: ${result.total}.`,
+            );
+        } catch (error: unknown) {
+            alert(managementErrorMessage(error));
+        } finally {
+            setSeedingDemo(false);
+        }
+    }
+
     function closeModal() {
         for (const photo of [...form.images, ...form.locationImages]) {
             if (photo.file) URL.revokeObjectURL(photo.url);
@@ -653,6 +756,14 @@ export default function DataAset() {
                     statusLabel="Status ketersediaan terpantau"
                     metrics={stats}
                 />
+                {loadError && (
+                    <p
+                        role="alert"
+                        className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                    >
+                        {loadError}
+                    </p>
+                )}
 
                 {/* STATISTICS */}
                 <DashboardMetricVisibility
@@ -668,6 +779,19 @@ export default function DataAset() {
                                     onCleared={() => setAssets([])}
                                     compactOnMobile
                                 />
+                            )}
+                            {isAdmin && process.env.NODE_ENV === 'development' && (
+                                <button
+                                    type="button"
+                                    onClick={seedDemoAssets}
+                                    disabled={loading || seedingDemo}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <Icon name="plus" size={16} />
+                                    {seedingDemo
+                                        ? 'Membuat 17 data...'
+                                        : 'Seed 17 Data Dummy'}
+                                </button>
                             )}
                             <button
                                 type="button"
@@ -723,9 +847,6 @@ export default function DataAset() {
                                     <option value="Dipinjam">Dipinjam</option>
                                     <option value="Diproses Pengembalian">
                                         {getStatusLabel('Diproses Pengembalian')}
-                                    </option>
-                                    <option value="Diproses Maintenance">
-                                        {getStatusLabel('Diproses Maintenance')}
                                     </option>
                                     <option value="Maintenance">
                                         {getStatusLabel('Maintenance')}
@@ -875,11 +996,6 @@ export default function DataAset() {
                                                         'Diproses Pengembalian',
                                                     )}
                                                 </option>
-                                                <option value="Diproses Maintenance">
-                                                    {getStatusLabel(
-                                                        'Diproses Maintenance',
-                                                    )}
-                                                </option>
                                                 <option value="Maintenance">
                                                     {getStatusLabel(
                                                         'Maintenance',
@@ -965,11 +1081,19 @@ export default function DataAset() {
                                             alt={asset.name}
                                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                         />
-                                        <div className="absolute right-3 top-3">
-                                            <StatusBadge
-                                                status={asset.status}
-                                                iconOnlyOnMobile
-                                            />
+                                        <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
+                                            {assetStatusItems(asset).map(
+                                                ({ status, quantity }) => (
+                                                    <StatusBadge
+                                                        key={status}
+                                                        status={status}
+                                                        iconOnlyOnMobile
+                                                        className="max-w-full"
+                                                    >
+                                                        {`${getStatusLabel(status)} (${quantity})`}
+                                                    </StatusBadge>
+                                                ),
+                                            )}
                                         </div>
                                         {asset.images.length > 1 && (
                                             <div className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
@@ -992,7 +1116,12 @@ export default function DataAset() {
                                                     Jumlah
                                                 </p>
                                                 <p className="mt-1 text-sm font-semibold text-neutral-800">
-                                                    {asset.quantity} unit
+                                                    {asset.availableQuantity ??
+                                                        asset.quantity}{' '}
+                                                    tersedia
+                                                </p>
+                                                <p className="text-[11px] text-neutral-500">
+                                                    dari {asset.quantity} total
                                                 </p>
                                             </div>
                                             <div>
@@ -1172,7 +1301,14 @@ export default function DataAset() {
                                         </td>
 
                                         <td className="px-5 py-4 text-neutral-700">
-                                            {asset.quantity}
+                                            <p className="font-semibold">
+                                                {asset.availableQuantity ??
+                                                    asset.quantity}{' '}
+                                                tersedia
+                                            </p>
+                                            <p className="text-xs text-neutral-500">
+                                                {asset.quantity} total
+                                            </p>
                                         </td>
 
                                         <td className="px-5 py-4">
@@ -1180,7 +1316,19 @@ export default function DataAset() {
                                         </td>
 
                                         <td className="px-5 py-4">
-                                            <StatusBadge status={asset.status} />
+                                            <div className="flex flex-col items-start gap-1">
+                                                {assetStatusItems(asset).map(
+                                                    ({ status, quantity }) => (
+                                                        <StatusBadge
+                                                            key={status}
+                                                            status={status}
+                                                            className="text-[10px]"
+                                                        >
+                                                            {`${getStatusLabel(status)} (${quantity})`}
+                                                        </StatusBadge>
+                                                    ),
+                                                )}
+                                            </div>
                                         </td>
 
                                         <td className="whitespace-nowrap px-5 py-4 text-xs text-neutral-600">
@@ -1239,9 +1387,12 @@ export default function DataAset() {
                                                     tone="danger"
                                                     disabled={
                                                         asset.status !==
-                                                        'Tersedia'
+                                                            'Tersedia' ||
+                                                        (asset.availableQuantity ??
+                                                            asset.quantity) !==
+                                                            asset.quantity
                                                     }
-                                                    disabledReason="Hanya aset berstatus Tersedia yang dapat dihapus."
+                                                    disabledReason="Aset hanya dapat dihapus jika semua unit tersedia."
                                                     onClick={() =>
                                                         setDeleteId(asset.id)
                                                     }
@@ -1444,7 +1595,20 @@ export default function DataAset() {
                                         <input value={form.model} onChange={(event) => updateForm('model', event.target.value)} className={inputClass} />
                                     </Field>
                                     <Field label="Satuan">
-                                        <input value={form.unit} onChange={(event) => updateForm('unit', event.target.value)} className={inputClass} />
+                                        <select
+                                            value={form.unit}
+                                            onChange={(event) =>
+                                                updateForm('unit', event.target.value)
+                                            }
+                                            className={inputClass}
+                                        >
+                                            <option value="">Pilih satuan</option>
+                                            {unitOptions.map((option) => (
+                                                <option key={option} value={option}>
+                                                    {option}
+                                                </option>
+                                            ))}
+                                        </select>
                                     </Field>
                                     <Field label="Penanggung Jawab">
                                         <input value={form.responsiblePerson} onChange={(event) => updateForm('responsiblePerson', event.target.value)} className={inputClass} />
@@ -1549,9 +1713,6 @@ export default function DataAset() {
                                             <option value="Dipinjam">Dipinjam</option>
                                             <option value="Diproses Pengembalian">
                                                 {getStatusLabel('Diproses Pengembalian')}
-                                            </option>
-                                            <option value="Diproses Maintenance">
-                                                {getStatusLabel('Diproses Maintenance')}
                                             </option>
                                             <option value="Maintenance">
                                                 {getStatusLabel('Maintenance')}
@@ -1717,7 +1878,12 @@ export default function DataAset() {
                                         Jumlah
                                     </p>
                                     <p className="mt-1 text-sm font-semibold text-neutral-800">
-                                        {detailAsset.quantity} unit
+                                        {detailAsset.availableQuantity ??
+                                            detailAsset.quantity}{' '}
+                                        tersedia
+                                    </p>
+                                    <p className="text-[11px] text-neutral-500">
+                                        dari {detailAsset.quantity} total
                                     </p>
                                 </div>
                                 <div className="rounded-xl bg-neutral-50 p-3">
@@ -1816,7 +1982,11 @@ export default function DataAset() {
                                 <div className="space-y-4 border-t border-neutral-100 p-4">
                                     <div className="grid gap-3 sm:grid-cols-2">
                                         {[
-                                            ['Status ketersediaan', detailAsset.status],
+                                            [
+                                                'Status ketersediaan',
+                                                detailAsset.availabilityStatus ??
+                                                    detailAsset.status,
+                                            ],
                                             ['Perolehan', formatDate(detailAsset.acquisitionDate)],
                                             ['Harga', formatCurrency(detailAsset.price)],
                                             ['Sumber dana', detailAsset.fundingSource],
@@ -1835,6 +2005,19 @@ export default function DataAset() {
                                             </div>
                                         ))}
                                     </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {assetStatusItems(detailAsset).map(
+                                            ({ status, quantity }) => (
+                                                <StatusBadge
+                                                    key={status}
+                                                    status={status}
+                                                    className="text-[10px]"
+                                                >
+                                                    {`${getStatusLabel(status)} (${quantity})`}
+                                                </StatusBadge>
+                                            ),
+                                        )}
+                                    </div>
                                     <AssetQrCode
                                         code={detailAsset.code}
                                         units={detailAsset.units}
@@ -1847,7 +2030,8 @@ export default function DataAset() {
 
                         <div className="flex shrink-0 flex-col gap-2 border-t border-neutral-100 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
                             {isBorrower &&
-                                detailAsset.status === 'Tersedia' && (
+                                detailAsset.status !== 'Tidak Aktif' &&
+                                (detailAsset.availableQuantity ?? 0) > 0 && (
                                     <a
                                         href={`/dashboard/peminjaman?assetId=${encodeURIComponent(detailAsset.id)}`}
                                         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary-600 bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700"

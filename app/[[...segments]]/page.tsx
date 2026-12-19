@@ -30,7 +30,6 @@ const dashboardPaths = [
     '/dashboard/laporan/pemeliharaan',
     '/dashboard/laporan/pengguna',
     '/dashboard/laporan/organisasi',
-    '/dashboard/laporan/lokasi',
     '/dashboard/notifikasi',
     '/dashboard/log-aktivitas',
     '/dashboard/pengguna',

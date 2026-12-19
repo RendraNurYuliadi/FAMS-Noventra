@@ -6,10 +6,14 @@ import { getDb } from '@/lib/server/db';
 import {
     displayBorrowing,
     ensureBorrowingApprovalStatuses,
+    type BorrowingAssetSnapshot,
     type BorrowingDocument,
 } from '@/lib/server/borrowings';
 import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
-import { transitionAssetUnits } from '@/lib/server/asset-units';
+import {
+    selectRandomAssetUnits,
+    transitionAssetUnits,
+} from '@/lib/server/asset-units';
 import type { AssetDocument } from '@/lib/server/assets';
 import {
     reportManagementError,
@@ -27,6 +31,8 @@ type AssetAvailabilityLockDocument = {
     _id: ObjectId;
     availabilityLock?: { token: string; expiresAt: Date };
 };
+
+class BorrowingUnitAllocationError extends Error {}
 
 async function releaseAssetAvailabilityLocks(
     db: Awaited<ReturnType<typeof getDb>>,
@@ -151,57 +157,6 @@ async function DELETEHandler(_request: Request, { params }: RouteContext) {
                 { status: 409 },
             );
         }
-        const releasedAssets: { id: string; unitIds: string[] }[] = [];
-        for (const asset of borrowing.assets ?? []) {
-            if (!asset.unitIds?.length) continue;
-            const released = await transitionAssetUnits(
-                db,
-                new ObjectId(asset.id),
-                asset.unitIds,
-                ['Diproses Peminjam'],
-                'Tersedia',
-            );
-            if (!released) {
-                for (const releasedAsset of releasedAssets.reverse()) {
-                    const restored = await transitionAssetUnits(
-                        db,
-                        new ObjectId(releasedAsset.id),
-                        releasedAsset.unitIds,
-                        ['Tersedia'],
-                        'Diproses Peminjam',
-                    );
-                    if (!restored) {
-                        throw new Error(
-                            'Unit yang sudah dilepas tidak dapat dipulihkan setelah pembatalan gagal.',
-                        );
-                    }
-                }
-                await borrowings.updateOne(
-                    {
-                        _id: borrowing._id,
-                        approvalStatus: 'Dibatalkan',
-                    },
-                    {
-                        $set: {
-                            approvalStatus: 'Menunggu Persetujuan',
-                            updatedAt: new Date(),
-                        },
-                    },
-                );
-                return NextResponse.json(
-                    {
-                        message:
-                            'Unit aset berubah dan tidak dapat dilepas. Pengajuan tetap menunggu persetujuan.',
-                    },
-                    { status: 409 },
-                );
-            }
-            releasedAssets.push({
-                id: asset.id,
-                unitIds: asset.unitIds,
-            });
-        }
-
         return NextResponse.json({
             borrowing: displayBorrowing({
                 ...borrowing,
@@ -271,6 +226,40 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
         let availabilityLocks:
             | { assetIds: ObjectId[]; token: string }
             | null = null;
+        const transitionedUnitGroups: {
+            assetId: ObjectId;
+            unitIds: string[];
+        }[] = [];
+        const rollbackUnitAssignments = async () => {
+            const rollbackErrors: unknown[] = [];
+            for (const group of [...transitionedUnitGroups].reverse()) {
+                try {
+                    const rolledBack = await transitionAssetUnits(
+                        db,
+                        group.assetId,
+                        group.unitIds,
+                        ['Diproses Peminjam'],
+                        'Tersedia',
+                    );
+                    if (!rolledBack) {
+                        throw new Error(
+                            'Unit aset tidak dapat dikembalikan ke Tersedia.',
+                        );
+                    }
+                } catch (error) {
+                    rollbackErrors.push(error);
+                }
+            }
+            transitionedUnitGroups.length = 0;
+            if (rollbackErrors.length) {
+                throw new Error(
+                    'Persetujuan gagal dan sebagian unit tidak dapat dipulihkan.',
+                    { cause: new AggregateError(rollbackErrors) },
+                );
+            }
+        };
+        let updatedAssets: BorrowingAssetSnapshot[] =
+            borrowing.assets ?? [];
         try {
             if (approvalStatus === 'Disetujui') {
                 const requestedAssets = borrowing.assets ?? [];
@@ -341,37 +330,81 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                         ),
                     ]),
                 );
-                const unavailableAsset = requestedAssets.find((asset) => {
-                    if (asset.unitIds?.length === asset.quantity) {
-                        const units = trackedUnitsByAssetId.get(asset.id);
-                        return (
-                            !units ||
-                            asset.unitIds.some(
-                                (unitId) =>
-                                    units.get(unitId) !== 'Diproses Peminjam',
-                            )
+                const nextAssets: BorrowingAssetSnapshot[] = [];
+                for (const requested of requestedAssets) {
+                    const current = availabilityById.get(requested.id);
+                    if (requested.unitIds?.length === requested.quantity) {
+                        const units = trackedUnitsByAssetId.get(requested.id);
+                        const currentlyAvailableUnitIds = new Set(
+                            current?.availableUnits.map((unit) => unit.id) ??
+                                [],
                         );
+                        if (
+                            !units ||
+                            !current ||
+                            current.status === 'Tidak Aktif' ||
+                            requested.unitIds.some(
+                                (unitId) =>
+                                    units.get(unitId) !== 'Tersedia' ||
+                                    !currentlyAvailableUnitIds.has(unitId),
+                            )
+                        ) {
+                            throw new BorrowingUnitAllocationError(
+                                `ID unit aset ${requested.code} sudah tidak tersedia untuk jadwal ini. Pengajuan tidak dapat disetujui.`,
+                            );
+                        }
+                        nextAssets.push(requested);
+                        continue;
                     }
-                    const current = availabilityById.get(asset.id);
-                    return (
+
+                    if (
                         !current ||
                         current.status === 'Tidak Aktif' ||
-                        current.availableQuantity < asset.quantity
-                    );
-                });
-                if (unavailableAsset) {
-                    const current = availabilityById.get(
-                        unavailableAsset.id,
-                    );
-                    return NextResponse.json(
-                        {
-                            message: current
+                        current.availableQuantity < requested.quantity
+                    ) {
+                        throw new BorrowingUnitAllocationError(
+                            current
                                 ? `Stok ${current.name} tidak mencukupi untuk jadwal ini. Tersedia ${current.availableQuantity} dari ${current.totalQuantity} unit.`
                                 : 'Salah satu aset pada pengajuan tidak ditemukan.',
-                        },
-                        { status: 409 },
+                        );
+                    }
+                    const selectedUnits = selectRandomAssetUnits(
+                        current.availableUnits,
+                        requested.quantity,
                     );
+                    if (selectedUnits.length !== requested.quantity) {
+                        throw new BorrowingUnitAllocationError(
+                            `Unit untuk ${current.name} tidak cukup tersedia. Coba proses pengajuan kembali.`,
+                        );
+                    }
+                    nextAssets.push({
+                        ...requested,
+                        unitIds: selectedUnits.map((unit) => unit.id),
+                        unitCodes: selectedUnits.map((unit) => unit.code),
+                    });
                 }
+
+                for (let index = 0; index < nextAssets.length; index += 1) {
+                    const assigned = nextAssets[index];
+                    const unitIds = assigned.unitIds ?? [];
+                    const transitioned = await transitionAssetUnits(
+                        db,
+                        new ObjectId(assigned.id),
+                        unitIds,
+                        ['Tersedia'],
+                        'Diproses Peminjam',
+                    );
+                    if (!transitioned) {
+                        throw new BorrowingUnitAllocationError(
+                            `Unit aset ${assigned.code} berubah saat persetujuan. Coba proses kembali.`,
+                        );
+                    }
+                    transitionedUnitGroups.push({
+                        assetId: new ObjectId(assigned.id),
+                        unitIds,
+                    });
+                }
+                updatedAssets = nextAssets;
             }
 
             const result = await borrowings.updateOne(
@@ -382,88 +415,44 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                         reviewedBy: new ObjectId(access.user.id),
                         reviewedAt,
                         updatedAt: reviewedAt,
+                        ...(approvalStatus === 'Disetujui'
+                            ? { assets: updatedAssets }
+                            : {}),
                     },
                 },
             );
             if (result.modifiedCount !== 1) {
-                return NextResponse.json(
-                    {
-                        message:
-                            'Pengajuan sudah diproses pengguna lain. Muat ulang data.',
-                    },
-                    { status: 409 },
+                throw new BorrowingUnitAllocationError(
+                    'Pengajuan sudah diproses pengguna lain. Muat ulang data.',
                 );
-            }
-
-            if (approvalStatus === 'Tidak Disetujui') {
-                const releasedAssets: {
-                    id: string;
-                    unitIds: string[];
-                }[] = [];
-                for (const asset of borrowing.assets ?? []) {
-                    if (!asset.unitIds?.length) continue;
-                    const released = await transitionAssetUnits(
-                        db,
-                        new ObjectId(asset.id),
-                        asset.unitIds,
-                        ['Diproses Peminjam'],
-                        'Tersedia',
-                    );
-                    if (!released) {
-                        for (const releasedAsset of releasedAssets.reverse()) {
-                            const restored = await transitionAssetUnits(
-                                db,
-                                new ObjectId(releasedAsset.id),
-                                releasedAsset.unitIds,
-                                ['Tersedia'],
-                                'Diproses Peminjam',
-                            );
-                            if (!restored) {
-                                throw new Error(
-                                    'Unit yang sudah dilepas tidak dapat dipulihkan setelah penolakan gagal.',
-                                );
-                            }
-                        }
-                        await borrowings.updateOne(
-                            {
-                                _id: borrowing._id,
-                                approvalStatus: 'Tidak Disetujui',
-                            },
-                            {
-                                $set: {
-                                    approvalStatus: 'Menunggu Persetujuan',
-                                    updatedAt: new Date(),
-                                },
-                                $unset: {
-                                    reviewedBy: '',
-                                    reviewedAt: '',
-                                },
-                            },
-                        );
-                        return NextResponse.json(
-                            {
-                                message:
-                                    'Unit aset berubah dan tidak dapat dilepas. Pengajuan tetap menunggu persetujuan.',
-                            },
-                            { status: 409 },
-                        );
-                    }
-                    releasedAssets.push({
-                        id: asset.id,
-                        unitIds: asset.unitIds,
-                    });
-                }
             }
 
             return NextResponse.json({
                 borrowing: displayBorrowing({
                     ...borrowing,
+                    assets: updatedAssets,
                     approvalStatus,
                     reviewedBy: new ObjectId(access.user.id),
                     reviewedAt,
                     updatedAt: reviewedAt,
                 }),
             });
+        } catch (error) {
+            try {
+                await rollbackUnitAssignments();
+            } catch (rollbackError) {
+                throw new Error(
+                    'Persetujuan peminjaman gagal dan status unit tidak dapat dipulihkan.',
+                    { cause: new AggregateError([error, rollbackError]) },
+                );
+            }
+            if (error instanceof BorrowingUnitAllocationError) {
+                return NextResponse.json(
+                    { message: error.message },
+                    { status: 409 },
+                );
+            }
+            throw error;
         } finally {
             if (availabilityLocks) {
                 await releaseAssetAvailabilityLocks(

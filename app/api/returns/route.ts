@@ -550,4 +550,9 @@ async function POSTHandler(request: Request) {
     }
 }
 export const GET = withActivity(GETHandler);
-export const POST = withActivity(POSTHandler);
+export const POST = withActivity(async (_request: Request) =>
+    errorResponse(
+        'Pengembalian tidak diajukan melalui formulir. Serahkan aset dan pindai QR peminjaman melalui menu Proses QR.',
+        410,
+    ),
+);

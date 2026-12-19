@@ -25,6 +25,7 @@ export type BorrowingAssetAvailability = Omit<
     'quantity'
 > & {
     status: string;
+    availabilityStatus: string;
     totalQuantity: number;
     reservedQuantity: number;
     borrowedQuantity: number;
@@ -34,6 +35,42 @@ export type BorrowingAssetAvailability = Omit<
     statusBreakdown: { status: string; quantity: number }[];
     availableUnits: { id: string; code: string }[];
 };
+
+export function getAssetAvailabilityStatus(
+    assetStatus: string,
+    availability: Pick<
+        BorrowingAssetAvailability,
+        | 'availableQuantity'
+        | 'totalQuantity'
+        | 'reservedQuantity'
+        | 'borrowedQuantity'
+        | 'pendingBorrowingQuantity'
+        | 'returnPendingQuantity'
+        | 'maintenanceQuantity'
+    >,
+) {
+    if (assetStatus === 'Tidak Aktif') return 'Tidak Aktif';
+    if (availability.availableQuantity > 0) return 'Tersedia';
+    if (availability.returnPendingQuantity > 0) {
+        return 'Diproses Pengembalian';
+    }
+    if (availability.borrowedQuantity > 0) return 'Dipinjam';
+    if (availability.pendingBorrowingQuantity > 0) {
+        return 'Diproses Peminjam';
+    }
+    if (availability.maintenanceQuantity >= availability.totalQuantity) {
+        return assetStatus === 'Maintenance'
+            ? 'Maintenance'
+            : 'Diproses Maintenance';
+    }
+    if (assetStatus === 'Diproses Pengembalian') {
+        return 'Diproses Pengembalian';
+    }
+    if (assetStatus === 'Dipinjam' && availability.reservedQuantity > 0) {
+        return 'Dipinjam';
+    }
+    return 'Diproses Peminjam';
+}
 
 function jakartaDateTime(value: Date | string | undefined) {
     if (!value) return '';
@@ -366,6 +403,7 @@ export async function getBorrowingAssetAvailability(
                           status: 1,
                           quantity: 1,
                           unitIds: 1,
+                          assets: 1,
                       },
                   },
               )
@@ -406,10 +444,32 @@ export async function getBorrowingAssetAvailability(
     const pendingMaintenanceAssetIds = new Set(
         complaints
             .filter((complaint) => complaint.status === 'Menunggu')
-            .map((complaint) => complaint.assetId),
+            .flatMap((complaint) =>
+                complaint.assets?.length
+                    ? complaint.assets.map((asset) => asset.id)
+                    : [complaint.assetId],
+            ),
     );
     for (const complaint of complaints) {
         if (complaint.status !== 'Diproses') continue;
+        if (complaint.assets?.length) {
+            for (const asset of complaint.assets) {
+                if (asset.unitIds?.length) continue;
+                if (
+                    !Number.isInteger(asset.quantity) ||
+                    asset.quantity < 1
+                ) {
+                    maintenanceAllUnits.add(asset.id);
+                    continue;
+                }
+                maintenanceQuantity.set(
+                    asset.id,
+                    (maintenanceQuantity.get(asset.id) ?? 0) +
+                        asset.quantity,
+                );
+            }
+            continue;
+        }
         if (complaint.unitIds?.length) continue;
         const sourceKey = complaint.sourceReturnAssetKey;
         const sourceQuantity = sourceKey
@@ -618,6 +678,15 @@ export async function getBorrowingAssetAvailability(
             location: asset.locationName ?? '',
             condition: asset.condition,
             availableQuantity: available,
+            availabilityStatus: getAssetAvailabilityStatus(asset.status, {
+                availableQuantity: available,
+                totalQuantity,
+                reservedQuantity: reserved,
+                borrowedQuantity: borrowed,
+                pendingBorrowingQuantity: pendingBorrowing,
+                returnPendingQuantity: returnPending,
+                maintenanceQuantity: maintenance,
+            }),
             summary: asset.description,
             images: asset.images,
             locationName: asset.locationName,

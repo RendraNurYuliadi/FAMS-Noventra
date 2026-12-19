@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { usePage } from '@/lib/next-compat';
 import Icon from '../Icon';
 import {
     managementErrorMessage,
@@ -24,12 +25,27 @@ type NotificationResponse = {
     unreadCount: number;
 };
 
+function isTestimonialRequest(notification: NotificationItem) {
+    return notification.path.startsWith('/events/testimonial/return/');
+}
+
+function isOverdueReminder(notification: NotificationItem) {
+    return notification.path.startsWith('/events/overdue-borrowings/');
+}
+
 const severityStyles: Record<NotificationItem['severity'], string> = {
     info: 'bg-blue-50 text-blue-700 ring-blue-200',
     success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
     warning: 'bg-amber-50 text-amber-800 ring-amber-200',
     error: 'bg-red-50 text-red-700 ring-red-200',
 };
+
+function notificationSeverityStyle(notification: NotificationItem) {
+    return notification.severity === 'warning' &&
+        isOverdueReminder(notification)
+        ? 'bg-red-50 text-red-700 ring-red-200'
+        : severityStyles[notification.severity];
+}
 
 function formatTime(value: string) {
     const date = new Date(value);
@@ -44,6 +60,11 @@ function formatTime(value: string) {
 }
 
 export default function NotificationDropdown() {
+    const { props } = usePage<{
+        auth: { user: { role?: string } | null };
+    }>();
+    const isBorrower =
+        props.auth.user?.role?.trim().toLowerCase() === 'peminjam';
     const [open, setOpen] = useState(false);
     const [notifications, setNotifications] = useState<NotificationItem[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -51,6 +72,20 @@ export default function NotificationDropdown() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const previousUnreadRef = useRef<number | null>(null);
+    const autoOpenedTestimonialRef = useRef(false);
+
+    const openTestimonialRequest = useCallback(
+        async (notification: NotificationItem) => {
+            if (notification.status === 'unread') {
+                await managementRequest(
+                    `/api/notifications/${notification.id}`,
+                    { method: 'PATCH' },
+                );
+            }
+            window.location.assign(notification.href);
+        },
+        [],
+    );
 
     const loadNotifications = useCallback(async () => {
         setLoading(true);
@@ -62,6 +97,25 @@ export default function NotificationDropdown() {
             );
             setNotifications(result.notifications);
             setUnreadCount(result.unreadCount);
+            const testimonialRequest = isBorrower
+                ? result.notifications.find(
+                      (notification) =>
+                          notification.status === 'unread' &&
+                          isTestimonialRequest(notification),
+                  )
+                : undefined;
+            if (
+                testimonialRequest &&
+                !autoOpenedTestimonialRef.current
+            ) {
+                autoOpenedTestimonialRef.current = true;
+                void openTestimonialRequest(testimonialRequest).catch(
+                    (requestError: unknown) => {
+                        autoOpenedTestimonialRef.current = false;
+                        setError(managementErrorMessage(requestError));
+                    },
+                );
+            }
             if (
                 previousUnreadRef.current !== null &&
                 result.unreadCount > previousUnreadRef.current
@@ -75,7 +129,7 @@ export default function NotificationDropdown() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [isBorrower, openTestimonialRequest]);
 
     useEffect(() => {
         void loadNotifications();
@@ -131,6 +185,17 @@ export default function NotificationDropdown() {
     }, [open, loadNotifications]);
 
     async function markAsRead(notification: NotificationItem) {
+        if (
+            isBorrower &&
+            isTestimonialRequest(notification)
+        ) {
+            try {
+                await openTestimonialRequest(notification);
+            } catch (requestError) {
+                setError(managementErrorMessage(requestError));
+            }
+            return;
+        }
         if (notification.status === 'unread') {
             try {
                 await managementRequest(`/api/notifications/${notification.id}`, {
@@ -253,7 +318,7 @@ export default function NotificationDropdown() {
                                         >
                                             <span
                                                 className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
-                                                    severityStyles[item.severity]
+                                                    notificationSeverityStyle(item)
                                                 }`}
                                             >
                                                 <Icon
@@ -321,7 +386,7 @@ export default function NotificationDropdown() {
                                         <div>
                                             <span
                                                 className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ring-1 ${
-                                                    severityStyles[selected.severity]
+                                                    notificationSeverityStyle(selected)
                                                 }`}
                                             >
                                                 {selected.severity}

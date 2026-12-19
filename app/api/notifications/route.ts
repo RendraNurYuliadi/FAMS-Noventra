@@ -70,7 +70,15 @@ async function GETHandler(request: Request) {
                           )
                         : notification.description,
                 method: '',
-                path: '',
+                path:
+                    notification.path.startsWith(
+                        '/events/testimonial/return/',
+                    ) ||
+                    notification.path.startsWith(
+                        '/events/overdue-borrowings/',
+                    )
+                    ? notification.path
+                    : '',
                 id: notification._id?.toString(),
                 _id: undefined,
                 userId: undefined,

@@ -213,9 +213,6 @@ function resourceName(path: string) {
     if (path.startsWith('/api/profile')) return 'profil akun';
     if (path.startsWith('/api/admin/users')) return 'pengguna';
     if (path.startsWith('/api/admin/organizations')) return 'organisasi';
-    if (path.startsWith('/api/admin/locations')) return 'lokasi';
-    if (path.startsWith('/api/admin/rooms')) return 'ruangan';
-    if (path.startsWith('/api/admin/items')) return 'barang';
     if (path.startsWith('/api/admin/assets')) return 'aset';
     if (path.startsWith('/api/activity-logs')) return 'log aktivitas';
     if (path.startsWith('/api/notifications')) return 'notifikasi';
@@ -254,11 +251,6 @@ function notificationDestination(path: string) {
     if (path.startsWith('/api/admin/organizations')) {
         return '/dashboard/pengguna/organisasi';
     }
-    if (path.startsWith('/api/admin/locations')) {
-        return '/dashboard/aset/lokasi';
-    }
-    if (path.startsWith('/api/admin/rooms')) return '/dashboard/aset/ruangan';
-    if (path.startsWith('/api/admin/items')) return '/dashboard/aset/barang';
     if (path.startsWith('/api/admin/assets')) return '/dashboard/aset';
     return '/dashboard';
 }
@@ -300,9 +292,9 @@ function notificationContent(
         };
     }
     if (path === '/api/returns' && method === 'POST') {
-        const description = `${actor.name} mengirim pengajuan pengembalian aset.`;
+        const description = `${actor.name} memproses pengembalian aset melalui QR peminjaman.`;
         return {
-            title: 'Pengajuan pengembalian baru',
+            title: 'Pengembalian aset diproses',
             description,
             publicDescription: description,
             severity: 'info' as const,
@@ -388,13 +380,13 @@ export async function createMutationNotifications(
     );
     const content = maintenanceAssets.length
         ? {
-              title: 'Kerusakan aset menunggu persetujuan',
+              title: 'Kerusakan hasil pemeriksaan masuk Maintenance',
               description:
                   `Hasil scan QR pengembalian mencatat ${maintenanceAssets.join(', ')}. ` +
-                  'Status aset menjadi Diproses Maintenance sampai disetujui di Laporan Kerusakan.',
+                  'Aset langsung masuk Maintenance setelah diperiksa pengelola.',
               publicDescription:
                   `Hasil scan QR pengembalian mencatat ${maintenanceAssets.join(', ')}. ` +
-                  'Status aset menjadi Diproses Maintenance sampai disetujui di Laporan Kerusakan.',
+                  'Aset langsung masuk Maintenance setelah diperiksa pengelola.',
               severity: 'warning' as const,
           }
         : notificationContent(path, method, actor);
@@ -404,9 +396,6 @@ export async function createMutationNotifications(
         '/api/returns',
         '/api/complaints',
         '/api/admin/assets',
-        '/api/admin/items',
-        '/api/admin/rooms',
-        '/api/admin/locations',
     ];
     const notifyManagers =
         !path.endsWith('/clear') &&
@@ -471,9 +460,9 @@ export async function createMutationNotifications(
     ) {
         notifications.push({
             userId: new ObjectId(actor.id),
-            title: 'Pengajuan pengembalian terkirim',
+            title: 'Pengembalian aset diterima',
             description:
-                'Pengajuan pengembalian aset Anda telah dikirim dan menunggu pemeriksaan.',
+                'Aset telah diterima pengelola dan menunggu pemeriksaan kondisi.',
             severity: 'success',
             href: '/dashboard/pengembalian',
             actorName: actor.name,
@@ -820,18 +809,12 @@ function humanResource(path: string) {
             ['/dashboard/pengembalian', 'halaman pengembalian'],
             ['/dashboard/peminjaman', 'halaman peminjaman'],
             ['/dashboard/aset/katalog', 'halaman katalog aset'],
-            ['/dashboard/aset/barang', 'halaman data barang'],
-            ['/dashboard/aset/ruangan', 'halaman data ruangan'],
-            ['/dashboard/aset/lokasi', 'halaman data lokasi'],
             ['/dashboard/aset', 'halaman data aset'],
         ];
         return labels.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`))?.[1] ?? 'halaman dashboard';
     }
     if (path.startsWith('/api/admin/users')) return 'data pengguna';
     if (path.startsWith('/api/admin/organizations')) return 'data organisasi';
-    if (path.startsWith('/api/admin/locations')) return 'data lokasi';
-    if (path.startsWith('/api/admin/rooms')) return 'data ruangan';
-    if (path.startsWith('/api/admin/items')) return 'data barang';
     if (path.startsWith('/api/admin/assets')) return 'data aset';
     if (path.startsWith('/api/admin/landing/articles')) return 'artikel landing page';
     if (path.startsWith('/api/admin/landing/faqs')) return 'FAQ landing page';
@@ -883,7 +866,7 @@ export function humanActivityDetail(
         if (path.startsWith('/api/auth')) return 'Menambahkan atau memulai proses akun pada autentikasi.';
         if (path === '/api/borrowings/qr-scan') return 'Memproses penyerahan atau pengembalian aset melalui QR peminjaman.';
         if (path.startsWith('/api/borrowings')) return 'Mengajukan peminjaman aset baru dan menambahkannya ke daftar menunggu persetujuan.';
-        if (path.startsWith('/api/returns')) return 'Mengajukan pengembalian aset untuk pemeriksaan pengelola.';
+        if (path.startsWith('/api/returns')) return 'Memproses kondisi aset yang diterima kembali oleh pengelola.';
         if (path.startsWith('/api/complaints')) return 'Mengirim laporan kerusakan atau pengaduan pemeliharaan aset.';
         if (path.startsWith('/api/maintenance')) return 'Menambahkan atau memperbarui jadwal pemeliharaan aset.';
         if (path.startsWith('/api/testimonials')) return 'Mengirim testimoni penggunaan aset.';
@@ -1068,16 +1051,24 @@ export function withActivity<Args extends [Request, ...unknown[]]>(
                 }
             }
 
-            await writeRequestActivity(context, response.status);
+            const successfulAssetDataReset =
+                context.path === '/api/admin/asset-data-reset' &&
+                context.method.toUpperCase() === 'DELETE' &&
+                response.ok;
+            if (!successfulAssetDataReset) {
+                await writeRequestActivity(context, response.status);
+            }
             if (response.ok && context.user) {
-                try {
-                    await createMutationNotifications(
-                        context.path,
-                        context.method,
-                        context.user,
-                    );
-                } catch (error) {
-                    console.error('Failed to create mutation notification:', error);
+                if (!successfulAssetDataReset) {
+                    try {
+                        await createMutationNotifications(
+                            context.path,
+                            context.method,
+                            context.user,
+                        );
+                    } catch (error) {
+                        console.error('Failed to create mutation notification:', error);
+                    }
                 }
             }
             return response;

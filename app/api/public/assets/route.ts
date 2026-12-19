@@ -8,6 +8,7 @@ import {
 } from '@/lib/server/assets';
 import {
     ensureBorrowingApprovalStatuses,
+    getBorrowedUnitCodes,
     type BorrowingDocument,
 } from '@/lib/server/borrowings';
 import { reportManagementError } from '@/lib/server/management';
@@ -43,6 +44,9 @@ async function GETHandler() {
                 'Dipinjam',
                 'Diproses Pengembalian',
             ].includes(asset.status),
+        );
+        const assetDocumentsById = new Map(
+            assetDocuments.map((asset) => [asset._id.toString(), asset]),
         );
         const borrowingsByAssetId = new Map<string, BorrowingDocument[]>();
 
@@ -166,6 +170,10 @@ async function GETHandler() {
                     return {
                         code: '',
                         quantity: borrowedAsset.quantity,
+                        unitCodes: getBorrowedUnitCodes(
+                            borrowedAsset,
+                            assetDocumentsById.get(asset.id),
+                        ),
                         approvalStatus:
                             borrowing.approvalStatus ??
                             'Menunggu Persetujuan',

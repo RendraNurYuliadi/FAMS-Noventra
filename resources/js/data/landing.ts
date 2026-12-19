@@ -2,6 +2,7 @@
 export type AssetBorrowingProgress = {
     code: string;
     quantity: number;
+    unitCodes?: string[];
     approvalStatus: string;
     borrower: string;
     borrowerPhoto: string;

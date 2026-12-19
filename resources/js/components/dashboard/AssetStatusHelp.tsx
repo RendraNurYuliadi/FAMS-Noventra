@@ -18,14 +18,9 @@ const statusDefinitions = [
         definition: 'Aset sudah diserahkan kepada peminjam.',
     },
     {
-        status: 'Pengajuan Pengembalian',
+        status: 'Pemeriksaan Pengembalian',
         definition:
-            'Pengembalian aset sudah diajukan dan menunggu pemeriksaan pengelola.',
-    },
-    {
-        status: 'Pengajuan Pemeliharaan',
-        definition:
-            'Aset telah diajukan untuk pemeliharaan dan menunggu tindak lanjut.',
+            'Aset fisik sudah diterima setelah QR peminjaman dipindai ulang dan sedang diperiksa pengelola.',
     },
     {
         status: 'Dalam Pemeliharaan',

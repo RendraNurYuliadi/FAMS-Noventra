@@ -5,11 +5,12 @@ Teman-teman, aku butuh bantuan untuk mengetes FAMS secepatnya. Ada perubahan pad
 ## Yang berubah
 
 - Jumlah barang di kartu mengikuti keadaan tiap barang.
-- Pengajuan pinjam dan pengajuan perbaikan belum mengurangi jumlah barang sebelum disetujui.
+- Pengajuan pinjam dan laporan kerusakan peminjam menunggu persetujuan.
+- Hasil pemeriksaan kerusakan saat pengembalian langsung masuk Maintenance tanpa persetujuan tambahan.
 - Satu jenis barang bisa punya beberapa keadaan sekaligus.
 - Tampilan dan cara mengisi form juga diperbarui supaya lebih rapi dan mudah dibaca.
 - Input yang salah dan klik berulang perlu dicoba supaya tidak membuat data ganda.
-- Jika ada peminjam yang terlambat mengembalikan barang, sistem mengirim pengingat email satu kali sehari sampai form pengembalian diisi.
+- Jika ada peminjam yang terlambat mengembalikan barang, sistem mengirim pengingat email satu kali sehari sampai aset diterima melalui scan QR.
 
 ## Yang perlu dicoba
 
@@ -22,16 +23,16 @@ Teman-teman, aku butuh bantuan untuk mengetes FAMS secepatnya. Ada perubahan pad
 
 ### Kembalikan barang
 
-- Isi form pengembalian, lalu minta Pengelola memeriksa barang.
-- Coba kondisi **Baik**, **Rusak Ringan**, dan **Rusak Berat**, lalu cek barang masuk ke keadaan yang benar.
-- Scan QR pengembalian sebelum barang diperiksa; aplikasi harus menolak.
-- Scan QR pengembalian yang sama dua kali; proses kedua harus ditolak.
+- Setelah aset fisik dikembalikan, pindai ulang QR peminjaman yang telah disetujui; status berubah menjadi **Pemeriksaan Pengembalian**.
+- Periksa kondisi **Baik**; status harus langsung menjadi **Tersedia**.
+- Periksa kondisi **Rusak Ringan** dan **Rusak Berat**; status harus langsung menjadi **Maintenance** dan pekerjaan muncul di tab Pemeliharaan tanpa persetujuan.
+- Pindai QR peminjaman berulang saat aset menunggu pemeriksaan atau setelah pengembalian selesai; pemrosesan ganda harus ditolak.
 
 ### Perbaiki barang
 
-- Ajukan perbaikan lewat form biasa, lalu coba setujui dan selesaikan prosesnya.
-- Coba barang rusak dari pengembalian; pastikan masuk ke daftar perbaikan.
-- Pastikan perbaikan yang diajukan lewat form dan perbaikan karena barang rusak punya tanda dan jumlah yang berbeda.
+- Ajukan kerusakan lewat form Pengaduan; laporan harus menunggu persetujuan dan baru masuk Maintenance setelah disetujui.
+- Coba barang rusak dari hasil pemeriksaan pengembalian; pastikan langsung masuk ke daftar Maintenance tanpa persetujuan.
+- Pastikan sumber laporan peminjam dan hasil pemeriksaan pengembalian dapat dibedakan di Maintenance.
 
 ### Cek jumlah barang yang bercampur
 
@@ -40,15 +41,15 @@ Pakai contoh **proyektor Qty:7** ini:
 2 tersedia
 1 pengajuan peminjaman (sudah di perikasa dan acc)
 1 dipinjam
-1 pengajuan pengembalian (sudah di perikasa dan acc)
-1 pengajuan pemeliharan
+1 pemeriksaan pengembalian
+1 laporan kerusakan peminjam menunggu persetujuan
 1 pemeliharaan
 
 ### Cek tampilan, akun, dan input
 
 - Coba sebagai Peminjam, Pengelola, dan Admin; tiap akun hanya boleh melakukan tugasnya.
 - Coba isi jumlah dengan kosong, 0, angka minus, angka pecahan, atau lebih banyak dari yang tersedia; aplikasi harus menolak input yang salah.
-- Coba form pinjam, pengembalian, dan perbaikan; pastikan pesan selesai muncul dan tulisan mudah dibaca.
+- Coba form pinjam dan laporan kerusakan; pastikan pesan selesai muncul dan tulisan mudah dibaca. Pengembalian tidak memakai formulir peminjam.
 - Coba kartu, tombol, filter, dan halaman utama; pastikan tulisan atau tombol tidak bertabrakan dan informasi tidak berulang.
 - Klik tombol simpan berulang kali; data tidak boleh masuk dua kali.
 - Cek email pengingat dengan data uji saja; jangan kirim email percobaan ke orang sungguhan.

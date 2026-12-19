@@ -1,4 +1,5 @@
 import { withActivity } from '@/lib/server/activity';
+import { randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/server/db';
@@ -18,11 +19,6 @@ import {
     ensureReturnDataModel,
     type ReturnDocument,
 } from '@/lib/server/returns';
-import {
-    markQrReturnProcessed,
-    rollbackQrReturnProcessed,
-} from '@/lib/server/qr-returns';
-import { ensureReturnMaintenanceCases } from '@/lib/server/return-maintenance';
 import { BORROWING_QR_PREFIX } from '@/lib/borrowing-qr';
 import {
     reportManagementError,
@@ -36,7 +32,6 @@ export const dynamic = 'force-dynamic';
 type ScanTarget = {
     asset: AssetDocument;
     unitIds?: string[];
-    returnRequest?: ReturnDocument;
     inspectionCondition?: AssetCondition;
     nextStatus: AssetStatus;
 };
@@ -45,6 +40,12 @@ class ScanConflictError extends Error {}
 
 function errorResponse(message: string, status = 422) {
     return NextResponse.json({ message }, { status });
+}
+
+function returnCode() {
+    return `PGB-${new Date().getFullYear()}-${randomBytes(3)
+        .toString('hex')
+        .toUpperCase()}`;
 }
 
 async function GETHandler() {
@@ -178,44 +179,49 @@ async function POSTHandler(request: Request) {
         );
 
         if (pendingReturns.length) {
-            const returnTargets: ScanTarget[] = [];
-            for (const { returnRequest, returnAsset } of pendingReturns) {
-                const asset = assetsById.get(returnAsset.id);
-                const inspectionCondition = returnAsset.inspectionCondition;
-                if (
-                    !asset ||
-                    !returnAsset.inspectedAt ||
-                    !inspectionCondition ||
-                    !['Baik', 'Rusak Ringan', 'Rusak Berat'].includes(
-                        inspectionCondition,
-                    )
-                ) {
-                    return errorResponse(
-                        'Periksa kondisi semua aset yang dikembalikan sebelum memindai QR.',
-                        409,
-                    );
-                }
-                returnTargets.push({
-                    asset,
-                    unitIds: returnAsset.unitIds,
-                    returnRequest,
-                    inspectionCondition,
-                    nextStatus:
-                        inspectionCondition === 'Baik'
-                            ? 'Tersedia'
-                            : 'Diproses Maintenance',
-                });
-            }
+            return errorResponse(
+                'Pengembalian ini sedang menunggu pemeriksaan pengelola.',
+                409,
+            );
+        }
 
-            operation = 'return';
-            targets = returnTargets;
-        } else {
-            if (borrowing.pickedUpAt) {
+        if (borrowing.pickedUpAt) {
+            const returnTargets: ScanTarget[] = [];
+            for (const requested of borrowing.assets ?? []) {
+                const asset = assetsById.get(requested.id);
+                if (!asset) continue;
+
+                if (requested.unitIds?.length) {
+                    const unitIds = requested.unitIds.filter((unitId) =>
+                        asset.units?.some(
+                            (unit) =>
+                                unit.id === unitId &&
+                                unit.status === 'Dipinjam',
+                        ),
+                    );
+                    if (unitIds.length) {
+                        returnTargets.push({
+                            asset,
+                            unitIds,
+                            nextStatus: 'Diproses Pengembalian',
+                        });
+                    }
+                } else if (asset.status === 'Dipinjam') {
+                    returnTargets.push({
+                        asset,
+                        nextStatus: 'Diproses Pengembalian',
+                    });
+                }
+            }
+            if (!returnTargets.length) {
                 return errorResponse(
-                    'Serah-terima peminjaman ini sudah diproses.',
+                    'Tidak ada aset yang sedang dipinjam dan dapat diterima kembali.',
                     409,
                 );
             }
+            operation = 'return';
+            targets = returnTargets;
+        } else {
             if (assets.some((asset) => asset.status === 'Tidak Aktif')) {
                 return errorResponse(
                     'Aset tidak aktif dan tidak dapat diserahterimakan.',
@@ -282,15 +288,9 @@ async function POSTHandler(request: Request) {
             toStatus: AssetStatus;
             previousCondition: AssetCondition;
         }[] = [];
-        const updatedReturns: {
-            asset: AssetDocument;
-            returnRequest: ReturnDocument;
-            unitId?: string;
-        }[] = [];
-        const insertedMaintenanceComplaintIds: ObjectId[] = [];
-        const complaintCollection = db.collection('complaints');
         const pickupActorId = new ObjectId(access.user.id);
         let pickupMarked = false;
+        let insertedReturnId: ObjectId | null = null;
         try {
             if (operation === 'pickup') {
                 const markedPickup = await borrowingCollection.updateOne(
@@ -328,9 +328,7 @@ async function POSTHandler(request: Request) {
                         );
                     }
                     const fromStatus =
-                        operation === 'pickup'
-                            ? 'Diproses Peminjam'
-                            : 'Diproses Pengembalian';
+                        operation === 'pickup' ? 'Diproses Peminjam' : 'Dipinjam';
                     const transitioned = await transitionAssetUnits(
                         db,
                         target.asset._id,
@@ -356,8 +354,7 @@ async function POSTHandler(request: Request) {
                     }
                 }
                 const updateAssetStatus =
-                    !target.unitIds?.length &&
-                    borrowing.quantityTrackingVersion !== 1;
+                    !target.unitIds?.length;
                 if (updateAssetStatus) {
                     const result = await assetCollection.updateOne(
                         {
@@ -378,79 +375,80 @@ async function POSTHandler(request: Request) {
                     }
                     updatedAssets.push(target);
                 }
-
-                if (target.returnRequest && target.inspectionCondition) {
-                    const markedProcessed = await markQrReturnProcessed(
-                        db,
-                        target.returnRequest._id,
-                        target.asset._id.toString(),
-                        target.inspectionCondition,
-                        now,
-                        new ObjectId(access.user.id),
-                        target.unitIds?.[0],
-                    );
-                    if (!markedProcessed) {
-                        throw new ScanConflictError(
-                            'Data pengembalian berubah. Muat ulang lalu pindai kembali.',
-                        );
-                    }
-                    updatedReturns.push({
-                        asset: target.asset,
-                        returnRequest: target.returnRequest,
-                        unitId: target.unitIds?.[0],
-                    });
-                }
             }
 
-            if (updatedReturns.length) {
-                const processedReturnIds = Array.from(
-                    new Map(
-                        updatedReturns.map(({ returnRequest }) => [
-                            returnRequest._id.toString(),
-                            returnRequest._id,
-                        ]),
-                    ).values(),
+            if (operation === 'return') {
+                const returnCollection =
+                    db.collection<ReturnDocument>('returns');
+                await returnCollection.createIndex(
+                    { code: 1 },
+                    { unique: true },
                 );
-                const maintenanceCases =
-                    await ensureReturnMaintenanceCases(db, {
-                        returnIds: processedReturnIds,
-                        actorId: new ObjectId(access.user.id),
-                        actorName: access.user.name,
-                    });
-                insertedMaintenanceComplaintIds.push(
-                    ...maintenanceCases.createdComplaintIds,
-                );
+                let code = returnCode();
+                while (
+                    await returnCollection.findOne(
+                        { code },
+                        { projection: { _id: 1 } },
+                    )
+                ) {
+                    code = returnCode();
+                }
+                const returnRequest: ReturnDocument = {
+                    _id: new ObjectId(),
+                    code,
+                    borrowingId: borrowing._id,
+                    borrowingCode: borrowing.code,
+                    userId: borrowing.userId,
+                    borrower: borrowing.borrower,
+                    identity: borrowing.identity,
+                    assets: targets.flatMap((target) => {
+                        const snapshot = snapshotsByAssetId.get(
+                            target.asset._id.toString(),
+                        );
+                        if (!snapshot) {
+                            throw new ScanConflictError(
+                                'Data aset pada peminjaman tidak lengkap.',
+                            );
+                        }
+                        if (!target.unitIds?.length) {
+                            return [snapshot];
+                        }
+                        return target.unitIds.map((unitId) => {
+                            const unit = target.asset.units?.find(
+                                (item) => item.id === unitId,
+                            );
+                            return {
+                                ...snapshot,
+                                quantity: 1,
+                                unitIds: [unitId],
+                                unitCodes: [unit?.code ?? ''],
+                            };
+                        });
+                    }),
+                    photos: [],
+                    returnDate: now.toISOString().slice(0, 10),
+                    notes: 'Diterima melalui pemindaian QR peminjaman.',
+                    submittedAt: now,
+                    updatedAt: now,
+                };
+                await returnCollection.insertOne(returnRequest);
+                insertedReturnId = returnRequest._id;
             }
         } catch (error) {
             const rollbackErrors: unknown[] = [];
-            if (insertedMaintenanceComplaintIds.length) {
+            if (insertedReturnId) {
                 try {
-                    const rollback = await complaintCollection.deleteMany({
-                        _id: { $in: insertedMaintenanceComplaintIds },
-                    });
-                    if (
-                        rollback.deletedCount !==
-                        insertedMaintenanceComplaintIds.length
-                    ) {
+                    const rollback = await db
+                        .collection<ReturnDocument>('returns')
+                        .deleteOne({
+                            _id: insertedReturnId,
+                            borrowingId: borrowing._id,
+                        });
+                    if (rollback.deletedCount !== 1) {
                         throw new Error(
-                            'Laporan maintenance tidak dapat dipulihkan setelah pemindaian QR gagal.',
+                            'Data pengembalian tidak dapat dipulihkan setelah pemindaian QR gagal.',
                         );
                     }
-                } catch (rollbackError) {
-                    rollbackErrors.push(rollbackError);
-                }
-            }
-            for (const target of [...updatedReturns].reverse()) {
-                try {
-                    await rollbackQrReturnProcessed(
-                        db,
-                        target.returnRequest._id,
-                        target.asset._id.toString(),
-                        now,
-                        new ObjectId(access.user.id),
-                        true,
-                        target.unitId,
-                    );
                 } catch (rollbackError) {
                     rollbackErrors.push(rollbackError);
                 }
@@ -540,13 +538,7 @@ async function POSTHandler(request: Request) {
             message:
                 operation === 'pickup'
                     ? 'Peminjaman berhasil diproses. Status aset berubah menjadi Dipinjam.'
-                    : targets.some(
-                            (target) =>
-                                target.inspectionCondition &&
-                                target.inspectionCondition !== 'Baik',
-                        )
-                      ? 'Pengembalian berhasil diproses. Aset dengan kondisi rusak menunggu persetujuan maintenance; stoknya baru berkurang setelah disetujui.'
-                      : 'Pengembalian berhasil diproses. Status aset diperbarui sesuai kondisi pemeriksaan.',
+                    : 'Aset diterima dan masuk Pemeriksaan Pengembalian. Catat kondisinya untuk menetapkan status Tersedia atau langsung masuk Maintenance.',
             borrowingCode: borrowing.code,
             assets: targets.map((target) => ({
                 id: target.asset._id.toString(),
@@ -560,7 +552,7 @@ async function POSTHandler(request: Request) {
                 previousStatus:
                     operation === 'pickup'
                         ? 'Diproses Peminjam'
-                        : 'Diproses Pengembalian',
+                        : 'Dipinjam',
                 status: target.nextStatus,
                 unitIds: target.unitIds ?? [],
                 unitCodes:

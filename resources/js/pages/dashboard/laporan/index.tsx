@@ -26,7 +26,6 @@ export type ReportTab =
     | 'maintenance'
     | 'users'
     | 'organizations'
-    | 'locations'
     | 'activity';
 
 type ReportAsset = {
@@ -152,19 +151,6 @@ type ReportOrganization = {
     createdAt: string;
 };
 
-type ReportLocation = {
-    id: string;
-    code: string;
-    name: string;
-    type: string;
-    address: string;
-    area: string;
-    responsible: string;
-    phone: string;
-    description: string;
-    createdAt: string;
-};
-
 type ReportActivity = {
     id: string;
     actorName: string;
@@ -195,7 +181,6 @@ type ReportData = {
     complaints: ReportComplaint[];
     users: ReportUser[];
     organizations: ReportOrganization[];
-    locations: ReportLocation[];
 };
 
 type SourceKey = keyof ReportData;
@@ -221,7 +206,6 @@ const tabs: { key: ReportTab; label: string; icon: IconName }[] = [
     { key: 'maintenance', label: 'Pemeliharaan', icon: 'wrench' },
     { key: 'users', label: 'Pengguna', icon: 'users' },
     { key: 'organizations', label: 'Organisasi', icon: 'building' },
-    { key: 'locations', label: 'Lokasi', icon: 'map-pin' },
     { key: 'activity', label: 'Log Aktivitas', icon: 'history' },
 ];
 
@@ -315,18 +299,6 @@ const sectionCharts: Partial<
             description: 'Distribusi status organisasi.',
         },
     ],
-    locations: [
-        {
-            key: 'type',
-            title: 'Jenis Lokasi',
-            description: 'Jumlah lokasi menurut jenisnya.',
-        },
-        {
-            key: 'area',
-            title: 'Persebaran Area',
-            description: 'Jumlah lokasi berdasarkan area yang terdaftar.',
-        },
-    ],
     activity: [
         {
             key: 'method',
@@ -359,7 +331,6 @@ const sourceForTab: Partial<Record<ReportTab, SourceKey>> = {
     maintenance: 'complaints',
     users: 'users',
     organizations: 'organizations',
-    locations: 'locations',
 };
 
 const emptyData: ReportData = {
@@ -369,7 +340,6 @@ const emptyData: ReportData = {
     complaints: [],
     users: [],
     organizations: [],
-    locations: [],
 };
 
 const emptyActivityReport: ActivityReport = {
@@ -813,17 +783,6 @@ export default function ReportDashboard({
             : noAccess<ReportOrganization>(
                   'Laporan organisasi hanya tersedia untuk admin.',
               );
-        const locationsRequest = isAdmin
-            ? loadSource(
-                  managementRequest<{ locations: ReportLocation[] }>(
-                      '/api/admin/locations',
-                  ),
-                  (response) => response.locations,
-                  'Data lokasi tidak valid.',
-              )
-            : noAccess<ReportLocation>(
-                  'Laporan lokasi terperinci hanya tersedia untuk admin.',
-              );
         Promise.all([
             loadSource(
                 managementRequest<{ assets: ReportAsset[] }>(
@@ -855,7 +814,6 @@ export default function ReportDashboard({
             ),
             usersRequest,
             organizationsRequest,
-            locationsRequest,
         ]).then(
             ([
                 assets,
@@ -864,7 +822,6 @@ export default function ReportDashboard({
                 complaints,
                 users,
                 organizations,
-                locations,
             ]) => {
                 if (!active) return;
                 setReportData({
@@ -874,7 +831,6 @@ export default function ReportDashboard({
                     complaints: complaints.data,
                     users: users.data,
                     organizations: organizations.data,
-                    locations: locations.data,
                 });
                 setSourceIssues({
                     ...(assets.issue ? { assets: assets.issue } : {}),
@@ -888,9 +844,6 @@ export default function ReportDashboard({
                     ...(users.issue ? { users: users.issue } : {}),
                     ...(organizations.issue
                         ? { organizations: organizations.issue }
-                        : {}),
-                    ...(locations.issue
-                        ? { locations: locations.issue }
                         : {}),
                 });
             },
@@ -973,9 +926,6 @@ export default function ReportDashboard({
                 inRange(item.createdAt, startDate, endDate),
             ),
             organizations: reportData.organizations.filter((item) =>
-                inRange(item.createdAt, startDate, endDate),
-            ),
-            locations: reportData.locations.filter((item) =>
                 inRange(item.createdAt, startDate, endDate),
             ),
         }),
@@ -1266,31 +1216,6 @@ export default function ReportDashboard({
             }),
         );
 
-        const locationColumns = columns(
-            ['code', 'Kode lokasi'],
-            ['name', 'Nama lokasi'],
-            ['type', 'Jenis lokasi'],
-            ['address', 'Alamat'],
-            ['area', 'Area'],
-            ['responsible', 'Penanggung jawab'],
-            ['phone', 'Nomor telepon'],
-            ['description', 'Deskripsi'],
-            ['createdAt', 'Tanggal dibuat'],
-        );
-        const locationRows = scopedData.locations.map((item) =>
-            makeRow(item.id, item.createdAt, {
-                code: item.code,
-                name: item.name,
-                type: item.type,
-                address: item.address,
-                area: item.area,
-                responsible: item.responsible,
-                phone: item.phone,
-                description: item.description,
-                createdAt: formatDate(item.createdAt),
-            }),
-        );
-
         const recordCount = (key: SourceKey, value: number) =>
             sourceIssues[key]?.restricted
                 ? 'Terbatas'
@@ -1334,11 +1259,6 @@ export default function ReportDashboard({
                 module: 'Organisasi',
                 records: recordCount('organizations', organizationRows.length),
                 highlight: `${scopedData.organizations.filter((item) => item.status === 'Aktif').length} aktif`,
-            }),
-            makeRow('locations', '', {
-                module: 'Lokasi',
-                records: recordCount('locations', locationRows.length),
-                highlight: 'Lokasi aset terdaftar',
             }),
         ];
 
@@ -1398,12 +1318,6 @@ export default function ReportDashboard({
                 'Rekap organisasi, unit, ketua, jumlah anggota, dan status.',
                 organizationColumns,
                 organizationRows,
-            ),
-            locations: section(
-                'Laporan Lokasi',
-                'Data lokasi penyimpanan dan penanggung jawab aset.',
-                locationColumns,
-                locationRows,
             ),
             activity: section(
                 'Laporan Log Aktivitas',
@@ -1724,29 +1638,6 @@ export default function ReportDashboard({
                 'users',
             ),
         ],
-        locations: [
-            stat('Total lokasi', scopedData.locations.length, 'map-pin'),
-            stat(
-                'Jenis lokasi',
-                new Set(scopedData.locations.map((item) => item.type)).size,
-                'building',
-            ),
-            stat(
-                'Ada penanggung jawab',
-                scopedData.locations.filter((item) => Boolean(item.responsible))
-                    .length,
-                'users',
-            ),
-            stat(
-                'Area terdaftar',
-                new Set(
-                    scopedData.locations
-                        .map((item) => item.area)
-                        .filter(Boolean),
-                ).size,
-                'map-pin',
-            ),
-        ],
         activity: [
             stat('Total aktivitas', activityReport.total, 'history'),
             stat(
@@ -1840,7 +1731,7 @@ export default function ReportDashboard({
             <div id="report-print-area" className="w-full min-w-0 space-y-6">
                 <AssetManagementBanner
                     title="Laporan Operasional."
-                    description="Pantau dan unduh rekap aset, peminjaman, pengembalian, pengaduan, pemeliharaan, pengguna, organisasi, dan lokasi."
+                    description="Pantau dan unduh rekap aset, peminjaman, pengembalian, pengaduan, pemeliharaan, pengguna, dan organisasi."
                     contextLabel="Pusat laporan"
                     icon="chart"
                     statusLabel={`${currentSection.rows.length.toLocaleString('id-ID')} data pada ${currentSection.label}`}

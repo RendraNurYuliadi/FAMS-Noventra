@@ -2,7 +2,9 @@ import 'server-only';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { Collection, ObjectId } from 'mongodb';
+import { ObjectId, type Collection } from 'mongodb';
+import { transitionAssetUnits } from './asset-units';
+import type { AssetDocument } from './assets';
 import {
     InvalidManagementImageError,
     isManagementImageUrl,
@@ -88,6 +90,24 @@ export type BorrowingAssetSnapshot = {
     source?: BorrowingAssetSourceSnapshot | null;
     locationDetails?: BorrowingLocationSnapshot | null;
 };
+
+export function getBorrowedUnitCodes(
+    borrowingAsset: Pick<
+        BorrowingAssetSnapshot,
+        'unitIds' | 'unitCodes'
+    >,
+    asset?: Pick<AssetDocument, 'units'> | null,
+) {
+    const unitIds = borrowingAsset.unitIds ?? [];
+    if (!unitIds.length) return borrowingAsset.unitCodes ?? [];
+
+    return unitIds.flatMap((unitId, index) => {
+        const code =
+            borrowingAsset.unitCodes?.[index] ??
+            asset?.units?.find((unit) => unit.id === unitId)?.code;
+        return code ? [code] : [];
+    });
+}
 
 export type BorrowingDocument = {
     _id: ObjectId;
@@ -176,6 +196,74 @@ export async function ensureBorrowingApprovalStatuses(
                 { status: { $exists: true } },
                 { $unset: { status: '' } },
             );
+            const pendingBorrowings = await borrowings
+                .find({
+                    approvalStatus: 'Menunggu Persetujuan',
+                    'assets.unitIds.0': { $exists: true },
+                })
+                .toArray();
+            const assets = borrowings.db.collection<AssetDocument>('assets');
+            for (const borrowing of pendingBorrowings) {
+                for (const borrowingAsset of borrowing.assets ?? []) {
+                    if (!borrowingAsset.unitIds?.length) continue;
+                    if (!ObjectId.isValid(borrowingAsset.id)) {
+                        throw new Error(
+                            `Pengajuan ${borrowing.code} memiliki ID aset yang tidak valid.`,
+                        );
+                    }
+                    const asset = await assets.findOne(
+                        { _id: new ObjectId(borrowingAsset.id) },
+                        { projection: { units: 1 } },
+                    );
+                    if (!asset) {
+                        throw new Error(
+                            `Aset pada pengajuan ${borrowing.code} tidak ditemukan saat migrasi ID unit.`,
+                        );
+                    }
+                    const unitStatuses = new Map(
+                        (asset.units ?? []).map((unit) => [
+                            unit.id,
+                            unit.status,
+                        ]),
+                    );
+                    const unitsToRelease = borrowingAsset.unitIds.filter(
+                        (unitId) =>
+                            unitStatuses.get(unitId) === 'Diproses Peminjam',
+                    );
+                    if (unitsToRelease.length) {
+                        const released = await transitionAssetUnits(
+                            borrowings.db,
+                            new ObjectId(borrowingAsset.id),
+                            unitsToRelease,
+                            ['Diproses Peminjam'],
+                            'Tersedia',
+                        );
+                        if (!released) {
+                            const latestAsset = await assets.findOne(
+                                { _id: new ObjectId(borrowingAsset.id) },
+                                { projection: { units: 1 } },
+                            );
+                            const latestStatuses = new Map(
+                                (latestAsset?.units ?? []).map((unit) => [
+                                    unit.id,
+                                    unit.status,
+                                ]),
+                            );
+                            if (
+                                unitsToRelease.some(
+                                    (unitId) =>
+                                        latestStatuses.get(unitId) ===
+                                        'Diproses Peminjam',
+                                )
+                            ) {
+                                throw new Error(
+                                    `Unit pengajuan ${borrowing.code} berubah saat migrasi. Coba muat ulang.`,
+                                );
+                            }
+                        }
+                    }
+                }
+            }
         })().catch((error: unknown) => {
             approvalStatusMigration = null;
             throw error;

@@ -91,6 +91,7 @@ export async function ensureReturnMaintenanceCases(
     await complaintCollection.updateMany(
         {
             sourceReturnAssetKey: { $exists: true },
+            returnInspectionApproved: { $ne: true },
             status: 'Diproses',
             maintenanceSchedule: { $exists: false },
         },
@@ -100,7 +101,7 @@ export async function ensureReturnMaintenanceCases(
                 history: {
                     status: 'Menunggu',
                     action: 'Menunggu persetujuan pemeliharaan',
-                    note: 'Kasus hasil pemeriksaan QR menunggu persetujuan. Stok baru berkurang setelah maintenance disetujui.',
+                    note: 'Kasus maintenance lama dari hasil pemeriksaan QR dikembalikan ke antrean persetujuan.',
                     actorId: new ObjectId(),
                     actorName: 'Sistem FAMS',
                     createdAt: migrationTime,
@@ -231,7 +232,8 @@ export async function ensureReturnMaintenanceCases(
                 conditionAtReport: condition,
                 priority:
                     condition === 'Rusak Berat' ? 'Darurat' : 'Sedang',
-                status: 'Menunggu',
+                status: 'Diproses',
+                returnInspectionApproved: true,
                 quantity: returnAsset.quantity,
                 unitIds: returnAsset.unitIds,
                 unitCodes: returnAsset.unitCodes,
@@ -254,11 +256,11 @@ export async function ensureReturnMaintenanceCases(
                 updatedAt: reportedAt,
                 handler: actorName,
                 followUp:
-                    'Hasil pemeriksaan QR menunggu persetujuan. Stok unit terdampak baru berkurang setelah disetujui dan jadwal pemeliharaan ditetapkan.',
+                    'Kondisi kerusakan telah dikonfirmasi langsung oleh pengelola saat aset dikembalikan. Aset masuk Maintenance tanpa persetujuan tambahan.',
                 history: [
                     {
-                        status: 'Menunggu',
-                        action: 'Menunggu persetujuan dari pemeriksaan QR',
+                        status: 'Diproses',
+                        action: 'Langsung masuk Maintenance dari pemeriksaan pengembalian',
                         note: [
                             `Pengembalian ${returnRequest.code} diproses oleh ${actorName}.`,
                             inspectionNote,
@@ -332,9 +334,9 @@ export async function ensureReturnMaintenanceCases(
                 }
                 newNotifications.push({
                     userId: manager._id,
-                    title: 'Kerusakan aset menunggu persetujuan',
+                    title: 'Aset masuk Maintenance',
                     description:
-                        `${createdCase.assetName} (${createdCase.condition}) dari pengembalian ${createdCase.returnRequest.code} menunggu persetujuan di Laporan Kerusakan. Stok baru berkurang setelah disetujui.`,
+                        `${createdCase.assetName} (${createdCase.condition}) dari pengembalian ${createdCase.returnRequest.code} langsung masuk Maintenance setelah diperiksa pengelola.`,
                     severity: 'warning',
                     href: '/dashboard/pengaduan?tab=menunggu',
                     actorName: options.actorName ?? 'Sistem FAMS',

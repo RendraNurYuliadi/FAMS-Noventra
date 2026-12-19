@@ -151,10 +151,52 @@ export default function TestimonialSubmission() {
         setError('');
     }
 
+    useEffect(() => {
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && !confirmationOpen && !submitting) {
+                window.location.assign('/dashboard');
+            }
+        };
+        window.addEventListener('keydown', closeOnEscape);
+        return () => window.removeEventListener('keydown', closeOnEscape);
+    }, [confirmationOpen, submitting]);
+
     return (
         <DashboardLayout>
             <Head title="Kirim Testimoni | FAMS" />
-            <div className="w-full space-y-6 pb-8">
+            <div
+                className="fixed inset-0 z-[110] flex items-center justify-center bg-neutral-950/50 p-3 sm:p-6"
+                onMouseDown={(event) => {
+                    if (event.target === event.currentTarget && !submitting) {
+                        window.location.assign('/dashboard');
+                    }
+                }}
+            >
+                <section
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="testimonial-dialog-title"
+                    className="mobile-popup-dialog relative w-full max-w-3xl overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+                >
+                    <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-3">
+                        <h1
+                            id="testimonial-dialog-title"
+                            className="text-sm font-semibold text-neutral-800"
+                        >
+                            Bagikan Testimoni
+                        </h1>
+                        <button
+                            type="button"
+                            onClick={() => window.location.assign('/dashboard')}
+                            disabled={submitting}
+                            aria-label="Tutup form testimoni"
+                            className="flex size-9 items-center justify-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 disabled:opacity-50"
+                        >
+                            <Icon name="close" size={18} />
+                        </button>
+                    </div>
+                    <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto p-4 sm:p-6">
+            <div className="w-full space-y-6 pb-2">
                 <DashboardPageBanner
                     eyebrow="Pengembalian"
                     title="Bagikan Testimoni"
@@ -437,6 +479,9 @@ export default function TestimonialSubmission() {
                     </section>
                 </div>
             )}
+                    </div>
+                </section>
+            </div>
         </DashboardLayout>
     );
 }

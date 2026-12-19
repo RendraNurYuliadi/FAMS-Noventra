@@ -2,6 +2,7 @@ import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import {
     useEffect,
     useMemo,
+    useRef,
     useState,
     type ReactNode,
     type ChangeEvent,
@@ -20,6 +21,7 @@ import ImageUrlInputList from '@/components/dashboard/ImageUrlInputList';
 import CrudActionButton from '@/components/dashboard/CrudActionButton';
 import BorrowingQrCode from '@/components/dashboard/BorrowingQrCode';
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import { getBorrowingAssetFacts } from '@/lib/borrowing-asset-facts';
 import SubmissionSuccessModal from '@/components/dashboard/SubmissionSuccessModal';
 import Pagination from '@/components/Pagination';
 import {
@@ -42,10 +44,13 @@ type BorrowingApprovalStatus =
 type AssetType = 'Barang' | 'Ruangan';
 type AssetTypeFilter = 'Semua' | AssetType;
 type BorrowingAssetType = AssetType | 'Campuran';
-type BorrowingUnit = { id: string; code: string };
 type BorrowingTabKey =
     | 'apply'
+    | 'all'
     | 'pending'
+    | 'approved'
+    | 'rejected'
+    | 'cancelled'
     | 'ready-scan'
     | 'borrowed'
     | 'history';
@@ -54,6 +59,7 @@ type Borrowing = {
     id: string;
     code: string;
     borrower: string;
+    borrowerAvatar?: string;
     identity: string;
     borrowerType: string;
     phone: string;
@@ -77,6 +83,7 @@ type Borrowing = {
     startTime: string;
     endTime: string;
     approvalStatus: BorrowingApprovalStatus;
+    readyScanAction?: 'pickup' | 'return';
     submittedAt: string;
     reviewedAt: string;
     pickedUpAt?: string;
@@ -102,8 +109,8 @@ type BorrowingAsset = {
     availableQuantity: number;
     unitIds?: string[];
     unitCodes?: string[];
-    availableUnits?: BorrowingUnit[];
     status?: string;
+    availabilityStatus?: string;
     totalQuantity?: number;
     statusBreakdown?: { status: string; quantity: number }[];
     summary: string;
@@ -152,44 +159,38 @@ type BorrowingAvailability = {
     type?: AssetType;
     requestedQuantity: number;
     status: string;
+    availabilityStatus: string;
     totalQuantity: number;
     reservedQuantity: number;
     availableQuantity: number;
-    availableUnits: BorrowingUnit[];
+    statusBreakdown: { status: string; quantity: number }[];
     canBorrow: boolean;
 };
 
 type AvailabilityCheck =
     | { state: 'idle' | 'loading' }
-    | { state: 'ready'; items: BorrowingAvailability[] }
+    | {
+          state: 'ready';
+          requestKey: string;
+          items: BorrowingAvailability[];
+          refreshError?: string;
+      }
     | { state: 'error'; message: string };
 
 type BorrowerProfile = {
     name: string;
-    email: string;
-    phone: string;
-    borrowerType: string;
     identity: string;
+    borrowerType: string;
+    avatar?: string;
+    phone: string;
+    email: string;
     faculty: string;
     studyProgram: string;
     position: string;
+    address: string;
     organizationName: string;
     borrowingContext: string;
-    address: string;
-    avatar: string;
 };
-
-function randomUnits(units: BorrowingUnit[], quantity: number) {
-    const shuffled = [...units];
-    for (let index = shuffled.length - 1; index > 0; index -= 1) {
-        const swapIndex = Math.floor(Math.random() * (index + 1));
-        [shuffled[index], shuffled[swapIndex]] = [
-            shuffled[swapIndex],
-            shuffled[index],
-        ];
-    }
-    return shuffled.slice(0, quantity);
-}
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_SUPPORTING_DOCUMENTS = 10;
@@ -249,21 +250,6 @@ const getBorrowingQuantityLabel = (assets?: BorrowingAsset[]) => {
           .join(' · ');
 };
 
-const getBorrowingLocationLabel = (assets?: BorrowingAsset[]) => {
-    const locations = Array.from(
-        new Set(
-            (assets ?? [])
-                .map(
-                    (asset) =>
-                        asset.locationName?.trim() || asset.location?.trim(),
-                )
-                .filter((location): location is string => Boolean(location)),
-        ),
-    );
-
-    return locations.join(', ') || 'Lokasi tidak tersedia';
-};
-
 const formatFileSize = (bytes: number) => {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
@@ -274,27 +260,13 @@ const profileInputClass =
     `${inputClass} cursor-not-allowed bg-gray-50 text-gray-600 disabled:opacity-100`;
 
 const emptyForm = {
-    // Step 1: Identitas
-    photo: null as File | null,
-    borrower: '',
-    borrowerType: 'Pihak Eksternal',
-    identity: '',
-    faculty: '',
-    studyProgram: '',
-    position: '',
-    phone: '',
-    email: '',
-    address: '',
-
-    // Step 2: Organisasi dan kegiatan
+    // Step 1: Organisasi dan kegiatan
     borrowingCategory: 'Individu',
     organization: '',
     activityName: '',
     activityPosition: '',
-    responsiblePerson: '',
-    responsiblePhone: '',
 
-    // Step 3: Aset
+    // Step 2: Aset
     assetType: 'Barang' as AssetType,
     asset: '',
     selectedAssets: [] as BorrowingAsset[],
@@ -303,21 +275,20 @@ const emptyForm = {
     usageLocation: '',
     participantCount: '',
 
-    // Step 4: Jadwal
+    // Step 3: Jadwal
     borrowDate: '',
     startTime: '',
     endDate: '',
     endTime: '',
     returnDate: '',
 
-    // Step 5: Dokumen
+    // Step 4: Dokumen
     supportingDocuments: [] as File[],
     imageUrls: {
-        photo: [] as string[],
         supportingDocuments: [] as string[],
     },
 
-    // Step 6: Konfirmasi
+    // Step 5: Konfirmasi
     agreement: false,
 };
 
@@ -329,12 +300,6 @@ const steps = [
         description:
             'Pilih aset dan jumlah yang dibutuhkan. Ketersediaan akan diperiksa lagi sesuai jadwal.',
         icon: 'package' as IconName,
-    },
-    {
-        title: 'Identitas Peminjam',
-        description:
-            'Isi identitas dan kontak orang yang bertanggung jawab atas peminjaman.',
-        icon: 'user' as IconName,
     },
     {
         title: 'Organisasi & Kegiatan',
@@ -362,7 +327,7 @@ const steps = [
     },
 ];
 
-const stepContentOrder = [2, 0, 1, 3, 4, 5] as const;
+const stepContentOrder = [2, 1, 3, 4, 5] as const;
 
 function ApprovalStatusBadge({
     status,
@@ -527,50 +492,6 @@ function SectionHeading({
             <p className="mt-1 text-sm text-gray-400">{description}</p>
         </div>
     );
-}
-
-function getBorrowingAssetFacts(asset: Omit<BorrowingAsset, 'quantity'>) {
-    const source = asset.source;
-    const formatValue = (value: string | number | undefined | null) =>
-        typeof value === 'number'
-            ? value.toLocaleString('id-ID')
-            : value?.trim() ?? '';
-    const formatPrice = (value: number | undefined) =>
-        typeof value === 'number'
-            ? new Intl.NumberFormat('id-ID', {
-                  style: 'currency',
-                  currency: 'IDR',
-                  maximumFractionDigits: 0,
-              }).format(value)
-            : '';
-
-    const facts: [string, string | number | undefined][] = [
-        ['Jenis / tipe', asset.assetTypeName ?? source?.kind ?? source?.type],
-        ['Merek', asset.brand ?? source?.brand],
-        ['Model', asset.model ?? source?.model],
-        ['Spesifikasi', asset.specification ?? source?.specification],
-        ['Satuan', asset.unit ?? source?.unit],
-        [
-            'Total jumlah',
-            asset.totalQuantity ?? asset.availableQuantity,
-        ],
-        [
-            'Penanggung jawab aset',
-            asset.responsiblePerson ?? source?.responsiblePerson,
-        ],
-        ['Status aset', asset.status ?? source?.status],
-        ['Tanggal perolehan', asset.acquisitionDate],
-        ['Harga perolehan', formatPrice(asset.price)],
-        ['Sumber dana', asset.fundingSource],
-        ['Lokasi', asset.locationName ?? asset.location],
-    ];
-
-    return facts
-        .map(([label, value]) => ({
-            label,
-            value: formatValue(value),
-        }))
-        .filter((fact) => fact.value.length > 0);
 }
 
 /**
@@ -757,6 +678,8 @@ export default function PeminjamanIndex() {
         useState<AssetTypeFilter>('Semua');
     const [availabilityCheck, setAvailabilityCheck] =
         useState<AvailabilityCheck>({ state: 'idle' });
+    const availabilityCheckRef = useRef(availabilityCheck);
+    availabilityCheckRef.current = availabilityCheck;
     const [availabilityRefreshKey, setAvailabilityRefreshKey] = useState(0);
 
     const perPage = 5;
@@ -768,7 +691,9 @@ export default function PeminjamanIndex() {
             profile: BorrowerProfile;
             borrowings: Borrowing[];
             borrowableAssets: Omit<BorrowingAsset, 'quantity'>[];
-        }>(`/api/borrowings${dataScope === 'all' ? '?scope=all' : ''}`)
+        }>(`/api/borrowings${dataScope === 'all' ? '?scope=all' : ''}`, {
+            cacheDurationMs: 0,
+        })
             .then((response) => {
                 if (
                     !Array.isArray(response.borrowings) ||
@@ -780,6 +705,20 @@ export default function PeminjamanIndex() {
                     setProfile(response.profile);
                     setBorrowings(response.borrowings);
                     setBorrowableAssetRecords(response.borrowableAssets);
+                    setForm((current) => ({
+                        ...current,
+                        selectedAssets: current.selectedAssets.map(
+                            (selected) => {
+                                const latest =
+                                    response.borrowableAssets.find(
+                                        (asset) => asset.id === selected.id,
+                                    );
+                                return latest
+                                    ? { ...latest, quantity: selected.quantity }
+                                    : selected;
+                            },
+                        ),
+                    }));
                     setLoadError('');
 
                     const params = new URLSearchParams(
@@ -794,17 +733,6 @@ export default function PeminjamanIndex() {
                     if (selectedAsset || openRequest) {
                         setForm({
                             ...emptyForm,
-                            borrower: response.profile.name ?? '',
-                            borrowerType:
-                                response.profile.borrowerType ??
-                                'Pihak Eksternal',
-                            identity: response.profile.identity ?? '',
-                            faculty: response.profile.faculty ?? '',
-                            studyProgram: response.profile.studyProgram ?? '',
-                            position: response.profile.position ?? '',
-                            phone: response.profile.phone ?? '',
-                            email: response.profile.email ?? '',
-                            address: response.profile.address ?? '',
                             borrowingCategory:
                                 response.profile.borrowingContext ===
                                 'organisasi'
@@ -812,8 +740,6 @@ export default function PeminjamanIndex() {
                                     : 'Individu',
                             organization:
                                 response.profile.organizationName ?? '',
-                            responsiblePerson: response.profile.name ?? '',
-                            responsiblePhone: response.profile.phone ?? '',
                             ...(selectedAsset
                                 ? {
                                       assetType: selectedAsset.type,
@@ -861,7 +787,7 @@ export default function PeminjamanIndex() {
     useEffect(() => {
         if (
             !modalOpen ||
-            currentStep !== 5 ||
+            currentStep !== steps.length - 1 ||
             !form.borrowDate ||
             !form.endDate ||
             form.selectedAssets.length === 0
@@ -871,21 +797,35 @@ export default function PeminjamanIndex() {
         }
 
         let active = true;
+        const selectedAssets = form.selectedAssets.map(
+            ({ id, quantity }) => ({ id, quantity }),
+        );
+        const requestKey = JSON.stringify({
+            start: form.borrowDate,
+            startTime: form.startTime,
+            end: form.endDate,
+            endTime: form.endTime,
+            assets: selectedAssets,
+        });
+        const previousCheck = availabilityCheckRef.current;
+        const previousItems =
+            previousCheck.state === 'ready' &&
+            previousCheck.requestKey === requestKey
+                ? previousCheck.items
+                : null;
         const params = new URLSearchParams({
             start: form.borrowDate,
             startTime: form.startTime,
             end: form.endDate,
             endTime: form.endTime,
-            assets: JSON.stringify(
-                form.selectedAssets.map(({ id, quantity }) => ({
-                    id,
-                    quantity,
-                })),
-            ),
+            assets: JSON.stringify(selectedAssets),
         });
-        setAvailabilityCheck({ state: 'loading' });
+        if (!previousItems) {
+            setAvailabilityCheck({ state: 'loading' });
+        }
         managementRequest<{ availability: BorrowingAvailability[] }>(
             `/api/borrowings/availability?${params.toString()}`,
+            { cacheDurationMs: 0 },
         )
             .then((response) => {
                 if (!Array.isArray(response.availability)) {
@@ -906,70 +846,24 @@ export default function PeminjamanIndex() {
                 if (active) {
                     setAvailabilityCheck({
                         state: 'ready',
+                        requestKey,
                         items: response.availability,
-                    });
-                    setForm((previous) => {
-                        let changed = false;
-                        const selectedAssets = previous.selectedAssets.map(
-                            (selected) => {
-                                const availability =
-                                    response.availability.find(
-                                        (asset) => asset.id === selected.id,
-                                    );
-                                if (!availability?.canBorrow) return selected;
-
-                                const availableUnitIds = new Set(
-                                    availability.availableUnits.map(
-                                        (unit) => unit.id,
-                                    ),
-                                );
-                                const currentUnitIds =
-                                    selected.unitIds?.filter((unitId) =>
-                                        availableUnitIds.has(unitId),
-                                    ) ?? [];
-                                const selectedUnits =
-                                    currentUnitIds.length === selected.quantity
-                                        ? availability.availableUnits.filter(
-                                              (unit) =>
-                                                  currentUnitIds.includes(
-                                                      unit.id,
-                                                  ),
-                                          )
-                                        : randomUnits(
-                                              availability.availableUnits,
-                                              selected.quantity,
-                                          );
-                                const unitIds = selectedUnits.map(
-                                    (unit) => unit.id,
-                                );
-                                const unitCodes = selectedUnits.map(
-                                    (unit) => unit.code,
-                                );
-                                if (
-                                    unitIds.length !== selected.quantity ||
-                                    (selected.unitIds?.join('|') ===
-                                        unitIds.join('|') &&
-                                        selected.unitCodes?.join('|') ===
-                                            unitCodes.join('|'))
-                                ) {
-                                    return selected;
-                                }
-                                changed = true;
-                                return { ...selected, unitIds, unitCodes };
-                            },
-                        );
-                        return changed
-                            ? { ...previous, selectedAssets }
-                            : previous;
                     });
                 }
             })
             .catch((error: unknown) => {
                 if (active) {
-                    setAvailabilityCheck({
-                        state: 'error',
-                        message: managementErrorMessage(error),
-                    });
+                    const message = managementErrorMessage(error);
+                    setAvailabilityCheck(
+                        previousItems
+                            ? {
+                                  state: 'ready',
+                                  requestKey,
+                                  items: previousItems,
+                                  refreshError: message,
+                              }
+                            : { state: 'error', message },
+                    );
                 }
             });
 
@@ -985,6 +879,7 @@ export default function PeminjamanIndex() {
         form.selectedAssets,
         form.startTime,
         modalOpen,
+        reloadKey,
     ]);
 
     const pendingBorrowings = useMemo(
@@ -998,10 +893,7 @@ export default function PeminjamanIndex() {
     const readyToScanBorrowings = useMemo(
         () =>
             borrowings.filter(
-                (item) =>
-                    item.approvalStatus === 'Disetujui' &&
-                    !item.pickedUpAt &&
-                    !item.isReturned,
+                (item) => Boolean(item.readyScanAction),
             ),
         [borrowings],
     );
@@ -1015,6 +907,27 @@ export default function PeminjamanIndex() {
             ),
         [borrowings],
     );
+    const approvedBorrowings = useMemo(
+        () =>
+            borrowings.filter(
+                (item) => item.approvalStatus === 'Disetujui',
+            ),
+        [borrowings],
+    );
+    const rejectedBorrowings = useMemo(
+        () =>
+            borrowings.filter(
+                (item) => item.approvalStatus === 'Tidak Disetujui',
+            ),
+        [borrowings],
+    );
+    const cancelledBorrowings = useMemo(
+        () =>
+            borrowings.filter(
+                (item) => item.approvalStatus === 'Dibatalkan',
+            ),
+        [borrowings],
+    );
     const historyBorrowings = useMemo(
         () =>
             borrowings.filter(
@@ -1025,16 +938,28 @@ export default function PeminjamanIndex() {
             ),
         [borrowings],
     );
-    const tabBorrowings =
-        activeTab === 'pending'
-            ? pendingBorrowings
-            : activeTab === 'ready-scan'
-              ? readyToScanBorrowings
-              : activeTab === 'borrowed'
-                ? activeBorrowings
-                : activeTab === 'history'
-                  ? historyBorrowings
-                  : [];
+    const tabBorrowings = (() => {
+        switch (activeTab) {
+            case 'all':
+                return borrowings;
+            case 'pending':
+                return pendingBorrowings;
+            case 'approved':
+                return approvedBorrowings;
+            case 'rejected':
+                return rejectedBorrowings;
+            case 'cancelled':
+                return cancelledBorrowings;
+            case 'ready-scan':
+                return readyToScanBorrowings;
+            case 'borrowed':
+                return activeBorrowings;
+            case 'history':
+                return historyBorrowings;
+            default:
+                return [];
+        }
+    })();
     const filteredItems = useMemo(() => {
         const keyword = search.toLocaleLowerCase('id-ID').trim();
         return tabBorrowings.filter(
@@ -1067,10 +992,25 @@ export default function PeminjamanIndex() {
             description:
                 'Pengajuan yang menunggu pemeriksaan pengelola akan tampil di sini.',
         },
-        'ready-scan': {
-            title: 'Belum ada peminjaman yang siap di-scan',
+        approved: {
+            title: 'Belum ada peminjaman yang disetujui',
             description:
-                'Pengajuan yang disetujui dan menunggu serah-terima QR akan tampil di sini.',
+                'Pengajuan yang sudah disetujui pengelola akan tampil di sini.',
+        },
+        rejected: {
+            title: 'Belum ada pengajuan yang tidak disetujui',
+            description:
+                'Pengajuan yang ditolak pengelola akan tampil di sini.',
+        },
+        cancelled: {
+            title: 'Belum ada pengajuan yang dibatalkan',
+            description:
+                'Pengajuan yang dibatalkan akan tampil di sini.',
+        },
+        'ready-scan': {
+            title: 'Belum ada proses yang siap di-scan',
+            description:
+                'Peminjaman yang disetujui atau pengembalian aset yang berstatus Dipinjam akan tampil di sini saat siap dipindai.',
         },
         borrowed: {
             title: 'Belum ada aset yang sedang dipinjam',
@@ -1241,14 +1181,11 @@ export default function PeminjamanIndex() {
             return;
         }
 
-        const selectedUnits = randomUnits(asset.availableUnits ?? [], 1);
         updateSelectedAssets([
             ...form.selectedAssets,
             {
                 ...asset,
                 quantity: 1,
-                unitIds: selectedUnits.map((unit) => unit.id),
-                unitCodes: selectedUnits.map((unit) => unit.code),
             },
         ]);
         setFormError('');
@@ -1272,35 +1209,9 @@ export default function PeminjamanIndex() {
                               1,
                               Math.min(quantity, asset.availableQuantity),
                           );
-                          const availableUnits = asset.availableUnits ?? [];
-                          const availableUnitIds = new Set(
-                              availableUnits.map((unit) => unit.id),
-                          );
-                          const retainedIds =
-                              asset.unitIds
-                                  ?.filter((unitId) =>
-                                      availableUnitIds.has(unitId),
-                                  )
-                                  .slice(0, nextQuantity) ?? [];
-                          const selectedUnits = [
-                              ...availableUnits.filter((unit) =>
-                                  retainedIds.includes(unit.id),
-                              ),
-                              ...randomUnits(
-                                  availableUnits.filter(
-                                      (unit) =>
-                                          !retainedIds.includes(unit.id),
-                                  ),
-                                  nextQuantity - retainedIds.length,
-                              ),
-                          ];
                           return {
                               ...asset,
                               quantity: nextQuantity,
-                              unitIds: selectedUnits.map((unit) => unit.id),
-                              unitCodes: selectedUnits.map(
-                                  (unit) => unit.code,
-                              ),
                           };
                       })()
                     : asset,
@@ -1321,22 +1232,11 @@ export default function PeminjamanIndex() {
             selectedAssets: selectedAsset
                 ? [{ ...selectedAsset, quantity: 1 }]
                 : [],
-            borrower: profile?.name ?? '',
-            borrowerType: profile?.borrowerType ?? 'Pihak Eksternal',
-            identity: profile?.identity ?? '',
-            faculty: profile?.faculty ?? '',
-            studyProgram: profile?.studyProgram ?? '',
-            position: profile?.position ?? '',
-            phone: profile?.phone ?? '',
-            email: profile?.email ?? '',
-            address: profile?.address ?? '',
             borrowingCategory:
                 profile?.borrowingContext === 'organisasi'
                     ? 'Organisasi'
                     : 'Individu',
             organization: profile?.organizationName ?? '',
-            responsiblePerson: profile?.name ?? '',
-            responsiblePhone: profile?.phone ?? '',
         });
         setCurrentStep(0);
         setCompletedSteps([]);
@@ -1363,48 +1263,6 @@ export default function PeminjamanIndex() {
         let message = '';
         const validationStep = stepContentOrder[step];
 
-        if (validationStep === 0) {
-            const missingFields: string[] = [];
-            if (
-                !profile?.avatar &&
-                !form.photo &&
-                !form.imageUrls.photo.some((url) => url.trim())
-            ) {
-                missingFields.push('Foto Profil Peminjam');
-            }
-            if (!form.borrower.trim()) missingFields.push('Nama Lengkap');
-            if (!form.identity.trim()) missingFields.push('NIM / NIP / NIK');
-            if (!form.phone.trim()) missingFields.push('Nomor HP / WhatsApp');
-            if (
-                ['Mahasiswa', 'Dosen'].includes(form.borrowerType) &&
-                !form.faculty.trim()
-            ) {
-                missingFields.push('Fakultas / Instansi');
-            }
-            if (!form.email.trim()) {
-                missingFields.push('Email Aktif');
-            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-                missingFields.push('Email Aktif (format tidak valid)');
-            }
-            if (
-                ['Mahasiswa', 'Dosen'].includes(form.borrowerType) &&
-                !form.studyProgram.trim()
-            ) {
-                missingFields.push('Program Studi');
-            }
-            if (
-                ['Staff', 'Dosen', 'Pihak Eksternal'].includes(
-                    form.borrowerType,
-                ) &&
-                !form.position.trim()
-            ) {
-                missingFields.push('Jabatan');
-            }
-            if (missingFields.length) {
-                message = `Sebelum melanjutkan, lengkapi: ${missingFields.join(', ')}. Data identitas dapat diperbarui melalui menu Profil Saya.`;
-            }
-        }
-
         if (validationStep === 1) {
             const missingFields: string[] = [];
             if (
@@ -1413,14 +1271,8 @@ export default function PeminjamanIndex() {
             ) {
                 missingFields.push('Nama Organisasi / Kepanitiaan');
             }
-            if (!form.responsiblePerson.trim()) {
-                missingFields.push('Nama Penanggung Jawab');
-            }
-            if (!form.responsiblePhone.trim()) {
-                missingFields.push('Nomor HP Penanggung Jawab');
-            }
             if (missingFields.length) {
-                message = `Sebelum melanjutkan, lengkapi: ${missingFields.join(', ')}. Data penanggung jawab diambil dari Profil Saya.`;
+                message = `Sebelum melanjutkan, lengkapi: ${missingFields.join(', ')}.`;
             }
         }
 
@@ -1458,10 +1310,7 @@ export default function PeminjamanIndex() {
         }
 
         if (validationStep === 4) {
-            const files = [
-                form.photo,
-                ...form.supportingDocuments,
-            ].filter(Boolean) as File[];
+            const files = form.supportingDocuments;
 
             if (
                 !message &&
@@ -1488,21 +1337,14 @@ export default function PeminjamanIndex() {
                     const availability = availabilityCheck.items.find(
                         (item) => item.id === asset.id,
                     );
-                    const availableUnitIds = new Set(
-                        availability?.availableUnits.map((unit) => unit.id) ??
-                            [],
-                    );
                     return (
                         !availability?.canBorrow ||
-                        asset.unitIds?.length !== asset.quantity ||
-                        asset.unitIds.some(
-                            (unitId) => !availableUnitIds.has(unitId),
-                        )
+                        asset.quantity > availability.availableQuantity
                     );
                 })
             ) {
                 message =
-                    'QR unit yang dipilih sudah berubah atau tidak tersedia. Periksa kembali jumlah dan jadwal peminjaman.';
+                    'Stok berubah atau jumlah melebihi unit yang tersedia. Sesuaikan jumlah dan periksa kembali jadwal peminjaman.';
             }
         }
 
@@ -1535,7 +1377,7 @@ export default function PeminjamanIndex() {
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        for (let step = 0; step < 5; step += 1) {
+        for (let step = 0; step < steps.length; step += 1) {
             if (!validateStep(step)) {
                 setCompletedSteps((completed) =>
                     completed.filter((completedStep) => completedStep < step),
@@ -1544,26 +1386,13 @@ export default function PeminjamanIndex() {
                 return;
             }
         }
-        if (!validateStep(5)) return;
-
         setCompletedSteps(steps.map((_, index) => index));
         const requestData = new FormData();
         const textFields: (keyof BorrowingForm)[] = [
-            'borrower',
-            'borrowerType',
-            'identity',
-            'faculty',
-            'studyProgram',
-            'position',
-            'phone',
-            'email',
-            'address',
             'borrowingCategory',
             'organization',
             'activityName',
             'activityPosition',
-            'responsiblePerson',
-            'responsiblePhone',
             'purpose',
             'usageLocation',
             'participantCount',
@@ -1583,19 +1412,13 @@ export default function PeminjamanIndex() {
         requestData.append(
             'assets',
             JSON.stringify(
-                form.selectedAssets.map(({ id, quantity, unitIds }) => ({
+                form.selectedAssets.map(({ id, quantity }) => ({
                     id,
                     quantity,
-                    unitIds,
                 })),
             ),
         );
         requestData.append('agreement', String(form.agreement));
-        if (form.photo) requestData.append('photo', form.photo);
-        requestData.append(
-            'photoUrl',
-            JSON.stringify(form.imageUrls.photo),
-        );
         form.supportingDocuments.forEach((file) =>
             requestData.append('supportingDocuments', file),
         );
@@ -1673,7 +1496,11 @@ export default function PeminjamanIndex() {
         event: ReactKeyboardEvent<HTMLButtonElement>,
     ) => {
         const tabs: BorrowingTabKey[] = [
+            'all',
             'pending',
+            'approved',
+            'rejected',
+            'cancelled',
             'ready-scan',
             'borrowed',
             'history',
@@ -1719,208 +1546,6 @@ export default function PeminjamanIndex() {
 
     const renderStepContent = () => {
         switch (stepContentOrder[currentStep]) {
-            case 0:
-                return (
-                    <div>
-                        <SectionHeading
-                            title="Identitas Peminjam"
-                            description="Lengkapi informasi pribadi orang yang bertanggung jawab atas peminjaman."
-                        />
-
-                        <p className="mb-4 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-800">
-                            Data identitas diambil dari profil akun dan tidak
-                            dapat diubah di formulir ini. Perbarui data melalui
-                            menu Profil Saya jika ada informasi yang belum
-                            sesuai.
-                        </p>
-
-                        <div className="mb-5 flex flex-col items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 p-5 sm:flex-row">
-                            <FileThumbnail
-                                file={form.photo}
-                                imageUrl={
-                                    profile?.avatar ||
-                                    form.imageUrls.photo[0]
-                                }
-                                className="h-20 w-20 rounded-full border border-gray-200 bg-white"
-                            />
-
-                            <div className="flex-1 text-center sm:text-left">
-                                <p className="text-sm font-semibold text-gray-800">
-                                    Foto Profil Peminjam{' '}
-                                    {!profile?.avatar && (
-                                        <span className="text-neutral-500">
-                                            *
-                                        </span>
-                                    )}
-                                </p>
-                                <p className="mt-1 text-xs text-gray-400">
-                                    {profile?.avatar
-                                        ? 'Foto profil akun akan digunakan otomatis.'
-                                        : 'Unggah foto atau isi URL HTTPS jika profil akun belum memiliki foto. File unggahan diprioritaskan.'}
-                                </p>
-
-                                {!profile?.avatar && (
-                                    <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">
-                                        <Icon name="upload" size={14} />
-                                        Pilih Foto
-                                        <input
-                                            type="file"
-                                            accept="image/png,image/jpeg"
-                                            className="hidden"
-                                            onChange={(e) => {
-                                                const file =
-                                                    e.target.files?.[0];
-                                                if (!file) return;
-
-                                                if (file.size > MAX_FILE_SIZE) {
-                                                    setFormError(
-                                                        `Foto terlalu besar (${formatFileSize(file.size)}). Maksimal 10 MB.`,
-                                                    );
-                                                    e.target.value = '';
-                                                    return;
-                                                }
-
-                                                updateForm('photo', file);
-                                                setFormError('');
-                                            }}
-                                        />
-                                    </label>
-                                )}
-                                {!profile?.avatar && (
-                                    <div className="mt-3">
-                                        <ImageUrlInputList
-                                            value={form.imageUrls.photo}
-                                            max={1}
-                                            onChange={(imageUrls) =>
-                                                updateImageUrls(
-                                                    'photo',
-                                                    imageUrls,
-                                                )
-                                            }
-                                        />
-                                    </div>
-                                )}
-
-                                {!profile?.avatar && form.photo && (
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            updateForm('photo', null)
-                                        }
-                                        className="ml-2 text-xs text-neutral-600"
-                                    >
-                                        Hapus
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Tipe Peminjam" required>
-                                <select
-                                    value={form.borrowerType}
-                                    disabled
-                                    className={profileInputClass}
-                                >
-                                    <option>Mahasiswa</option>
-                                    <option>Dosen</option>
-                                    <option>Staff</option>
-                                    <option>Pihak Eksternal</option>
-                                </select>
-                            </Field>
-
-                            <Field label="Nama Lengkap" required>
-                                <input
-                                    value={form.borrower}
-                                    disabled
-                                    placeholder="Belum diisi di profil akun"
-                                    className={profileInputClass}
-                                />
-                            </Field>
-
-                            <Field label="NIM / NIP / NIK" required>
-                                <input
-                                    value={form.identity}
-                                    disabled
-                                    placeholder="Belum diisi di profil akun"
-                                    className={profileInputClass}
-                                />
-                            </Field>
-
-                            <Field
-                                label="Fakultas / Instansi"
-                                required={['Mahasiswa', 'Dosen'].includes(
-                                    form.borrowerType,
-                                )}
-                            >
-                                <input
-                                    value={form.faculty}
-                                    disabled
-                                    placeholder="Belum diisi di profil akun"
-                                    className={profileInputClass}
-                                />
-                            </Field>
-
-                            {(form.borrowerType === 'Mahasiswa' ||
-                                form.borrowerType === 'Dosen') && (
-                                <Field
-                                    label="Program Studi"
-                                    required
-                                >
-                                    <input
-                                        value={form.studyProgram}
-                                        disabled
-                                        placeholder="Belum diisi di profil akun"
-                                        className={profileInputClass}
-                                    />
-                                </Field>
-                            )}
-
-                            {form.borrowerType !== 'Mahasiswa' && (
-                                <Field label="Jabatan" required>
-                                    <input
-                                        value={form.position}
-                                        disabled
-                                        placeholder="Belum diisi di profil akun"
-                                        className={profileInputClass}
-                                    />
-                                </Field>
-                            )}
-
-                            <Field label="Nomor HP / WhatsApp" required>
-                                <input
-                                    value={form.phone}
-                                    disabled
-                                    placeholder="Belum diisi di profil akun"
-                                    className={profileInputClass}
-                                />
-                            </Field>
-
-                            <Field label="Email Aktif" required>
-                                <input
-                                    type="email"
-                                    value={form.email}
-                                    disabled
-                                    placeholder="Belum diisi di profil akun"
-                                    className={profileInputClass}
-                                />
-                            </Field>
-
-                            <div className="sm:col-span-2">
-                                <Field label="Alamat (Opsional)">
-                                    <textarea
-                                        rows={2}
-                                        value={form.address}
-                                        disabled
-                                        placeholder="Belum diisi di profil akun"
-                                        className={profileInputClass}
-                                    />
-                                </Field>
-                            </div>
-                        </div>
-                    </div>
-                );
-
             case 1:
                 return (
                     <div>
@@ -1928,6 +1553,10 @@ export default function PeminjamanIndex() {
                             title="Organisasi dan Kegiatan"
                             description="Jelaskan konteks peminjaman dan kegiatan yang akan dilaksanakan."
                         />
+
+                        <p className="mb-4 text-xs text-gray-500">
+                            Identitas peminjam dan kontak penanggung jawab diambil otomatis dari profil akun.
+                        </p>
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label="Jenis Peminjaman" required>
@@ -1994,29 +1623,6 @@ export default function PeminjamanIndex() {
                                 </Field>
                             )}
 
-                            <Field
-                                label="Nama Penanggung Jawab"
-                                required
-                            >
-                                <input
-                                    value={form.responsiblePerson}
-                                    disabled
-                                    placeholder="Belum diisi di profil akun"
-                                    className={profileInputClass}
-                                />
-                            </Field>
-
-                            <Field
-                                label="Nomor HP Penanggung Jawab"
-                                required
-                            >
-                                <input
-                                    value={form.responsiblePhone}
-                                    disabled
-                                    placeholder="Belum diisi di profil akun"
-                                    className={profileInputClass}
-                                />
-                            </Field>
                         </div>
                     </div>
                 );
@@ -2404,8 +2010,7 @@ export default function PeminjamanIndex() {
                                                                 </span>
                                                             ) : (
                                                                 <span className="mt-1 block text-[10px] text-gray-500">
-                                                                    Memilih QR
-                                                                    unit...
+                                                                    ID unit ditentukan setelah disetujui.
                                                                 </span>
                                                             )}
                                                         </span>
@@ -2656,90 +2261,60 @@ export default function PeminjamanIndex() {
                         />
 
                         <div className="grid min-w-0 gap-5 xl:grid-cols-2">
-                            <div className="min-w-0 rounded-xl border border-gray-200 p-4">
-                                <div className="mb-3 flex items-center justify-between">
-                                    <h4 className="text-sm font-semibold text-gray-800">
-                                        Identitas Peminjam
-                                    </h4>
-                                    <button
-                                        type="button"
-                                        onClick={() => setCurrentStep(1)}
-                                        className="text-xs font-medium text-gray-500 hover:text-gray-900"
-                                    >
-                                        Ubah
-                                    </button>
-                                </div>
-
-                                <div className="mb-4 flex items-center gap-3 rounded-xl bg-gray-50 p-3">
-                                    <FileThumbnail
-                                        file={form.photo}
-                                        imageUrl={
-                                            profile?.avatar ||
-                                            form.imageUrls.photo[0]
-                                        }
-                                        className="h-16 w-16 rounded-full border border-gray-200"
+                            <div className="rounded-xl border border-gray-200 p-4">
+                                <div className="mb-3 flex items-center gap-3">
+                                    <FallbackImage
+                                        src={profile?.avatar}
+                                        fallback="profile"
+                                        alt={`Foto ${profile?.name ?? 'peminjam'}`}
+                                        className="size-12 shrink-0 rounded-full object-cover"
                                     />
-                                    <div className="min-w-0">
-                                        <p className="text-xs font-semibold text-gray-700">
-                                            Foto profil
+                                    <div>
+                                        <h4 className="text-sm font-semibold text-gray-800">
+                                            Informasi Peminjam
+                                        </h4>
+                                        <p className="mt-1 text-xs text-gray-500">
+                                            Diambil otomatis dari profil akun.
                                         </p>
-                                        <p className="mt-1 truncate text-xs text-gray-500">
-                                            {form.photo?.name ??
-                                                (profile?.avatar
-                                                    ? 'Menggunakan foto profil akun'
-                                                    : form.imageUrls.photo[0]
-                                                      ? 'Menggunakan URL foto'
-                                                    : 'Belum ada foto')}
-                                        </p>
-                                        {form.photo && (
-                                            <p className="mt-0.5 text-[10px] text-gray-400">
-                                                {formatFileSize(
-                                                    form.photo.size,
-                                                )}
-                                            </p>
-                                        )}
                                     </div>
                                 </div>
-
                                 <div className="grid gap-3 md:grid-cols-2">
                                     <DetailItem
-                                        label="Nama Lengkap"
-                                        value={form.borrower}
-                                    />
-                                    <DetailItem
-                                        label="Tipe Peminjam"
-                                        value={form.borrowerType}
+                                        label="Nama"
+                                        value={profile?.name ?? ''}
                                     />
                                     <DetailItem
                                         label="NIM / NIP / NIK"
-                                        value={form.identity}
+                                        value={profile?.identity ?? ''}
                                     />
                                     <DetailItem
-                                        label="Fakultas / Instansi"
-                                        value={form.faculty}
-                                    />
-                                    <DetailItem
-                                        label="Program Studi"
-                                        value={form.studyProgram}
+                                        label="Jenis Peminjam"
+                                        value={profile?.borrowerType ?? ''}
                                     />
                                     <DetailItem
                                         label="Nomor HP"
-                                        value={form.phone}
+                                        value={profile?.phone ?? ''}
                                     />
                                     <DetailItem
                                         label="Email"
-                                        value={form.email}
+                                        value={profile?.email ?? ''}
+                                    />
+                                    <DetailItem
+                                        label="Fakultas / Instansi"
+                                        value={profile?.faculty ?? ''}
+                                    />
+                                    <DetailItem
+                                        label="Program Studi"
+                                        value={profile?.studyProgram ?? ''}
                                     />
                                     <DetailItem
                                         label="Jabatan"
-                                        value={form.position}
+                                        value={profile?.position ?? ''}
                                     />
-                                    <div className="sm:col-span-2">
-                                        <DetailItem
-                                            label="Alamat"
-                                            value={form.address}
-                                        />
-                                    </div>
+                                    <DetailItem
+                                        label="Alamat"
+                                        value={profile?.address ?? ''}
+                                    />
                                 </div>
                             </div>
 
@@ -2750,7 +2325,7 @@ export default function PeminjamanIndex() {
                                     </h4>
                                     <button
                                         type="button"
-                                        onClick={() => setCurrentStep(2)}
+                                        onClick={() => setCurrentStep(1)}
                                         className="text-xs font-medium text-gray-500 hover:text-gray-900"
                                     >
                                         Ubah
@@ -2778,14 +2353,6 @@ export default function PeminjamanIndex() {
                                     <DetailItem
                                         label="Jabatan dalam Kegiatan"
                                         value={form.activityPosition}
-                                    />
-                                    <DetailItem
-                                        label="Penanggung Jawab"
-                                        value={form.responsiblePerson}
-                                    />
-                                    <DetailItem
-                                        label="Nomor Penanggung Jawab"
-                                        value={form.responsiblePhone}
                                     />
                                 </div>
                             </div>
@@ -2941,6 +2508,17 @@ export default function PeminjamanIndex() {
                                                         diperiksa lagi saat
                                                         pengajuan disetujui.
                                                     </p>
+                                                    {availabilityCheck.refreshError && (
+                                                        <p className="mt-2 text-xs leading-5 text-amber-800">
+                                                            Pembaruan stok
+                                                            otomatis belum
+                                                            berhasil:{' '}
+                                                            {availabilityCheck.refreshError}{' '}
+                                                            Data akan diperiksa
+                                                            kembali saat
+                                                            pengajuan dikirim.
+                                                        </p>
+                                                    )}
                                                     <div className="mt-3 space-y-2">
                                                         {form.selectedAssets.map(
                                                             (selected) => {
@@ -2970,7 +2548,8 @@ export default function PeminjamanIndex() {
                                                                             <p className="mt-0.5 text-[11px] text-gray-600">
                                                                                 Status
                                                                                 aset:{' '}
-                                                                                {current?.status ??
+                                                                                {current?.availabilityStatus ??
+                                                                                    current?.status ??
                                                                                     'Tidak ditemukan'}
                                                                             </p>
                                                                         </div>
@@ -2984,12 +2563,27 @@ export default function PeminjamanIndex() {
                                                                             {current
                                                                                 ? current.canBorrow
                                                                                     ? `Bisa dipinjam untuk jadwal ini · ${current.availableQuantity} tersedia dari ${current.totalQuantity} total`
-                                                                                    : current.status ===
+                                                                                    : current.availabilityStatus ===
                                                                                         'Tidak Aktif'
-                                                                                      ? `Tidak bisa dipinjam saat ini · status aset ${current.status}`
+                                                                                      ? `Tidak bisa dipinjam saat ini · status aset ${current.availabilityStatus}`
                                                                                       : `Stok belum cukup · ${current.availableQuantity} tersedia, ${current.requestedQuantity} diminta`
                                                                                 : 'Data ketersediaan tidak ditemukan'}
                                                                         </p>
+                                                                        {current?.statusBreakdown.length ? (
+                                                                            <div className="mt-1 flex flex-wrap gap-1">
+                                                                                {current.statusBreakdown.map(
+                                                                                    (item) => (
+                                                                                        <span
+                                                                                            key={item.status}
+                                                                                            className="rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] text-gray-600"
+                                                                                        >
+                                                                                            {item.status}:{' '}
+                                                                                            {item.quantity}
+                                                                                        </span>
+                                                                                    ),
+                                                                                )}
+                                                                            </div>
+                                                                        ) : null}
                                                                         {current &&
                                                                             current.reservedQuantity >
                                                                                 0 && (
@@ -3032,7 +2626,7 @@ export default function PeminjamanIndex() {
                                                         <button
                                                             type="button"
                                                             onClick={() => {
-                                                                setCurrentStep(3);
+                                                                setCurrentStep(2);
                                                                 setFormError('');
                                                             }}
                                                             className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
@@ -3087,7 +2681,7 @@ export default function PeminjamanIndex() {
                                     </h4>
                                     <button
                                         type="button"
-                                        onClick={() => setCurrentStep(4)}
+                                        onClick={() => setCurrentStep(3)}
                                         className="text-xs font-medium text-gray-500 hover:text-gray-900"
                                     >
                                         Ubah
@@ -3248,10 +2842,34 @@ export default function PeminjamanIndex() {
                     >
                         {[
                             {
+                                key: 'all' as const,
+                                label: 'Semua Status',
+                                count: borrowings.length,
+                                icon: 'clipboard-list' as const,
+                            },
+                            {
                                 key: 'pending' as const,
                                 label: 'Menunggu Persetujuan',
                                 count: pendingBorrowings.length,
                                 icon: 'clock' as const,
+                            },
+                            {
+                                key: 'approved' as const,
+                                label: 'Disetujui',
+                                count: approvedBorrowings.length,
+                                icon: 'check-circle' as const,
+                            },
+                            {
+                                key: 'rejected' as const,
+                                label: 'Tidak Disetujui',
+                                count: rejectedBorrowings.length,
+                                icon: 'x-circle' as const,
+                            },
+                            {
+                                key: 'cancelled' as const,
+                                label: 'Dibatalkan',
+                                count: cancelledBorrowings.length,
+                                icon: 'x-circle' as const,
                             },
                             {
                                 key: 'ready-scan' as const,
@@ -3709,9 +3327,19 @@ export default function PeminjamanIndex() {
                                         </td>
 
                                         <td className="px-5 py-4">
-                                            <ApprovalStatusBadge
-                                                status={item.approvalStatus}
-                                            />
+                                            <div className="space-y-1.5">
+                                                <ApprovalStatusBadge
+                                                    status={item.approvalStatus}
+                                                />
+                                                {item.readyScanAction && (
+                                                    <p className="text-[11px] font-medium text-neutral-500">
+                                                        {item.readyScanAction ===
+                                                        'pickup'
+                                                            ? 'Siap scan penyerahan'
+                                                            : 'Siap scan pengembalian'}
+                                                    </p>
+                                                )}
+                                            </div>
                                         </td>
 
                                         <td className="px-5 py-4 text-center">
@@ -3835,15 +3463,24 @@ export default function PeminjamanIndex() {
                                     const previewAsset = item.assets?.[0];
                                     const assetCount =
                                         item.assets?.length ?? 0;
+                                    const cardAssetDescription =
+                                        item.assets?.length
+                                            ? item.assets
+                                                  .map(
+                                                      (asset) =>
+                                                          `${asset.name} (${asset.quantity} ${asset.unit || 'unit'})`,
+                                                  )
+                                                  .join(', ')
+                                            : item.asset;
                                     return (
                                         <button
                                             key={item.id}
                                             type="button"
                                             onClick={() => setDetailItem(item)}
-                                            aria-label={`Buka detail peminjaman ${item.borrower}`}
-                                            className={`mobile-compact-card mobile-icon-only-badges group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(paginatedItems.length)}`}
+                                            aria-label={`Buka detail peminjaman ${item.code}`}
+                                            className={`mobile-compact-card group block overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(paginatedItems.length)}`}
                                         >
-                                            <div className="mobile-compact-card-image relative h-56 overflow-hidden bg-neutral-100">
+                                            <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
                                                 <FallbackImage
                                                     src={
                                                         previewAsset?.image ||
@@ -3855,68 +3492,88 @@ export default function PeminjamanIndex() {
                                                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                                 />
                                                 <div className="absolute right-3 top-3">
-                                                    <ApprovalStatusBadge
-                                                        status={
-                                                            item.approvalStatus
-                                                        }
-                                                        iconOnlyOnMobile
+                                                    <StatusBadge
+                                                        status={item.approvalStatus}
                                                     />
                                                 </div>
                                                 {assetCount > 1 && (
-                                                    <div className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
-                                                        +{assetCount - 1} aset
-                                                    </div>
+                                                    <span className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
+                                                        {assetCount} aset
+                                                    </span>
                                                 )}
                                             </div>
-                                            <div className="mobile-compact-card-content space-y-3 p-5">
+                                            <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
                                                 <div>
-                                                    <h3 className="mt-1 line-clamp-1 text-base font-bold text-neutral-900">
-                                                        {item.borrower}
+                                                    <p className="text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
+                                                        Diajukan{' '}
+                                                        {formatDate(item.submittedAt)}
+                                                    </p>
+                                                    <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
+                                                        {item.code}
                                                     </h3>
+                                                    {activeTab ===
+                                                        'ready-scan' &&
+                                                        item.readyScanAction && (
+                                                            <span
+                                                                className={`mt-2 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
+                                                                    item.readyScanAction ===
+                                                                    'pickup'
+                                                                        ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                                                        : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                                }`}
+                                                            >
+                                                                {item.readyScanAction ===
+                                                                'pickup'
+                                                                    ? 'Siap scan penyerahan'
+                                                                    : 'Siap scan pengembalian'}
+                                                            </span>
+                                                        )}
                                                 </div>
-                                                <div className="grid grid-cols-2 gap-3 border-y border-neutral-100 py-3">
-                                                    <div className="min-w-0">
-                                                        <p className="text-[11px] text-neutral-400">
+                                                <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 text-xs sm:gap-3 sm:py-3">
+                                                    <div className="space-y-1.5">
+                                                        <p className="text-xs font-semibold text-neutral-500">
+                                                            Peminjam
+                                                        </p>
+                                                        <div className="text-sm font-medium text-neutral-900">
+                                                            <span className="line-clamp-1">
+                                                                {item.borrower}
+                                                            </span>
+                                                            <span className="block truncate text-[10px] font-normal text-neutral-500">
+                                                                {item.identity}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="space-y-1.5">
+                                                        <p className="text-xs font-semibold text-neutral-500">
                                                             Aset
                                                         </p>
-                                                        <p className="mt-1 line-clamp-2 text-sm font-semibold text-neutral-800">
-                                                            {item.asset}
-                                                        </p>
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="text-[11px] text-neutral-400">
-                                                            Periode
-                                                        </p>
-                                                        <p className="mt-1 text-xs font-medium text-neutral-700">
-                                                            {formatDate(
-                                                                item.borrowDate,
-                                                            )}{' '}
-                                                            -{' '}
-                                                            {formatDate(
-                                                                item.returnDate,
-                                                            )}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-end justify-between gap-3">
-                                                        <div className="min-w-0">
-                                                            <p className="text-[11px] text-neutral-400">
-                                                                Lokasi
-                                                            </p>
-                                                            <p className="mt-1 truncate text-xs font-medium text-neutral-700">
-                                                                {getBorrowingLocationLabel(
-                                                                    item.assets,
-                                                                )}
-                                                            </p>
+                                                        <div className="text-sm font-medium text-neutral-900">
+                                                            <span className="line-clamp-1">
+                                                                {cardAssetDescription}
+                                                            </span>
+                                                            <span className="block text-[10px] font-normal text-neutral-500">
+                                                                {item.quantity} aset
+                                                            </span>
                                                         </div>
-                                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
-                                                            <Icon
-                                                                name="arrow-right"
-                                                                size={14}
-                                                            />
-                                                        </span>
+                                                    </div>
+                                                    <div className="space-y-1.5">
+                                                        <p className="text-xs font-semibold text-neutral-500">
+                                                            Pinjam
+                                                        </p>
+                                                        <div className="text-sm font-medium text-neutral-900">
+                                                            {formatDate(item.borrowDate)}
+                                                        </div>
+                                                    </div>
+                                                    <div className="space-y-1.5">
+                                                        <p className="text-xs font-semibold text-neutral-500">
+                                                            Kembali
+                                                        </p>
+                                                        <div className="text-sm font-medium text-neutral-900">
+                                                            {formatDate(item.returnDate)}
+                                                        </div>
                                                     </div>
                                                 </div>
+                                            </div>
                                         </button>
                                     );
                                 })}
@@ -3991,7 +3648,7 @@ export default function PeminjamanIndex() {
                                 </button>
 
                                 <div className="col-span-2 min-w-0 md:col-span-1 md:col-start-2 md:row-start-1">
-                                    <div className="relative mt-1.5 grid grid-cols-6">
+                                    <div className="relative mt-1.5 grid grid-cols-5">
                                         {steps.map((step, index) => (
                                             <button
                                                 type="button"
@@ -4110,7 +3767,7 @@ export default function PeminjamanIndex() {
                                                         <button
                                                             type="button"
                                                             onClick={() => {
-                                                                setCurrentStep(3);
+                                                                setCurrentStep(2);
                                                                 setFormError('');
                                                             }}
                                                             className="underline underline-offset-2"
@@ -4333,16 +3990,24 @@ export default function PeminjamanIndex() {
                                 </div>
 
                                 <div>
-                                    <div className="rounded-xl border border-gray-100 p-4">
-                                        <p className="text-xs text-gray-400">
-                                            Peminjam
-                                        </p>
-                                        <p className="mt-1 text-sm font-semibold text-gray-900">
-                                            {detailItem.borrower}
-                                        </p>
-                                        <p className="mt-1 text-xs text-gray-500">
-                                            NIM / NIP: {detailItem.identity || '-'}
-                                        </p>
+                                    <div className="flex items-center gap-3 rounded-xl border border-gray-100 p-4">
+                                        <FallbackImage
+                                            src={detailItem.borrowerAvatar}
+                                            fallback="profile"
+                                            alt={`Foto ${detailItem.borrower}`}
+                                            className="size-12 shrink-0 rounded-full object-cover"
+                                        />
+                                        <div className="min-w-0">
+                                            <p className="text-xs text-gray-400">
+                                                Peminjam
+                                            </p>
+                                            <p className="mt-1 text-sm font-semibold text-gray-900">
+                                                {detailItem.borrower}
+                                            </p>
+                                            <p className="mt-1 text-xs text-gray-500">
+                                                NIM / NIP: {detailItem.identity || '-'}
+                                            </p>
+                                        </div>
                                     </div>
                                     <DetailDisclosure title="Data peminjam">
                                     <div className="grid grid-cols-2 gap-4">
@@ -4393,9 +4058,28 @@ export default function PeminjamanIndex() {
                                                     key={asset.id}
                                                     className="flex items-start justify-between gap-3 text-sm"
                                                 >
-                                                    <span className="font-medium text-gray-800">
-                                                        {asset.name}
-                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <p className="break-words font-medium text-gray-800">
+                                                            {asset.name}
+                                                        </p>
+                                                        {asset.unitCodes?.length ? (
+                                                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                                                <span className="text-[11px] font-medium text-gray-500">
+                                                                    ID unit (
+                                                                    {asset.unitCodes.length}
+                                                                    /{asset.quantity}):
+                                                                </span>
+                                                                {asset.unitCodes.map((unitCode) => (
+                                                                    <span
+                                                                        key={unitCode}
+                                                                        className="inline-flex max-w-full min-w-0 break-all rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-800"
+                                                                    >
+                                                                        {unitCode}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                        ) : null}
+                                                    </div>
                                                     <span className="shrink-0 text-xs text-gray-500">
                                                         {asset.type} · {asset.quantity} {asset.unit || 'unit'}
                                                     </span>
@@ -4440,14 +4124,6 @@ export default function PeminjamanIndex() {
                                                             {asset.code} ·{' '}
                                                             {asset.type}
                                                         </p>
-                                                        {asset.unitCodes?.length ? (
-                                                            <p className="mt-1 break-words text-xs text-gray-600">
-                                                                QR unit:{' '}
-                                                                {asset.unitCodes.join(
-                                                                    ', ',
-                                                                )}
-                                                            </p>
-                                                        ) : null}
                                                         <p className="mt-1 break-words text-xs text-gray-600">
                                                             Lokasi:{' '}
                                                             {asset.location ||
@@ -4601,23 +4277,29 @@ export default function PeminjamanIndex() {
                                     </DetailDisclosure>
                                 </section>
 
-                                {Object.entries(detailItem.documents).length >
-                                    0 && (
+                                {Object.entries(detailItem.documents).some(
+                                    ([name]) => name !== 'photo',
+                                ) && (
                                     <DetailDisclosure title="Dokumen pendukung">
                                         <div className="flex flex-wrap gap-2">
                                             {Object.entries(
                                                 detailItem.documents,
-                                            ).map(([name, path]) => (
-                                                <a
-                                                    key={name}
-                                                    href={path}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                                                >
-                                                    {name}
-                                                </a>
-                                            ))}
+                                            )
+                                                .filter(
+                                                    ([name]) =>
+                                                        name !== 'photo',
+                                                )
+                                                .map(([name, path]) => (
+                                                    <a
+                                                        key={name}
+                                                        href={path}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                                                    >
+                                                        {name}
+                                                    </a>
+                                                ))}
                                         </div>
                                     </DetailDisclosure>
                                 )}

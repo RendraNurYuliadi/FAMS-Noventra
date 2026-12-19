@@ -2,8 +2,8 @@ import type { IconName } from '../components/Icon';
 
 const statusLabels: Record<string, string> = {
     'Diproses Peminjam': 'Pengajuan Peminjaman',
-    'Diproses Pengembalian': 'Pengajuan Pengembalian',
-    'Diproses Maintenance': 'Pengajuan Pemeliharaan',
+    'Diproses Pengembalian': 'Pemeriksaan Pengembalian',
+    'Diproses Maintenance': 'Dalam Pemeliharaan',
     Maintenance: 'Dalam Pemeliharaan',
 };
 
@@ -26,7 +26,7 @@ const statusColorClasses: Record<string, string> = {
     Diproses: 'bg-orange-50 text-orange-800 border-orange-200',
     'Diproses Peminjam': 'bg-orange-50 text-orange-800 border-orange-200',
     'Diproses Pengembalian': 'bg-purple-50 text-purple-800 border-purple-200',
-    'Diproses Maintenance': 'bg-orange-50 text-orange-800 border-orange-200',
+    'Diproses Maintenance': 'bg-purple-50 text-purple-800 border-purple-200',
     Maintenance: 'bg-purple-50 text-purple-800 border-purple-200',
     Pemeriksaan: 'bg-purple-50 text-purple-800 border-purple-200',
     Dipinjam: 'bg-blue-50 text-blue-800 border-blue-200',
@@ -64,7 +64,7 @@ const statusDotClasses: Record<string, string> = {
     Diproses: 'bg-orange-500',
     'Diproses Peminjam': 'bg-orange-500',
     'Diproses Pengembalian': 'bg-purple-500',
-    'Diproses Maintenance': 'bg-orange-500',
+    'Diproses Maintenance': 'bg-purple-500',
     Maintenance: 'bg-purple-500',
     Pemeriksaan: 'bg-purple-500',
     Dipinjam: 'bg-blue-500',
