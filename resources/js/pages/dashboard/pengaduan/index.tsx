@@ -16,6 +16,7 @@ import ImagePreviewModal from '../../../components/dashboard/ImagePreviewModal';
 import type { ImagePreviewState } from '../../../components/dashboard/ImagePreviewModal';
 import ModalImageGallery from '../../../components/ModalImageGallery';
 import Pagination from '../../../components/Pagination';
+import StatusBadgeStack from '../../../components/dashboard/StatusBadgeStack';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
 import SubmissionSuccessModal from '../../../components/dashboard/SubmissionSuccessModal';
 import Icon, { type IconName } from '../../../components/Icon';
@@ -348,9 +349,18 @@ function CatalogStyleCard({
     onQuantityChange?: (quantity: number) => void;
     onRemove?: () => void;
 }) {
+    const statusItems = topRightBadges?.length
+        ? topRightBadges
+        : [
+              {
+                  status: asset.availabilityStatus,
+                  label: getStatusLabel(asset.availabilityStatus),
+              },
+          ];
+
     return (
         <article
-            className={`group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-lg ${className ?? ''}`}
+            className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-300 hover:shadow-lg ${className ?? ''}`}
         >
             <button
                 type="button"
@@ -366,27 +376,6 @@ function CatalogStyleCard({
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
-                        {(topRightBadges?.length
-                            ? topRightBadges
-                            : [
-                                  {
-                                      status: asset.availabilityStatus,
-                                      label: getStatusLabel(
-                                          asset.availabilityStatus,
-                                      ),
-                                  },
-                              ]
-                        ).map(({ status, label: badgeLabel }) => (
-                            <StatusBadge
-                                key={`${status}-${badgeLabel}`}
-                                status={status}
-                                className="max-w-full px-2 py-1 text-[10px]"
-                            >
-                                {badgeLabel}
-                            </StatusBadge>
-                        ))}
-                    </div>
                     {asset.images.length > 1 && (
                         <div className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
                             +{asset.images.length - 1} foto
@@ -441,6 +430,12 @@ function CatalogStyleCard({
                 </div>
                 {children}
             </button>
+            <div className="absolute right-3 top-3 z-10 flex max-w-[75%] flex-col items-end">
+                <StatusBadgeStack
+                    items={statusItems}
+                    singleBadgeClassName="max-w-full px-2 py-1 text-[10px]"
+                />
+            </div>
             {quantity !== undefined && onQuantityChange ? (
                 <div className="borrowing-selected-asset-actions flex shrink-0 flex-col gap-1.5 px-3 pb-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:pb-5">
                     <div className="borrowing-quantity-controls grid min-w-0 grid-cols-[2rem_minmax(0,1fr)_2rem] items-center gap-1 sm:flex sm:items-center sm:gap-2">
@@ -2359,7 +2354,8 @@ export default function PengaduanIndex() {
                                 <Icon name="x" size={18} />
                             </button>
                         </div>
-                        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
+                        <div className="min-h-0 flex-1 overflow-y-auto">
+                        <div className="space-y-5 p-5">
                             <details className="group rounded-xl border border-neutral-200">
                                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-neutral-800 [&::-webkit-details-marker]:hidden">
                                     <span>Lihat status dan kondisi pengajuan</span>
@@ -2369,33 +2365,51 @@ export default function PengaduanIndex() {
                                         className="transition-transform group-open:rotate-180"
                                     />
                                 </summary>
-                                <div className="flex flex-wrap gap-2 border-t border-neutral-100 p-4">
-                                    <ComplaintSourceBadge
-                                        complaint={selectedComplaint}
-                                    />
-                                    <StatusBadge
-                                        status={selectedComplaint.status}
-                                    >
-                                        {getComplaintStatusLabel(
-                                            selectedComplaint.status,
-                                            selectedComplaint.status ===
-                                                'Menunggu'
-                                                ? pendingComplaints.filter(
-                                                      (complaint) =>
-                                                          complaint.assetId ===
-                                                          selectedComplaint.assetId,
-                                                  ).length
-                                                : 1,
-                                        )}
-                                    </StatusBadge>
-                                    <StatusBadge
-                                        status={
-                                            selectedComplaint.conditionAtReport
-                                        }
-                                    />
-                                    <StatusBadge
-                                        status={selectedComplaint.priority}
-                                    />
+                                <div className="grid gap-3 border-t border-neutral-100 p-4 sm:grid-cols-2">
+                                    <Detail label="Jenis pengajuan">
+                                        <ComplaintSourceBadge
+                                            complaint={selectedComplaint}
+                                        />
+                                    </Detail>
+                                    <Detail label="Status pengajuan">
+                                        <StatusBadge
+                                            status={selectedComplaint.status}
+                                            className="text-[10px] font-semibold leading-4 ring-0"
+                                        >
+                                            {getStatusLabel(
+                                                selectedComplaint.status,
+                                            )}
+                                        </StatusBadge>
+                                    </Detail>
+                                    {selectedComplaint.status ===
+                                        'Menunggu' && (
+                                        <Detail label="Jumlah pengajuan menunggu persetujuan untuk aset ini">
+                                            <StatusBadge
+                                                status="Menunggu Persetujuan"
+                                                className="text-[10px] font-semibold leading-4 ring-0"
+                                            >
+                                                {`${pendingComplaints.filter(
+                                                    (complaint) =>
+                                                        complaint.assetId ===
+                                                        selectedComplaint.assetId,
+                                                ).length} pengajuan`}
+                                            </StatusBadge>
+                                        </Detail>
+                                    )}
+                                    <Detail label="Kondisi aset saat dilaporkan">
+                                        <StatusBadge
+                                            status={
+                                                selectedComplaint.conditionAtReport
+                                            }
+                                            className="text-[10px] font-semibold leading-4 ring-0"
+                                        />
+                                    </Detail>
+                                    <Detail label="Prioritas penanganan">
+                                        <StatusBadge
+                                            status={selectedComplaint.priority}
+                                            className="text-[10px] font-semibold leading-4 ring-0"
+                                        />
+                                    </Detail>
                                 </div>
                             </details>
                             <div className="grid gap-3 sm:grid-cols-2">
@@ -2453,11 +2467,198 @@ export default function PengaduanIndex() {
                                     </div>
                                 </section>
                             ) : null}
-                            <section className="rounded-xl border border-neutral-200 p-4">
-                                <h3 className="text-sm font-semibold text-neutral-900">
-                                    Informasi Pemohon
-                                </h3>
-                                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                            {canManage &&
+                                selectedComplaint.status === 'Menunggu' && (
+                                    <section className="space-y-4 rounded-xl border border-primary-200 bg-primary-50/40 p-4">
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-neutral-900">
+                                                Tinjau pengajuan dan atur jadwal
+                                                pemeliharaan
+                                            </h3>
+                                            <h4 className="mt-2 font-semibold text-neutral-900">
+                                                Persetujuan dan jadwal
+                                            </h4>
+                                            <p className="mt-1 text-xs leading-5 text-neutral-500">
+                                                {selectedComplaint.sourceReturnAssetKey
+                                                    ? 'Hasil pemeriksaan QR masih menunggu persetujuan. Unit yang dilaporkan baru mengurangi stok setelah disetujui; jika ditolak, konfirmasikan kondisi Baik agar aset dapat kembali Tersedia.'
+                                                    : 'Pengajuan ini belum mengurangi stok. Jika disetujui, jumlah unit yang dilaporkan akan dikeluarkan dari stok tersedia.'}
+                                            </p>
+                                        </div>
+                                        <div className="grid gap-3 sm:grid-cols-2">
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Tanggal mulai pemeliharaan
+                                                <input
+                                                    required
+                                                    type="date"
+                                                    min={localDateOffset(0)}
+                                                    value={schedule.startDate}
+                                                    onChange={(event) =>
+                                                        setSchedule((current) => ({
+                                                            ...current,
+                                                            startDate:
+                                                                event.target.value,
+                                                            endDate:
+                                                                current.endDate <
+                                                                event.target.value
+                                                                    ? event.target.value
+                                                                    : current.endDate,
+                                                        }))
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Tanggal akhir pemeliharaan
+                                                <input
+                                                    required
+                                                    type="date"
+                                                    min={
+                                                        schedule.startDate ||
+                                                        localDateOffset(0)
+                                                    }
+                                                    value={schedule.endDate}
+                                                    onChange={(event) =>
+                                                        setSchedule((current) => ({
+                                                            ...current,
+                                                            endDate:
+                                                                event.target.value,
+                                                        }))
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Jam mulai
+                                                <input
+                                                    required
+                                                    type="time"
+                                                    value={schedule.startTime}
+                                                    onChange={(event) =>
+                                                        setSchedule((current) => ({
+                                                            ...current,
+                                                            startTime:
+                                                                event.target.value,
+                                                        }))
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Jam selesai
+                                                <input
+                                                    required
+                                                    type="time"
+                                                    value={schedule.endTime}
+                                                    onChange={(event) =>
+                                                        setSchedule((current) => ({
+                                                            ...current,
+                                                            endTime:
+                                                                event.target.value,
+                                                        }))
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Teknisi
+                                                <input
+                                                    required
+                                                    minLength={2}
+                                                    maxLength={120}
+                                                    value={schedule.technician}
+                                                    onChange={(event) =>
+                                                        setSchedule((current) => ({
+                                                            ...current,
+                                                            technician:
+                                                                event.target.value,
+                                                        }))
+                                                    }
+                                                    placeholder="Nama teknisi"
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                        </div>
+                                        {selectedComplaint.sourceReturnAssetKey && (
+                                            <label className="block space-y-2 text-sm font-medium text-neutral-700">
+                                                Kondisi aset jika ditolak
+                                                <select
+                                                    value={rejectionCondition}
+                                                    onChange={(event) => {
+                                                        const value =
+                                                            event.target.value;
+                                                        setRejectionCondition(
+                                                            value === 'Baik' ||
+                                                                value ===
+                                                                    'Rusak Ringan' ||
+                                                                value ===
+                                                                    'Rusak Berat'
+                                                                ? value
+                                                                : '',
+                                                        );
+                                                    }}
+                                                    className={inputClass}
+                                                >
+                                                    <option value="">
+                                                        Pilih kondisi aset
+                                                    </option>
+                                                    <option value="Baik">
+                                                        Baik (wajib)
+                                                    </option>
+                                                </select>
+                                            </label>
+                                        )}
+                                        <label className="block space-y-2 text-sm font-medium text-neutral-700">
+                                            Catatan jadwal
+                                            <input
+                                                maxLength={1000}
+                                                value={schedule.notes}
+                                                onChange={(event) =>
+                                                    setSchedule((current) => ({
+                                                        ...current,
+                                                        notes: event.target.value,
+                                                    }))
+                                                }
+                                                placeholder="Catatan tambahan untuk teknisi (opsional)"
+                                                className={inputClass}
+                                            />
+                                        </label>
+                                        <label className="block space-y-2 text-sm font-medium text-neutral-700">
+                                            Catatan keputusan
+                                            <textarea
+                                                required
+                                                minLength={5}
+                                                maxLength={2000}
+                                                rows={3}
+                                                value={reviewNote}
+                                                onChange={(event) =>
+                                                    setReviewNote(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder="Alasan persetujuan atau penolakan"
+                                                className={inputClass}
+                                            />
+                                        </label>
+                                        {error && (
+                                            <p
+                                                role="alert"
+                                                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                                            >
+                                                {error}
+                                            </p>
+                                        )}
+                                    </section>
+                                )}
+                            <details className="group rounded-xl border border-neutral-200">
+                                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-neutral-800 [&::-webkit-details-marker]:hidden">
+                                    <span>Lihat informasi pemohon</span>
+                                    <Icon
+                                        name="chevron-down"
+                                        size={17}
+                                        className="transition-transform group-open:rotate-180"
+                                    />
+                                </summary>
+                                <div className="grid gap-3 border-t border-neutral-100 p-4 sm:grid-cols-2">
                                     <Detail label="Nama">
                                         {selectedComplaint.reporter || '-'}
                                     </Detail>
@@ -2491,7 +2692,7 @@ export default function PengaduanIndex() {
                                         {selectedComplaint.reporterAddress || '-'}
                                     </Detail>
                                 </div>
-                            </section>
+                            </details>
                             <details className="group rounded-xl border border-neutral-200">
                                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-neutral-800 [&::-webkit-details-marker]:hidden">
                                     <span>Lihat lokasi dan rincian pengajuan</span>
@@ -2584,274 +2785,6 @@ export default function PengaduanIndex() {
                             )}
 
                             {canManage &&
-                                selectedComplaint.status === 'Menunggu' && (
-                                    <details className="group rounded-xl border border-neutral-200">
-                                        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-neutral-800 [&::-webkit-details-marker]:hidden">
-                                            <span>
-                                                Tinjau pengajuan dan atur jadwal
-                                                pemeliharaan
-                                            </span>
-                                            <Icon
-                                                name="chevron-down"
-                                                size={17}
-                                                className="transition-transform group-open:rotate-180"
-                                            />
-                                        </summary>
-                                    <div className="space-y-4 border-t border-neutral-100 p-4">
-                                        <div>
-                                            <h3 className="font-semibold text-neutral-900">
-                                                Persetujuan dan jadwal
-                                            </h3>
-                                            <p className="mt-1 text-xs leading-5 text-neutral-500">
-                                                {selectedComplaint.sourceReturnAssetKey
-                                                    ? 'Hasil pemeriksaan QR masih menunggu persetujuan. Unit yang dilaporkan baru mengurangi stok setelah disetujui; jika ditolak, konfirmasikan kondisi Baik agar aset dapat kembali Tersedia.'
-                                                    : 'Pengajuan ini belum mengurangi stok. Jika disetujui, jumlah unit yang dilaporkan akan dikeluarkan dari stok tersedia.'}
-                                            </p>
-                                        </div>
-                                        <div className="grid gap-3 sm:grid-cols-2">
-                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
-                                                Tanggal mulai pemeliharaan
-                                                <input
-                                                    required
-                                                    type="date"
-                                                    min={localDateOffset(0)}
-                                                    value={schedule.startDate}
-                                                    onChange={(event) =>
-                                                        setSchedule(
-                                                            (current) => ({
-                                                                ...current,
-                                                                startDate:
-                                                                    event.target
-                                                                        .value,
-                                                                endDate:
-                                                                    current.endDate <
-                                                                    event.target
-                                                                        .value
-                                                                        ? event
-                                                                              .target
-                                                                              .value
-                                                                        : current.endDate,
-                                                            }),
-                                                        )
-                                                    }
-                                                    className={inputClass}
-                                                />
-                                            </label>
-                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
-                                                Tanggal akhir pemeliharaan
-                                                <input
-                                                    required
-                                                    type="date"
-                                                    min={
-                                                        schedule.startDate ||
-                                                        localDateOffset(0)
-                                                    }
-                                                    value={schedule.endDate}
-                                                    onChange={(event) =>
-                                                        setSchedule(
-                                                            (current) => ({
-                                                                ...current,
-                                                                endDate:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                    className={inputClass}
-                                                />
-                                            </label>
-                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
-                                                Jam mulai
-                                                <input
-                                                    required
-                                                    type="time"
-                                                    value={schedule.startTime}
-                                                    onChange={(event) =>
-                                                        setSchedule(
-                                                            (current) => ({
-                                                                ...current,
-                                                                startTime:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                    className={inputClass}
-                                                />
-                                            </label>
-                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
-                                                Jam selesai
-                                                <input
-                                                    required
-                                                    type="time"
-                                                    value={schedule.endTime}
-                                                    onChange={(event) =>
-                                                        setSchedule(
-                                                            (current) => ({
-                                                                ...current,
-                                                                endTime:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                    className={inputClass}
-                                                />
-                                            </label>
-                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
-                                                Teknisi
-                                                <input
-                                                    required
-                                                    minLength={2}
-                                                    maxLength={120}
-                                                    value={schedule.technician}
-                                                    onChange={(event) =>
-                                                        setSchedule(
-                                                            (current) => ({
-                                                                ...current,
-                                                                technician:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                    placeholder="Nama teknisi"
-                                                    className={inputClass}
-                                                />
-                                            </label>
-                                        </div>
-                                        {selectedComplaint.sourceReturnAssetKey && (
-                                            <label className="block space-y-2 text-sm font-medium text-neutral-700">
-                                                Kondisi aset jika ditolak
-                                                <select
-                                                    value={rejectionCondition}
-                                                    onChange={(event) => {
-                                                        const value =
-                                                            event.target.value;
-                                                        setRejectionCondition(
-                                                            value === 'Baik' ||
-                                                                value ===
-                                                                    'Rusak Ringan' ||
-                                                                value ===
-                                                                    'Rusak Berat'
-                                                                ? value
-                                                                : '',
-                                                        );
-                                                    }}
-                                                    className={inputClass}
-                                                >
-                                                    <option value="">
-                                                        Pilih kondisi aset
-                                                    </option>
-                                                    <option value="Baik">
-                                                        Baik (wajib)
-                                                    </option>
-                                                </select>
-                                            </label>
-                                        )}
-                                        <label className="block space-y-2 text-sm font-medium text-neutral-700">
-                                            Catatan jadwal
-                                            <input
-                                                maxLength={1000}
-                                                value={schedule.notes}
-                                                onChange={(event) =>
-                                                    setSchedule((current) => ({
-                                                        ...current,
-                                                        notes: event.target
-                                                            .value,
-                                                    }))
-                                                }
-                                                placeholder="Catatan tambahan untuk teknisi (opsional)"
-                                                className={inputClass}
-                                            />
-                                        </label>
-                                        <label className="block space-y-2 text-sm font-medium text-neutral-700">
-                                            Catatan keputusan
-                                            <textarea
-                                                required
-                                                minLength={5}
-                                                maxLength={2000}
-                                                rows={3}
-                                                value={reviewNote}
-                                                onChange={(event) =>
-                                                    setReviewNote(
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                placeholder="Alasan persetujuan atau penolakan"
-                                                className={inputClass}
-                                            />
-                                        </label>
-                                        {error && (
-                                            <p
-                                                role="alert"
-                                                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-                                            >
-                                                {error}
-                                            </p>
-                                        )}
-                                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    void decideComplaint(
-                                                        'Ditolak',
-                                                    )
-                                                }
-                                                disabled={
-                                                    saving ||
-                                                    reviewNote.trim().length <
-                                                        5 ||
-                                                    (Boolean(
-                                                        selectedComplaint.sourceReturnAssetKey,
-                                                    ) &&
-                                                        rejectionCondition !==
-                                                            'Baik')
-                                                }
-                                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-sm font-semibold text-red-700 disabled:opacity-50"
-                                            >
-                                                <Icon name="x-circle" size={16} />
-                                                Tolak Pengajuan
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    void decideComplaint(
-                                                        'Diproses',
-                                                    )
-                                                }
-                                                disabled={
-                                                    saving ||
-                                                    reviewNote.trim().length <
-                                                        5 ||
-                                                    !schedule.startDate ||
-                                                    !schedule.endDate ||
-                                                    schedule.startDate <
-                                                        localDateOffset(0) ||
-                                                    schedule.endDate <
-                                                        schedule.startDate ||
-                                                    !schedule.startTime ||
-                                                    !schedule.endTime ||
-                                                    (schedule.endDate ===
-                                                        schedule.startDate &&
-                                                        schedule.endTime <=
-                                                            schedule.startTime) ||
-                                                    schedule.technician.trim()
-                                                            .length < 2
-                                                }
-                                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:opacity-50"
-                                            >
-                                                <Icon name="check-circle" size={16} />
-                                                {saving
-                                                    ? 'Menyimpan...'
-                                                    : 'Setujui & mulai Maintenance'}
-                                            </button>
-                                        </div>
-                                    </div>
-                                    </details>
-                                )}
-
-                            {canManage &&
                                 selectedComplaint.status === 'Diproses' && (
                                     <a
                                         href="/dashboard/pemeliharaan"
@@ -2908,6 +2841,68 @@ export default function PengaduanIndex() {
                                 </div>
                             </details>
                         </div>
+                        </div>
+                        {canManage &&
+                            selectedComplaint.status === 'Menunggu' && (
+                                <footer className="sticky bottom-0 z-10 shrink-0 border-t border-neutral-200 bg-white px-5 py-3 shadow-[0_-8px_20px_rgba(15,23,42,0.06)]">
+                                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                void decideComplaint('Ditolak')
+                                            }
+                                            disabled={
+                                                saving ||
+                                                reviewNote.trim().length < 5 ||
+                                                (Boolean(
+                                                    selectedComplaint.sourceReturnAssetKey,
+                                                ) &&
+                                                    rejectionCondition !==
+                                                        'Baik')
+                                            }
+                                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-sm font-semibold text-red-700 disabled:opacity-50"
+                                        >
+                                            <Icon name="x-circle" size={16} />
+                                            Tolak Pengajuan
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                void decideComplaint(
+                                                    'Diproses',
+                                                )
+                                            }
+                                            disabled={
+                                                saving ||
+                                                reviewNote.trim().length < 5 ||
+                                                !schedule.startDate ||
+                                                !schedule.endDate ||
+                                                schedule.startDate <
+                                                    localDateOffset(0) ||
+                                                schedule.endDate <
+                                                    schedule.startDate ||
+                                                !schedule.startTime ||
+                                                !schedule.endTime ||
+                                                (schedule.endDate ===
+                                                    schedule.startDate &&
+                                                    schedule.endTime <=
+                                                        schedule.startTime) ||
+                                                schedule.technician.trim()
+                                                    .length < 2
+                                            }
+                                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:opacity-50"
+                                        >
+                                            <Icon
+                                                name="check-circle"
+                                                size={16}
+                                            />
+                                            {saving
+                                                ? 'Menyimpan...'
+                                                : 'Setujui & mulai Maintenance'}
+                                        </button>
+                                    </div>
+                                </footer>
+                            )}
                     </section>
                 </div>
             )}
@@ -3279,7 +3274,7 @@ function AssetDetailDisclosure({
     );
 }
 
-function Detail({ label, children }: { label: string; children: string }) {
+function Detail({ label, children }: { label: string; children: ReactNode }) {
     return (
         <div className="rounded-xl bg-neutral-50 p-3">
             <p className="text-xs text-neutral-500">{label}</p>

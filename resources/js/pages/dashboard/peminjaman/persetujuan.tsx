@@ -853,6 +853,11 @@ export default function PersetujuanPeminjaman() {
                                                     {formatDate(request.returnDate)}
                                                 </Field>
                                             </div>
+                                            <div className="flex justify-end pt-1">
+                                                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                                    <Icon name="arrow-right" size={14} />
+                                                </span>
+                                            </div>
                                         </div>
                                     </button>
                                 ))

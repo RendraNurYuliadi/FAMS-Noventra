@@ -7,6 +7,7 @@ const borrowerPaths = new Set([
     '/dashboard/aset/katalog',
     '/dashboard/peminjaman',
     '/dashboard/peminjaman/kalender',
+    '/dashboard/pengembalian/testimoni',
     '/dashboard/pengaduan',
     '/dashboard/pengaduan/riwayat',
     '/dashboard/notifikasi',

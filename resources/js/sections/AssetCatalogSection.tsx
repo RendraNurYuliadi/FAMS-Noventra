@@ -12,8 +12,12 @@ import AssetBorrowingDetails from '../components/dashboard/AssetBorrowingDetails
 import MaintenanceDetails, {
     type MaintenanceComplaint,
 } from '../components/dashboard/MaintenanceDetails';
+import StatusBadgeStack, {
+    getStatusStackItems,
+} from '../components/dashboard/StatusBadgeStack';
+import StatusBadge from '../components/dashboard/StatusBadge';
 import { router, usePage } from '../lib/next-compat';
-import type { Asset } from '../data/landing';
+import type { Asset, PublicMaintenanceSummary } from '../data/landing';
 import {
     managementErrorMessage,
     managementRequest,
@@ -99,6 +103,77 @@ function AssetDetailSection({
     );
 }
 
+function PublicMaintenanceDetails({
+    maintenance,
+}: {
+    maintenance: PublicMaintenanceSummary;
+}) {
+    return (
+        <section className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-700">
+                        Detail pemeliharaan
+                    </p>
+                    <h4 className="mt-1 text-sm font-bold text-neutral-900">
+                        Laporan kerusakan dan jadwal maintenance
+                    </h4>
+                </div>
+                <StatusBadge status={maintenance.status} />
+            </div>
+            <div className="grid gap-3 text-sm sm:grid-cols-2">
+                <AssetDetailRow
+                    label="Prioritas"
+                    value={<StatusBadge status={maintenance.priority} />}
+                />
+                <AssetDetailRow
+                    label="Kondisi saat dilaporkan"
+                    value={
+                        <StatusBadge status={maintenance.conditionAtReport} />
+                    }
+                />
+                <AssetDetailRow label="Kategori aset" value={maintenance.category} />
+                <AssetDetailRow label="Lokasi aset" value={maintenance.location} />
+                <AssetDetailRow
+                    label="Tanggal laporan"
+                    value={formatDetailDate(maintenance.reportedAt)}
+                />
+                <AssetDetailRow
+                    label="Jumlah unit maintenance"
+                    value={
+                        maintenance.quantity
+                            ? `${maintenance.quantity} unit`
+                            : 'Seluruh unit (data lama)'
+                    }
+                />
+            </div>
+            {maintenance.maintenanceSchedule && (
+                <div className="rounded-xl border border-amber-200/80 bg-white p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-neutral-800">
+                        Jadwal pemeliharaan
+                    </p>
+                    <p className="mt-2 text-sm text-neutral-700">
+                        {formatDetailDate(
+                            maintenance.maintenanceSchedule.startDate,
+                        )}
+                        {maintenance.maintenanceSchedule.endDate !==
+                            maintenance.maintenanceSchedule.startDate &&
+                            ` - ${formatDetailDate(maintenance.maintenanceSchedule.endDate)}`}
+                    </p>
+                    <p className="mt-1 text-xs text-neutral-500">
+                        {maintenance.maintenanceSchedule.startTime} -{' '}
+                        {maintenance.maintenanceSchedule.endTime}
+                    </p>
+                </div>
+            )}
+            <p className="text-xs leading-5 text-neutral-600">
+                Identitas pelapor, foto, dan catatan personal disamarkan demi
+                privasi.
+            </p>
+        </section>
+    );
+}
+
 // =====================================================
 // ASSET IMAGE
 // =====================================================
@@ -179,83 +254,88 @@ function AssetCard({
     index: number;
     onSelect: (asset: Asset) => void;
 }) {
-    const statusStyle = getStatusStyle(asset.status);
     const assetImage = getAssetImage(asset);
 
     return (
-        <button
-            type="button"
-            aria-label={`Lihat detail ${asset.name}`}
-            onClick={() => onSelect(asset)}
-            className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_16px_35px_var(--palette-black-alpha-10)] focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:outline-none"
+        <article
+            className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_16px_35px_var(--palette-black-alpha-10)] focus-within:ring-2 focus-within:ring-orange-500 focus-within:ring-offset-2"
         >
-            {/* Image */}
-            <div className="relative aspect-[16/10] overflow-hidden bg-[var(--palette-surface-stone)]">
-                <FallbackImage
-                    src={assetImage}
-                    fallback="asset"
-                    alt={asset.name}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+            <button
+                type="button"
+                aria-label={`Lihat detail ${asset.name}`}
+                onClick={() => onSelect(asset)}
+                className="flex h-full cursor-pointer flex-col text-left focus:outline-none"
+            >
+                {/* Image */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--palette-surface-stone)]">
+                    <FallbackImage
+                        src={assetImage}
+                        fallback="asset"
+                        alt={asset.name}
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
 
-                {assetImage && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-                )}
+                    {assetImage && (
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                    )}
 
-                {/* Availability Status */}
-                <span
-                    className={`absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm ${statusStyle.badge}`}
-                >
-                    <Icon name={getStatusIconName(asset.status)} size={12} />
-                    {getStatusLabel(asset.status)}
-                </span>
-
-                {/* Asset number */}
-                <span className="absolute right-4 bottom-4 text-[10px] font-bold tracking-[0.16em] text-white/90">
-                    NO. {String(index).padStart(2, '0')}
-                </span>
-            </div>
-
-            {/* Content */}
-            <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold tracking-[0.16em] text-orange-700 uppercase">
-                        {asset.code}
-                    </span>
-                    <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
-                        {asset.category}
+                    {/* Asset number */}
+                    <span className="absolute right-4 bottom-4 text-[10px] font-bold tracking-[0.16em] text-white/90">
+                        NO. {String(index).padStart(2, '0')}
                     </span>
                 </div>
 
-                <h3 className="mt-4 line-clamp-2 text-base leading-snug font-bold text-[var(--palette-text-primary)] transition-colors group-hover:text-orange-700">
-                    {asset.name}
-                </h3>
+                {/* Content */}
+                <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold tracking-[0.16em] text-orange-700 uppercase">
+                            {asset.code}
+                        </span>
+                        <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                            {asset.category}
+                        </span>
+                    </div>
 
-                {asset.condition && (
-                    <span
-                        className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${getStatusColorClass(asset.condition)}`}
-                    >
-                        <Icon
-                            name={getStatusIconName(asset.condition)}
-                            size={14}
-                        />
-                        {asset.condition}
-                    </span>
-                )}
+                    <h3 className="mt-4 line-clamp-2 text-base leading-snug font-bold text-[var(--palette-text-primary)] transition-colors group-hover:text-orange-700">
+                        {asset.name}
+                    </h3>
 
-                <div className="mt-5 mt-auto flex items-center gap-3 border-t border-gray-100 pt-4">
-                    <div className="flex min-w-0 items-center gap-2 text-xs text-gray-500">
-                        <Icon
-                            name="map-pin"
-                            size={15}
-                            className="shrink-0 text-orange-600"
-                        />
-                        <span className="truncate">{asset.location}</span>
+                    {asset.condition && (
+                        <span
+                            className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${getStatusColorClass(asset.condition)}`}
+                        >
+                            <Icon
+                                name={getStatusIconName(asset.condition)}
+                                size={14}
+                            />
+                            {asset.condition}
+                        </span>
+                    )}
+
+                    <div className="mt-5 mt-auto flex items-center gap-3 border-t border-gray-100 pt-4">
+                        <div className="flex min-w-0 items-center gap-2 text-xs text-gray-500">
+                            <Icon
+                                name="map-pin"
+                                size={15}
+                                className="shrink-0 text-orange-600"
+                            />
+                            <span className="truncate">{asset.location}</span>
+                        </div>
                     </div>
                 </div>
+            </button>
+            <div className="absolute top-3 right-3 z-10 flex max-w-[75%] flex-col items-end">
+                <StatusBadgeStack
+                    items={getStatusStackItems(
+                        asset.statusBreakdown ?? [],
+                        asset.status,
+                    )}
+                    badgeClassName="max-w-full rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm"
+                    singleBadgeClassName="rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-sm"
+                />
             </div>
-        </button>
+        </article>
     );
 }
 
@@ -303,7 +383,9 @@ function AssetDetailModal({
     useEffect(() => {
         if (
             !asset ||
-            asset.status !== 'Maintenance' ||
+            (asset.status !== 'Maintenance' &&
+                asset.status !== 'Diproses Maintenance' &&
+                !asset.publicMaintenance) ||
             !isLive ||
             !isAuthenticated ||
             !asset.borrowingAssetId
@@ -360,6 +442,10 @@ function AssetDetailModal({
     const statusStyle = getStatusStyle(asset.status);
     const assetImages = Array.from(new Set(asset.images ?? []));
     const locationImages = asset.locationImages ?? [];
+    const hasMaintenanceDetails =
+        asset.status === 'Maintenance' ||
+        asset.status === 'Diproses Maintenance' ||
+        Boolean(asset.publicMaintenance);
 
     return (
         <div
@@ -502,8 +588,7 @@ function AssetDetailModal({
                                         />
                                     ) : null}
 
-                                    {asset.status === 'Maintenance' &&
-                                        isAuthenticated && (
+                                    {hasMaintenanceDetails && isAuthenticated && (
                                             <MaintenanceDetails
                                                 complaint={
                                                     maintenanceComplaint ??
@@ -522,8 +607,18 @@ function AssetDetailModal({
                                                 }
                                             />
                                         )}
-                                    {asset.status === 'Maintenance' &&
-                                        !isAuthenticated && (
+                                    {hasMaintenanceDetails &&
+                                        !isAuthenticated &&
+                                        asset.publicMaintenance && (
+                                            <PublicMaintenanceDetails
+                                                maintenance={
+                                                    asset.publicMaintenance
+                                                }
+                                            />
+                                        )}
+                                    {hasMaintenanceDetails &&
+                                        !isAuthenticated &&
+                                        !asset.publicMaintenance && (
                                             <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
                                                 <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-700">
                                                     Detail pemeliharaan

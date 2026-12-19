@@ -20,6 +20,9 @@ import AccountScopeSelect from '@/components/dashboard/AccountScopeSelect';
 import ImageUrlInputList from '@/components/dashboard/ImageUrlInputList';
 import CrudActionButton from '@/components/dashboard/CrudActionButton';
 import BorrowingQrCode from '@/components/dashboard/BorrowingQrCode';
+import StatusBadgeStack, {
+    getStatusStackItems,
+} from '@/components/dashboard/StatusBadgeStack';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import { getBorrowingAssetFacts } from '@/lib/borrowing-asset-facts';
 import SubmissionSuccessModal from '@/components/dashboard/SubmissionSuccessModal';
@@ -1761,32 +1764,15 @@ export default function PeminjamanIndex() {
                                                 alt={asset.name}
                                                 className="h-full w-full object-cover transition duration-500 hover:scale-105"
                                             />
-                                            <div className="absolute top-3 right-3 flex max-w-[75%] flex-col items-end gap-1">
-                                                {statusBreakdown.length > 1 ? (
-                                                    statusBreakdown.map(
-                                                        ({
-                                                            status,
-                                                            quantity,
-                                                        }) => (
-                                                            <StatusBadge
-                                                                key={status}
-                                                                status={status}
-                                                                className="max-w-full px-2 py-1 text-[10px]"
-                                                            >
-                                                                {`${getStatusLabel(status)} (${quantity})`}
-                                                            </StatusBadge>
-                                                        ),
-                                                    )
-                                                ) : (
-                                                    <StatusBadge
-                                                        status={
-                                                            statusBreakdown[0]
-                                                                ?.status ??
-                                                            'Tersedia'
-                                                        }
-                                                        iconOnlyOnMobile
-                                                    />
-                                                )}
+                                            <div className="absolute top-3 right-3 flex max-w-[75%] flex-col items-end">
+                                                <StatusBadgeStack
+                                                    items={getStatusStackItems(
+                                                        statusBreakdown,
+                                                        'Tersedia',
+                                                    )}
+                                                    iconOnlyOnMobile
+                                                    singleBadgeClassName=""
+                                                />
                                             </div>
                                         </div>
 
@@ -3028,33 +3014,15 @@ export default function PeminjamanIndex() {
                                                         alt={asset.name}
                                                         className="h-full w-full object-cover"
                                                     />
-                                                    <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
-                                                        {statusBreakdown.length >
-                                                        1 ? (
-                                                            statusBreakdown.map(
-                                                                ({
-                                                                    status,
-                                                                    quantity,
-                                                                }) => (
-                                                                    <StatusBadge
-                                                                        key={status}
-                                                                        status={status}
-                                                                        className="max-w-full px-2 py-1 text-[10px]"
-                                                                    >
-                                                                        {`${getStatusLabel(status)} (${quantity})`}
-                                                                    </StatusBadge>
-                                                                ),
-                                                            )
-                                                        ) : (
-                                                            <StatusBadge
-                                                                status={
-                                                                    statusBreakdown[0]
-                                                                        ?.status ??
-                                                                    'Tersedia'
-                                                                }
-                                                                iconOnlyOnMobile
-                                                            />
-                                                        )}
+                                                    <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end">
+                                                        <StatusBadgeStack
+                                                            items={getStatusStackItems(
+                                                                statusBreakdown,
+                                                                'Tersedia',
+                                                            )}
+                                                            iconOnlyOnMobile
+                                                            singleBadgeClassName=""
+                                                        />
                                                     </div>
                                                 </div>
                                                 <div className="mobile-compact-card-content space-y-3 p-4">
@@ -3572,6 +3540,11 @@ export default function PeminjamanIndex() {
                                                             {formatDate(item.returnDate)}
                                                         </div>
                                                     </div>
+                                                </div>
+                                                <div className="flex justify-end pt-1">
+                                                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                                        <Icon name="arrow-right" size={14} />
+                                                    </span>
                                                 </div>
                                             </div>
                                         </button>

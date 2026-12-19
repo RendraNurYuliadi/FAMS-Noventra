@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
@@ -15,6 +16,7 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '../../../lib/management-client';
+import TestimonialSubmissionModal from '../../../components/dashboard/TestimonialSubmissionModal';
 
 type NotificationItem = {
     id: string;
@@ -87,6 +89,7 @@ export default function Notifications() {
     const [unreadCount, setUnreadCount] = useState(0);
     const [total, setTotal] = useState(0);
     const [selected, setSelected] = useState<NotificationItem | null>(null);
+    const [testimonialModalOpen, setTestimonialModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
@@ -135,8 +138,17 @@ export default function Notifications() {
                         `/api/notifications/${notification.id}`,
                         { method: 'PATCH' },
                     );
+                    setNotifications((current) =>
+                        current.map((item) =>
+                            item.id === notification.id
+                                ? { ...item, status: 'read' }
+                                : item,
+                        ),
+                    );
+                    setUnreadCount((current) => Math.max(0, current - 1));
                 }
-                window.location.assign(notification.href);
+                setSelected(null);
+                setTestimonialModalOpen(true);
             } catch (requestError) {
                 setError(managementErrorMessage(requestError));
             }
@@ -650,6 +662,14 @@ export default function Notifications() {
                 onConfirm={() => void deleteAllNotifications()}
                 loading={deleting}
             />
+            {testimonialModalOpen &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                    <TestimonialSubmissionModal
+                        onClose={() => setTestimonialModalOpen(false)}
+                    />,
+                    document.body,
+                )}
         </DashboardLayout>
     );
 }

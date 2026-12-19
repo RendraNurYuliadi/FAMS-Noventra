@@ -1,4 +1,4 @@
-import type { Asset } from '../data/landing';
+import type { Asset, PublicMaintenanceSummary } from '../data/landing';
 
 export type CatalogResponseAsset = {
     id: string;
@@ -8,6 +8,7 @@ export type CatalogResponseAsset = {
     quantity: number;
     condition: string;
     status: string;
+    statusBreakdown?: Asset['statusBreakdown'];
     createdAt: string;
     acquisitionDate: string;
     price: number;
@@ -23,6 +24,7 @@ export type CatalogResponseAsset = {
     description: string;
     images: string[];
     borrowingProgress?: Asset['borrowingProgress'];
+    publicMaintenance?: PublicMaintenanceSummary | null;
 };
 
 export type PublicCatalogResponse = {
@@ -46,6 +48,7 @@ export function mapLandingAsset(
         quantity: asset.quantity,
         location: asset.locationName || 'Lokasi belum diatur',
         status: asset.status,
+        statusBreakdown: asset.statusBreakdown,
         condition: asset.condition,
         createdAt: asset.createdAt,
         acquisitionDate: asset.acquisitionDate,
@@ -63,5 +66,6 @@ export function mapLandingAsset(
         unit: asset.unit ?? '',
         responsiblePerson: asset.responsiblePerson ?? '',
         borrowingProgress: asset.borrowingProgress,
+        publicMaintenance: asset.publicMaintenance,
     };
 }

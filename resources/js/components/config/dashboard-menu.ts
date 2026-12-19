@@ -84,11 +84,6 @@ export const dashboardMenu: DashboardMenuItem[] = [
                 href: '/dashboard/pengembalian/pemeriksaan',
                 icon: 'clipboard-check',
             },
-            {
-                title: 'Kirim Testimoni',
-                href: '/dashboard/pengembalian/testimoni',
-                icon: 'quote',
-            },
         ],
     },
     {

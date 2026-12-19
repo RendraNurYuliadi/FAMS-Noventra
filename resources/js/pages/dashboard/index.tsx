@@ -3192,6 +3192,31 @@ export default function DashboardIndex() {
                                         complaint.status === 'Selesai';
                                     const step3Done =
                                         complaint.status === 'Selesai';
+                                    const maintenanceSteps = [
+                                        {
+                                            label: 'Dilaporkan',
+                                            value: complaint.reportedAt,
+                                            complete: true,
+                                            active: false,
+                                        },
+                                        {
+                                            label: 'Penanganan',
+                                            value: step2Active
+                                                ? 'Diproses'
+                                                : 'Menunggu ACC',
+                                            complete: step3Done,
+                                            active:
+                                                step2Active && !step3Done,
+                                        },
+                                        {
+                                            label: 'Selesai',
+                                            value: step3Done
+                                                ? 'Tuntas'
+                                                : 'Menunggu',
+                                            complete: step3Done,
+                                            active: false,
+                                        },
+                                    ];
 
                                     return (
                                         <div
@@ -3213,64 +3238,80 @@ export default function DashboardIndex() {
                                                     status={complaint.status}
                                                 />
                                             </div>
-                                            <div className="rounded-xl border border-neutral-200/70 bg-white px-4 py-3">
-                                                <p className="mb-2.5 text-xs font-bold text-neutral-900">
+                                            <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                                <h3 className="text-sm font-bold text-neutral-900">
                                                     Perjalanan pemeliharaan
-                                                </p>
-                                                <div className="grid grid-cols-3 gap-2 text-center">
-                                                    <div className="flex flex-col items-center">
-                                                        <span className="flex size-6 items-center justify-center rounded-full bg-primary-500 text-[10px] font-bold text-white">
-                                                            ✓
-                                                        </span>
-                                                        <span className="mt-1.5 text-[11px] font-semibold text-neutral-900">
-                                                            Dilaporkan
-                                                        </span>
-                                                        <span className="mt-0.5 text-[10px] text-neutral-400">
-                                                            {complaint.reportedAt}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex flex-col items-center">
-                                                        <span
-                                                            className={`flex size-6 items-center justify-center rounded-full text-[10px] font-bold ${
-                                                                step2Active
-                                                                    ? 'bg-primary-500 text-white'
-                                                                    : 'bg-neutral-200 text-neutral-500'
-                                                            }`}
-                                                        >
-                                                            {step3Done
-                                                                ? '✓'
-                                                                : '2'}
-                                                        </span>
-                                                        <span className="mt-1.5 text-[11px] font-semibold text-neutral-900">
-                                                            Penanganan
-                                                        </span>
-                                                        <span className="mt-0.5 text-[10px] text-neutral-400">
-                                                            {step2Active
-                                                                ? 'Diproses'
-                                                                : 'Menunggu ACC'}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex flex-col items-center">
-                                                        <span
-                                                            className={`flex size-6 items-center justify-center rounded-full text-[10px] font-bold ${
-                                                                step3Done
-                                                                    ? 'bg-emerald-500 text-white'
-                                                                    : 'bg-neutral-200 text-neutral-500'
-                                                            }`}
-                                                        >
-                                                            {step3Done
-                                                                ? '✓'
-                                                                : '3'}
-                                                        </span>
-                                                        <span className="mt-1.5 text-[11px] font-semibold text-neutral-900">
-                                                            Selesai
-                                                        </span>
-                                                        <span className="mt-0.5 text-[10px] text-neutral-400">
-                                                            {step3Done
-                                                                ? 'Tuntas'
-                                                                : 'Menunggu'}
-                                                        </span>
-                                                    </div>
+                                                </h3>
+                                                <div className="mt-4 grid grid-cols-3 gap-2">
+                                                    {maintenanceSteps.map(
+                                                        (step, index) => {
+                                                            const nextStep =
+                                                                maintenanceSteps[
+                                                                    index + 1
+                                                                ];
+                                                            const connectorActive =
+                                                                nextStep &&
+                                                                (nextStep.complete ||
+                                                                    nextStep.active);
+                                                            const emphasized =
+                                                                step.complete ||
+                                                                step.active;
+
+                                                            return (
+                                                                <div
+                                                                    key={
+                                                                        step.label
+                                                                    }
+                                                                    className="relative min-w-0 text-center"
+                                                                >
+                                                                    {nextStep && (
+                                                                        <span
+                                                                            className={`absolute left-[62%] top-[9px] h-0.5 w-[76%] ${
+                                                                                connectorActive
+                                                                                    ? 'bg-orange-400'
+                                                                                    : 'bg-neutral-200'
+                                                                            }`}
+                                                                        />
+                                                                    )}
+                                                                    <span
+                                                                        className={`relative z-10 mx-auto flex size-5 items-center justify-center rounded-full text-[9px] font-bold text-white ${
+                                                                            emphasized
+                                                                                ? 'bg-orange-600'
+                                                                                : 'bg-neutral-300'
+                                                                        }`}
+                                                                    >
+                                                                        {step.complete ? (
+                                                                            <Icon
+                                                                                name="check"
+                                                                                size={
+                                                                                    12
+                                                                                }
+                                                                            />
+                                                                        ) : (
+                                                                            index +
+                                                                            1
+                                                                        )}
+                                                                    </span>
+                                                                    <p
+                                                                        className={`mt-2 text-[10px] font-bold ${
+                                                                            emphasized
+                                                                                ? 'text-neutral-900'
+                                                                                : 'text-neutral-500'
+                                                                        }`}
+                                                                    >
+                                                                        {
+                                                                            step.label
+                                                                        }
+                                                                    </p>
+                                                                    <p className="mt-1 break-words text-[9px] leading-4 text-neutral-500">
+                                                                        {
+                                                                            step.value
+                                                                        }
+                                                                    </p>
+                                                                </div>
+                                                            );
+                                                        },
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>

@@ -11,11 +11,31 @@ import {
     getBorrowedUnitCodes,
     type BorrowingDocument,
 } from '@/lib/server/borrowings';
+import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
 import { reportManagementError } from '@/lib/server/management';
 import { getQrProcessedReturnAssetKeys } from '@/lib/server/returns';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+type PublicMaintenanceDocument = {
+    assetId: string;
+    status: string;
+    priority: string;
+    conditionAtReport: string;
+    category: string;
+    location: string;
+    reportedAt: Date | string;
+    quantity?: number;
+    assets?: { id: string; quantity?: number }[];
+    maintenanceSchedule?: {
+        startDate?: string;
+        endDate?: string;
+        date?: string;
+        startTime: string;
+        endTime: string;
+    } | null;
+};
 
 async function GETHandler() {
     try {
@@ -125,6 +145,124 @@ async function GETHandler() {
             }
         }
         const displays = await listAssetDisplays(db, assetDocuments);
+        const availability = await getBorrowingAssetAvailability(
+            db,
+            undefined,
+            assetDocuments.map((asset) => asset._id),
+        );
+        const availabilityByAssetId = new Map(
+            availability.map((item) => [item.id, item]),
+        );
+        const maintenanceReports = assetDocuments.length
+            ? await db
+                  .collection<PublicMaintenanceDocument>('complaints')
+                  .find(
+                      {
+                          status: 'Diproses',
+                          $or: [
+                              {
+                                  assetId: {
+                                      $in: assetDocuments.map((asset) =>
+                                          asset._id.toString(),
+                                      ),
+                                  },
+                              },
+                              {
+                                  'assets.id': {
+                                      $in: assetDocuments.map((asset) =>
+                                          asset._id.toString(),
+                                      ),
+                                  },
+                              },
+                          ],
+                      },
+                      {
+                          projection: {
+                              assetId: 1,
+                              status: 1,
+                              priority: 1,
+                              conditionAtReport: 1,
+                              category: 1,
+                              location: 1,
+                              reportedAt: 1,
+                              quantity: 1,
+                              assets: 1,
+                              maintenanceSchedule: 1,
+                          },
+                      },
+                  )
+                  .sort({ reportedAt: -1 })
+                  .toArray()
+            : [];
+        const publicMaintenanceByAssetId = new Map<
+            string,
+            {
+                status: string;
+                priority: string;
+                conditionAtReport: string;
+                category: string;
+                location: string;
+                reportedAt: string;
+                quantity?: number;
+                maintenanceSchedule?: {
+                    startDate: string;
+                    endDate: string;
+                    startTime: string;
+                    endTime: string;
+                } | null;
+            }
+        >();
+        const publicAssetIds = new Set(
+            assetDocuments.map((asset) => asset._id.toString()),
+        );
+        for (const complaint of maintenanceReports) {
+            const relatedAssetIds = new Set([
+                complaint.assetId,
+                ...(complaint.assets ?? []).map((asset) => asset.id),
+            ]);
+            for (const assetId of relatedAssetIds) {
+                if (
+                    !publicAssetIds.has(assetId) ||
+                    publicMaintenanceByAssetId.has(assetId)
+                ) {
+                    continue;
+                }
+
+                const schedule = complaint.maintenanceSchedule;
+                const relatedAsset = complaint.assets?.find(
+                    (asset) => asset.id === assetId,
+                );
+                publicMaintenanceByAssetId.set(assetId, {
+                    status: complaint.status,
+                    priority: complaint.priority,
+                    conditionAtReport: complaint.conditionAtReport,
+                    category: complaint.category,
+                    location: complaint.location,
+                    reportedAt:
+                        complaint.reportedAt instanceof Date
+                            ? complaint.reportedAt.toISOString()
+                            : complaint.reportedAt,
+                    ...(relatedAsset?.quantity !== undefined ||
+                    complaint.quantity !== undefined
+                        ? {
+                              quantity:
+                                  relatedAsset?.quantity ??
+                                  complaint.quantity,
+                          }
+                        : {}),
+                    maintenanceSchedule: schedule
+                        ? {
+                              startDate:
+                                  schedule.startDate ?? schedule.date ?? '',
+                              endDate:
+                                  schedule.endDate ?? schedule.date ?? '',
+                              startTime: schedule.startTime,
+                              endTime: schedule.endTime,
+                          }
+                        : null,
+                });
+            }
+        }
 
         return NextResponse.json({
             summary: {
@@ -149,12 +287,16 @@ async function GETHandler() {
                 units: asset.units,
                 condition: asset.condition,
                 status: asset.status,
+                statusBreakdown:
+                    availabilityByAssetId.get(asset.id)?.statusBreakdown ?? [],
                 createdAt: asset.createdAt,
                 acquisitionDate: asset.acquisitionDate,
                 price: asset.price,
                 fundingSource: asset.fundingSource,
                 description: asset.description,
                 images: asset.images,
+                publicMaintenance:
+                    publicMaintenanceByAssetId.get(asset.id) ?? null,
                 borrowingProgress: (
                     borrowingsByAssetId.get(asset.id) ?? []
                 ).map((borrowing) => {

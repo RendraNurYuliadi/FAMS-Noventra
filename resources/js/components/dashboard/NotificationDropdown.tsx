@@ -6,6 +6,7 @@ import {
     managementErrorMessage,
     managementRequest,
 } from '../../lib/management-client';
+import TestimonialSubmissionModal from './TestimonialSubmissionModal';
 
 type NotificationItem = {
     id: string;
@@ -60,7 +61,7 @@ function formatTime(value: string) {
 }
 
 export default function NotificationDropdown() {
-    const { props } = usePage<{
+    const { props, url } = usePage<{
         auth: { user: { role?: string } | null };
     }>();
     const isBorrower =
@@ -71,8 +72,11 @@ export default function NotificationDropdown() {
     const [selected, setSelected] = useState<NotificationItem | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [testimonialModalOpen, setTestimonialModalOpen] = useState(false);
     const previousUnreadRef = useRef<number | null>(null);
     const autoOpenedTestimonialRef = useRef(false);
+    const isTestimonialPage =
+        url.split('?')[0] === '/dashboard/pengembalian/testimoni';
 
     const openTestimonialRequest = useCallback(
         async (notification: NotificationItem) => {
@@ -81,8 +85,18 @@ export default function NotificationDropdown() {
                     `/api/notifications/${notification.id}`,
                     { method: 'PATCH' },
                 );
+                setNotifications((current) =>
+                    current.map((item) =>
+                        item.id === notification.id
+                            ? { ...item, status: 'read' }
+                            : item,
+                    ),
+                );
+                setUnreadCount((current) => Math.max(0, current - 1));
             }
-            window.location.assign(notification.href);
+            setOpen(false);
+            setSelected(null);
+            setTestimonialModalOpen(true);
         },
         [],
     );
@@ -97,7 +111,7 @@ export default function NotificationDropdown() {
             );
             setNotifications(result.notifications);
             setUnreadCount(result.unreadCount);
-            const testimonialRequest = isBorrower
+            const testimonialRequest = isBorrower && !isTestimonialPage
                 ? result.notifications.find(
                       (notification) =>
                           notification.status === 'unread' &&
@@ -129,7 +143,7 @@ export default function NotificationDropdown() {
         } finally {
             setLoading(false);
         }
-    }, [isBorrower, openTestimonialRequest]);
+    }, [isBorrower, isTestimonialPage, openTestimonialRequest]);
 
     useEffect(() => {
         void loadNotifications();
@@ -437,6 +451,14 @@ export default function NotificationDropdown() {
                             </div>
                         )}
                     </div>,
+                    document.body,
+                )}
+            {testimonialModalOpen &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                    <TestimonialSubmissionModal
+                        onClose={() => setTestimonialModalOpen(false)}
+                    />,
                     document.body,
                 )}
         </div>

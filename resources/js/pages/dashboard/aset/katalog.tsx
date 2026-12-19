@@ -18,6 +18,9 @@ import AssetBorrowingDetails from '../../../components/dashboard/AssetBorrowingD
 import MaintenanceDetails, {
     type MaintenanceComplaint,
 } from '../../../components/dashboard/MaintenanceDetails';
+import StatusBadgeStack, {
+    getStatusStackItems,
+} from '../../../components/dashboard/StatusBadgeStack';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
 import StatusFilterSelect from '../../../components/dashboard/StatusFilterSelect';
 import FilterModal from '../../../components/dashboard/FilterModal';
@@ -102,6 +105,33 @@ function getLocationName(asset: Asset) {
     return asset.locationName || 'Lokasi belum diisi';
 }
 
+function hasMaintenanceStatus(asset: Pick<Asset, 'status' | 'statusBreakdown'>) {
+    return (
+        asset.status === 'Maintenance' ||
+        asset.status === 'Diproses Maintenance' ||
+        asset.statusBreakdown.some(
+            ({ status }) =>
+                status === 'Maintenance' ||
+                status === 'Diproses Maintenance',
+        )
+    );
+}
+
+function AssetStatusStack({
+    asset,
+}: {
+    asset: Pick<Asset, 'statusBreakdown' | 'availabilityStatus'>;
+}) {
+    const statuses = asset.statusBreakdown;
+    return (
+        <StatusBadgeStack
+            items={getStatusStackItems(statuses, asset.availabilityStatus)}
+            iconOnlyOnMobile
+            singleBadgeClassName=""
+        />
+    );
+}
+
 export default function KatalogAset() {
     const { auth } = usePage<{
         auth: { user: { role: string } | null };
@@ -130,6 +160,9 @@ export default function KatalogAset() {
     const [maintenanceLoading, setMaintenanceLoading] = useState(false);
     const [maintenanceError, setMaintenanceError] = useState('');
     const [maintenanceReloadKey, setMaintenanceReloadKey] = useState(0);
+    const selectedAssetId = selectedAsset?.id;
+    const selectedAssetHasMaintenance =
+        selectedAsset !== null && hasMaintenanceStatus(selectedAsset);
     const invalidAvailabilityPeriod =
         Boolean(availabilityStart && availabilityEnd) &&
         availabilityEnd < availabilityStart;
@@ -210,7 +243,7 @@ export default function KatalogAset() {
     }, []);
 
     useEffect(() => {
-        if (!selectedAsset || selectedAsset.status !== 'Maintenance') {
+        if (!selectedAssetId || !selectedAssetHasMaintenance) {
             setMaintenanceComplaint(null);
             setMaintenanceError('');
             setMaintenanceLoading(false);
@@ -235,7 +268,7 @@ export default function KatalogAset() {
                     setMaintenanceComplaint(
                         response.complaints.find(
                             (complaint) =>
-                                complaint.assetId === selectedAsset.id &&
+                                complaint.assetId === selectedAssetId &&
                                 complaint.status === 'Diproses',
                         ) ?? null,
                     );
@@ -253,7 +286,7 @@ export default function KatalogAset() {
         return () => {
             active = false;
         };
-    }, [selectedAsset, maintenanceReloadKey]);
+    }, [selectedAssetId, selectedAssetHasMaintenance, maintenanceReloadKey]);
 
     const filteredAssets = useMemo(() => {
         return assets.filter((asset) => {
@@ -800,103 +833,89 @@ export default function KatalogAset() {
                         className={`grid gap-5 ${getAdaptiveAssetGridClass(paginatedAssets.length)}`}
                     >
                         {paginatedAssets.map((asset) => (
-                            <button
-                                type="button"
+                            <article
                                 key={asset.id}
-                                aria-label={`Lihat detail aset ${asset.name}`}
-                                onClick={() => setSelectedAsset(asset)}
-                                className={`group overflow-hidden rounded-2xl border border-neutral-200/85 bg-white text-left shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(paginatedAssets.length)}`}
+                                className={`group relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-white shadow-[0_2px_10px_var(--palette-slate-900-alpha-03)] transition duration-200 hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(paginatedAssets.length)}`}
                             >
-                                <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
-                                    <FallbackImage
-                                        src={asset.images[0]}
-                                        fallback="asset"
-                                        alt={asset.name}
-                                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                    />
+                                <button
+                                    type="button"
+                                    aria-label={`Lihat detail aset ${asset.name}`}
+                                    onClick={() => setSelectedAsset(asset)}
+                                    className="flex h-full w-full flex-col text-left focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none"
+                                >
+                                    <div className="mobile-compact-card-image relative h-36 overflow-hidden bg-neutral-100 sm:h-56">
+                                        <FallbackImage
+                                            src={asset.images[0]}
+                                            fallback="asset"
+                                            alt={asset.name}
+                                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                        />
 
-                                    <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
-                                        {asset.statusBreakdown.length > 1 ? (
-                                            asset.statusBreakdown.map(
-                                                ({ status, quantity }) => (
-                                                    <StatusBadge
-                                                        key={status}
-                                                        status={status}
-                                                        className="max-w-full px-2 py-1 text-[10px]"
-                                                    >
-                                                        {`${getStatusLabel(status)} (${quantity})`}
-                                                    </StatusBadge>
-                                                ),
-                                            )
-                                        ) : (
-                                            <StatusBadge
-                                                status={asset.availabilityStatus}
-                                                iconOnlyOnMobile
-                                            />
+                                        {asset.images.length > 1 && (
+                                            <div className="absolute right-3 bottom-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
+                                                +{asset.images.length - 1} foto
+                                            </div>
                                         )}
                                     </div>
 
-                                    {asset.images.length > 1 && (
-                                        <div className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
-                                            +{asset.images.length - 1} foto
+                                    <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
+                                        <div>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
+                                                    {asset.code}
+                                                </p>
+                                                <span className="shrink-0 rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                                                    {asset.category}
+                                                </span>
+                                            </div>
+                                            <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
+                                                {asset.name}
+                                            </h3>
                                         </div>
-                                    )}
-                                </div>
 
-                                <div className="mobile-compact-card-content space-y-3 p-3 sm:space-y-4 sm:p-5">
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
-                                                {asset.code}
-                                            </p>
-                                            <span className="shrink-0 rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
-                                                {asset.category}
+                                        <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 sm:gap-3 sm:py-3">
+                                            <div>
+                                                <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                                                    {appliedAvailabilityPeriod
+                                                        ? 'Tersedia untuk periode'
+                                                        : 'Tersedia sekarang'}
+                                                </p>
+                                                <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
+                                                    {asset.availableQuantity} {asset.unit || 'unit'}
+                                                </p>
+                                            </div>
+
+                                            <div className="min-w-0">
+                                                <p className="text-[9px] text-neutral-400 sm:text-[11px]">Kondisi</p>
+                                                <StatusBadge
+                                                    status={asset.condition}
+                                                    className="mt-1"
+                                                    iconOnlyOnMobile
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="flex items-end justify-between gap-3">
+                                            <div className="min-w-0">
+                                                <p className="text-[9px] text-neutral-400 sm:text-[11px]">Lokasi</p>
+                                                <p className="mt-1 truncate text-xs font-medium text-neutral-700">
+                                                    {getLocationName(asset)}
+                                                </p>
+                                                <p className="mt-1 truncate text-[10px] text-neutral-500">
+                                                    {[asset.type, asset.brand, asset.model]
+                                                        .filter(Boolean)
+                                                        .join(' · ') || 'Detail belum diisi'}
+                                                </p>
+                                            </div>
+                                            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                                <Icon name="arrow-right" size={14} />
                                             </span>
                                         </div>
-                                        <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
-                                            {asset.name}
-                                        </h3>
                                     </div>
-
-                                    <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 sm:gap-3 sm:py-3">
-                                        <div>
-                                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">
-                                                {appliedAvailabilityPeriod
-                                                    ? 'Tersedia untuk periode'
-                                                    : 'Tersedia sekarang'}
-                                            </p>
-                                            <p className="mobile-card-value mt-1 text-xs font-semibold text-neutral-800 sm:text-sm">
-                                                {asset.availableQuantity} {asset.unit || 'unit'}
-                                            </p>
-                                        </div>
-
-                                        <div className="min-w-0">
-                                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">Kondisi</p>
-                                            <StatusBadge
-                                                status={asset.condition}
-                                                className="mt-1"
-                                                iconOnlyOnMobile
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="flex items-end justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">Lokasi</p>
-                                            <p className="mt-1 truncate text-xs font-medium text-neutral-700">
-                                                {getLocationName(asset)}
-                                            </p>
-                                            <p className="mt-1 truncate text-[10px] text-neutral-500">
-                                                {[asset.type, asset.brand, asset.model]
-                                                    .filter(Boolean)
-                                                    .join(' · ') || 'Detail belum diisi'}
-                                            </p>
-                                        </div>
-                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
-                                            <Icon name="arrow-right" size={14} />
-                                        </span>
-                                    </div>
+                                </button>
+                                <div className="absolute right-3 top-3 z-10 flex max-w-[75%] flex-col items-end">
+                                    <AssetStatusStack asset={asset} />
                                 </div>
-                            </button>
+                            </article>
                         ))}
                     </div>
                 ) : (
@@ -1086,14 +1105,14 @@ export default function KatalogAset() {
                                             </div>
                                         </AssetDetailDisclosure>
 
-                                        {(selectedAsset.status === 'Maintenance' ||
+                                        {(hasMaintenanceStatus(selectedAsset) ||
                                             Boolean(
                                                 selectedAsset.borrowingProgress
                                                     ?.length,
                                             )) && (
                                             <AssetDetailDisclosure title="Informasi peminjaman dan pemeliharaan">
                                                 <div className="space-y-4">
-                                                    {selectedAsset.status === 'Maintenance' && (
+                                                    {hasMaintenanceStatus(selectedAsset) && (
                                                         <MaintenanceDetails
                                                             complaint={maintenanceComplaint ?? undefined}
                                                             isLoading={maintenanceLoading}

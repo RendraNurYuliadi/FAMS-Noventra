@@ -15,16 +15,34 @@ export type AssetBorrowingProgress = {
     endTime: string;
 };
 
+export type PublicMaintenanceSummary = {
+    status: string;
+    priority: string;
+    conditionAtReport: string;
+    category: string;
+    location: string;
+    reportedAt: string;
+    quantity?: number;
+    maintenanceSchedule?: {
+        startDate: string;
+        endDate: string;
+        startTime: string;
+        endTime: string;
+    } | null;
+};
+
 export type Asset = {
     id: number;
     borrowingAssetId?: string;
     borrowingProgress?: AssetBorrowingProgress[] | null;
+    publicMaintenance?: PublicMaintenanceSummary | null;
     quantity?: number;
     createdAt?: string;
     name: string;
     category: string;
     location: string;
     status: string;
+    statusBreakdown?: { status: string; quantity: number }[];
     condition?: string;
     acquisitionDate?: string;
     price?: number;

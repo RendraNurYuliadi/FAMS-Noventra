@@ -13,6 +13,9 @@ import DashboardMetricCard from '../../../components/dashboard/DashboardMetricCa
 import DashboardMetricVisibility from '../../../components/dashboard/DashboardMetricVisibility';
 import AssetClassificationBadge from '../../../components/dashboard/AssetClassificationBadge';
 import AssetQrCode from '../../../components/dashboard/AssetQrCode';
+import MaintenanceDetails, {
+    type MaintenanceComplaint,
+} from '../../../components/dashboard/MaintenanceDetails';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import CrudActionButton from '../../../components/dashboard/CrudActionButton';
 import ResponsiveIconSelect from '../../../components/dashboard/ResponsiveIconSelect';
@@ -88,6 +91,18 @@ function assetStatusItems(asset: Asset) {
                   quantity: asset.availableQuantity ?? asset.quantity,
               },
           ];
+}
+
+function hasMaintenanceStatus(asset: Asset) {
+    return (
+        asset.status === 'Maintenance' ||
+        asset.status === 'Diproses Maintenance' ||
+        assetStatusItems(asset).some(
+            ({ status }) =>
+                status === 'Maintenance' ||
+                status === 'Diproses Maintenance',
+        )
+    );
 }
 
 type AssetForm = {
@@ -280,12 +295,20 @@ export default function DataAset() {
     const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
     const [modalOpen, setModalOpen] = useState(false);
     const [detailAsset, setDetailAsset] = useState<Asset | null>(null);
+    const [maintenanceComplaint, setMaintenanceComplaint] =
+        useState<MaintenanceComplaint | null>(null);
+    const [maintenanceLoading, setMaintenanceLoading] = useState(false);
+    const [maintenanceError, setMaintenanceError] = useState('');
+    const [maintenanceReloadKey, setMaintenanceReloadKey] = useState(0);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [form, setForm] = useState<AssetForm>(emptyForm);
     const [deleteId, setDeleteId] = useState<string | null>(null);
     const [imagePreview, setImagePreview] =
         useState<ImagePreviewState | null>(null);
     useAutoRefresh(() => setReloadKey((current) => current + 1));
+    const detailAssetId = detailAsset?.id;
+    const detailAssetHasMaintenance =
+        detailAsset !== null && hasMaintenanceStatus(detailAsset);
     const unitOptions = useMemo(
         () =>
             uniqueOptions([
@@ -370,6 +393,52 @@ export default function DataAset() {
             active = false;
         };
     }, [isAdmin, reloadKey]);
+
+    useEffect(() => {
+        if (!detailAssetId || !detailAssetHasMaintenance) {
+            setMaintenanceComplaint(null);
+            setMaintenanceError('');
+            setMaintenanceLoading(false);
+            return;
+        }
+
+        let active = true;
+        setMaintenanceComplaint(null);
+        setMaintenanceError('');
+        setMaintenanceLoading(true);
+
+        managementRequest<{ complaints: MaintenanceComplaint[] }>(
+            '/api/complaints',
+            { cacheDurationMs: 0 },
+        )
+            .then((response) => {
+                if (!Array.isArray(response.complaints)) {
+                    throw new Error('Data laporan pemeliharaan tidak valid.');
+                }
+
+                if (active) {
+                    setMaintenanceComplaint(
+                        response.complaints.find(
+                            (complaint) =>
+                                complaint.assetId === detailAssetId &&
+                                complaint.status === 'Diproses',
+                        ) ?? null,
+                    );
+                }
+            })
+            .catch((error: unknown) => {
+                if (active) {
+                    setMaintenanceError(managementErrorMessage(error));
+                }
+            })
+            .finally(() => {
+                if (active) setMaintenanceLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [detailAssetId, detailAssetHasMaintenance, maintenanceReloadKey]);
 
     useEffect(() => {
         if (!imagePreview) return;
@@ -2024,6 +2093,43 @@ export default function DataAset() {
                                     />
                                 </div>
                             </details>
+
+                            {hasMaintenanceStatus(detailAsset) && (
+                                <details className="group rounded-xl border border-neutral-200 bg-white">
+                                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-50 [&::-webkit-details-marker]:hidden">
+                                        <span>
+                                            <span className="group-open:hidden">
+                                                Lihat detail pemeliharaan
+                                            </span>
+                                            <span className="hidden group-open:inline">
+                                                Sembunyikan detail pemeliharaan
+                                            </span>
+                                        </span>
+                                        <Icon
+                                            name="chevron-down"
+                                            size={17}
+                                            className="shrink-0 text-neutral-500 transition-transform group-open:rotate-180"
+                                        />
+                                    </summary>
+                                    <div className="border-t border-neutral-100 p-4">
+                                        <MaintenanceDetails
+                                            complaint={
+                                                maintenanceComplaint ??
+                                                undefined
+                                            }
+                                            isLoading={maintenanceLoading}
+                                            error={
+                                                maintenanceError || undefined
+                                            }
+                                            onRetry={() =>
+                                                setMaintenanceReloadKey(
+                                                    (current) => current + 1,
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                </details>
+                            )}
 
                             </div>
                         </div>
