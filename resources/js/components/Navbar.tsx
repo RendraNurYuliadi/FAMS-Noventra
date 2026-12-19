@@ -288,14 +288,14 @@ export default function Navbar() {
                         />
                     )}
                 <header
-                    className={`landing-navbar sticky top-0 z-50 border-b border-neutral-200/70 backdrop-blur-md transition-[background-color,box-shadow] duration-300 ${
-                        scrolled
-                            ? 'bg-white/95 shadow-[0_6px_24px_var(--palette-slate-900-alpha-06)]'
-                            : 'bg-white/90'
-                    }`}
+                    className="sticky top-0 z-50 px-3 pt-3 sm:px-5 lg:px-8"
                 >
             <div
-                className="mx-auto max-w-7xl text-neutral-900"
+                className={`landing-navbar mx-auto max-w-7xl rounded-2xl border text-neutral-900 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ${
+                    scrolled
+                        ? 'border-neutral-200/70 bg-white/95 shadow-[0_6px_24px_var(--palette-slate-900-alpha-06)]'
+                        : 'border-transparent bg-white/90'
+                }`}
             >
                 <nav className="mx-auto flex items-center justify-between gap-4 px-5 py-space-lg lg:px-space-2xl">
                     {/* BRAND */}
