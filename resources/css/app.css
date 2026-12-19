@@ -364,7 +364,7 @@ body {
         [class~='max-h-[90vh]'],
         [class~='max-h-[92vh]'],
         [class~='max-h-[94vh]']
-    ) :is(button, a) {
+    ) :is(button:not([role='switch']), a) {
         min-height: 2.75rem;
     }
 
@@ -374,7 +374,7 @@ body {
         [class~='max-h-[90vh]'],
         [class~='max-h-[92vh]'],
         [class~='max-h-[94vh]']
-    ) button[aria-label] {
+    ) button[aria-label]:not([role='switch']) {
         min-width: 2.75rem;
     }
 
@@ -588,7 +588,7 @@ body {
         [class~='max-h-[90vh]'],
         [class~='max-h-[92vh]'],
         [class~='max-h-[94vh]']
-    ) :is(button, a) {
+    ) :is(button:not([role='switch']), a) {
         min-height: 2.25rem;
         height: auto;
         min-width: 0;
