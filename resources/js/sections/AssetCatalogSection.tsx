@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import SectionHeading from '../components/SectionHeading';
 import Icon from '../components/Icon';
 import FallbackImage from '../components/FallbackImage';
@@ -447,7 +448,7 @@ function AssetDetailModal({
         asset.status === 'Diproses Maintenance' ||
         Boolean(asset.publicMaintenance);
 
-    return (
+    return createPortal(
         <div
             className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[var(--palette-text-primary)]/75 p-2 backdrop-blur-md sm:p-4 lg:p-6"
             onMouseDown={(event) => {
@@ -768,7 +769,8 @@ function AssetDetailModal({
                         </div>
                     )}
             </div>
-        </div>
+        </div>,
+        document.body,
     );
 }
 
@@ -979,9 +981,7 @@ export default function AssetCatalogSection({
     return (
         <section
             id="aset"
-            className={`landing-section relative isolate overflow-hidden bg-[var(--palette-surface-subtle)] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl ${
-                selectedAsset ? 'z-[110]' : ''
-            }`}
+            className="landing-section relative isolate overflow-hidden bg-[var(--palette-surface-subtle)] px-space-lg py-space-section sm:py-space-section-lg lg:px-space-2xl"
         >
             {/* Background accents */}
             <div className="pointer-events-none absolute top-0 -right-40 -z-10 size-[480px] rounded-full bg-orange-200/40 blur-3xl" />

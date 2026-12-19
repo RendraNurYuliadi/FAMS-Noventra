@@ -2888,18 +2888,14 @@ export default function PeminjamanIndex() {
                                 onKeyDown={handleBorrowingTabKeyDown}
                                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
                                     activeTab === tab.key
-                                        ? 'bg-primary-500 text-white shadow-sm shadow-primary-500/20'
+                                        ? 'border border-gray-300 bg-white text-text-primary shadow-sm'
                                         : 'text-neutral-600 hover:bg-neutral-100'
                                 }`}
                             >
                                 <Icon name={tab.icon} size={16} />
                                 {tab.label}
                                 <span
-                                    className={`rounded-full px-2 py-0.5 text-xs ${
-                                        activeTab === tab.key
-                                            ? 'bg-white/15 text-white'
-                                            : 'bg-neutral-100 text-neutral-600'
-                                    }`}
+                                    className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600"
                                 >
                                     {tab.count}
                                 </span>
