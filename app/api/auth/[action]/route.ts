@@ -1,6 +1,5 @@
 import { withActivity } from '@/lib/server/activity';
 import { randomInt } from 'node:crypto';
-import { createTransport } from 'nodemailer';
 import { NextResponse, type NextRequest } from 'next/server';
 import { ObjectId } from 'mongodb';
 import {
@@ -23,6 +22,7 @@ import {
     storedBorrowerType,
     validateUserProfile,
 } from '@/lib/server/user-profile';
+import { createSmtpTransport } from '@/lib/server/smtp';
 import { validateAcademicProfile } from '@/lib/server/academic-catalog';
 
 export const runtime = 'nodejs';
@@ -130,22 +130,8 @@ function redirectResponse(path: string, status?: string) {
     return NextResponse.json({ redirect: `${url.pathname}${url.search}` });
 }
 
-function configuredTransport() {
-    const { SMTP_HOST, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
-    if (!SMTP_HOST || !SMTP_USER || !SMTP_PASSWORD || !SMTP_FROM) return null;
-    return createTransport({
-        host: SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 587),
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
-        connectionTimeout: 10_000,
-        greetingTimeout: 10_000,
-        socketTimeout: 10_000,
-    });
-}
-
 async function sendEmailVerificationCode(
-    transporter: NonNullable<ReturnType<typeof configuredTransport>>,
+    transporter: NonNullable<ReturnType<typeof createSmtpTransport>>,
     email: string,
     code: string,
 ) {
@@ -405,7 +391,7 @@ async function register(
     }
     if (Object.keys(duplicateErrors).length) return fieldErrors(duplicateErrors);
 
-    const transporter = configuredTransport();
+    const transporter = createSmtpTransport();
     if (!transporter) {
         return fieldErrors(
             {
@@ -552,7 +538,7 @@ async function requestEmailVerification(
         return fieldErrors({ email: 'Masukkan alamat email yang valid.' });
     }
 
-    const transporter = configuredTransport();
+    const transporter = createSmtpTransport();
     if (!transporter) {
         return fieldErrors(
             {
@@ -781,7 +767,7 @@ async function requestPasswordReset(
         return fieldErrors({ email: 'Email harus berupa alamat email yang valid.' });
     }
 
-    const transporter = configuredTransport();
+    const transporter = createSmtpTransport();
     if (!transporter) {
         return fieldErrors({
             email: 'Kode belum dapat dikirim karena SMTP belum dikonfigurasi. Silakan hubungi administrator.',

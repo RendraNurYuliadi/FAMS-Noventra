@@ -4,6 +4,7 @@ import type { BorrowingDocument } from '@/lib/server/borrowings';
 import { ObjectId } from 'mongodb';
 import type { AssetDocument } from './assets';
 import type { UserNotification } from './activity';
+import { createSmtpTransport } from './smtp';
 
 type OverdueBorrowing = BorrowingDocument & {
     returnedAt?: Date;
@@ -42,6 +43,17 @@ function getReminderSlot(hour: string) {
         } as const;
     }
     return null;
+}
+
+function escapeHtml(value: string) {
+    const replacements: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+    };
+    return value.replace(/[&<>"']/g, (character) => replacements[character]);
 }
 
 export async function processOverdueBorrowingReminders() {
@@ -97,17 +109,35 @@ export async function processOverdueBorrowingReminders() {
     const assetsById = new Map(
         assetDocuments.map((asset) => [asset._id.toString(), asset]),
     );
-    const managers = await db
-        .collection<{ _id: ObjectId }>('users')
+    const userIds = candidates.map((borrowing) => borrowing.userId);
+    const reminderUsers = await db
+        .collection<{ _id: ObjectId; email?: string; role?: string }>('users')
         .find(
-            { role: { $in: ['admin', 'pengelola'] } },
-            { projection: { _id: 1 } },
+            {
+                $or: [
+                    { role: { $in: ['admin', 'pengelola'] } },
+                    { _id: { $in: userIds } },
+                ],
+            },
+            { projection: { _id: 1, email: 1, role: 1 } },
         )
         .toArray();
+    const managers = reminderUsers.filter((user) =>
+        ['admin', 'pengelola'].includes(user.role ?? ''),
+    );
+    const emailByUserId = new Map(
+        reminderUsers.map((user) => [
+            user._id.toString(),
+            typeof user.email === 'string' ? user.email.trim() : '',
+        ]),
+    );
     const notifications = db.collection<UserNotification>('notifications');
+    const transporter = createSmtpTransport();
 
     let notifiedBorrowings = 0;
     let notifiedUsers = 0;
+    let emailedBorrowings = 0;
+    let emailedUsers = 0;
     let skippedNoBorrowedAssets = 0;
 
     for (const borrowing of candidates) {
@@ -139,6 +169,10 @@ export async function processOverdueBorrowingReminders() {
         const recipients = [
             {
                 userId: borrowing.userId,
+                email:
+                    borrowing.email?.trim() ||
+                    emailByUserId.get(borrowing.userId.toString()) ||
+                    '',
                 title: 'Peringatan: aset belum dikembalikan',
                 description:
                     `Peminjaman ${borrowing.code} telah melewati tanggal pengembalian ` +
@@ -149,6 +183,10 @@ export async function processOverdueBorrowingReminders() {
             },
             ...managers.map((manager) => ({
                 userId: manager._id,
+                email:
+                    typeof manager.email === 'string'
+                        ? manager.email.trim()
+                        : '',
                 title: 'Peminjaman terlambat perlu ditindaklanjuti',
                 description:
                     `${borrowing.borrower} (${borrowing.identity}) belum mengembalikan ` +
@@ -200,6 +238,91 @@ export async function processOverdueBorrowingReminders() {
                 });
                 notificationsForBorrowing += 1;
             }
+
+            const emailRecipients = Array.from(
+                new Set(
+                    recipients
+                        .map(({ email }) => email.trim())
+                        .filter(Boolean),
+                ),
+            );
+            if (!transporter) {
+                throw new Error(
+                    'SMTP belum dikonfigurasi untuk pengiriman pengingat keterlambatan.',
+                );
+            }
+            if (emailRecipients.length === 0) {
+                throw new Error(
+                    'Alamat email penerima pengingat keterlambatan tidak tersedia.',
+                );
+            }
+
+            const dueDate = borrowing.returnDate || borrowing.endDate;
+            const emailText =
+                `Peminjaman ${borrowing.code} atas nama ${borrowing.borrower} telah melewati ` +
+                `tanggal pengembalian ${dueDate}. Aset: ${borrowedAssetNames}. ` +
+                'Segera kembalikan aset atau tindak lanjuti melalui aplikasi FAMS.';
+            const emailHtml = `
+                <!doctype html>
+                <html lang="id">
+                    <head>
+                        <meta charset="utf-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1">
+                        <title>Pengingat pengembalian aset FAMS</title>
+                    </head>
+                    <body style="margin:0;padding:32px 16px;background:#f8f9fb;font-family:Arial,sans-serif;color:#111827;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                            <tr>
+                                <td align="center">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;">
+                                        <tr>
+                                            <td style="padding:28px 32px 12px;">
+                                                <p style="margin:0;color:#f97316;font-size:12px;font-weight:700;letter-spacing:2px;">FAMS</p>
+                                                <h1 style="margin:14px 0 8px;font-size:20px;">Pengingat pengembalian aset</h1>
+                                                <p style="margin:0;color:#4b5563;font-size:14px;line-height:1.6;">${escapeHtml(emailText)}</p>
+                                                <p style="margin:18px 0 0;color:#4b5563;font-size:14px;line-height:1.6;">Silakan buka aplikasi FAMS untuk melihat dan menindaklanjuti peminjaman ini.</p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:16px 32px 24px;border-top:1px solid #f3f4f6;color:#9ca3af;font-size:12px;">
+                                                Pengingat otomatis FAMS · ${slot.time} WIB
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </body>
+                </html>
+            `;
+            const [to, ...bcc] = emailRecipients;
+            const mailResult = await transporter.sendMail({
+                from: process.env.SMTP_FROM,
+                to,
+                ...(bcc.length > 0 ? { bcc } : {}),
+                subject: 'Pengingat pengembalian aset FAMS',
+                text: emailText,
+                html: emailHtml,
+            });
+            if (mailResult.accepted.length === 0) {
+                throw new Error(
+                    'SMTP tidak menerima email pengingat untuk penerima mana pun.',
+                );
+            }
+            if (mailResult.rejected.length > 0) {
+                console.warn('SMTP rejected some FAMS overdue reminder recipients.', {
+                    borrowingId: borrowing._id.toString(),
+                    rejectedRecipients: mailResult.rejected.length,
+                });
+            }
+            emailedBorrowings += 1;
+            emailedUsers += mailResult.accepted.length;
+            console.info('FAMS overdue reminder email accepted by SMTP.', {
+                borrowingId: borrowing._id.toString(),
+                acceptedRecipients: mailResult.accepted.length,
+                messageId: mailResult.messageId,
+            });
+
             notifiedBorrowings += 1;
             notifiedUsers += notificationsForBorrowing;
         } catch (error) {
@@ -225,6 +348,8 @@ export async function processOverdueBorrowingReminders() {
         checked: candidates.length,
         notifiedBorrowings,
         notifiedUsers,
+        emailedBorrowings,
+        emailedUsers,
         skippedNoBorrowedAssets,
         skippedOutsideSchedule: false,
     };

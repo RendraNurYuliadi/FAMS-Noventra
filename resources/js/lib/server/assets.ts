@@ -244,16 +244,25 @@ async function migrateLegacyAssetDetails(db: Db) {
             ],
         })
         .toArray();
+    const availableCollections = new Set(
+        (await db.listCollections({}, { nameOnly: true }).toArray()).map(
+            ({ name }) => name,
+        ),
+    );
 
     for (const asset of assets) {
         const sourceId =
             asset.category === 'Barang'
                 ? asset.itemId ?? ''
                 : asset.roomId ?? '';
-        const source = await findAssetSource(db, {
-            category: asset.category,
-            sourceId,
-        });
+        const sourceCollection =
+            asset.category === 'Barang' ? 'items' : 'rooms';
+        const source = availableCollections.has(sourceCollection)
+            ? await findAssetSource(db, {
+                  category: asset.category,
+                  sourceId,
+              })
+            : null;
         const locationId = source?.locationId ?? asset.locationId ?? '';
         const locationMap = await getLocationDisplays(
             db,
