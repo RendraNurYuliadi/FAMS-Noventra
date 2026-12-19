@@ -151,6 +151,7 @@ export default function ProfilePage() {
     const [messageType, setMessageType] = useState<'success' | 'error' | ''>(
         '',
     );
+    const [profileDialogOpen, setProfileDialogOpen] = useState(false);
     const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
     const [passwordForm, setPasswordForm] =
         useState<PasswordForm>(emptyPasswordForm);
@@ -194,6 +195,24 @@ export default function ProfilePage() {
             active = false;
         };
     }, []);
+
+    useEffect(() => {
+        if (!profileDialogOpen) return;
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (
+                event.key === 'Escape' &&
+                !saving &&
+                !passwordDialogOpen &&
+                !cropCandidate
+            ) {
+                setProfileDialogOpen(false);
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [profileDialogOpen, saving, passwordDialogOpen, cropCandidate]);
 
     const availableFaculties = academicCatalog.faculties.map((faculty) => ({
         value: faculty.name,
@@ -247,6 +266,27 @@ export default function ProfilePage() {
     function update<K extends keyof Profile>(key: K, value: Profile[K]) {
         setForm((current) => ({ ...current, [key]: value }));
         setErrors((current) => ({ ...current, [key]: '' }));
+        setMessage('');
+        setMessageType('');
+    }
+
+    function openProfileDialog() {
+        setForm(profile);
+        setPhoto(null);
+        setRemovePhoto(false);
+        setErrors({});
+        setMessage('');
+        setMessageType('');
+        setProfileDialogOpen(true);
+    }
+
+    function closeProfileDialog() {
+        if (saving) return;
+        setProfileDialogOpen(false);
+        setForm(profile);
+        setPhoto(null);
+        setRemovePhoto(false);
+        setErrors({});
         setMessage('');
         setMessageType('');
     }
@@ -305,6 +345,7 @@ export default function ProfilePage() {
             setRemovePhoto(false);
             setMessage('Profil berhasil diperbarui.');
             setMessageType('success');
+            setProfileDialogOpen(false);
             window.dispatchEvent(
                 new CustomEvent('fams:profile-updated', { detail: next }),
             );
@@ -452,7 +493,106 @@ export default function ProfilePage() {
                         Memuat profil...
                     </div>
                 ) : loadError ? null : (
-                    <form onSubmit={saveProfile} className="space-y-6">
+                    <>
+                        <section className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+                            <div className="flex min-w-0 items-center gap-4">
+                                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-neutral-200 bg-neutral-100">
+                                    <FallbackImage
+                                        src={profile.avatar || profile.imageUrls[0]}
+                                        fallback="profile"
+                                        alt={`Foto profil ${profile.name}`}
+                                        className="h-full w-full object-cover"
+                                    />
+                                </div>
+                                <div className="min-w-0">
+                                    <h2 className="truncate text-lg font-semibold text-neutral-900">
+                                        {profile.name}
+                                    </h2>
+                                    <p className="mt-1 truncate text-sm text-neutral-500">
+                                        {profile.email}
+                                    </p>
+                                    <p className="mt-1 text-xs text-neutral-500">
+                                        {roleLabel}
+                                        {profile.borrowerType
+                                            ? ` · ${
+                                                  profile.borrowerType ===
+                                                  'mahasiswa'
+                                                      ? 'Mahasiswa'
+                                                      : profile.borrowerType ===
+                                                          'dosen'
+                                                        ? 'Dosen'
+                                                        : profile.borrowerType ===
+                                                            'staf'
+                                                          ? 'Tenaga Kependidikan'
+                                                          : 'Pihak Eksternal'
+                                              }`
+                                            : ''}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={openProfileDialog}
+                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800"
+                            >
+                                <Icon name="pencil" size={16} />
+                                Update data
+                            </button>
+                        </section>
+
+                        {message && messageType === 'success' && (
+                            <p
+                                role="status"
+                                className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                            >
+                                {message}
+                            </p>
+                        )}
+
+                        {profileDialogOpen && (
+                            <div
+                                className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-5"
+                                onMouseDown={(event) => {
+                                    if (
+                                        event.target === event.currentTarget &&
+                                        !saving
+                                    ) {
+                                        closeProfileDialog();
+                                    }
+                                }}
+                            >
+                                <section
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-labelledby="profile-dialog-title"
+                                    className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-neutral-50 shadow-2xl"
+                                >
+                                    <header className="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-7">
+                                        <div>
+                                            <h2
+                                                id="profile-dialog-title"
+                                                className="text-lg font-semibold text-neutral-900"
+                                            >
+                                                Update data profil
+                                            </h2>
+                                            <p className="mt-1 text-xs text-neutral-500">
+                                                Perbarui informasi akun dan data
+                                                peminjam Anda.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            aria-label="Tutup popup profil"
+                                            onClick={closeProfileDialog}
+                                            disabled={saving}
+                                            className="rounded-lg p-2 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50"
+                                        >
+                                            <Icon name="close" size={18} />
+                                        </button>
+                                    </header>
+
+                                    <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
+                                    <form onSubmit={saveProfile} className="space-y-6">
                         <section className="grid gap-6 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-7 lg:grid-cols-[18rem_minmax(0,1fr)]">
                             <div className="flex w-full max-w-72 flex-col items-center justify-self-center rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-center">
                                 <div className="flex aspect-square w-full max-w-64 items-center justify-center overflow-hidden rounded-2xl border-2 border-neutral-300 bg-primary-500 text-3xl font-semibold text-white shadow-sm">
@@ -863,7 +1003,12 @@ export default function ProfilePage() {
                                 {saving ? 'Menyimpan...' : 'Simpan perubahan'}
                             </button>
                         </div>
-                    </form>
+                                    </form>
+                                    </div>
+                                </section>
+                            </div>
+                        )}
+                    </>
                 )}
 
                 {passwordDialogOpen && (

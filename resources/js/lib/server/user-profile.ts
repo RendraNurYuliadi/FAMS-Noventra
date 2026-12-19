@@ -136,6 +136,45 @@ export function validateUserProfile(profile: UserProfileInput) {
     };
 }
 
+export function validateUserRegistration(profile: UserProfileInput) {
+    const errors = validateUserBasics(profile);
+    if (!borrowerTypes.includes(profile.borrower_type as BorrowerType)) {
+        errors.borrower_type = 'Kategori peminjam tidak valid.';
+    }
+    if (profile.identity_number.length > 50) {
+        errors.identity_number = 'NIM/NIP/NIK maksimal 50 karakter.';
+    }
+    for (const [key, value] of Object.entries({
+        faculty: profile.faculty,
+        study_program: profile.study_program,
+        unit_name: profile.unit_name,
+        position: profile.position,
+        organization_name: profile.organization_name,
+    })) {
+        if (value.length > 255) {
+            errors[key] = 'Nilai maksimal 255 karakter.';
+        }
+    }
+    if (
+        profile.enrollment_year &&
+        (!Number.isInteger(Number(profile.enrollment_year)) ||
+            Number(profile.enrollment_year) < 1900 ||
+            Number(profile.enrollment_year) > new Date().getFullYear() + 1)
+    ) {
+        errors.enrollment_year = 'Angkatan tidak valid.';
+    }
+    if (
+        profile.borrowing_context &&
+        !['pribadi', 'organisasi'].includes(profile.borrowing_context)
+    ) {
+        errors.borrowing_context = 'Konteks peminjaman tidak valid.';
+    }
+    if (profile.address.length > 2000) {
+        errors.address = 'Alamat maksimal 2000 karakter.';
+    }
+    return errors;
+}
+
 export function validateManagedUserProfile(
     profile: UserProfileInput,
     role: string,

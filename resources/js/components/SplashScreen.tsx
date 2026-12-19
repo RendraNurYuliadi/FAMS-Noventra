@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import Icon from './Icon';
 
 const letters = [
@@ -9,32 +8,9 @@ const letters = [
 ] as const;
 
 export default function SplashScreen() {
-    const [isExiting, setIsExiting] = useState(false);
-    const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => {
-        setIsMounted(true);
-
-        const exitTimer = window.setTimeout(() => {
-            setIsExiting(true);
-        }, 5000);
-        const removeTimer = window.setTimeout(() => {
-            setIsMounted(false);
-        }, 5350);
-
-        return () => {
-            window.clearTimeout(exitTimer);
-            window.clearTimeout(removeTimer);
-        };
-    }, []);
-
-    if (!isMounted) return null;
-
     return (
         <div
-            className={`auth-splash-screen fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[var(--palette-surface-subtle)] transition-opacity duration-300 ${
-                isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
-            }`}
+            className="auth-splash-screen fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[var(--palette-surface-subtle)] opacity-100"
             aria-label="FAMS"
             role="img"
         >
@@ -67,6 +43,10 @@ export default function SplashScreen() {
             </div>
 
             <style>{`
+                .auth-splash-screen {
+                    animation: fams-splash-exit 350ms ease 5s forwards;
+                }
+
                 .fams-assembly-scene {
                     --piece-width: clamp(54px, 17vw, 100px);
                     --piece-gap: clamp(5px, 1.5vw, 14px);
@@ -293,6 +273,14 @@ export default function SplashScreen() {
                     84%, 100% {
                         opacity: 1;
                         transform: translateZ(2px) scale(1) rotateY(0);
+                    }
+                }
+
+                @keyframes fams-splash-exit {
+                    to {
+                        opacity: 0;
+                        pointer-events: none;
+                        visibility: hidden;
                     }
                 }
 

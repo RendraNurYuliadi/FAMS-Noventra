@@ -20,7 +20,7 @@ import {
 import { consumeRateLimit } from '@/lib/server/rate-limit';
 import {
     storedBorrowerType,
-    validateUserProfile,
+    validateUserRegistration,
 } from '@/lib/server/user-profile';
 import { createSmtpTransport } from '@/lib/server/smtp';
 import { validateAcademicProfile } from '@/lib/server/academic-catalog';
@@ -293,14 +293,16 @@ async function register(
         borrowing_context: borrowingContext,
         address,
     };
-    const errors = validateUserProfile(profile);
+    const errors = validateUserRegistration(profile);
     const { urls: imageUrls, error: imageUrlError } = readImageUrls(
         formData,
         1,
     );
     if (imageUrlError) errors.imageUrls = imageUrlError;
     const db = await getDb();
-    Object.assign(errors, await validateAcademicProfile(db, profile));
+    if (faculty || studyProgram) {
+        Object.assign(errors, await validateAcademicProfile(db, profile));
+    }
     if (!password || password.length < 8) {
         errors.password = 'Password minimal 8 karakter.';
     } else if (password.length > 255) {

@@ -56,7 +56,7 @@ export default function Login({ status }: Props) {
                     />
                 </div>
 
-                <div className="relative z-10 flex w-full max-w-[68.75rem] flex-col items-start gap-4">
+                <div className="relative z-10 my-auto flex w-full max-w-[68.75rem] flex-col items-start gap-4">
                     {/* Main Container */}
                     <section className="auth-form-card auth-form-card-login relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_var(--palette-slate-900-alpha-06)]">
                         {/* LEFT: Login Form */}
