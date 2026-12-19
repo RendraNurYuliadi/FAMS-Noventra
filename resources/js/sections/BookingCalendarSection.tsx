@@ -5,7 +5,12 @@ import LandingSectionBadge from '../components/LandingSectionBadge';
 import BookingDetailsModal, {
     type BookingDetails,
 } from '../components/dashboard/BookingDetailsModal';
-import { getStatusIconName } from '../lib/status-colors';
+import {
+    getStatusColorClass,
+    getStatusDotClass,
+    getStatusIconName,
+} from '../lib/status-colors';
+import type { MaintenanceCalendarEntry } from '../types/calendar';
 import {
     managementErrorMessage,
     managementRequest,
@@ -25,8 +30,6 @@ export type BookingCalendarEntry = {
     purpose: string;
     start: string;
     end: string;
-    color: string;
-    colorLight: string;
     status: 'Disetujui' | 'Berlangsung' | 'Menunggu';
     borrowerImage?: string;
     publicView?: boolean;
@@ -74,6 +77,9 @@ function formatDate(date: string): string {
 
 export default function BookingCalendarSection() {
     const [bookings, setBookings] = useState<BookingCalendarEntry[]>([]);
+    const [maintenance, setMaintenance] = useState<
+        MaintenanceCalendarEntry[]
+    >([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [today] = useState(() => getLocalDateString(new Date()));
@@ -94,12 +100,17 @@ export default function BookingCalendarSection() {
             try {
                 const result = await managementRequest<{
                     bookings: BookingCalendarEntry[];
+                    maintenance: MaintenanceCalendarEntry[];
                 }>('/api/landing/bookings', { cacheDurationMs: 0 });
-                if (!Array.isArray(result.bookings)) {
+                if (
+                    !Array.isArray(result.bookings) ||
+                    !Array.isArray(result.maintenance)
+                ) {
                     throw new Error('Data kalender peminjaman tidak valid.');
                 }
                 if (current) {
                     setBookings(result.bookings);
+                    setMaintenance(result.maintenance);
                     setSelectedBooking((selected) =>
                         selected
                             ? result.bookings.find(
@@ -175,6 +186,10 @@ export default function BookingCalendarSection() {
         (booking) =>
             selectedDate >= booking.start && selectedDate <= booking.end,
     );
+    const selectedMaintenance = maintenance.filter(
+        (entry) =>
+            selectedDate >= entry.start && selectedDate <= entry.end,
+    );
     const bookingsPerPage = 3;
     const selectedBookingsTotalPages = Math.max(
         1,
@@ -195,6 +210,14 @@ export default function BookingCalendarSection() {
         const monthEnd = new Date(year, month + 1, 0);
 
         return bookingStart <= monthEnd && bookingEnd >= monthStart;
+    });
+    const monthlyMaintenance = maintenance.filter((entry) => {
+        const maintenanceStart = new Date(`${entry.start}T00:00:00`);
+        const maintenanceEnd = new Date(`${entry.end}T00:00:00`);
+        const monthStart = new Date(year, month, 1);
+        const monthEnd = new Date(year, month + 1, 0);
+
+        return maintenanceStart <= monthEnd && maintenanceEnd >= monthStart;
     });
 
     const changeMonth = (amount: number) => {
@@ -249,9 +272,9 @@ export default function BookingCalendarSection() {
                         </h2>
 
                         <p className="mt-5 max-w-xl text-body leading-7 text-gray-600">
-                            Pantau jadwal penggunaan dan ketersediaan aset
-                            fakultas berdasarkan tanggal peminjaman secara lebih
-                            mudah dan terorganisir.
+                            Pantau jadwal peminjaman dan pemeliharaan aset
+                            fakultas berdasarkan tanggal secara lebih mudah dan
+                            terorganisir.
                         </p>
                     </div>
 
@@ -268,7 +291,7 @@ export default function BookingCalendarSection() {
                                     ? 'Memuat jadwal...'
                                     : loadError
                                       ? '-'
-                                      : `${monthlyBookings.length} Peminjaman`}
+                                      : `${monthlyBookings.length} Peminjaman · ${monthlyMaintenance.length} Maintenance`}
                             </p>
                             <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-orange-700">
                                 {loading
@@ -316,8 +339,9 @@ export default function BookingCalendarSection() {
                                     </h3>
 
                                     <p className="mt-1.5 text-caption text-neutral-500">
-                                        {monthlyBookings.length} jadwal tercatat
-                                        pada bulan ini
+                                        {monthlyBookings.length +
+                                            monthlyMaintenance.length}{' '}
+                                        jadwal tercatat pada bulan ini
                                     </p>
                                 </div>
 
@@ -387,9 +411,21 @@ export default function BookingCalendarSection() {
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                    <span className="size-3 rounded-sm bg-[var(--palette-primary-700)]" />
+                                    <span className={`size-3 rounded-sm ${getStatusDotClass('Dipinjam')}`} />
                                     <span className="text-micro font-medium text-gray-700">
                                         Ada peminjaman
+                                    </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <span className={`size-3 rounded-sm ${getStatusDotClass('Menunggu')}`} />
+                                    <span className="text-micro font-medium text-gray-700">
+                                        Menunggu persetujuan
+                                    </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <span className={`size-3 rounded-sm ${getStatusDotClass('Maintenance')}`} />
+                                    <span className="text-micro font-medium text-gray-700">
+                                        Maintenance
                                     </span>
                                 </div>
                             </div>
@@ -420,6 +456,16 @@ export default function BookingCalendarSection() {
                                                   cell.date <= booking.end,
                                           )
                                         : [];
+                                    const dayMaintenance = cell.date
+                                        ? maintenance.filter(
+                                              (entry) =>
+                                                  cell.date >= entry.start &&
+                                                  cell.date <= entry.end,
+                                          )
+                                        : [];
+                                    const dayScheduleCount =
+                                        dayBookings.length +
+                                        dayMaintenance.length;
 
                                     const isToday = cell.date === today;
                                     const isSelected =
@@ -440,6 +486,7 @@ export default function BookingCalendarSection() {
                                             aria-label={
                                                 cell.date
                                                     ? `${cell.day} ${monthNames[month]} ${year}${isToday ? ', hari ini' : ''}, ${dayBookings.length} peminjaman`
+                                                        + ` dan ${dayMaintenance.length} jadwal maintenance`
                                                     : undefined
                                             }
                                             className={`group relative min-h-[88px] border-r border-b border-orange-100/70 p-1.5 text-left transition duration-200 sm:min-h-[118px] sm:p-2 ${
@@ -483,23 +530,23 @@ export default function BookingCalendarSection() {
                                                     .map((booking) => (
                                                         <div
                                                             key={booking.id}
-                                                            className="flex items-center gap-1 overflow-hidden rounded-md border px-1 py-1 sm:px-1.5"
-                                                            style={{
-                                                                backgroundColor:
-                                                                    booking.colorLight,
-                                                                borderColor: `${booking.color}25`,
-                                                                color: booking.color,
-                                                            }}
+                                                            className={`flex items-center gap-1 overflow-hidden rounded-md border px-1 py-1 sm:px-1.5 ${getStatusColorClass(
+                                                                booking.status ===
+                                                                    'Menunggu'
+                                                                    ? 'Menunggu'
+                                                                    : 'Dipinjam',
+                                                            )}`}
                                                             title={
                                                                 booking.asset
                                                             }
                                                         >
                                                             <span
-                                                                className="size-1.5 shrink-0 rounded-full"
-                                                                style={{
-                                                                    backgroundColor:
-                                                                        booking.color,
-                                                                }}
+                                                                className={`size-1.5 shrink-0 rounded-full ${getStatusDotClass(
+                                                                    booking.status ===
+                                                                        'Menunggu'
+                                                                        ? 'Menunggu'
+                                                                        : 'Dipinjam',
+                                                                )}`}
                                                             />
 
                                                             <span className="hidden truncate text-[9px] leading-tight font-bold sm:block">
@@ -510,37 +557,76 @@ export default function BookingCalendarSection() {
                                                             </span>
                                                         </div>
                                                     ))}
+                                                {dayMaintenance
+                                                    .slice(0, 1)
+                                                    .map((entry) => (
+                                                        <div
+                                                            key={entry.id}
+                                                            className={`flex items-center gap-1 overflow-hidden rounded-md border px-1 py-1 sm:px-1.5 ${getStatusColorClass('Maintenance')}`}
+                                                            title={`Maintenance: ${entry.asset}`}
+                                                        >
+                                                            <span
+                                                                className={`size-1.5 shrink-0 rounded-full ${getStatusDotClass('Maintenance')}`}
+                                                            />
+                                                            <Icon
+                                                                name="wrench"
+                                                                size={10}
+                                                                className="shrink-0"
+                                                            />
+                                                            <span className="hidden truncate text-[9px] leading-tight font-bold sm:block">
+                                                                {entry.asset}
+                                                            </span>
+                                                            <span className="block text-[9px] font-bold sm:hidden">
+                                                                M
+                                                            </span>
+                                                        </div>
+                                                    ))}
 
-                                                {dayBookings.length > 1 && (
+                                                {dayScheduleCount >
+                                                    Math.min(dayBookings.length, 1) +
+                                                        Math.min(
+                                                            dayMaintenance.length,
+                                                            1,
+                                                        ) && (
                                                     <p className="px-1 text-[9px] font-bold text-[var(--palette-primary-700)]">
                                                         +
-                                                        {dayBookings.length - 1}{' '}
+                                                        {dayScheduleCount -
+                                                            Math.min(
+                                                                dayBookings.length,
+                                                                1,
+                                                            ) -
+                                                            Math.min(
+                                                                dayMaintenance.length,
+                                                                1,
+                                                            )}{' '}
                                                         lainnya
                                                     </p>
                                                 )}
                                             </div>
 
                                             {/* BOOKING INDICATOR ON MOBILE */}
-                                            {dayBookings.length > 0 && (
+                                            {dayScheduleCount > 0 && (
                                                 <div
                                                     aria-hidden="true"
-                                                    className="absolute right-1 bottom-1 inline-flex h-5 min-w-7 items-center justify-center gap-0.5 rounded-md border px-1 text-[8px] font-bold md:hidden"
-                                                    style={{
-                                                        backgroundColor:
-                                                            dayBookings[0]
-                                                                .colorLight,
-                                                        borderColor: `${dayBookings[0].color}25`,
-                                                        color: dayBookings[0]
-                                                            .color,
-                                                    }}
+                                                    className={`absolute right-1 bottom-1 inline-flex h-5 min-w-7 items-center justify-center gap-0.5 rounded-md border px-1 text-[8px] font-bold md:hidden ${getStatusColorClass(
+                                                        dayMaintenance.length
+                                                            ? 'Maintenance'
+                                                            : dayBookings[0]
+                                                                  ?.status ===
+                                                              'Menunggu'
+                                                              ? 'Menunggu'
+                                                              : 'Dipinjam',
+                                                    )}`}
                                                 >
                                                     <Icon
-                                                        name="package"
+                                                        name={
+                                                            dayMaintenance.length
+                                                                ? 'wrench'
+                                                                : 'package'
+                                                        }
                                                         size={10}
                                                     />
-                                                    <span>
-                                                        +{dayBookings.length}
-                                                    </span>
+                                                    <span>+{dayScheduleCount}</span>
                                                 </div>
                                             )}
                                         </button>
@@ -566,7 +652,7 @@ export default function BookingCalendarSection() {
                                             className="text-primary-600"
                                         />
                                         <p className="text-micro font-bold tracking-widest text-primary-600 uppercase">
-                                            Detail Peminjaman
+                                            Detail Jadwal Aset
                                         </p>
                                     </div>
 
@@ -582,8 +668,8 @@ export default function BookingCalendarSection() {
                                 </h3>
 
                                 <p className="mt-1.5 text-caption text-neutral-500">
-                                    {selectedBookings.length} peminjaman pada
-                                    tanggal ini
+                                    {selectedBookings.length} peminjaman ·{' '}
+                                    {selectedMaintenance.length} maintenance
                                 </p>
                             </div>
                         </div>
@@ -670,25 +756,15 @@ export default function BookingCalendarSection() {
                                             >
                                                 <div className="mb-3 flex items-center justify-between gap-2">
                                                     <span
-                                                        className="rounded-full px-3 py-1 text-[10px] font-bold"
-                                                        style={{
-                                                            backgroundColor:
-                                                                booking.status ===
+                                                        className={`rounded-full border px-3 py-1 text-[10px] font-bold ${getStatusColorClass(
+                                                            booking.status ===
                                                                 'Berlangsung'
-                                                                    ? 'var(--palette-primary-soft)'
-                                                                    : booking.status ===
-                                                                        'Menunggu'
-                                                                      ? 'var(--palette-warning-100)'
-                                                                      : 'var(--palette-success-50)',
-                                                            color:
-                                                                booking.status ===
-                                                                'Berlangsung'
-                                                                    ? 'var(--palette-primary-700)'
-                                                                    : booking.status ===
-                                                                        'Menunggu'
-                                                                      ? 'var(--palette-warning-text)'
-                                                                      : 'var(--palette-success-700)',
-                                                        }}
+                                                                ? 'Dipinjam'
+                                                                : booking.status ===
+                                                                    'Menunggu'
+                                                                  ? 'Menunggu'
+                                                                  : 'Disetujui',
+                                                        )}`}
                                                     >
                                                         <Icon
                                                             name={getStatusIconName(booking.status)}
@@ -920,23 +996,64 @@ export default function BookingCalendarSection() {
                                         </div>
                                     ))}
                                 </div>
-                            ) : (
+                            ) : selectedMaintenance.length === 0 ? (
                                 <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-orange-200 bg-[var(--palette-surface-warm-canvas)] px-5 py-12 text-center">
                                     <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-orange-100 text-[var(--palette-primary-600)]">
                                         <Icon name="calendar" size={25} />
                                     </div>
 
                                     <h4 className="text-body font-bold text-gray-800">
-                                        Tidak ada peminjaman
+                                        Tidak ada jadwal aset
                                     </h4>
 
                                     <p className="mt-2 max-w-52 text-micro leading-5 text-gray-500">
-                                        Belum ada jadwal peminjaman aset pada
-                                        tanggal ini. Pilih tanggal lain untuk
-                                        melihat jadwal.
+                                        Belum ada peminjaman atau maintenance
+                                        pada tanggal ini. Pilih tanggal lain
+                                        untuk melihat jadwal.
                                     </p>
                                 </div>
-                            )}
+                            ) : null}
+                            {selectedMaintenance.map((entry) => (
+                                <article
+                                    key={entry.id}
+                                    className="mt-3 rounded-2xl border border-orange-200 bg-orange-50/60 p-4"
+                                >
+                                    <div className="flex items-start gap-3">
+                                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                                            <Icon name="wrench" size={18} />
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-sm font-bold text-neutral-900">
+                                                {entry.asset}
+                                            </p>
+                                            <p className="mt-1 text-micro text-neutral-600">
+                                                {formatDate(entry.start)}
+                                                {entry.end !== entry.start
+                                                    ? ` – ${formatDate(entry.end)}`
+                                                    : ''}
+                                            </p>
+                                            {(entry.startTime ||
+                                                entry.endTime) && (
+                                                <p className="mt-1 text-micro text-neutral-500">
+                                                    {entry.startTime ||
+                                                        '--:--'}{' '}
+                                                    –{' '}
+                                                    {entry.endTime || '--:--'}
+                                                </p>
+                                            )}
+                                            <p className="mt-1 text-micro text-neutral-500">
+                                                Status pekerjaan:{' '}
+                                                {entry.workStatus}
+                                            </p>
+                                        </div>
+                                        <span
+                                            className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${getStatusColorClass('Maintenance')}`}
+                                        >
+                                            Maintenance
+                                        </span>
+                                    </div>
+                                </article>
+                            ))}
 
                             {/* FOOTER NOTE */}
                             <div className="mt-5 border-t border-orange-100 pt-4">

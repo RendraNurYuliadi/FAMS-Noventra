@@ -8,6 +8,7 @@ import {
     type BorrowingDocument,
 } from '@/lib/server/borrowings';
 import { getBorrowingCalendarEnds } from '@/lib/server/borrowing-calendar';
+import { listMaintenanceCalendarEntries } from '@/lib/server/maintenance-calendar';
 import {
     displayManagedUser,
     type ManagedUserDocument,
@@ -122,8 +123,10 @@ export async function GET() {
             ]),
         );
         const calendarEnds = await getBorrowingCalendarEnds(db, borrowings);
+        const maintenance = await listMaintenanceCalendarEntries(db);
 
         return NextResponse.json({
+            maintenance,
             borrowings: borrowings.map((borrowing) => {
                 const calendarEnd =
                     calendarEnds.get(borrowing._id.toString()) ?? '';

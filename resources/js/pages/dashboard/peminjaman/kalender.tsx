@@ -8,6 +8,7 @@ import {
     type Asset,
     type Borrowing,
 } from '../index';
+import type { MaintenanceCalendarEntry } from '@/types/calendar';
 import { Head, usePage } from '../../../lib/next-compat';
 import {
     managementErrorMessage,
@@ -25,6 +26,9 @@ export default function BorrowingCalendarPage() {
     const role = auth.user?.role ?? 'peminjam';
     const [assets, setAssets] = useState<Asset[]>([]);
     const [borrowings, setBorrowings] = useState<Borrowing[]>([]);
+    const [maintenance, setMaintenance] = useState<
+        MaintenanceCalendarEntry[]
+    >([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [refreshKey, setRefreshKey] = useState(0);
@@ -43,13 +47,17 @@ export default function BorrowingCalendarPage() {
                         : '/api/admin/assets',
                     { cacheDurationMs: 0 },
                 ),
-                managementRequest<{ borrowings: Borrowing[] }>(
+                managementRequest<{
+                    borrowings: Borrowing[];
+                    maintenance: MaintenanceCalendarEntry[];
+                }>(
                     '/api/borrowings/calendar',
                     { cacheDurationMs: 0 },
                 ),
             ]);
             setAssets(assetResult.assets);
             setBorrowings(borrowingResult.borrowings);
+            setMaintenance(borrowingResult.maintenance);
         } catch (requestError) {
             setError(managementErrorMessage(requestError));
         } finally {
@@ -96,7 +104,7 @@ export default function BorrowingCalendarPage() {
             <div className="w-full min-w-0 space-y-6">
                 <AssetManagementBanner
                     title="Kalender Peminjaman."
-                    description="Pantau jadwal dan status peminjaman aset yang sama di semua role."
+                    description="Pantau jadwal peminjaman dan pemeliharaan aset di semua role."
                     contextLabel="Kalender Peminjaman"
                     icon="calendar-days"
                     statusLabel={loading ? 'Memuat jadwal' : 'Jadwal terkini'}
@@ -139,7 +147,10 @@ export default function BorrowingCalendarPage() {
                         Memuat kalender peminjaman...
                     </div>
                 ) : (
-                    <BookingCalendar bookings={bookings} />
+                    <BookingCalendar
+                        bookings={bookings}
+                        maintenance={maintenance}
+                    />
                 )}
             </div>
         </DashboardLayout>

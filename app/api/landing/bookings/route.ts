@@ -3,6 +3,7 @@ import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/server/db';
 import { getBorrowingAssetAvailability } from '@/lib/server/borrowing-availability';
 import { getBorrowingCalendarEnds } from '@/lib/server/borrowing-calendar';
+import { listMaintenanceCalendarEntries } from '@/lib/server/maintenance-calendar';
 import {
     displayBorrowing,
     ensureBorrowingApprovalStatuses,
@@ -18,14 +19,6 @@ import { reportManagementError } from '@/lib/server/management';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const colors = [
-    ['#C2410C', '#FFF0E5'],
-    ['#404040', '#F0F0F0'],
-    ['#EA580C', '#FFEDD5'],
-    ['#171717', '#E5E5E5'],
-    ['#9A3412', '#FDE8D7'],
-];
 
 const allowedImage =
     /^\/assets\/uploads\/management\/(?:assets|items|rooms|locations)\/[0-9a-f-]{36}\.(?:jpg|png|webp)$/i;
@@ -98,6 +91,7 @@ export async function GET() {
             ]),
         );
         const calendarEnds = await getBorrowingCalendarEnds(db, borrowings);
+        const maintenance = await listMaintenanceCalendarEntries(db);
         const assetIds = Array.from(
             new Set(
                 borrowings
@@ -121,7 +115,7 @@ export async function GET() {
         );
         const today = localDateString(new Date());
 
-        const bookings = borrowings.flatMap((borrowing, index) => {
+        const bookings = borrowings.flatMap((borrowing) => {
             const data = displayBorrowing(borrowing);
             const borrowerImage =
                 borrowerImages.get(borrowing.userId.toString()) ?? '';
@@ -247,8 +241,6 @@ export async function GET() {
                     : data.approvalStatus === 'Disetujui'
                       ? 'Disetujui'
                       : 'Menunggu';
-            const [color, colorLight] = colors[index % colors.length];
-
             return [
                 {
                     id: data.code || data.id,
@@ -265,8 +257,6 @@ export async function GET() {
                     purpose: data.purpose || '',
                     start,
                     end,
-                    color,
-                    colorLight,
                     status,
                     publicView: true,
                     details: {
@@ -299,7 +289,7 @@ export async function GET() {
             ];
         });
 
-        return NextResponse.json({ bookings });
+        return NextResponse.json({ bookings, maintenance });
     } catch (error) {
         return reportManagementError('public landing booking calendar', error);
     }
