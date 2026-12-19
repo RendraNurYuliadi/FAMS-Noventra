@@ -13,24 +13,6 @@ type Faculty = {
     description: string;
 };
 
-const cardPalettes = {
-    first: {
-        card: 'bg-[#171717]',
-        border: 'border-white/10',
-        dark: true,
-    },
-    middle: {
-        card: 'bg-white',
-        border: 'border-orange-100',
-        dark: false,
-    },
-    last: {
-        card: 'bg-[var(--palette-primary-500)]',
-        border: 'border-[var(--palette-primary-500)]',
-        dark: false,
-    },
-} as const;
-
 export default function FacultiesSection() {
     const [faculties, setFaculties] = useState<Faculty[]>([]);
     const [loading, setLoading] = useState(true);
@@ -110,63 +92,37 @@ export default function FacultiesSection() {
 
                 {/* Faculty Cards */}
                 <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
-                    {faculties.map((faculty, index) => {
-                        const palette =
-                            index === 0
-                                ? cardPalettes.first
-                                : index === faculties.length - 1
-                                  ? cardPalettes.last
-                                  : cardPalettes.middle;
-                        const dark = palette.dark;
-
-                        return (
+                    {faculties.map((faculty, index) => (
                             <article
                                 key={faculty.id}
-                                className={`group relative flex min-h-[310px] flex-col overflow-hidden rounded-2xl border p-6 text-[var(--palette-text-primary)] shadow-[0_8px_25px_var(--palette-text-primary-alpha-06)] transition-all duration-300 hover:-translate-y-1 sm:p-7 ${
-                                    dark
-                                        ? `${palette.card} ${palette.border} text-white shadow-[0_15px_35px_var(--palette-text-primary-alpha-16)]`
-                                        : `${palette.card} ${palette.border}`
-                                }`}
+                                className="group relative flex min-h-[310px] flex-col overflow-hidden rounded-2xl border border-border-default bg-surface-primary p-6 text-text-primary shadow-[0_8px_25px_var(--palette-text-primary-alpha-06)] transition-all duration-300 hover:-translate-y-1 hover:border-primary-500/40 hover:shadow-[0_15px_35px_var(--palette-text-primary-alpha-16)] sm:p-7"
                             >
                                 <div
                                     aria-hidden="true"
                                     className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
                                     style={{
-                                        backgroundImage: dark
-                                            ? 'repeating-linear-gradient(135deg, rgb(255 255 255 / 7%) 0, rgb(255 255 255 / 7%) 1px, transparent 1px, transparent 13px), radial-gradient(circle at 88% 16%, rgb(255 255 255 / 14%), transparent 34%), radial-gradient(circle at 5% 95%, rgb(255 255 255 / 8%), transparent 38%)'
-                                            : 'repeating-linear-gradient(135deg, var(--palette-warning-900-alpha-07) 0, var(--palette-warning-900-alpha-07) 1px, transparent 1px, transparent 13px), radial-gradient(circle at 88% 16%, var(--palette-white-alpha-48), transparent 34%), radial-gradient(circle at 5% 95%, var(--palette-warning-900-alpha-10), transparent 38%)',
+                                        backgroundImage:
+                                            'repeating-linear-gradient(135deg, var(--palette-primary-500-alpha-06) 0, var(--palette-primary-500-alpha-06) 1px, transparent 1px, transparent 13px), radial-gradient(circle at 88% 16%, var(--palette-primary-500-alpha-10), transparent 34%), radial-gradient(circle at 5% 95%, var(--palette-primary-500-alpha-06), transparent 38%)',
                                     }}
                                 >
                                     <span
-                                        className={`absolute -top-14 -right-14 size-48 rounded-full border-[24px] opacity-10 ${
-                                            dark ? 'border-white' : 'border-black'
-                                        }`}
+                                        className="absolute -top-14 -right-14 size-48 rounded-full border-[24px] border-primary-500 opacity-10"
                                     />
                                     <span
-                                        className={`absolute -right-3 -bottom-20 size-36 rounded-full border-[18px] opacity-[0.07] ${
-                                            dark ? 'border-white' : 'border-black'
-                                        }`}
+                                        className="absolute -right-3 -bottom-20 size-36 rounded-full border-[18px] border-primary-500 opacity-[0.07]"
                                     />
                                 </div>
                                 <div className="relative z-10 flex flex-1 flex-col">
                                     {/* Card Header */}
                                     <div className="flex items-center justify-between">
                                         <span
-                                            className={`text-caption font-semibold tracking-widest ${
-                                                dark
-                                                    ? 'text-white/70'
-                                                    : 'text-neutral-700'
-                                            }`}
+                                            className="text-caption font-semibold tracking-widest text-text-secondary"
                                         >
                                             {String(index + 1).padStart(2, '0')}
                                         </span>
 
                                         <span
-                                            className={`flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 ${
-                                                dark
-                                                    ? 'bg-white/15 text-white group-hover:bg-white group-hover:text-[var(--palette-primary-600)]'
-                                                    : 'bg-white/70 text-[var(--palette-text-brown)] group-hover:bg-[var(--palette-text-primary)] group-hover:text-white'
-                                            }`}
+                                            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-500/10 text-primary-600 transition-all duration-300 group-hover:bg-primary-500 group-hover:text-white"
                                         >
                                             <Icon
                                                 name="arrow-up-right"
@@ -178,51 +134,31 @@ export default function FacultiesSection() {
                                     {/* Faculty Acronym */}
                                     <div className="mt-8">
                                         <h3
-                                            className={`text-display-md font-bold tracking-tight sm:text-display-lg ${
-                                                dark
-                                                    ? 'text-white'
-                                                    : 'text-[var(--palette-text-primary)]'
-                                            }`}
+                                            className="text-display-md font-bold tracking-tight text-text-primary sm:text-display-lg"
                                         >
                                             {faculty.code}
                                             <span
-                                                className={
-                                                    dark
-                                                        ? 'text-orange-200'
-                                                        : 'text-[var(--palette-text-brown)]'
-                                                }
+                                                className="text-primary-500"
                                             >
                                                 .
                                             </span>
                                         </h3>
 
                                         <div
-                                            className={`mt-4 h-1 w-10 rounded-full transition-all duration-300 group-hover:w-16 ${
-                                                dark
-                                                    ? 'bg-white'
-                                                    : 'bg-[var(--palette-text-brown)]'
-                                            }`}
+                                            className="mt-4 h-1 w-10 rounded-full bg-primary-500 transition-all duration-300 group-hover:w-16"
                                         />
                                     </div>
 
                                     {/* Faculty Information */}
                                     <div className="mt-5 flex-1">
                                         <p
-                                            className={`text-body leading-6 font-semibold ${
-                                                dark
-                                                    ? 'text-white'
-                                                    : 'text-gray-900'
-                                            }`}
+                                            className="text-body leading-6 font-semibold text-text-primary"
                                         >
                                             {faculty.name}
                                         </p>
 
                                         <p
-                                            className={`mt-3 text-caption leading-6 ${
-                                                dark
-                                                    ? 'text-white/80'
-                                                    : 'text-neutral-800'
-                                            }`}
+                                            className="mt-3 text-caption leading-6 text-text-secondary"
                                         >
                                             {faculty.description}
                                         </p>
@@ -230,8 +166,7 @@ export default function FacultiesSection() {
 
                                 </div>
                             </article>
-                        );
-                    })}
+                    ))}
                 </div>
                 {(error || loading || faculties.length === 0) && (
                     <div

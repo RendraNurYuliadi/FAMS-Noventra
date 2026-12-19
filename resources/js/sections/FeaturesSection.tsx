@@ -8,7 +8,6 @@ const features = [
         text: 'Kelola identitas, kategori, lokasi, foto, kondisi, dan riwayat aset.',
         number: '01',
         tag: 'INVENTORY',
-        accent: 'bg-orange-50 text-orange-600',
     },
     {
         icon: 'calendar' as const,
@@ -16,7 +15,6 @@ const features = [
         text: 'Atur tujuan, jadwal, penanggung jawab, dan persetujuan peminjaman.',
         number: '02',
         tag: 'BORROWING',
-        accent: 'bg-neutral-100 text-neutral-800',
     },
     {
         icon: 'check' as const,
@@ -24,7 +22,6 @@ const features = [
         text: 'Catat pengembalian dan verifikasi kondisi aset.',
         number: '03',
         tag: 'RETURN',
-        accent: 'bg-orange-100 text-orange-700',
     },
     {
         icon: 'wrench' as const,
@@ -32,7 +29,6 @@ const features = [
         text: 'Catat pengaduan, tindak lanjut, dan riwayat maintenance.',
         number: '04',
         tag: 'MAINTENANCE',
-        accent: 'bg-orange-50 text-orange-600',
     },
     {
         icon: 'chart' as const,
@@ -40,7 +36,6 @@ const features = [
         text: 'Siapkan ringkasan aset, transaksi, keterlambatan, dan perawatan.',
         number: '05',
         tag: 'REPORTING',
-        accent: 'bg-neutral-100 text-neutral-800',
     },
 ];
 
@@ -59,7 +54,7 @@ export default function FeaturesSection() {
                             pengelolaan aset.
                         </span>
                     </h2>
-                    <p className="mt-5 max-w-2xl text-sm leading-7 text-neutral-600 sm:text-base">
+                    <p className="mt-5 max-w-2xl text-sm leading-7 text-text-secondary sm:text-base">
                         Fungsi utama FAMS disusun berdasarkan alur kerja
                         pengelola dan peminjam, bukan sekadar kumpulan menu.
                     </p>
@@ -69,32 +64,24 @@ export default function FeaturesSection() {
                     {features.map((feature, index) => (
                         <article
                             key={feature.title}
-                            className={`group relative flex min-h-[265px] flex-col justify-between overflow-hidden rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-                                index === 3
-                                    ? 'border-primary-200 bg-gradient-to-br from-white via-[var(--palette-surface-warm-alt)] to-[var(--palette-surface-warm-highlight)] text-neutral-900'
-                                    : 'border-neutral-200/80 bg-white text-neutral-900 hover:border-primary-300'
-                            } ${index < 3 ? 'lg:col-span-2' : 'lg:col-span-3'}`}
+                            className={`group relative flex min-h-[265px] flex-col justify-between overflow-hidden rounded-2xl border border-border-default bg-surface-primary p-7 text-text-primary transition-all duration-300 hover:-translate-y-1 hover:border-primary-500/40 hover:shadow-xl ${index < 3 ? 'lg:col-span-2' : 'lg:col-span-3'}`}
                         >
                             <div className="flex items-start justify-between">
                                 <div
-                                    className={`flex h-14 w-14 items-center justify-center rounded-2xl ${feature.accent}`}
+                                    className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary-500/15 bg-primary-500/10 text-primary-600"
                                 >
                                     <Icon name={feature.icon} size={25} />
                                 </div>
 
                                 <span
-                                    className={`text-sm font-semibold tracking-widest ${
-                                        index === 3
-                                            ? 'text-primary-300'
-                                            : 'text-orange-200'
-                                    }`}
+                                    className="text-sm font-semibold tracking-widest text-primary-500"
                                 >
                                     {feature.number}
                                 </span>
                             </div>
 
                             <div className="relative z-10 mt-10">
-                                <span className="text-[10px] font-bold tracking-[0.2em] text-orange-600">
+                                <span className="text-[10px] font-bold tracking-[0.2em] text-primary-600">
                                     {feature.tag}
                                 </span>
 
@@ -102,14 +89,15 @@ export default function FeaturesSection() {
                                     {feature.title}
                                 </h3>
 
-                                <p className="mt-3 max-w-sm text-sm leading-6 text-neutral-600">
+                                <p className="mt-3 max-w-sm text-sm leading-6 text-text-secondary">
                                     {feature.text}
                                 </p>
                             </div>
 
-                            {index === 3 && (
-                                <div className="pointer-events-none absolute -right-8 -bottom-12 h-40 w-40 rounded-full border-[22px] border-orange-200/60" />
-                            )}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -right-8 -bottom-12 h-40 w-40 rounded-full border-[22px] border-primary-500/10"
+                            />
                         </article>
                     ))}
                 </div>

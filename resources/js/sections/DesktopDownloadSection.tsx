@@ -43,7 +43,41 @@ export default function DesktopDownloadSection() {
                         />
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-4">
+                </div>
+
+                <div>
+                    <LandingSectionBadge label="Aplikasi Desktop" />
+                    <h2 className="mt-3 max-w-2xl text-display-sm leading-tight font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
+                        Akses FAMS lebih praktis dari komputer Anda.
+                    </h2>
+
+                    <p className="mt-5 max-w-xl text-body leading-8 text-gray-600">
+                        Gunakan aplikasi desktop untuk membuka FAMS dalam
+                        jendela khusus. Aplikasi tetap terhubung ke website
+                        yang sama-tanpa server atau database tambahan di
+                        komputer Anda.
+                    </p>
+
+                    <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                        <div className="flex items-center gap-3 rounded-xl border border-orange-100 bg-white/80 p-4">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                                <Icon name="shield-check" size={19} />
+                            </span>
+                            <span className="text-caption font-medium leading-5 text-gray-700">
+                                Sesi login tersimpan
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-3 rounded-xl border border-orange-100 bg-white/80 p-4">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                                <Icon name="arrow-up-right" size={19} />
+                            </span>
+                            <span className="text-caption font-medium leading-5 text-gray-700">
+                                Akses cepat dari desktop
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="mt-8 flex flex-wrap items-center justify-end gap-4">
                         {url ? (
                             <a
                                 href={url}
@@ -81,40 +115,6 @@ export default function DesktopDownloadSection() {
                                 : 'Tautan unduhan akan tersedia segera.'}
                         </p>
                     )}
-                </div>
-
-                <div>
-                    <LandingSectionBadge label="Aplikasi Desktop" />
-                    <h2 className="mt-3 max-w-2xl text-display-sm leading-tight font-semibold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
-                        Akses FAMS lebih praktis dari komputer Anda.
-                    </h2>
-
-                    <p className="mt-5 max-w-xl text-body leading-8 text-gray-600">
-                        Gunakan aplikasi desktop untuk membuka FAMS dalam
-                        jendela khusus. Aplikasi tetap terhubung ke website
-                        yang sama-tanpa server atau database tambahan di
-                        komputer Anda.
-                    </p>
-
-                    <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                        <div className="flex items-center gap-3 rounded-xl border border-orange-100 bg-white/80 p-4">
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
-                                <Icon name="shield-check" size={19} />
-                            </span>
-                            <span className="text-caption font-medium leading-5 text-gray-700">
-                                Sesi login tersimpan
-                            </span>
-                        </div>
-                        <div className="flex items-center gap-3 rounded-xl border border-orange-100 bg-white/80 p-4">
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
-                                <Icon name="arrow-up-right" size={19} />
-                            </span>
-                            <span className="text-caption font-medium leading-5 text-gray-700">
-                                Akses cepat dari desktop
-                            </span>
-                        </div>
-                    </div>
-
                 </div>
             </div>
         </section>

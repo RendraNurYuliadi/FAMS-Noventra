@@ -143,7 +143,6 @@ export default function AssetDataSettings() {
         <DashboardLayout>
             <div className="w-full min-w-0 space-y-6">
                 <DashboardPageBanner
-                    eyebrow="Administrasi"
                     title="Setting."
                     description="Bersihkan data transaksi aset, pemeliharaan, notifikasi, dan log aktivitas."
                     icon="settings"

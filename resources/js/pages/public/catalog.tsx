@@ -4,6 +4,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import FloatingActions from '../../components/FloatingActions';
 import AssetCatalogSection from '../../sections/AssetCatalogSection';
+import PublicPageHero from '../../sections/PublicPageHero';
 import type { Asset } from '../../data/landing';
 import {
     mapLandingAsset,
@@ -50,6 +51,7 @@ export default function PublicCatalogPage() {
             <Head title="Katalog Aset - FAMS" />
             <main className="landing-page min-h-screen overflow-x-clip bg-surface-primary text-text-primary">
                 <Navbar />
+                <PublicPageHero page="catalog" />
                 <AssetCatalogSection
                     assets={assets}
                     isLive={!loading && !error}

@@ -10,7 +10,7 @@ export type OverviewMetrics = {
 
 const statTones = [
     {
-        card: 'from-[var(--palette-primary-500)] via-[var(--palette-primary-600)] to-[var(--palette-primary-700)] text-white',
+        card: 'from-[#f97316] via-[#ea580c] to-[#c2410c] text-white',
         value: 'text-white',
         label: 'text-white',
         icon: 'bg-white/15 text-white ring-1 ring-white/20',

@@ -88,7 +88,7 @@ export default function ContactSection() {
                 {/* Section Heading */}
                 <div className="mb-12 max-w-2xl">
                     <SectionHeading
-                        title="Butuh informasi tentang pengelolaan aset?"
+                        title="Kirim pertanyaan atau masukan."
                         description="Gunakan kanal informasi FAMS untuk menanyakan prosedur peminjaman, ketersediaan fasilitas, atau menyampaikan pertanyaan dan masukan kepada pengelola."
                         centered={false}
                         landingBadge

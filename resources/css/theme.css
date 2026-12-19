@@ -1027,15 +1027,3 @@ body[data-fams-theme-scope='dark'] [class~='fixed'][class~='inset-0'] {
     .auth-splash-orb {
     opacity: 0.12;
 }
-
-:is(.auth-theme[data-theme='dark'], body[data-fams-theme-scope='dark'])
-    .auth-splash-ring {
-    border-color: rgb(0 0 0 / 60%);
-}
-
-:is(.auth-theme[data-theme='dark'], body[data-fams-theme-scope='dark'])
-    .auth-splash-center {
-    border-color: #373737;
-    background-color: #171717;
-    box-shadow: 0 0 70px rgb(0 0 0 / 18%);
-}

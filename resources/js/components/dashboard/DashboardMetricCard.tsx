@@ -70,10 +70,17 @@ export default function DashboardMetricCard({
     trend,
 }: Props) {
     const tone = tones[index % tones.length];
+    const isAvailableAssetsCard = label === 'Aset Tersedia';
+    const surface = isAvailableAssetsCard
+        ? 'bg-gradient-to-br from-[#f97316] via-[#ea580c] to-[#c2410c]'
+        : tone.surface;
+    const border = isAvailableAssetsCard
+        ? 'border-[#ea580c] hover:border-[#c2410c]'
+        : tone.border;
 
     return (
         <article
-            className={`dashboard-metric-card group relative isolate overflow-hidden rounded-2xl border ${tone.surface} ${tone.border} p-3 shadow-[0_3px_14px_var(--palette-slate-900-alpha-04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-12)] md:p-5`}
+            className={`dashboard-metric-card group relative isolate overflow-hidden rounded-2xl border ${surface} ${border} p-3 shadow-[0_3px_14px_var(--palette-slate-900-alpha-04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-12)] md:p-5`}
         >
             {tone.texture === 'dots' && (
                 <div
