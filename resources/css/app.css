@@ -1908,6 +1908,43 @@ button:not([class*='size-']):not([class*='h-6']):not([class*='h-7']):not(
     }
 }
 
+*,
+*::before,
+*::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+html,
+body {
+    scroll-behavior: auto !important;
+}
+
+.scroll-reveal {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+}
+
+.banner-title-typewriter {
+    clip-path: none !important;
+}
+
+.fams-letter-piece {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.fams-letter-icon {
+    opacity: 0 !important;
+}
+
+.fams-letter-glyph {
+    opacity: 1 !important;
+    transform: translateZ(2px) scale(1) rotateY(0) !important;
+}
+
 /* Replace all black buttons with FAMS primary orange */
 button:is(
     [class*='bg-neutral-900'],

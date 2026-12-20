@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import Icon from './Icon';
 
 const letters = [
@@ -8,6 +9,18 @@ const letters = [
 ] as const;
 
 export default function SplashScreen() {
+    const [isVisible, setIsVisible] = useState(true);
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            setIsVisible(false);
+        }, 5350);
+
+        return () => window.clearTimeout(timeoutId);
+    }, []);
+
+    if (!isVisible) return null;
+
     return (
         <div
             className="auth-splash-screen fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[var(--palette-surface-subtle)] opacity-100"
