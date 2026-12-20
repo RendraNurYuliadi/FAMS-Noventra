@@ -286,7 +286,6 @@ export default function DataAset() {
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
     const [saving, setSaving] = useState(false);
-    const [seedingDemo, setSeedingDemo] = useState(false);
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('Semua');
     const [statusFilter, setStatusFilter] = useState('Semua');
@@ -778,29 +777,6 @@ export default function DataAset() {
         }
     }
 
-    async function seedDemoAssets() {
-        if (seedingDemo) return;
-        setSeedingDemo(true);
-        try {
-            const result = await managementRequest<{
-                created: number;
-                total: number;
-                alreadySeeded: boolean;
-            }>('/api/admin/assets/seed-demo', { method: 'POST' });
-            await loadAssets();
-            setCurrentPage(1);
-            alert(
-                result.alreadySeeded
-                    ? `${result.total} data dummy sudah tersedia.`
-                    : `${result.created} data dummy ditambahkan. Total target: ${result.total}.`,
-            );
-        } catch (error: unknown) {
-            alert(managementErrorMessage(error));
-        } finally {
-            setSeedingDemo(false);
-        }
-    }
-
     function closeModal() {
         for (const photo of [...form.images, ...form.locationImages]) {
             if (photo.file) URL.revokeObjectURL(photo.url);
@@ -848,19 +824,6 @@ export default function DataAset() {
                                     onCleared={() => setAssets([])}
                                     compactOnMobile
                                 />
-                            )}
-                            {isAdmin && process.env.NODE_ENV === 'development' && (
-                                <button
-                                    type="button"
-                                    onClick={seedDemoAssets}
-                                    disabled={loading || seedingDemo}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    <Icon name="plus" size={16} />
-                                    {seedingDemo
-                                        ? 'Membuat 17 data...'
-                                        : 'Seed 17 Data Dummy'}
-                                </button>
                             )}
                             <button
                                 type="button"

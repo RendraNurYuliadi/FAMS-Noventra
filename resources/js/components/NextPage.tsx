@@ -1,55 +1,12 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 import { useEffect } from 'react';
 import { LegacyPageContext } from '../lib/next-compat';
 import DashboardLayout from './layouts/DashboardLayout';
 import { useTheme } from './ThemeProvider';
-import Welcome from '../pages/welcome';
-import InclusiveDesign from '../pages/inclusive-design';
-import ResponsiveDesign from '../pages/responsive-design';
-import Login from '../pages/auth/login';
-import Register from '../pages/auth/register';
-import ForgotPassword from '../pages/auth/forgot-password';
-import PasswordResetSent from '../pages/auth/password-reset-sent';
-import ResetPassword from '../pages/auth/reset-password';
-import VerifyEmail from '../pages/auth/verify-email';
-import Dashboard from '../pages/dashboard/index';
-import DashboardOverview from '../pages/dashboard/overview';
-import PublicAssetDetail from '../pages/public/asset-detail';
-import PublicCatalogPage from '../pages/public/catalog';
-import PublicArticlesPage from '../pages/public/articles';
-import PublicContactPage from '../pages/public/contact';
-import PublicAboutPage from '../pages/public/about';
-import Placeholder from '../pages/dashboard/Placeholder';
-import Asset from '../pages/dashboard/aset/index';
-import AssetCatalog from '../pages/dashboard/aset/katalog';
-import ReportDashboard, {
-    type ReportTab,
-} from '../pages/dashboard/laporan';
-import Borrowing from '../pages/dashboard/peminjaman/index';
-import BorrowingCalendar from '../pages/dashboard/peminjaman/kalender';
-import BorrowingApproval from '../pages/dashboard/peminjaman/persetujuan';
-import BorrowingQrScan from '../pages/dashboard/peminjaman/qr-scan';
-import Returns from '../pages/dashboard/pengembalian/index';
-import ReturnInspection from '../pages/dashboard/pengembalian/pemeriksaan';
-import Complaints from '../pages/dashboard/pengaduan/index';
-import Maintenance from '../pages/dashboard/pemeliharaan/index';
-import Users from '../pages/dashboard/pengguna/index';
-import Organizations from '../pages/dashboard/pengguna/organisasi/index';
-import Faculties from '../pages/dashboard/pengguna/fakultas';
-import StudyPrograms from '../pages/dashboard/pengguna/prodi';
-import Profile from '../pages/dashboard/pengaturan/profil';
-import ContactSubmissions from '../pages/dashboard/pengaturan/pesan-kontak';
-import LandingArticles from '../pages/dashboard/pengaturan/artikel';
-import ArticleLibrary from '../pages/dashboard/artikel';
-import LandingFAQs from '../pages/dashboard/pengaturan/faq';
-import LandingTestimonials from '../pages/dashboard/pengaturan/testimoni';
-import EmailSubscribers from '../pages/dashboard/pengaturan/subscriber';
-import AssetDataSettings from '../pages/dashboard/setting';
-import TestimonialSubmission from '../pages/dashboard/pengembalian/testimoni';
-import Notifications from '../pages/dashboard/notifikasi';
-import ActivityLogs from '../pages/dashboard/log-aktivitas';
+import type { ReportTab } from '../pages/dashboard/laporan';
 
 type SessionUser = {
     id: string;
@@ -65,6 +22,123 @@ type PageProps = {
     title?: string;
     code?: string;
 };
+
+function PageLoading() {
+    return (
+        <div
+            role="status"
+            className="mx-auto min-h-[40vh] w-full max-w-7xl px-4 py-8"
+        >
+            <span className="sr-only">Memuat halaman...</span>
+            <div className="h-8 w-1/3 animate-pulse rounded-lg bg-neutral-200" />
+            <div className="mt-6 h-48 animate-pulse rounded-2xl bg-neutral-100" />
+        </div>
+    );
+}
+
+function loadPage(
+    loader: () => Promise<{ default: ComponentType<PageProps> }>,
+): ComponentType<PageProps> {
+    return dynamic<PageProps>(loader, { loading: PageLoading });
+}
+
+function loadPageWithProps<P>(
+    loader: () => Promise<{ default: ComponentType<P> }>,
+): ComponentType<P> {
+    return dynamic<P>(loader, { loading: PageLoading });
+}
+
+const Welcome = loadPage(() => import('../pages/welcome'));
+const InclusiveDesign = loadPage(() => import('../pages/inclusive-design'));
+const ResponsiveDesign = loadPage(() => import('../pages/responsive-design'));
+const Login = loadPage(() => import('../pages/auth/login'));
+const Register = loadPage(() => import('../pages/auth/register'));
+const ForgotPassword = loadPage(() => import('../pages/auth/forgot-password'));
+const PasswordResetSent = loadPage(
+    () => import('../pages/auth/password-reset-sent'),
+);
+const ResetPassword = loadPage(() => import('../pages/auth/reset-password'));
+const VerifyEmail = loadPage(() => import('../pages/auth/verify-email'));
+const Dashboard = loadPage(() => import('../pages/dashboard/index'));
+const DashboardOverview = loadPage(
+    () => import('../pages/dashboard/overview'),
+);
+const PublicAssetDetail = loadPageWithProps<{ code: string }>(
+    () => import('../pages/public/asset-detail'),
+);
+const PublicCatalogPage = loadPage(() => import('../pages/public/catalog'));
+const PublicArticlesPage = loadPage(() => import('../pages/public/articles'));
+const PublicContactPage = loadPage(() => import('../pages/public/contact'));
+const PublicAboutPage = loadPage(() => import('../pages/public/about'));
+const Placeholder = loadPageWithProps<{ title: string }>(
+    () => import('../pages/dashboard/Placeholder'),
+);
+const Asset = loadPage(() => import('../pages/dashboard/aset/index'));
+const AssetCatalog = loadPage(
+    () => import('../pages/dashboard/aset/katalog'),
+);
+const ReportDashboard = loadPageWithProps<{ initialTab: ReportTab }>(
+    () => import('../pages/dashboard/laporan'),
+);
+const Borrowing = loadPageWithProps<{}>(
+    () => import('../pages/dashboard/peminjaman/index'),
+);
+const BorrowingCalendar = loadPage(
+    () => import('../pages/dashboard/peminjaman/kalender'),
+);
+const BorrowingApproval = loadPage(
+    () => import('../pages/dashboard/peminjaman/persetujuan'),
+);
+const BorrowingQrScan = loadPage(
+    () => import('../pages/dashboard/peminjaman/qr-scan'),
+);
+const Returns = loadPage(() => import('../pages/dashboard/pengembalian/index'));
+const ReturnInspection = loadPage(
+    () => import('../pages/dashboard/pengembalian/pemeriksaan'),
+);
+const Complaints = loadPage(() => import('../pages/dashboard/pengaduan/index'));
+const Maintenance = loadPage(
+    () => import('../pages/dashboard/pemeliharaan/index'),
+);
+const Users = loadPageWithProps<{}>(
+    () => import('../pages/dashboard/pengguna/index'),
+);
+const Organizations = loadPageWithProps<{}>(
+    () => import('../pages/dashboard/pengguna/organisasi/index'),
+);
+const Faculties = loadPage(
+    () => import('../pages/dashboard/pengguna/fakultas'),
+);
+const StudyPrograms = loadPage(
+    () => import('../pages/dashboard/pengguna/prodi'),
+);
+const Profile = loadPage(() => import('../pages/dashboard/pengaturan/profil'));
+const ContactSubmissions = loadPage(
+    () => import('../pages/dashboard/pengaturan/pesan-kontak'),
+);
+const LandingArticles = loadPage(
+    () => import('../pages/dashboard/pengaturan/artikel'),
+);
+const ArticleLibrary = loadPage(() => import('../pages/dashboard/artikel'));
+const LandingFAQs = loadPage(
+    () => import('../pages/dashboard/pengaturan/faq'),
+);
+const LandingTestimonials = loadPage(
+    () => import('../pages/dashboard/pengaturan/testimoni'),
+);
+const EmailSubscribers = loadPage(
+    () => import('../pages/dashboard/pengaturan/subscriber'),
+);
+const AssetDataSettings = loadPage(() => import('../pages/dashboard/setting'));
+const TestimonialSubmission = loadPage(
+    () => import('../pages/dashboard/pengembalian/testimoni'),
+);
+const Notifications = loadPage(
+    () => import('../pages/dashboard/notifikasi'),
+);
+const ActivityLogs = loadPage(
+    () => import('../pages/dashboard/log-aktivitas'),
+);
 
 function reportPage(initialTab: ReportTab): ComponentType<PageProps> {
     return function DashboardReportPage() {

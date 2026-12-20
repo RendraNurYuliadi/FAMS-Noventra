@@ -12,7 +12,7 @@
 ## 3. Inventaris Aset
 - Tambahkan Barang atau Ruangan langsung sebagai kategori pada formulir Data Aset; isi lokasi pada formulir yang sama.
 - Gunakan QR aset untuk membuka detail publik dan cetak label aset.
-- Di development, saat admin membuka daftar aset yang kosong, sistem otomatis mengisi 11 aset Barang dan 6 aset Ruangan dengan jumlah unit yang bervariasi. Tombol **Seed 17 Data Dummy** melengkapi seed yang belum ada; foto dibiarkan kosong.
+- Di development, saat admin membuka daftar aset yang kosong, sistem otomatis mengisi 11 aset Barang dan 6 aset Ruangan dengan jumlah unit yang bervariasi; foto aset hasil seed dibiarkan kosong.
 
 ## 4. Transaksi dan Pemeliharaan
 - Pantau peminjaman, persetujuan, pemeriksaan pengembalian, pengaduan, dan pemeliharaan.

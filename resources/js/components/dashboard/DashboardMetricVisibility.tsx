@@ -127,6 +127,7 @@ export default function DashboardMetricVisibility({
     mobileToolbarRows = false,
     mobileSecondaryActions,
     showChildrenOnNonDashboard = false,
+    showChildrenForBorrower = false,
 }: {
     children: ReactNode;
     actions?: ReactNode;
@@ -134,6 +135,7 @@ export default function DashboardMetricVisibility({
     mobileToolbarRows?: boolean;
     mobileSecondaryActions?: ReactNode;
     showChildrenOnNonDashboard?: boolean;
+    showChildrenForBorrower?: boolean;
 }) {
     const { url } = usePage();
     const pathname = url.split('?')[0].replace(/\/$/, '') || '/dashboard';
@@ -191,7 +193,7 @@ export default function DashboardMetricVisibility({
                     </>
                 )}
             </div>
-            {!sharedVisibility?.isBorrower &&
+            {(!sharedVisibility?.isBorrower || showChildrenForBorrower) &&
                 (visible || (!isDashboard && showChildrenOnNonDashboard)) &&
                 children}
         </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withActivity } from '@/lib/server/activity';
+import { getSessionUser } from '@/lib/server/auth';
 import { getDb } from '@/lib/server/db';
 import {
     displayAsset,
@@ -41,12 +42,18 @@ async function GETHandler(_request: Request, { params }: RouteContext) {
             );
         }
 
-        const unit =
-            asset.units?.find((item) => item.code === normalizedCode) ?? null;
+        const user = await getSessionUser();
+        const canViewUnitQr =
+            user?.role === 'admin' || user?.role === 'pengelola';
+        const { units, ...publicAsset } = displayAsset(asset);
+        const scannedUnit = canViewUnitQr
+            ? asset.units?.find((item) => item.code === normalizedCode)
+            : null;
+        void units;
         return NextResponse.json({
             asset: {
-                ...displayAsset(asset),
-                scannedUnit: unit,
+                ...publicAsset,
+                ...(scannedUnit ? { scannedUnit } : {}),
             },
         });
     } catch (error) {

@@ -22,6 +22,15 @@ import {
 
 type AssetCondition = 'Baik' | 'Rusak Ringan' | 'Rusak Berat';
 
+type MaintenanceSchedule = {
+    startDate: string;
+    endDate: string;
+    startTime: string;
+    endTime: string;
+    technician: string;
+    notes: string;
+};
+
 type ReturnAsset = {
     id: string;
     code: string;
@@ -37,6 +46,8 @@ type ReturnAsset = {
     unitCodes?: string[];
     inspectionCondition?: AssetCondition;
     inspectionNotes?: string;
+    maintenanceSchedule?: MaintenanceSchedule;
+    maintenanceDecisionNote?: string;
     inspectedAt?: string;
     inspectedBy?: string;
     qrProcessedAt?: string;
@@ -78,6 +89,26 @@ function formatDate(value: string) {
     });
 }
 
+function localDateOffset(days: number) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+        date.getDate(),
+    ).padStart(2, '0')}`;
+}
+
+function defaultMaintenanceSchedule(): MaintenanceSchedule {
+    const startDate = localDateOffset(1);
+    return {
+        startDate,
+        endDate: startDate,
+        startTime: '09:00',
+        endTime: '10:00',
+        technician: '',
+        notes: '',
+    };
+}
+
 function getInspectedCount(item: ReturnRequest) {
     return item.assets.filter((asset) => asset.inspectedAt).length;
 }
@@ -110,6 +141,9 @@ export default function PemeriksaanPengembalian() {
     );
     const [condition, setCondition] = useState<AssetCondition>('Baik');
     const [notes, setNotes] = useState('');
+    const [maintenanceSchedule, setMaintenanceSchedule] =
+        useState<MaintenanceSchedule>(defaultMaintenanceSchedule);
+    const [maintenanceDecisionNote, setMaintenanceDecisionNote] = useState('');
     const [formError, setFormError] = useState('');
     const [saving, setSaving] = useState(false);
     const [notice, setNotice] = useState('');
@@ -222,12 +256,40 @@ export default function PemeriksaanPengembalian() {
         setSelectedAsset(asset);
         setCondition(asset.inspectionCondition ?? 'Baik');
         setNotes(asset.inspectionNotes ?? '');
+        setMaintenanceSchedule(
+            asset.maintenanceSchedule ?? defaultMaintenanceSchedule(),
+        );
+        setMaintenanceDecisionNote(asset.maintenanceDecisionNote ?? '');
         setFormError('');
     }
 
     async function submitInspection(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!selectedReturn || !selectedAsset) return;
+
+        if (
+            condition !== 'Baik' &&
+            (!maintenanceSchedule.startDate ||
+                !maintenanceSchedule.endDate ||
+                maintenanceSchedule.startDate < localDateOffset(0) ||
+                maintenanceSchedule.endDate < maintenanceSchedule.startDate ||
+                !maintenanceSchedule.startTime ||
+                !maintenanceSchedule.endTime ||
+                maintenanceSchedule.technician.trim().length < 2 ||
+                maintenanceSchedule.technician.trim().length > 120 ||
+                maintenanceSchedule.notes.trim().length > 1000 ||
+                maintenanceDecisionNote.trim().length < 5 ||
+                maintenanceDecisionNote.trim().length > 2000 ||
+                (maintenanceSchedule.endDate ===
+                    maintenanceSchedule.startDate &&
+                    maintenanceSchedule.endTime <=
+                        maintenanceSchedule.startTime))
+        ) {
+            setFormError(
+                'Lengkapi jadwal, nama teknisi, dan catatan keputusan dengan benar.',
+            );
+            return;
+        }
 
         setSaving(true);
         setFormError('');
@@ -247,6 +309,13 @@ export default function PemeriksaanPengembalian() {
                         unitId: selectedAsset.unitIds?.[0],
                         condition,
                         notes,
+                        ...(condition === 'Baik'
+                            ? {}
+                            : {
+                                  maintenanceSchedule,
+                                  decisionNote:
+                                      maintenanceDecisionNote.trim(),
+                              }),
                     }),
                 },
             );
@@ -255,6 +324,13 @@ export default function PemeriksaanPengembalian() {
                 ...selectedAsset,
                 inspectionCondition: condition,
                 inspectionNotes: notes.trim(),
+                ...(condition === 'Baik'
+                    ? {}
+                    : {
+                          maintenanceSchedule,
+                          maintenanceDecisionNote:
+                              maintenanceDecisionNote.trim(),
+                      }),
                 inspectedAt,
                 qrProcessedAt: inspectedAt,
                 ...(condition === 'Baik'
@@ -801,7 +877,7 @@ export default function PemeriksaanPengembalian() {
                     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-6">
                         <form
                             onSubmit={submitInspection}
-                            className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
+                            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
                         >
                             <div className="border-b border-neutral-100 px-5 py-4 sm:px-6">
                                 <h2 className="text-lg font-bold text-neutral-900">
@@ -853,11 +929,187 @@ export default function PemeriksaanPengembalian() {
                                         className={inputClass}
                                     />
                                 </label>
-                                <p className="text-xs leading-5 text-neutral-500">
-                                    Menyimpan pemeriksaan belum mengubah
-                                    status aset. Jika kondisinya Baik, lanjutkan
-                                    melalui menu Proses QR Peminjaman.
-                                </p>
+                                {condition !== 'Baik' ? (
+                                    <section className="space-y-4 rounded-xl border border-orange-200 bg-orange-50/40 p-4">
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-neutral-900">
+                                                Jadwal pemeliharaan
+                                            </h3>
+                                            <p className="mt-1 text-xs leading-5 text-neutral-600">
+                                                Setelah disimpan, aset langsung
+                                                masuk status Maintenance tanpa
+                                                menunggu persetujuan.
+                                            </p>
+                                        </div>
+                                        <div className="grid gap-3 sm:grid-cols-2">
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Tanggal mulai pemeliharaan
+                                                <input
+                                                    required
+                                                    type="date"
+                                                    min={localDateOffset(0)}
+                                                    value={
+                                                        maintenanceSchedule.startDate
+                                                    }
+                                                    onChange={(event) =>
+                                                        setMaintenanceSchedule(
+                                                            (current) => ({
+                                                                ...current,
+                                                                startDate:
+                                                                    event.target
+                                                                        .value,
+                                                                endDate:
+                                                                    current.endDate <
+                                                                    event.target
+                                                                        .value
+                                                                        ? event
+                                                                              .target
+                                                                              .value
+                                                                        : current.endDate,
+                                                            }),
+                                                        )
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Tanggal akhir pemeliharaan
+                                                <input
+                                                    required
+                                                    type="date"
+                                                    min={
+                                                        maintenanceSchedule.startDate ||
+                                                        localDateOffset(0)
+                                                    }
+                                                    value={
+                                                        maintenanceSchedule.endDate
+                                                    }
+                                                    onChange={(event) =>
+                                                        setMaintenanceSchedule(
+                                                            (current) => ({
+                                                                ...current,
+                                                                endDate:
+                                                                    event.target
+                                                                        .value,
+                                                            }),
+                                                        )
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Jam mulai
+                                                <input
+                                                    required
+                                                    type="time"
+                                                    value={
+                                                        maintenanceSchedule.startTime
+                                                    }
+                                                    onChange={(event) =>
+                                                        setMaintenanceSchedule(
+                                                            (current) => ({
+                                                                ...current,
+                                                                startTime:
+                                                                    event.target
+                                                                        .value,
+                                                            }),
+                                                        )
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700">
+                                                Jam selesai
+                                                <input
+                                                    required
+                                                    type="time"
+                                                    value={
+                                                        maintenanceSchedule.endTime
+                                                    }
+                                                    onChange={(event) =>
+                                                        setMaintenanceSchedule(
+                                                            (current) => ({
+                                                                ...current,
+                                                                endTime:
+                                                                    event.target
+                                                                        .value,
+                                                            }),
+                                                        )
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700 sm:col-span-2">
+                                                Teknisi
+                                                <input
+                                                    required
+                                                    minLength={2}
+                                                    maxLength={120}
+                                                    value={
+                                                        maintenanceSchedule.technician
+                                                    }
+                                                    onChange={(event) =>
+                                                        setMaintenanceSchedule(
+                                                            (current) => ({
+                                                                ...current,
+                                                                technician:
+                                                                    event.target
+                                                                        .value,
+                                                            }),
+                                                        )
+                                                    }
+                                                    placeholder="Nama teknisi"
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700 sm:col-span-2">
+                                                Catatan jadwal
+                                                <input
+                                                    maxLength={1000}
+                                                    value={
+                                                        maintenanceSchedule.notes
+                                                    }
+                                                    onChange={(event) =>
+                                                        setMaintenanceSchedule(
+                                                            (current) => ({
+                                                                ...current,
+                                                                notes:
+                                                                    event.target
+                                                                        .value,
+                                                            }),
+                                                        )
+                                                    }
+                                                    placeholder="Catatan tambahan untuk teknisi (opsional)"
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                            <label className="space-y-2 text-sm font-medium text-neutral-700 sm:col-span-2">
+                                                Catatan keputusan
+                                                <textarea
+                                                    required
+                                                    minLength={5}
+                                                    maxLength={2000}
+                                                    rows={3}
+                                                    value={
+                                                        maintenanceDecisionNote
+                                                    }
+                                                    onChange={(event) =>
+                                                        setMaintenanceDecisionNote(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                    placeholder="Alasan aset langsung dijadwalkan untuk pemeliharaan"
+                                                    className={inputClass}
+                                                />
+                                            </label>
+                                        </div>
+                                    </section>
+                                ) : (
+                                    <p className="text-xs leading-5 text-neutral-500">
+                                        Setelah disimpan, kondisi aset akan
+                                        langsung diperbarui.
+                                    </p>
+                                )}
                                 {formError && (
                                     <p
                                         role="alert"
@@ -881,7 +1133,11 @@ export default function PemeriksaanPengembalian() {
                                     disabled={saving}
                                     className="rounded-xl bg-neutral-950 px-5 py-3 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
                                 >
-                                    {saving ? 'Menyimpan...' : 'Simpan Kondisi'}
+                                    {saving
+                                        ? 'Menyimpan...'
+                                        : condition === 'Baik'
+                                          ? 'Simpan Kondisi'
+                                          : 'Simpan dan Mulai Maintenance'}
                                 </button>
                             </div>
                         </form>

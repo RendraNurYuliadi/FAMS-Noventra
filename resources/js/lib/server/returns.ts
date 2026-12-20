@@ -7,6 +7,15 @@ import { safeExternalImageUrls } from './image-url';
 export type ReturnAssetSnapshot = BorrowingAssetSnapshot & {
     inspectionCondition?: AssetCondition;
     inspectionNotes?: string;
+    maintenanceSchedule?: {
+        startDate: string;
+        endDate: string;
+        startTime: string;
+        endTime: string;
+        technician: string;
+        notes: string;
+    };
+    maintenanceDecisionNote?: string;
     inspectedAt?: Date | string;
     inspectedBy?: ObjectId;
     qrProcessedAt?: Date | string;

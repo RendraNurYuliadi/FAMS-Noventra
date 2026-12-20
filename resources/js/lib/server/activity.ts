@@ -417,15 +417,16 @@ export async function createMutationNotifications(
     const notificationCollection =
         db.collection<UserNotification>('notifications');
     const notifications: UserNotification[] = users.map((user) => {
-        const isAdmin = user.role === 'admin';
         return {
             userId: user._id,
             ...notificationData,
-            description: isAdmin ? content.description : publicDescription,
+            description: notifyManagers
+                ? publicDescription
+                : content.description,
             href: pathForNotification,
             actorName: actor.name,
-            method: isAdmin ? method : '',
-            path: isAdmin ? path : '',
+            method: notifyManagers ? '' : method,
+            path: notifyManagers ? '' : path,
             status: 'unread',
             createdAt,
             readAt: null,

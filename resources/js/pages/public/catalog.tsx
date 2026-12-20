@@ -23,7 +23,7 @@ export default function PublicCatalogPage() {
     useEffect(() => {
         let active = true;
         managementRequest<PublicCatalogResponse>('/api/public/assets', {
-            cacheDurationMs: 0,
+            cacheDurationMs: 15_000,
         })
             .then((response) => {
                 if (!Array.isArray(response.assets)) {

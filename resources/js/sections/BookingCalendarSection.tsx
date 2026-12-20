@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from '../components/Icon';
 import FallbackImage from '../components/FallbackImage';
 import LandingSectionBadge from '../components/LandingSectionBadge';
@@ -88,6 +89,8 @@ export default function BookingCalendarSection() {
     const [selectedBookingsPage, setSelectedBookingsPage] = useState(1);
     const [selectedBooking, setSelectedBooking] =
         useState<BookingCalendarEntry | null>(null);
+    const [selectedMaintenanceEntry, setSelectedMaintenanceEntry] =
+        useState<MaintenanceCalendarEntry | null>(null);
 
     useEffect(() => {
         let current = true;
@@ -153,6 +156,25 @@ export default function BookingCalendarSection() {
             );
         };
     }, []);
+
+    useEffect(() => {
+        if (!selectedMaintenanceEntry) return;
+
+        const previousOverflow = document.body.style.overflow;
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setSelectedMaintenanceEntry(null);
+            }
+        };
+
+        document.body.style.overflow = 'hidden';
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [selectedMaintenanceEntry]);
 
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
@@ -730,11 +752,12 @@ export default function BookingCalendarSection() {
                                     </div>
                                 </div>
                             )}
-                            {selectedBookings.length > 0 ? (
+                            {selectedBookings.length > 0 ||
+                            selectedMaintenance.length > 0 ? (
                                 <div
                                     role="region"
                                     aria-roledescription="carousel"
-                                    aria-label={`Peminjaman tanggal ${formatDate(selectedDate)}`}
+                                    aria-label={`Jadwal aset tanggal ${formatDate(selectedDate)}`}
                                     className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
                                 >
                                     {visibleSelectedBookings.map((booking, index) => (
@@ -995,8 +1018,111 @@ export default function BookingCalendarSection() {
                                             </div>
                                         </div>
                                     ))}
+                                    {selectedMaintenance.map((entry) => (
+                                        <article
+                                            key={entry.id}
+                                            className="overflow-hidden rounded-2xl border border-orange-100 bg-white transition duration-300 hover:border-orange-300 hover:shadow-[0_6px_20px_var(--palette-primary-700-alpha-07)]"
+                                        >
+                                            <div className="border-b border-orange-100 bg-[var(--palette-surface-warm-canvas)] p-4">
+                                                <div className="mb-3 flex items-center justify-between gap-2">
+                                                    <span
+                                                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[10px] font-bold ${getStatusColorClass('Maintenance')}`}
+                                                    >
+                                                        <Icon
+                                                            name="wrench"
+                                                            size={12}
+                                                        />
+                                                        Maintenance
+                                                    </span>
+                                                    <span className="text-micro font-semibold text-gray-400">
+                                                        JADWAL ASET
+                                                    </span>
+                                                </div>
+                                                <h4 className="text-body font-bold text-[var(--palette-text-primary)]">
+                                                    {entry.asset}
+                                                </h4>
+                                                <p className="mt-1 text-micro text-gray-500">
+                                                    Pemeliharaan aset
+                                                </p>
+                                            </div>
+                                            <div className="space-y-4 p-4">
+                                                <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3">
+                                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                                                        <Icon
+                                                            name="wrench"
+                                                            size={17}
+                                                        />
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                                                            Status pekerjaan
+                                                        </p>
+                                                        <p className="mt-1 truncate text-sm font-bold text-gray-900">
+                                                            {entry.workStatus}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div className="rounded-xl border border-orange-100 bg-[var(--palette-primary-50)] p-3">
+                                                    <p className="mb-3 text-[10px] font-bold tracking-widest text-[var(--palette-primary-700)] uppercase">
+                                                        Periode Maintenance
+                                                    </p>
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <div>
+                                                            <p className="text-[10px] text-gray-500">
+                                                                Tanggal mulai
+                                                            </p>
+                                                            <p className="mt-1 text-micro font-bold text-gray-800">
+                                                                {formatDate(
+                                                                    entry.start,
+                                                                )}
+                                                            </p>
+                                                        </div>
+                                                        <Icon
+                                                            name="arrow-right"
+                                                            size={16}
+                                                            color="var(--palette-primary-600)"
+                                                        />
+                                                        <div className="text-right">
+                                                            <p className="text-[10px] text-gray-500">
+                                                                Tanggal selesai
+                                                            </p>
+                                                            <p className="mt-1 text-micro font-bold text-gray-800">
+                                                                {formatDate(
+                                                                    entry.end,
+                                                                )}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <p className="mt-3 border-t border-orange-100 pt-2 text-[10px] text-gray-500">
+                                                        Waktu:{' '}
+                                                        {entry.startTime ||
+                                                            '--:--'}{' '}
+                                                        –{' '}
+                                                        {entry.endTime ||
+                                                            '--:--'}
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSelectedBooking(null);
+                                                        setSelectedMaintenanceEntry(
+                                                            entry,
+                                                        );
+                                                    }}
+                                                    className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-micro font-bold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                                                >
+                                                    Lihat detail maintenance
+                                                    <Icon
+                                                        name="arrow-right"
+                                                        size={14}
+                                                    />
+                                                </button>
+                                            </div>
+                                        </article>
+                                    ))}
                                 </div>
-                            ) : selectedMaintenance.length === 0 ? (
+                            ) : (
                                 <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-orange-200 bg-[var(--palette-surface-warm-canvas)] px-5 py-12 text-center">
                                     <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-orange-100 text-[var(--palette-primary-600)]">
                                         <Icon name="calendar" size={25} />
@@ -1012,48 +1138,7 @@ export default function BookingCalendarSection() {
                                         untuk melihat jadwal.
                                     </p>
                                 </div>
-                            ) : null}
-                            {selectedMaintenance.map((entry) => (
-                                <article
-                                    key={entry.id}
-                                    className="mt-3 rounded-2xl border border-orange-200 bg-orange-50/60 p-4"
-                                >
-                                    <div className="flex items-start gap-3">
-                                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
-                                            <Icon name="wrench" size={18} />
-                                        </span>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-sm font-bold text-neutral-900">
-                                                {entry.asset}
-                                            </p>
-                                            <p className="mt-1 text-micro text-neutral-600">
-                                                {formatDate(entry.start)}
-                                                {entry.end !== entry.start
-                                                    ? ` – ${formatDate(entry.end)}`
-                                                    : ''}
-                                            </p>
-                                            {(entry.startTime ||
-                                                entry.endTime) && (
-                                                <p className="mt-1 text-micro text-neutral-500">
-                                                    {entry.startTime ||
-                                                        '--:--'}{' '}
-                                                    –{' '}
-                                                    {entry.endTime || '--:--'}
-                                                </p>
-                                            )}
-                                            <p className="mt-1 text-micro text-neutral-500">
-                                                Status pekerjaan:{' '}
-                                                {entry.workStatus}
-                                            </p>
-                                        </div>
-                                        <span
-                                            className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${getStatusColorClass('Maintenance')}`}
-                                        >
-                                            Maintenance
-                                        </span>
-                                    </div>
-                                </article>
-                            ))}
+                            )}
 
                             {/* FOOTER NOTE */}
                             <div className="mt-5 border-t border-orange-100 pt-4">
@@ -1064,11 +1149,14 @@ export default function BookingCalendarSection() {
                                         color="var(--palette-primary-600)"
                                     />
                                     <p className="text-micro leading-5 text-gray-400">
-                                        {selectedBookings.some(
+                                        {selectedBookings.length === 0 &&
+                                        selectedMaintenance.length > 0
+                                            ? 'Pilih kartu maintenance untuk melihat detail jadwal.'
+                                            : selectedBookings.some(
                                             (booking) => booking.publicView,
                                         )
-                                            ? 'Identitas peminjam hanya dapat dilihat oleh pengelola pada dashboard.'
-                                            : 'Informasi peminjam ditampilkan untuk membantu pengelola melakukan konfirmasi dan koordinasi pengembalian aset.'}
+                                              ? 'Identitas peminjam hanya dapat dilihat oleh pengelola pada dashboard.'
+                                              : 'Informasi peminjam ditampilkan untuk membantu pengelola melakukan konfirmasi dan koordinasi pengembalian aset.'}
                                     </p>
                                 </div>
                             </div>
@@ -1113,6 +1201,110 @@ export default function BookingCalendarSection() {
                 }
                 onClose={() => setSelectedBooking(null)}
             />
+            {selectedMaintenanceEntry &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                    <div
+                        className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="landing-maintenance-detail-title"
+                        onMouseDown={(event) => {
+                            if (event.target === event.currentTarget) {
+                                setSelectedMaintenanceEntry(null);
+                            }
+                        }}
+                    >
+                        <article className="mobile-standard-detail-dialog flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl">
+                            <header className="flex shrink-0 items-center justify-between gap-4 border-b border-orange-100 bg-orange-50 px-5 py-4 sm:px-7">
+                                <div className="min-w-0">
+                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-orange-700">
+                                        Detail jadwal maintenance
+                                    </p>
+                                    <h2
+                                        id="landing-maintenance-detail-title"
+                                        className="mt-1 truncate text-lg font-bold text-neutral-950"
+                                    >
+                                        {selectedMaintenanceEntry.asset}
+                                    </h2>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setSelectedMaintenanceEntry(null)
+                                    }
+                                    aria-label="Tutup detail maintenance"
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition hover:bg-neutral-100"
+                                >
+                                    <Icon name="close" size={17} />
+                                </button>
+                            </header>
+                            <div className="min-h-0 overflow-y-auto p-5 sm:p-7">
+                                <div className="flex items-start gap-4 rounded-2xl border border-orange-200 bg-orange-50/60 p-4">
+                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                                        <Icon name="wrench" size={20} />
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-orange-700">
+                                            Pemeliharaan aset
+                                        </p>
+                                        <p className="mt-1 text-sm font-bold text-neutral-900">
+                                            {selectedMaintenanceEntry.asset}
+                                        </p>
+                                        <span
+                                            className={`mt-2 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${getStatusColorClass('Maintenance')}`}
+                                        >
+                                            Maintenance
+                                        </span>
+                                    </div>
+                                </div>
+                                <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+                                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                        <dt className="text-[10px] font-medium text-neutral-500">
+                                            Tanggal mulai
+                                        </dt>
+                                        <dd className="mt-1 text-sm font-semibold text-neutral-900">
+                                            {formatDate(
+                                                selectedMaintenanceEntry.start,
+                                            )}
+                                        </dd>
+                                    </div>
+                                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                        <dt className="text-[10px] font-medium text-neutral-500">
+                                            Tanggal selesai
+                                        </dt>
+                                        <dd className="mt-1 text-sm font-semibold text-neutral-900">
+                                            {formatDate(
+                                                selectedMaintenanceEntry.end,
+                                            )}
+                                        </dd>
+                                    </div>
+                                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                        <dt className="text-[10px] font-medium text-neutral-500">
+                                            Waktu pemeliharaan
+                                        </dt>
+                                        <dd className="mt-1 text-sm font-semibold text-neutral-900">
+                                            {selectedMaintenanceEntry.startTime ||
+                                                '--:--'}{' '}
+                                            –{' '}
+                                            {selectedMaintenanceEntry.endTime ||
+                                                '--:--'}
+                                        </dd>
+                                    </div>
+                                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                        <dt className="text-[10px] font-medium text-neutral-500">
+                                            Status pekerjaan
+                                        </dt>
+                                        <dd className="mt-1 text-sm font-semibold text-neutral-900">
+                                            {selectedMaintenanceEntry.workStatus}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </article>
+                    </div>,
+                    document.body,
+                )}
         </section>
     );
 }

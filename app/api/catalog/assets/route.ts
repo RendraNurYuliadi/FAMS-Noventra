@@ -258,7 +258,7 @@ async function GETHandler(request: Request) {
                     fundingSource: display.fundingSource,
                     description: display.description,
                     images: display.images,
-                    units: display.units,
+                    ...(isManager ? { units: display.units } : {}),
                     createdAt: display.createdAt,
                     borrowingProgress: (
                         borrowingsByAssetId.get(asset._id.toString()) ?? []
@@ -284,10 +284,14 @@ async function GETHandler(request: Request) {
                         return {
                             code: borrowing.code,
                             quantity: borrowedAsset.quantity,
-                            unitCodes: getBorrowedUnitCodes(
-                                borrowedAsset,
-                                asset,
-                            ),
+                            ...(isManager
+                                ? {
+                                      unitCodes: getBorrowedUnitCodes(
+                                          borrowedAsset,
+                                          asset,
+                                      ),
+                                  }
+                                : {}),
                             approvalStatus: borrowing.approvalStatus,
                             borrower: borrowing.borrower,
                             borrowerPhoto: borrower?.avatar ?? '',

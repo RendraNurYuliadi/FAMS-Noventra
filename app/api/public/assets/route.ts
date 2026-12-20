@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withActivity } from '@/lib/server/activity';
+import { getSessionUser } from '@/lib/server/auth';
 import { getDb } from '@/lib/server/db';
 import {
     ensureAssetDataModel,
@@ -39,6 +40,9 @@ type PublicMaintenanceDocument = {
 
 async function GETHandler() {
     try {
+        const user = await getSessionUser();
+        const canViewUnitQr =
+            user?.role === 'admin' || user?.role === 'pengelola';
         const db = await getDb();
         await ensureAssetDataModel(db);
         const assetDocuments = await db
@@ -46,6 +50,9 @@ async function GETHandler() {
             .find({})
             .sort({ createdAt: -1 })
             .toArray();
+        const assetDocumentsById = new Map(
+            assetDocuments.map((asset) => [asset._id.toString(), asset]),
+        );
         const borrowings = db.collection<BorrowingDocument>('borrowings');
         await ensureBorrowingApprovalStatuses(borrowings);
         const [totalBorrowings, pendingApprovals, pendingDamageReports] =
@@ -64,9 +71,6 @@ async function GETHandler() {
                 'Dipinjam',
                 'Diproses Pengembalian',
             ].includes(asset.status),
-        );
-        const assetDocumentsById = new Map(
-            assetDocuments.map((asset) => [asset._id.toString(), asset]),
         );
         const borrowingsByAssetId = new Map<string, BorrowingDocument[]>();
 
@@ -284,7 +288,7 @@ async function GETHandler() {
                 unit: asset.unit,
                 responsiblePerson: asset.responsiblePerson,
                 quantity: asset.quantity,
-                units: asset.units,
+                ...(canViewUnitQr ? { units: asset.units } : {}),
                 condition: asset.condition,
                 status: asset.status,
                 statusBreakdown:
@@ -312,10 +316,14 @@ async function GETHandler() {
                     return {
                         code: '',
                         quantity: borrowedAsset.quantity,
-                        unitCodes: getBorrowedUnitCodes(
-                            borrowedAsset,
-                            assetDocumentsById.get(asset.id),
-                        ),
+                        ...(canViewUnitQr
+                            ? {
+                                  unitCodes: getBorrowedUnitCodes(
+                                      borrowedAsset,
+                                      assetDocumentsById.get(asset.id),
+                                  ),
+                              }
+                            : {}),
                         approvalStatus:
                             borrowing.approvalStatus ??
                             'Menunggu Persetujuan',

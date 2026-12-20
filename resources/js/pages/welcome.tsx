@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import FloatingActions from '../components/FloatingActions';
@@ -48,7 +48,7 @@ export default function Welcome() {
         useState<OverviewMetrics | null>(null);
     const [publicCatalogLoading, setPublicCatalogLoading] = useState(true);
     const [publicCatalogError, setPublicCatalogError] = useState('');
-    const [scrollProgress, setScrollProgress] = useState(0);
+    const scrollProgressRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         let frameId = 0;
@@ -61,15 +61,11 @@ export default function Welcome() {
                     window.innerHeight;
                 const progress =
                     scrollableHeight > 0
-                        ? Math.min(
-                              100,
-                              Math.max(
-                                  0,
-                                  (window.scrollY / scrollableHeight) * 100,
-                              ),
-                          )
+                        ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight))
                         : 0;
-                setScrollProgress(progress);
+                if (scrollProgressRef.current) {
+                    scrollProgressRef.current.style.transform = `scaleX(${progress})`;
+                }
             });
         };
 
@@ -95,7 +91,7 @@ export default function Welcome() {
 
         managementRequest<PublicCatalogResponse>(
             '/api/public/assets',
-            { cacheDurationMs: 0 },
+            { cacheDurationMs: 15_000 },
         )
             .then((response) => {
                 if (!Array.isArray(response.assets)) {
@@ -142,10 +138,9 @@ export default function Welcome() {
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
-                    entry.target.classList.toggle(
-                        'scroll-reveal-visible',
-                        entry.isIntersecting,
-                    );
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('scroll-reveal-visible');
+                    observer.unobserve(entry.target);
                 });
             },
             {
@@ -173,8 +168,9 @@ export default function Welcome() {
                 aria-hidden="true"
             >
                 <div
-                    className="h-full origin-left bg-primary-500 shadow-[0_0_12px_var(--palette-primary-500-alpha-45)] transition-[width] duration-150 ease-out"
-                    style={{ width: `${scrollProgress}%` }}
+                    ref={scrollProgressRef}
+                    className="h-full origin-left bg-primary-500 shadow-[0_0_12px_var(--palette-primary-500-alpha-45)]"
+                    style={{ transform: 'scaleX(0)' }}
                 />
             </div>
 

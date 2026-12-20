@@ -34,12 +34,59 @@ const conditions: readonly AssetCondition[] = [
     'Rusak Ringan',
     'Rusak Berat',
 ];
+type MaintenanceScheduleInput = {
+    startDate: string;
+    endDate: string;
+    startTime: string;
+    endTime: string;
+    technician: string;
+    notes: string;
+};
 
 function isAssetCondition(value: unknown): value is AssetCondition {
     return (
         typeof value === 'string' &&
         conditions.some((condition) => condition === value)
     );
+}
+
+function isMaintenanceScheduleInput(
+    value: unknown,
+): value is MaintenanceScheduleInput {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        'startDate' in value &&
+        typeof value.startDate === 'string' &&
+        'endDate' in value &&
+        typeof value.endDate === 'string' &&
+        'startTime' in value &&
+        typeof value.startTime === 'string' &&
+        'endTime' in value &&
+        typeof value.endTime === 'string' &&
+        'technician' in value &&
+        typeof value.technician === 'string' &&
+        'notes' in value &&
+        typeof value.notes === 'string'
+    );
+}
+
+function isValidDate(value: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(`${value}T00:00:00.000Z`);
+    return (
+        !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value
+    );
+}
+
+function todayInJakarta() {
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(new Date());
 }
 
 function errorResponse(message: string, status = 422) {
@@ -86,6 +133,18 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             'notes' in payload
                 ? payload.notes
                 : undefined;
+        const maintenanceScheduleValue =
+            typeof payload === 'object' &&
+            payload !== null &&
+            'maintenanceSchedule' in payload
+                ? payload.maintenanceSchedule
+                : undefined;
+        const decisionNoteValue =
+            typeof payload === 'object' &&
+            payload !== null &&
+            'decisionNote' in payload
+                ? payload.decisionNote
+                : undefined;
         if (
             typeof payload !== 'object' ||
             payload === null ||
@@ -97,7 +156,9 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             !isAssetCondition(conditionValue) ||
             (notesValue !== undefined &&
                 (typeof notesValue !== 'string' ||
-                    notesValue.trim().length > 2000))
+                    notesValue.trim().length > 2000)) ||
+            (decisionNoteValue !== undefined &&
+                typeof decisionNoteValue !== 'string')
         ) {
             return errorResponse('Lengkapi kondisi aset dengan benar.');
         }
@@ -107,6 +168,47 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
             typeof unitIdValue === 'string' ? unitIdValue : undefined;
         const inspectionCondition = conditionValue;
         const notes = typeof notesValue === 'string' ? notesValue.trim() : '';
+        const maintenanceSchedule =
+            inspectionCondition !== 'Baik' &&
+            isMaintenanceScheduleInput(maintenanceScheduleValue)
+                ? {
+                      ...maintenanceScheduleValue,
+                      technician: maintenanceScheduleValue.technician.trim(),
+                      notes: maintenanceScheduleValue.notes.trim(),
+                  }
+                : undefined;
+        const decisionNote =
+            typeof decisionNoteValue === 'string'
+                ? decisionNoteValue.trim()
+                : '';
+        if (
+            inspectionCondition !== 'Baik' &&
+            (!maintenanceSchedule ||
+                !isValidDate(maintenanceSchedule.startDate) ||
+                !isValidDate(maintenanceSchedule.endDate) ||
+                maintenanceSchedule.startDate < todayInJakarta() ||
+                maintenanceSchedule.endDate <
+                    maintenanceSchedule.startDate ||
+                !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(
+                    maintenanceSchedule.startTime,
+                ) ||
+                !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(
+                    maintenanceSchedule.endTime,
+                ) ||
+                (maintenanceSchedule.endDate ===
+                    maintenanceSchedule.startDate &&
+                    maintenanceSchedule.endTime <=
+                        maintenanceSchedule.startTime) ||
+                maintenanceSchedule.technician.length < 2 ||
+                maintenanceSchedule.technician.length > 120 ||
+                maintenanceSchedule.notes.length > 1000 ||
+                decisionNote.length < 5 ||
+                decisionNote.length > 2000)
+        ) {
+            return errorResponse(
+                'Lengkapi jadwal, nama teknisi, dan catatan keputusan dengan benar.',
+            );
+        }
         const db = await getDb();
         await ensureReturnDataModel(db);
         const returnId = new ObjectId(id);
@@ -156,6 +258,9 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
         const oldInspectedBy = returnAsset.inspectedBy;
         const oldInspectionCondition = returnAsset.inspectionCondition;
         const oldInspectionNotes = returnAsset.inspectionNotes;
+        const oldMaintenanceSchedule = returnAsset.maintenanceSchedule;
+        const oldMaintenanceDecisionNote =
+            returnAsset.maintenanceDecisionNote;
         const returnFilter = {
             _id: returnId,
             assets: {
@@ -204,6 +309,18 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                                       oldInspectionNotes,
                               }
                             : {}),
+                        ...(oldMaintenanceSchedule
+                            ? {
+                                  'assets.$.maintenanceSchedule':
+                                      oldMaintenanceSchedule,
+                              }
+                            : {}),
+                        ...(oldMaintenanceDecisionNote !== undefined
+                            ? {
+                                  'assets.$.maintenanceDecisionNote':
+                                      oldMaintenanceDecisionNote,
+                              }
+                            : {}),
                         updatedAt: new Date(),
                     },
                     $unset: {
@@ -218,6 +335,12 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                             : {}),
                         ...(oldInspectionNotes === undefined
                             ? { 'assets.$.inspectionNotes': '' }
+                            : {}),
+                        ...(!oldMaintenanceSchedule
+                            ? { 'assets.$.maintenanceSchedule': '' }
+                            : {}),
+                        ...(oldMaintenanceDecisionNote === undefined
+                            ? { 'assets.$.maintenanceDecisionNote': '' }
                             : {}),
                     },
                 },
@@ -238,7 +361,23 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
                     'assets.$.inspectedAt': now,
                     'assets.$.inspectedBy': inspectorId,
                     updatedAt: now,
+                    ...(maintenanceSchedule
+                        ? {
+                              'assets.$.maintenanceSchedule':
+                                  maintenanceSchedule,
+                              'assets.$.maintenanceDecisionNote':
+                                  decisionNote,
+                          }
+                        : {}),
                 },
+                ...(inspectionCondition === 'Baik'
+                    ? {
+                          $unset: {
+                              'assets.$.maintenanceSchedule': '',
+                              'assets.$.maintenanceDecisionNote': '',
+                          },
+                      }
+                    : {}),
             },
         );
         if (returnUpdate.matchedCount !== 1) {

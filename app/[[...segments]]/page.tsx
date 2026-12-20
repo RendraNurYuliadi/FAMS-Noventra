@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { notFound, redirect } from 'next/navigation';
 import {
     getPasswordResetEmail,
@@ -97,10 +98,17 @@ export default async function Page({ params, searchParams }: Props) {
     }
     const user = await getSessionUser();
 
+    if (
+        pathname === '/dashboard/peminjaman' &&
+        (user?.role === 'admin' || user?.role === 'pengelola')
+    ) {
+        redirect('/dashboard/peminjaman/persetujuan');
+    }
+
     if (dashboardPaths.includes(pathname)) {
         if (!user) redirect('/login');
         if (!canAccessDashboardPath(user.role, pathname)) notFound();
-        await recordPageActivity(user, pathname);
+        after(() => recordPageActivity(user, pathname));
     } else if (guestOnlyPaths.includes(pathname) && user) {
         redirect('/dashboard');
     }

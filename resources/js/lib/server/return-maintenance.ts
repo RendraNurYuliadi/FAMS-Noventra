@@ -215,6 +215,10 @@ export async function ensureReturnMaintenanceCases(
                 returnAsset.name || returnAsset.code || returnAsset.id;
             const inspectionNote =
                 returnAsset.inspectionNotes?.trim() || '';
+            const decisionNote =
+                returnAsset.maintenanceDecisionNote?.trim() || '';
+            const maintenanceSchedule =
+                returnAsset.maintenanceSchedule;
             const code = await nextMaintenanceComplaintCode(
                 db,
                 sourceReturnAssetKey,
@@ -248,6 +252,7 @@ export async function ensureReturnMaintenanceCases(
                 description: [
                     `Kondisi ${condition} dicatat saat pemeriksaan pengembalian ${returnRequest.code}.`,
                     inspectionNote,
+                    decisionNote,
                 ]
                     .filter(Boolean)
                     .join(' ')
@@ -256,13 +261,34 @@ export async function ensureReturnMaintenanceCases(
                 updatedAt: reportedAt,
                 handler: actorName,
                 followUp:
+                    decisionNote ||
                     'Kondisi kerusakan telah dikonfirmasi langsung oleh pengelola saat aset dikembalikan. Aset masuk Maintenance tanpa persetujuan tambahan.',
+                ...(maintenanceSchedule
+                    ? {
+                          maintenanceSchedule: {
+                              ...maintenanceSchedule,
+                              scheduledBy:
+                                  returnAsset.inspectedBy ??
+                                  options.actorId ??
+                                  actorId,
+                              updatedAt: now,
+                          },
+                      }
+                    : {}),
                 history: [
                     {
                         status: 'Diproses',
                         action: 'Langsung masuk Maintenance dari pemeriksaan pengembalian',
                         note: [
                             `Pengembalian ${returnRequest.code} diproses oleh ${actorName}.`,
+                            decisionNote,
+                            ...(maintenanceSchedule
+                                ? [
+                                      `Jadwal: ${maintenanceSchedule.startDate} ${maintenanceSchedule.startTime} sampai ${maintenanceSchedule.endDate} ${maintenanceSchedule.endTime}`,
+                                      `Teknisi: ${maintenanceSchedule.technician}`,
+                                      maintenanceSchedule.notes,
+                                  ]
+                                : []),
                             inspectionNote,
                         ]
                             .filter(Boolean)

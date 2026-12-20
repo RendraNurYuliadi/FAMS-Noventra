@@ -18,7 +18,11 @@ import type { IconName } from '../../components/Icon';
 import ModalImageGallery from '../../components/ModalImageGallery';
 import Pagination from '../../components/Pagination';
 import { Head, usePage } from '../../lib/next-compat';
-import { getStatusColorClass, getStatusDotClass } from '../../lib/status-colors';
+import {
+    getStatusColorClass,
+    getStatusDotClass,
+    getStatusIconName,
+} from '../../lib/status-colors';
 import type { MaintenanceCalendarEntry } from '@/types/calendar';
 import {
     managementErrorMessage,
@@ -93,6 +97,8 @@ export type Borrowing = {
     participantCount?: string;
     approvalStatus: string;
     submittedAt: string;
+    pickedUpAt?: string;
+    isReturned?: boolean;
     calendarEnd?: string;
     calendarRedacted?: boolean;
     borrowerImage?: string;
@@ -519,6 +525,8 @@ export function BookingCalendar({
     const [today] = useState(() => localDateString(currentDate));
     const [selectedDate, setSelectedDate] = useState(today);
     const [selectedBookingId, setSelectedBookingId] = useState('');
+    const [selectedMaintenanceEntry, setSelectedMaintenanceEntry] =
+        useState<MaintenanceCalendarEntry | null>(null);
     const [selectedBookingsPage, setSelectedBookingsPage] = useState(1);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
     const bookingsPerPage = 5;
@@ -561,10 +569,13 @@ export function BookingCalendar({
     );
 
     useEffect(() => {
-        if (!isDetailOpen) return;
+        if (!isDetailOpen && !selectedMaintenanceEntry) return;
 
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setIsDetailOpen(false);
+            if (event.key === 'Escape') {
+                setIsDetailOpen(false);
+                setSelectedMaintenanceEntry(null);
+            }
         };
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
@@ -574,7 +585,7 @@ export function BookingCalendar({
             document.body.style.overflow = previousOverflow;
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [isDetailOpen]);
+    }, [isDetailOpen, selectedMaintenanceEntry]);
 
     function changeMonth(amount: number) {
         setCurrentDate(new Date(year, month + amount, 1));
@@ -587,6 +598,7 @@ export function BookingCalendar({
     function selectDate(date: string) {
         setSelectedDate(date);
         setSelectedBookingsPage(1);
+        setSelectedMaintenanceEntry(null);
         const firstBooking = bookings.find(
             (booking) => date >= booking.start && date <= booking.end,
         );
@@ -596,6 +608,7 @@ export function BookingCalendar({
     function selectBooking(booking: Booking, date: string) {
         setSelectedDate(date);
         setSelectedBookingId(booking.id);
+        setSelectedMaintenanceEntry(null);
         const index = bookings
             .filter(
                 (item) => date >= item.start && date <= item.end,
@@ -607,6 +620,16 @@ export function BookingCalendar({
         setIsDetailOpen(true);
     }
 
+    function selectMaintenance(
+        entry: MaintenanceCalendarEntry,
+        date: string,
+    ) {
+        setSelectedDate(date);
+        setSelectedBookingsPage(1);
+        setIsDetailOpen(false);
+        setSelectedMaintenanceEntry(entry);
+    }
+
     function goToToday() {
         const now = jakartaToday();
         const date = localDateString(now);
@@ -615,43 +638,45 @@ export function BookingCalendar({
     }
 
     return (
-        <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-neutral-200/85 bg-white p-4 shadow-[0_2px_12px_var(--palette-slate-900-alpha-03)] sm:p-6">
-            <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                <div>
+        <section className="relative isolate overflow-hidden">
+            <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                <div className="max-w-2xl">
                     <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-3 py-1.5 text-[9px] font-semibold uppercase tracking-widest text-orange-800">
                         <span className="size-2 rounded-full bg-orange-500" />
-                        Jadwal Peminjaman
+                        Kalender Peminjaman
                     </span>
-                    <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-2xl">
-                        Kalender Peminjaman <span className="text-orange-600">Aset</span>
+                    <h2 className="mt-3 text-display-sm font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
+                        Kalender Peminjaman{' '}
+                        <span className="text-[var(--palette-primary-600)]">
+                            Aset.
+                        </span>
                     </h2>
-                    <p className="mt-1 max-w-xl text-xs leading-5 text-gray-600">
-                        Pilih tanggal untuk melihat pengajuan yang disetujui atau
-                        masih menunggu persetujuan. Klik nama aset untuk membuka
-                        detail lengkap.
+                    <p className="mt-5 max-w-xl text-body leading-7 text-gray-600">
+                        Pantau jadwal peminjaman dan pemeliharaan aset
+                        fakultas berdasarkan tanggal secara lebih mudah dan
+                        terorganisir.
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <div className="rounded-xl border border-orange-200 bg-white px-3 py-2">
-                        <p className="text-[9px] text-gray-400">
+                <div className="flex items-center gap-3 rounded-2xl border border-orange-200/80 bg-white px-5 py-4 shadow-sm">
+                    <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--palette-primary-soft)] text-[var(--palette-primary-600)]">
+                        <Icon name="calendar-days" size={22} />
+                    </div>
+                    <div>
+                        <p className="text-micro font-medium text-gray-400">
                             Jadwal bulan ini
                         </p>
-                        <p className="mt-0.5 text-sm font-semibold text-[var(--palette-text-primary)]">
-                            {monthlyBookings.length} peminjaman ·{' '}
-                            {monthlyMaintenance.length} maintenance
+                        <p className="text-subheading font-bold text-[var(--palette-text-primary)]">
+                            {monthlyBookings.length} Peminjaman ·{' '}
+                            {monthlyMaintenance.length} Maintenance
+                        </p>
+                        <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-orange-700">
+                            Data terkini
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={goToToday}
-                        className="rounded-xl bg-primary-500 px-4 py-3 text-[10px] font-semibold text-white shadow-xs shadow-primary-500/20 transition hover:bg-primary-600"
-                    >
-                        Hari ini
-                    </button>
                 </div>
             </div>
 
-            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_430px]">
+            <div className="space-y-6">
                 <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_var(--palette-primary-700-alpha-06)]">
                     <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] via-[var(--palette-surface-warm-canvas)] to-[var(--palette-surface-warm-deep)] px-5 py-6 text-neutral-900 sm:px-7">
                         <div className="pointer-events-none absolute -top-24 -right-10 size-64 rounded-full bg-orange-200/40 blur-3xl" />
@@ -734,9 +759,21 @@ export function BookingCalendar({
                             </span>
                         </span>
                         <span className="inline-flex items-center gap-2">
-                            <span className="size-3 rounded-sm bg-[var(--palette-primary-700)]" />
+                            <span className={`size-3 rounded-sm ${getStatusDotClass('Dipinjam')}`} />
                             <span className="text-[10px] font-medium text-gray-700">
                                 Ada peminjaman
+                            </span>
+                        </span>
+                        <span className="inline-flex items-center gap-2">
+                            <span className={`size-3 rounded-sm ${getStatusDotClass('Menunggu')}`} />
+                            <span className="text-[10px] font-medium text-gray-700">
+                                Menunggu persetujuan
+                            </span>
+                        </span>
+                        <span className="inline-flex items-center gap-2">
+                            <span className={`size-3 rounded-sm ${getStatusDotClass('Maintenance')}`} />
+                            <span className="text-[10px] font-medium text-gray-700">
+                                Maintenance
                             </span>
                         </span>
                     </div>
@@ -860,10 +897,18 @@ export function BookingCalendar({
                                             </button>
                                         ))}
                                         {dayMaintenance.slice(0, 1).map((entry) => (
-                                            <div
+                                            <button
+                                                type="button"
                                                 key={entry.id}
+                                                onClick={() =>
+                                                    selectMaintenance(
+                                                        entry,
+                                                        cell.date,
+                                                    )
+                                                }
+                                                aria-label={`Lihat detail maintenance ${entry.asset}`}
                                                 title={`Maintenance: ${entry.asset}`}
-                                                className={`flex w-full min-w-0 items-center gap-1.5 truncate rounded-md border px-1.5 py-1 text-[9px] font-semibold sm:px-2 sm:text-[10px] ${getStatusColorClass('Maintenance')}`}
+                                                className={`pointer-events-auto flex w-full min-w-0 items-center gap-1.5 truncate rounded-md border px-1.5 py-1 text-left text-[9px] font-semibold sm:px-2 sm:text-[10px] ${getStatusColorClass('Maintenance')}`}
                                             >
                                                 <span
                                                     className={`size-1.5 shrink-0 rounded-full ${getStatusDotClass('Maintenance')}`}
@@ -876,7 +921,7 @@ export function BookingCalendar({
                                                 <span className="block truncate text-[9px] leading-tight font-bold sm:text-[10px]">
                                                     {entry.asset}
                                                 </span>
-                                            </div>
+                                            </button>
                                         ))}
                                         {dayScheduleCount >
                                             Math.min(dayBookings.length, 1) +
@@ -938,91 +983,267 @@ export function BookingCalendar({
                             );
                         })}
                     </div>
-                    <div className="mt-4 flex flex-wrap gap-4 border-t border-orange-100 pt-4">
-                        {[
-                            { label: 'Peminjaman', status: 'Dipinjam' },
-                            { label: 'Menunggu persetujuan', status: 'Menunggu' },
-                            { label: 'Maintenance', status: 'Maintenance' },
-                        ].map((item) => (
-                            <span
-                                key={item.label}
-                                className="inline-flex items-center gap-2 text-[10px] text-gray-600"
-                            >
-                                <span
-                                    className={`size-2.5 rounded-full ${getStatusDotClass(item.status)}`}
-                                />
-                                {item.label}
-                            </span>
-                        ))}
-                    </div>
                     </div>
                 </div>
 
-                <aside className="flex min-w-0 flex-col rounded-[1.5rem] border border-orange-200/80 bg-white p-4 shadow-[0_12px_45px_var(--palette-primary-700-alpha-05)] sm:p-5">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-orange-700">
-                        Jadwal aset tanggal terpilih
-                    </span>
-                    <h3 className="mt-2 text-lg font-semibold text-[var(--palette-text-primary)]">
-                        {formatDate(selectedDate)}
-                    </h3>
-                    <p className="mt-1 text-[10px] text-gray-500">
-                        {selectedBookings.length} peminjaman ·{' '}
-                        {selectedMaintenance.length} maintenance
-                    </p>
-                    <div className="my-4 h-px bg-orange-100" />
-                    {selectedBookings.length ? (
-                        <div className="space-y-2">
+                <aside className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_var(--palette-primary-700-alpha-06)]">
+                    <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-5 py-6 text-neutral-900">
+                        <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full bg-orange-200/40 blur-3xl" />
+                        <div className="relative">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                    <Icon
+                                        name="calendar-days"
+                                        size={17}
+                                        className="text-primary-600"
+                                    />
+                                    <p className="text-micro font-bold tracking-widest text-primary-600 uppercase">
+                                        Detail Jadwal Aset
+                                    </p>
+                                </div>
+                                {selectedDate === today && (
+                                    <span className="rounded-full bg-primary-500 px-3 py-1 text-[10px] font-bold text-white">
+                                        HARI INI
+                                    </span>
+                                )}
+                            </div>
+                            <h3 className="mt-4 text-xl font-bold tracking-tight text-neutral-900">
+                                {formatDate(selectedDate)}
+                            </h3>
+                            <p className="mt-1.5 text-caption text-neutral-500">
+                                {selectedBookings.length} peminjaman ·{' '}
+                                {selectedMaintenance.length} maintenance
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex flex-1 flex-col p-4 sm:p-5">
+                    {selectedBookings.length || selectedMaintenance.length ? (
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {visibleSelectedBookings.map((booking) => (
-                                    <button
+                                    <article
                                         key={booking.id}
-                                        type="button"
-                                        onClick={() => {
-                                            setSelectedBookingId(booking.id);
-                                            setIsDetailOpen(true);
-                                        }}
-                                        aria-label={`Lihat detail peminjaman ${booking.code}`}
-                                        title="Klik untuk melihat detail peminjaman"
-                                        aria-pressed={
-                                            selectedBooking?.id === booking.id
-                                        }
-                                        className={`group flex w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 ${
-                                            selectedBooking?.id === booking.id
-                                                ? 'border-orange-400 bg-orange-50'
-                                                : 'border-orange-100 bg-white hover:border-orange-300 hover:bg-orange-50/60'
-                                        }`}
+                                        className="overflow-hidden rounded-2xl border border-orange-100 bg-white transition duration-300 hover:border-orange-300 hover:shadow-[0_6px_20px_var(--palette-primary-700-alpha-07)]"
                                     >
-                                        <FallbackImage
-                                            src={booking.assets[0]?.image}
-                                            fallback="asset"
-                                            alt=""
-                                            className="size-12 shrink-0 rounded-lg object-cover"
-                                        />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-xs font-semibold text-neutral-900">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                selectBooking(
+                                                    booking,
+                                                    selectedDate,
+                                                )
+                                            }
+                                            aria-label={`Buka peminjaman ${booking.asset}`}
+                                            className="block w-full border-b border-orange-100 bg-[var(--palette-surface-warm-canvas)] p-4 text-left transition hover:bg-[var(--palette-surface-warm-pale)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+                                        >
+                                            <div className="mb-3 flex items-center justify-between gap-2">
+                                                <span
+                                                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[10px] font-bold ${getStatusColorClass(
+                                                        booking.status ===
+                                                            'Berlangsung'
+                                                            ? 'Dipinjam'
+                                                            : booking.status ===
+                                                                'Menunggu'
+                                                              ? 'Menunggu'
+                                                              : 'Disetujui',
+                                                    )}`}
+                                                >
+                                                    <Icon
+                                                        name={getStatusIconName(
+                                                            booking.status,
+                                                        )}
+                                                        size={12}
+                                                    />
+                                                    {displayStatus(
+                                                        booking.status,
+                                                    )}
+                                                </span>
+                                                <span className="text-micro font-semibold text-gray-400">
+                                                    #{booking.code}
+                                                </span>
+                                            </div>
+                                            <h4 className="text-body font-bold text-[var(--palette-text-primary)]">
                                                 {booking.asset}
-                                            </span>
-                                            <span className="mt-1 block truncate text-[10px] text-neutral-500">
-                                                {booking.borrower} ·{' '}
-                                                {booking.code}
-                                            </span>
-                                        </span>
-                                        <span className="ml-auto flex shrink-0 items-center gap-2">
-                                            <StatusBadge
-                                                status={booking.status}
-                                                iconOnlyOnMobile
-                                                className="h-7 shrink-0 rounded-full px-2.5 py-0 text-[9px]"
+                                            </h4>
+                                            <p className="mt-1 text-micro text-gray-500">
+                                                {booking.assets[0]?.code ||
+                                                    booking.code}{' '}
+                                                ·{' '}
+                                                {booking.assets[0]?.type ||
+                                                    booking.assetType}
+                                            </p>
+                                        </button>
+
+                                        <div className="space-y-4 p-4">
+                                            <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3">
+                                                <FallbackImage
+                                                    src={booking.borrowerImage}
+                                                    fallback="profile"
+                                                    alt={`Foto ${booking.borrower}`}
+                                                    className="size-10 shrink-0 rounded-full object-cover"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                                                        Peminjam
+                                                    </p>
+                                                    <p className="truncate text-sm font-bold text-gray-900">
+                                                        {booking.borrower}
+                                                    </p>
+                                                    <p className="mt-0.5 truncate text-xs text-gray-500">
+                                                        {booking.borrowerType}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="rounded-xl border border-orange-100 bg-[var(--palette-primary-50)] p-3">
+                                                <p className="mb-3 text-[10px] font-bold tracking-widest text-[var(--palette-primary-700)] uppercase">
+                                                    Periode Peminjaman
+                                                </p>
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <div>
+                                                        <p className="text-[10px] text-gray-500">
+                                                            Tanggal pinjam
+                                                        </p>
+                                                        <p className="mt-1 text-micro font-bold text-gray-800">
+                                                            {formatDate(
+                                                                booking.start,
+                                                            )}
+                                                        </p>
+                                                    </div>
+                                                    <Icon
+                                                        name="arrow-right"
+                                                        size={16}
+                                                        color="var(--palette-primary-600)"
+                                                    />
+                                                    <div className="text-right">
+                                                        <p className="text-[10px] text-gray-500">
+                                                            Batas kembali
+                                                        </p>
+                                                        <p className="mt-1 text-micro font-bold text-gray-800">
+                                                            {formatDate(
+                                                                booking.end,
+                                                            )}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    selectBooking(
+                                                        booking,
+                                                        selectedDate,
+                                                    )
+                                                }
+                                                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-micro font-bold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
                                             >
-                                                {displayStatus(booking.status)}
-                                            </StatusBadge>
-                                            <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-orange-600 px-2.5 text-[9px] font-semibold text-white shadow-sm transition group-hover:bg-orange-700">
-                                                Lihat detail
-                                                <Icon name="arrow-right" size={12} />
+                                                Lihat detail peminjaman
+                                                <Icon
+                                                    name="arrow-right"
+                                                    size={14}
+                                                />
+                                            </button>
+                                        </div>
+                                    </article>
+                            ))}
+                            {selectedMaintenance.map((entry) => (
+                                <article
+                                    key={entry.id}
+                                    className="overflow-hidden rounded-2xl border border-orange-100 bg-white transition duration-300 hover:border-orange-300 hover:shadow-[0_6px_20px_var(--palette-primary-700-alpha-07)]"
+                                >
+                                    <div className="border-b border-orange-100 bg-[var(--palette-surface-warm-canvas)] p-4">
+                                        <div className="mb-3 flex items-center justify-between gap-2">
+                                            <span
+                                                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[10px] font-bold ${getStatusColorClass('Maintenance')}`}
+                                            >
+                                                <Icon
+                                                    name="wrench"
+                                                    size={12}
+                                                />
+                                                Maintenance
                                             </span>
-                                        </span>
-                                    </button>
+                                            <span className="text-micro font-semibold text-gray-400">
+                                                JADWAL ASET
+                                            </span>
+                                        </div>
+                                        <h4 className="text-body font-bold text-[var(--palette-text-primary)]">
+                                            {entry.asset}
+                                        </h4>
+                                        <p className="mt-1 text-micro text-gray-500">
+                                            Pemeliharaan aset
+                                        </p>
+                                    </div>
+                                    <div className="space-y-4 p-4">
+                                        <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3">
+                                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                                                <Icon
+                                                    name="wrench"
+                                                    size={17}
+                                                />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                                                    Status pekerjaan
+                                                </p>
+                                                <p className="mt-1 truncate text-sm font-bold text-gray-900">
+                                                    {entry.workStatus}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="rounded-xl border border-orange-100 bg-[var(--palette-primary-50)] p-3">
+                                            <p className="mb-3 text-[10px] font-bold tracking-widest text-[var(--palette-primary-700)] uppercase">
+                                                Periode Maintenance
+                                            </p>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div>
+                                                    <p className="text-[10px] text-gray-500">
+                                                        Tanggal mulai
+                                                    </p>
+                                                    <p className="mt-1 text-micro font-bold text-gray-800">
+                                                        {formatDate(entry.start)}
+                                                    </p>
+                                                </div>
+                                                <Icon
+                                                    name="arrow-right"
+                                                    size={16}
+                                                    color="var(--palette-primary-600)"
+                                                />
+                                                <div className="text-right">
+                                                    <p className="text-[10px] text-gray-500">
+                                                        Tanggal selesai
+                                                    </p>
+                                                    <p className="mt-1 text-micro font-bold text-gray-800">
+                                                        {formatDate(entry.end)}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <p className="mt-3 border-t border-orange-100 pt-2 text-[10px] text-gray-500">
+                                                Waktu:{' '}
+                                                {entry.startTime || '--:--'} –{' '}
+                                                {entry.endTime || '--:--'}
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                selectMaintenance(
+                                                    entry,
+                                                    selectedDate,
+                                                )
+                                            }
+                                            className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-micro font-bold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                                        >
+                                            Lihat detail maintenance
+                                            <Icon
+                                                name="arrow-right"
+                                                size={14}
+                                            />
+                                        </button>
+                                    </div>
+                                </article>
                             ))}
                         </div>
-                    ) : selectedMaintenance.length === 0 ? (
+                    ) : (
                         <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-orange-200 bg-[var(--palette-surface-warm-canvas)] px-5 py-10 text-center">
                             <Icon
                                 name="calendar"
@@ -1030,51 +1251,14 @@ export function BookingCalendar({
                                 className="text-orange-500"
                             />
                             <h4 className="mt-3 text-xs font-semibold text-neutral-800">
-                                Tidak ada peminjaman
+                                Tidak ada jadwal aset
                             </h4>
                             <p className="mt-2 max-w-52 text-[10px] leading-5 text-neutral-500">
                                 Pilih tanggal lain untuk melihat jadwal yang
                                 tercatat.
                             </p>
                         </div>
-                    ) : null}
-                    {selectedMaintenance.map((entry) => (
-                        <article
-                            key={entry.id}
-                            className="mt-2 rounded-xl border border-orange-200 bg-orange-50/60 p-3"
-                        >
-                            <div className="flex items-start gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-orange-700">
-                                    <Icon name="wrench" size={18} />
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                    <p className="truncate text-xs font-semibold text-neutral-900">
-                                        {entry.asset}
-                                    </p>
-                                    <p className="mt-1 text-[10px] text-neutral-600">
-                                        {formatDate(entry.start)}
-                                        {entry.end !== entry.start
-                                            ? ` – ${formatDate(entry.end)}`
-                                            : ''}
-                                    </p>
-                                    {(entry.startTime || entry.endTime) && (
-                                        <p className="mt-1 text-[10px] text-neutral-500">
-                                            {entry.startTime || '--:--'} –{' '}
-                                            {entry.endTime || '--:--'}
-                                        </p>
-                                    )}
-                                    <p className="mt-1 text-[10px] text-neutral-500">
-                                        Status laporan: {entry.workStatus}
-                                    </p>
-                                </div>
-                                <span
-                                    className={`shrink-0 rounded-full border px-2 py-1 text-[9px] font-semibold ${getStatusColorClass('Maintenance')}`}
-                                >
-                                    Maintenance
-                                </span>
-                            </div>
-                        </article>
-                    ))}
+                    )}
                     {selectedBookings.length > bookingsPerPage && (
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-orange-100 pt-4">
                             <p className="text-[10px] text-neutral-500">
@@ -1097,8 +1281,113 @@ export function BookingCalendar({
                             />
                         </div>
                     )}
+                    </div>
                 </aside>
             </div>
+            {selectedMaintenanceEntry &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                    <div
+                        className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="maintenance-calendar-detail-title"
+                        onMouseDown={(event) => {
+                            if (event.target === event.currentTarget) {
+                                setSelectedMaintenanceEntry(null);
+                            }
+                        }}
+                    >
+                        <article className="mobile-standard-detail-dialog flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl">
+                            <header className="flex shrink-0 items-center justify-between gap-4 border-b border-orange-100 bg-orange-50 px-5 py-4 sm:px-7">
+                                <div className="min-w-0">
+                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-orange-700">
+                                        Detail jadwal maintenance
+                                    </p>
+                                    <h2
+                                        id="maintenance-calendar-detail-title"
+                                        className="mt-1 truncate text-lg font-bold text-neutral-950"
+                                    >
+                                        {selectedMaintenanceEntry.asset}
+                                    </h2>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setSelectedMaintenanceEntry(null)
+                                    }
+                                    aria-label="Tutup detail maintenance"
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition hover:bg-neutral-100"
+                                >
+                                    <Icon name="close" size={17} />
+                                </button>
+                            </header>
+                            <div className="min-h-0 overflow-y-auto p-5 sm:p-7">
+                                <div className="flex items-start gap-4 rounded-2xl border border-orange-200 bg-orange-50/60 p-4">
+                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                                        <Icon name="wrench" size={20} />
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-orange-700">
+                                            Pemeliharaan aset
+                                        </p>
+                                        <p className="mt-1 text-sm font-bold text-neutral-900">
+                                            {selectedMaintenanceEntry.asset}
+                                        </p>
+                                        <span
+                                            className={`mt-2 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${getStatusColorClass('Maintenance')}`}
+                                        >
+                                            Maintenance
+                                        </span>
+                                    </div>
+                                </div>
+                                <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+                                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                        <dt className="text-[10px] font-medium text-neutral-500">
+                                            Tanggal mulai
+                                        </dt>
+                                        <dd className="mt-1 text-sm font-semibold text-neutral-900">
+                                            {formatDate(
+                                                selectedMaintenanceEntry.start,
+                                            )}
+                                        </dd>
+                                    </div>
+                                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                        <dt className="text-[10px] font-medium text-neutral-500">
+                                            Tanggal selesai
+                                        </dt>
+                                        <dd className="mt-1 text-sm font-semibold text-neutral-900">
+                                            {formatDate(
+                                                selectedMaintenanceEntry.end,
+                                            )}
+                                        </dd>
+                                    </div>
+                                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                        <dt className="text-[10px] font-medium text-neutral-500">
+                                            Waktu pemeliharaan
+                                        </dt>
+                                        <dd className="mt-1 text-sm font-semibold text-neutral-900">
+                                            {selectedMaintenanceEntry.startTime ||
+                                                '--:--'}{' '}
+                                            –{' '}
+                                            {selectedMaintenanceEntry.endTime ||
+                                                '--:--'}
+                                        </dd>
+                                    </div>
+                                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
+                                        <dt className="text-[10px] font-medium text-neutral-500">
+                                            Status pekerjaan
+                                        </dt>
+                                        <dd className="mt-1 text-sm font-semibold text-neutral-900">
+                                            {selectedMaintenanceEntry.workStatus}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </article>
+                    </div>,
+                    document.body,
+                )}
             {selectedBooking &&
                 isDetailOpen &&
                 typeof document !== 'undefined' &&
@@ -2062,10 +2351,29 @@ function AssetCategoryCard({ assets }: { assets: Asset[] }) {
     );
 }
 
-function PopularAssets({ borrowings }: { borrowings: Borrowing[] }) {
+function PopularAssets({
+    borrowings,
+    assets,
+    isBorrower,
+}: {
+    borrowings: Borrowing[];
+    assets: Asset[];
+    isBorrower: boolean;
+}) {
     const popular = useMemo(() => {
-        const counts = new Map<string, { name: string; count: number }>();
+        const counts = new Map<
+            string,
+            {
+                key: string;
+                id?: string;
+                code?: string;
+                name: string;
+                count: number;
+                snapshot: BorrowedAsset;
+            }
+        >();
         for (const borrowing of borrowings) {
+            const assetsCountedForBorrowing = new Set<string>();
             const borrowedAssets =
                 borrowing.assets?.length > 0
                     ? borrowing.assets
@@ -2076,19 +2384,110 @@ function PopularAssets({ borrowings }: { borrowings: Borrowing[] }) {
                           },
                       ];
             for (const asset of borrowedAssets) {
-                const current = counts.get(asset.name) ?? {
+                const id = asset.id?.trim();
+                const code = asset.code?.trim();
+                const key = id
+                    ? `id:${id}`
+                    : code
+                      ? `code:${code}`
+                      : `name:${asset.name.trim().toLocaleLowerCase()}`;
+                if (assetsCountedForBorrowing.has(key)) continue;
+                assetsCountedForBorrowing.add(key);
+                const current = counts.get(key) ?? {
+                    key,
+                    id,
+                    code,
                     name: asset.name,
                     count: 0,
+                    snapshot: asset,
                 };
-                current.count += asset.quantity || 1;
-                counts.set(asset.name, current);
+                current.count += 1;
+                counts.set(key, current);
             }
         }
         return Array.from(counts.values())
-            .sort((left, right) => right.count - left.count)
+            .sort(
+                (left, right) =>
+                    right.count - left.count ||
+                    left.name.localeCompare(right.name, 'id'),
+            )
             .slice(0, 5);
     }, [borrowings]);
-    const max = Math.max(1, ...popular.map((asset) => asset.count));
+    const [selectedKey, setSelectedKey] = useState('');
+    const selectedAsset =
+        popular.find((asset) => asset.key === selectedKey) ?? popular[0];
+    const selectedInventoryAsset = selectedAsset
+        ? assets.find(
+              (asset) =>
+                  (selectedAsset.id && asset.id === selectedAsset.id) ||
+                  (selectedAsset.code && asset.code === selectedAsset.code) ||
+                  asset.name.toLocaleLowerCase() ===
+                      selectedAsset.name.toLocaleLowerCase(),
+          )
+        : undefined;
+    const assetDetails = selectedAsset
+        ? [
+              {
+                  label: 'Kode aset',
+                  value:
+                      selectedInventoryAsset?.code ??
+                      selectedAsset.code ??
+                      '—',
+              },
+              {
+                  label: 'Kategori',
+                  value:
+                      selectedInventoryAsset?.category ??
+                      selectedAsset.snapshot.assetTypeName ??
+                      selectedAsset.snapshot.type ??
+                      '—',
+              },
+              {
+                  label: 'Status',
+                  value:
+                      selectedInventoryAsset?.status ??
+                      'Tercatat di riwayat peminjaman',
+              },
+              {
+                  label: 'Kondisi',
+                  value:
+                      selectedInventoryAsset?.condition ??
+                      selectedAsset.snapshot.condition ??
+                      '—',
+              },
+              {
+                  label: 'Jumlah inventaris',
+                  value:
+                      selectedInventoryAsset?.quantity.toLocaleString(
+                          'id-ID',
+                      ) ??
+                      selectedAsset.snapshot.quantity.toLocaleString('id-ID'),
+              },
+              {
+                  label: 'Lokasi',
+                  value:
+                      selectedInventoryAsset?.locationName ??
+                      selectedAsset.snapshot.locationName ??
+                      selectedAsset.snapshot.location ??
+                      '—',
+              },
+              {
+                  label: 'Merek / model',
+                  value: [
+                      selectedInventoryAsset?.brand ??
+                          selectedAsset.snapshot.brand,
+                      selectedInventoryAsset?.model ??
+                          selectedAsset.snapshot.model,
+                  ]
+                      .filter(Boolean)
+                      .join(' / ') || '—',
+              },
+          ]
+        : [];
+    const selectedImage =
+        selectedInventoryAsset?.images?.[0] ??
+        selectedAsset?.snapshot.images?.[0] ??
+        selectedAsset?.snapshot.image;
 
     return (
         <section className="relative overflow-hidden rounded-2xl border border-neutral-200/85 bg-gradient-to-br from-white via-white to-[var(--palette-surface-warm-alt)] p-5 shadow-[0_3px_14px_var(--palette-slate-900-alpha-035)] sm:p-6">
@@ -2098,51 +2497,154 @@ function PopularAssets({ borrowings }: { borrowings: Borrowing[] }) {
                         Statistik Aset
                     </span>
                     <h2 className="mt-1.5 text-sm font-semibold text-neutral-900">
-                        Aset Paling Sering Diajukan
+                        {isBorrower
+                            ? 'Aset yang Paling Sering Saya Pinjam'
+                            : 'Aset Paling Sering Dipinjam'}
                     </h2>
                     <p className="mt-1 text-[10px] text-neutral-500">
-                        Dihitung dari item pada data peminjaman.
+                        {isBorrower
+                            ? 'Frekuensi berdasarkan transaksi akun Anda.'
+                            : 'Frekuensi berdasarkan transaksi seluruh pengguna.'}
                     </p>
                 </div>
                 <span className="flex size-10 items-center justify-center rounded-xl border border-primary-100 bg-primary-50 text-primary-600">
                     <Icon name="building" size={19} />
                 </span>
             </div>
-            <div className="mt-6 space-y-4">
-                {popular.length ? (
-                    popular.map((asset, index) => (
-                        <div key={asset.name}>
-                            <div className="mb-1.5 flex items-center justify-between gap-3">
-                                <p className="truncate text-xs font-semibold text-neutral-800">
-                                    {index + 1}. {asset.name}
-                                </p>
-                                <span className="shrink-0 text-xs font-bold text-neutral-900">
-                                    {asset.count}x
-                                </span>
-                            </div>
-                            <div className="h-2 overflow-hidden rounded-full bg-neutral-100">
-                                <div
-                                    className="h-full rounded-full transition-all"
-                                    style={{
-                                        width: `${(asset.count / max) * 100}%`,
-                                        backgroundColor:
-                                            chartColors[
-                                                index % chartColors.length
-                                            ],
-                                    }}
-                                />
-                            </div>
+            <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+                    <div className="border-b border-neutral-100 px-4 py-3">
+                        <h3 className="text-xs font-semibold text-neutral-800">
+                            Daftar aset
+                        </h3>
+                    </div>
+                    {popular.length ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[320px] text-left">
+                                <thead>
+                                    <tr className="bg-neutral-50 text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+                                        <th className="px-4 py-2.5">Nama aset</th>
+                                        <th className="px-4 py-2.5 text-right">
+                                            Frekuensi
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-neutral-100">
+                                    {popular.map((asset, index) => {
+                                        const selected =
+                                            selectedAsset?.key === asset.key;
+                                        return (
+                                            <tr
+                                                key={asset.key}
+                                                className={
+                                                    selected
+                                                        ? 'bg-primary-50/70'
+                                                        : 'hover:bg-neutral-50'
+                                                }
+                                            >
+                                                <td className="px-3 py-1.5">
+                                                    <button
+                                                        type="button"
+                                                        aria-pressed={selected}
+                                                        onClick={() =>
+                                                            setSelectedKey(
+                                                                asset.key,
+                                                            )
+                                                        }
+                                                        className="flex w-full min-w-0 items-center gap-2 rounded-lg px-1 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                                                    >
+                                                        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-orange-50 text-[10px] font-bold text-primary-700">
+                                                            {index + 1}
+                                                        </span>
+                                                        <span className="min-w-0">
+                                                            <span className="block truncate text-xs font-semibold text-neutral-800">
+                                                                {asset.name}
+                                                            </span>
+                                                            <span className="block truncate text-[10px] text-neutral-500">
+                                                                {asset.code ??
+                                                                    'Pilih untuk melihat detail'}
+                                                            </span>
+                                                        </span>
+                                                    </button>
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-2 text-right text-xs font-bold text-neutral-900">
+                                                    {asset.count.toLocaleString(
+                                                        'id-ID',
+                                                    )}
+                                                    x
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
                         </div>
-                    ))
-                ) : (
-                    <p className="py-6 text-center text-xs text-neutral-400">
-                        Belum ada riwayat peminjaman untuk dirangkum.
-                    </p>
-                )}
+                    ) : (
+                        <p className="px-4 py-8 text-center text-xs text-neutral-400">
+                            Belum ada riwayat peminjaman untuk dirangkum.
+                        </p>
+                    )}
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-neutral-200 bg-white p-4">
+                    <div className="flex items-center justify-between gap-3">
+                        <h3 className="text-xs font-semibold text-neutral-800">
+                            Detail aset
+                        </h3>
+                        {selectedAsset && (
+                            <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-[10px] font-semibold text-primary-700">
+                                {selectedAsset.count.toLocaleString('id-ID')}{' '}
+                                transaksi
+                            </span>
+                        )}
+                    </div>
+                    {selectedAsset ? (
+                        <>
+                            <div className="mt-3 flex items-center gap-3 rounded-xl bg-neutral-50 p-3">
+                                <FallbackImage
+                                    src={selectedImage}
+                                    fallback="asset"
+                                    alt={`Foto ${selectedAsset.name}`}
+                                    className="size-16 shrink-0 rounded-lg border border-neutral-200 bg-white object-cover"
+                                />
+                                <div className="min-w-0">
+                                    <h4 className="truncate text-sm font-bold text-neutral-900">
+                                        {selectedAsset.name}
+                                    </h4>
+                                    <p className="mt-1 text-[10px] text-neutral-500">
+                                        {selectedInventoryAsset?.category ??
+                                            selectedAsset.snapshot.assetTypeName ??
+                                            selectedAsset.snapshot.type ??
+                                            'Aset'}
+                                    </p>
+                                </div>
+                            </div>
+                            <dl className="mt-3 grid grid-cols-2 gap-2">
+                                {assetDetails.map((detail) => (
+                                    <div
+                                        key={detail.label}
+                                        className="min-w-0 rounded-lg border border-neutral-100 bg-white px-3 py-2"
+                                    >
+                                        <dt className="text-[9px] font-medium text-neutral-500">
+                                            {detail.label}
+                                        </dt>
+                                        <dd className="mt-1 truncate text-[11px] font-semibold text-neutral-800">
+                                            {detail.value}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </>
+                    ) : (
+                        <p className="py-8 text-center text-xs text-neutral-400">
+                            Detail aset akan tampil setelah ada riwayat
+                            peminjaman.
+                        </p>
+                    )}
+                </div>
             </div>
-            <p className="mt-6 rounded-xl border border-orange-100/80 bg-gradient-to-r from-[var(--palette-surface-warm-alt)] to-white p-4 text-[10px] leading-5 text-neutral-600">
-                Data ini membantu mengidentifikasi aset dengan permintaan tinggi
-                untuk prioritas pemeriksaan dan perencanaan ketersediaan.
+            <p className="mt-4 rounded-xl border border-orange-100/80 bg-gradient-to-r from-[var(--palette-surface-warm-alt)] to-white p-3 text-[10px] leading-5 text-neutral-600">
+                Klik nama aset pada daftar untuk melihat detailnya.
             </p>
         </section>
     );
@@ -2626,6 +3128,38 @@ export default function DashboardIndex() {
     const pendingBorrowings = data.borrowings.filter(
         (borrowing) => borrowing.approvalStatus === 'Menunggu Persetujuan',
     ).length;
+    const todayStr = localDateString(jakartaToday());
+    const returnCodes = new Set(data.returns.map((item) => item.code));
+    const activeBorrowingCount = data.borrowings.filter(
+        (item) =>
+            item.approvalStatus === 'Disetujui' &&
+            Boolean(item.pickedUpAt) &&
+            !item.isReturned,
+    ).length;
+    const overdueCount = data.borrowings.filter(
+        (item) =>
+            item.approvalStatus === 'Disetujui' &&
+            Boolean(item.pickedUpAt) &&
+            !item.isReturned &&
+            Boolean(item.returnDate) &&
+            item.returnDate < todayStr &&
+            !returnCodes.has(item.code),
+    ).length;
+    const approvedPendingScanCount = data.borrowings.filter(
+        (item) =>
+            item.approvalStatus === 'Disetujui' &&
+            !item.pickedUpAt &&
+            !item.isReturned,
+    ).length;
+    const pendingReturnScanCount = data.returns.filter((request) =>
+        request.assets.some((asset) => !asset.inspectionCondition),
+    ).length;
+    const pendingMaintenanceCount = data.complaints.filter(
+        (item) =>
+            item.status === 'Menunggu Persetujuan' ||
+            item.status === 'Menunggu' ||
+            item.status === 'Dilaporkan',
+    ).length;
     const currentJakartaDate = jakartaDateParts();
     const manager = role === 'admin' || role === 'pengelola';
     const stats: {
@@ -2706,56 +3240,32 @@ export default function DashboardIndex() {
         {
             title: 'Pengajuan Saya',
             value: String(data.borrowings.length),
-            description: 'Total pengajuan peminjaman',
+            description: 'Total pengajuan peminjaman akun Anda',
             icon: 'clipboard-list' as const,
+            trend: 'Akun Anda',
+        },
+        {
+            title: 'Pengembalian Saya',
+            value: String(data.returns.length),
+            description: 'Permohonan pengembalian akun Anda',
+            icon: 'rotate-ccw' as const,
+            trend: 'Akun Anda',
+        },
+        {
+            title: 'Sedang Dipinjam',
+            value: String(activeBorrowingCount),
+            description: 'Peminjaman Anda yang belum dikembalikan',
+            icon: 'package' as const,
             trend: 'Akun Anda',
         },
         {
             title: 'Menunggu Persetujuan',
             value: String(pendingBorrowings),
-            description: 'Pengajuan belum diputuskan',
+            description: 'Pengajuan Anda belum diputuskan',
             icon: 'clock' as const,
             trend: 'Status terbaru',
         },
-        {
-            title: 'Pengembalian Saya',
-            value: String(data.returns.length),
-            description: 'Permohonan pengembalian tercatat',
-            icon: 'package' as const,
-            trend: 'Akun Anda',
-        },
-        {
-            title: 'Laporan Saya',
-            value: String(data.complaints.length),
-            description: 'Laporan kerusakan yang dikirim',
-            icon: 'wrench' as const,
-            trend: 'Akun Anda',
-        },
     ];
-    const todayStr = localDateString(jakartaToday());
-    const returnCodes = new Set(data.returns.map((item) => item.code));
-    const overdueCount = data.borrowings.filter(
-        (item) =>
-            item.approvalStatus === 'Disetujui' &&
-            Boolean(item.returnDate) &&
-            item.returnDate < todayStr &&
-            !returnCodes.has(item.code),
-    ).length;
-    const approvedPendingScanCount = data.borrowings.filter(
-        (item) =>
-            item.approvalStatus === 'Disetujui' &&
-            !returnCodes.has(item.code),
-    ).length;
-    const pendingReturnScanCount = data.returns.length;
-    const pendingMaintenanceCount = data.complaints.filter(
-        (item) =>
-            item.status === 'Menunggu Persetujuan' ||
-            item.status === 'Menunggu' ||
-            item.status === 'Dilaporkan',
-    ).length;
-    const approvedTotalCount = data.borrowings.filter(
-        (item) => item.approvalStatus === 'Disetujui',
-    ).length;
 
     const secondaryStats: {
         title: string;
@@ -2767,32 +3277,32 @@ export default function DashboardIndex() {
         role === 'peminjam'
             ? [
                   {
-                      title: 'Disetujui Total',
-                      value: approvedTotalCount,
-                      description: 'Pengajuan yang telah disetujui',
-                      icon: 'check-circle',
-                      trend: 'Akun Anda',
+                      title: 'Melewati Batas Waktu',
+                      value: overdueCount,
+                      description: 'Aset Anda belum dikembalikan',
+                      icon: 'alert-circle',
+                      trend: overdueCount > 0 ? 'Perlu segera' : 'Aman',
                   },
                   {
-                      title: 'Siap Ambil / Scan QR',
+                      title: 'ACC, Belum Scan QR',
                       value: approvedPendingScanCount,
                       description: 'Disetujui, menunggu serah terima',
                       icon: 'qr-code',
                       trend: 'Tindak lanjut',
                   },
                   {
-                      title: 'Melewati Batas Waktu',
-                      value: overdueCount,
-                      description: 'Belum dikembalikan sesuai jadwal',
-                      icon: 'alert-circle',
-                      trend: overdueCount > 0 ? 'Perlu segera' : 'Aman',
+                      title: 'Pengembalian Masuk',
+                      value: pendingReturnScanCount,
+                      description: 'Pengembalian Anda menunggu pemeriksaan',
+                      icon: 'rotate-ccw',
+                      trend: 'Siap diperiksa',
                   },
                   {
-                      title: 'Pengembalian Tercatat',
-                      value: pendingReturnScanCount,
-                      description: 'Pengembalian aset yang tercatat',
-                      icon: 'rotate-ccw',
-                      trend: 'Pengembalian',
+                      title: 'Pemeliharaan Pending',
+                      value: pendingMaintenanceCount,
+                      description: 'Laporan Anda menunggu tindak lanjut',
+                      icon: 'wrench',
+                      trend: 'Perlu tinjauan',
                   },
               ]
             : [
@@ -3098,7 +3608,7 @@ export default function DashboardIndex() {
                             </span>
                         )}
                     </div>
-                    <DashboardMetricVisibility>
+                    <DashboardMetricVisibility showChildrenForBorrower>
                         <div className="space-y-4">
                             <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                                 {dashboardStats.map((stat, index) => (
@@ -3153,7 +3663,8 @@ export default function DashboardIndex() {
                     </DashboardMetricVisibility>
                 </section>
 
-                {(hasBorrowingJourney || hasMaintenanceJourney) && (
+                {role !== 'peminjam' &&
+                    (hasBorrowingJourney || hasMaintenanceJourney) && (
                     <div
                         className={`grid grid-cols-1 gap-4 ${hasBothJourneyPanels ? 'xl:grid-cols-2' : ''}`}
                     >
@@ -3247,14 +3758,11 @@ export default function DashboardIndex() {
                                     Pelacakan Real-Time
                                 </span>
                                 <h2 className="mt-1 text-sm font-semibold text-neutral-900">
-                                    {role === 'peminjam'
-                                        ? 'Perjalanan Pemeliharaan Saya'
-                                        : 'Perjalanan Pemeliharaan Aset'}
+                                    Perjalanan Pemeliharaan Aset
                                 </h2>
                                 <p className="mt-0.5 text-[10px] text-neutral-500">
-                                    {role === 'peminjam'
-                                        ? 'Pantau progres laporan pemeliharaan yang Anda ajukan.'
-                                        : 'Pantau progres pengajuan pemeliharaan aset yang sedang berjalan.'}
+                                    Pantau progres pengajuan pemeliharaan aset
+                                    yang sedang berjalan.
                                 </p>
                             </div>
                             <span className="rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-[10px] font-semibold text-primary-700">
@@ -3420,23 +3928,23 @@ export default function DashboardIndex() {
                     </div>
                 )}
 
-                {role !== 'admin' && (
+                {role === 'pengelola' && (
                     <>
                         <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                             <BorrowingChart borrowings={data.borrowings} />
                             <BorrowingStatusChart
                                 borrowings={data.borrowings}
-                                scopeLabel={
-                                    role === 'peminjam'
-                                        ? 'pada akun Anda'
-                                        : 'dari semua pengguna'
-                                }
+                                scopeLabel="dari semua pengguna"
                             />
                         </section>
 
-                        <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                        <section className="grid grid-cols-1 gap-5">
                             <AssetCategoryCard assets={data.assets} />
-                            <PopularAssets borrowings={data.borrowings} />
+                            <PopularAssets
+                                borrowings={data.borrowings}
+                                assets={data.assets}
+                                isBorrower={false}
+                            />
                         </section>
                     </>
                 )}
@@ -3450,11 +3958,23 @@ export default function DashboardIndex() {
                             />
                         </section>
 
-                        <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                        <section className="grid grid-cols-1 gap-5">
                             <AssetCategoryCard assets={data.assets} />
-                            <PopularAssets borrowings={data.borrowings} />
+                            <PopularAssets
+                                borrowings={data.borrowings}
+                                assets={data.assets}
+                                isBorrower={false}
+                            />
                         </section>
                     </>
+                )}
+
+                {role === 'peminjam' && (
+                    <PopularAssets
+                        borrowings={data.borrowings}
+                        assets={data.assets}
+                        isBorrower
+                    />
                 )}
 
                 <RecentActivities

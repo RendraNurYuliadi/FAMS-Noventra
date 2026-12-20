@@ -71,16 +71,18 @@ export default function StatusBadgeStack({
     return (
         <div
             className={`flex max-w-full flex-col items-end gap-1 ${className}`}
-            onMouseEnter={() => {
+            onPointerEnter={(event) => {
+                if (event.pointerType !== 'mouse') return;
                 setIsHovered(true);
                 setManualExpanded(null);
             }}
-            onMouseLeave={() => {
+            onPointerLeave={(event) => {
+                if (event.pointerType !== 'mouse') return;
                 setIsHovered(false);
                 setManualExpanded(null);
             }}
         >
-            <div className="flex max-w-full items-start justify-end gap-1">
+            <div className="flex max-w-full items-center justify-end gap-1">
                 {renderBadge(items[0])}
                 <button
                     type="button"
@@ -91,7 +93,7 @@ export default function StatusBadgeStack({
                     }
                     aria-expanded={isExpanded}
                     onClick={toggleExpanded}
-                    className="inline-flex shrink-0 items-center rounded-lg border border-orange-300 bg-orange-50 px-2 py-1 text-[10px] font-semibold text-orange-700 shadow-sm transition hover:bg-orange-100 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:outline-none"
+                    className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-orange-300 bg-orange-50 p-0 text-[10px] font-semibold text-orange-700 shadow-sm transition hover:bg-orange-100 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:outline-none"
                 >
                     {isExpanded ? `-${items.length - 1}` : `+${items.length - 1}`}
                 </button>

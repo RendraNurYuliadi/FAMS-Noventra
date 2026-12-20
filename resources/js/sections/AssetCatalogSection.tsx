@@ -344,12 +344,14 @@ function AssetDetailModal({
     isLive,
     canRequestBorrowing,
     isAuthenticated,
+    canViewUnitQr,
 }: {
     asset: Asset | null;
     onClose: () => void;
     isLive: boolean;
     canRequestBorrowing: boolean;
     isAuthenticated: boolean;
+    canViewUnitQr: boolean;
 }) {
     const [maintenanceComplaint, setMaintenanceComplaint] =
         useState<MaintenanceComplaint | null>(null);
@@ -660,10 +662,12 @@ function AssetDetailModal({
                                         label="Tanggal pencatatan"
                                         value={formatDetailDate(asset.createdAt)}
                                     />
-                                    <AssetQrCode
-                                        code={asset.code}
-                                        units={asset.units}
-                                    />
+                                    {canViewUnitQr && (
+                                        <AssetQrCode
+                                            code={asset.code}
+                                            units={asset.units}
+                                        />
+                                    )}
                                 </AssetDetailSection>
                             </div>
 
@@ -838,6 +842,7 @@ export default function AssetCatalogSection({
     const isAuthenticated = Boolean(props.auth.user);
     const role = props.auth.user?.role?.trim().toLowerCase();
     const isAdmin = role === 'admin';
+    const canViewUnitQr = isAdmin || role === 'pengelola';
     const isBorrower = role === 'peminjam';
     const canRequestBorrowing = !isAuthenticated || isBorrower;
     const [search, setSearch] = useState('');
@@ -1255,6 +1260,7 @@ export default function AssetCatalogSection({
                 isLive={isLive}
                 canRequestBorrowing={canRequestBorrowing}
                 isAuthenticated={isAuthenticated}
+                canViewUnitQr={canViewUnitQr}
             />
         </section>
     );
