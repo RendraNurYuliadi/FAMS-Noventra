@@ -47,6 +47,8 @@ Untuk login, buat akun melalui halaman pendaftaran. Pendaftaran publik selalu me
 | `MONGODB_URI` | URI koneksi MongoDB. Gunakan instance yang dapat dijangkau dari lingkungan aplikasi. |
 | `MONGODB_DB` | Nama database; default `FAMS`. |
 | `SESSION_SECRET` | Rahasia acak minimal 32 karakter untuk menandatangani cookie sesi. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Kredensial OAuth 2.0 aplikasi dari Google Cloud untuk login dan pendaftaran Google. |
+| `GOOGLE_REDIRECT_URI` | URI callback OAuth persis seperti yang didaftarkan di Google Cloud, misalnya `http://localhost:3000/api/auth/google/callback`. |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Kredensial Cloudinary untuk upload foto aset, profil, dan konten. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Konfigurasi SMTP untuk email reset password. |
 | `CRON_SECRET` | Rahasia untuk mengautentikasi pemanggilan jadwal pengingat keterlambatan. |
@@ -55,6 +57,15 @@ Untuk login, buat akun melalui halaman pendaftaran. Pendaftaran publik selalu me
 Reset password membutuhkan SMTP yang valid. Jika menggunakan Gmail, aktifkan Verifikasi 2 Langkah dan gunakan App Password. Upload foto terkelola memerlukan konfigurasi Cloudinary. Ganti semua nilai contoh sebelum menjalankan atau deploy aplikasi; jangan commit `.env`, `.env.local`, atau kredensial.
 
 Untuk Vercel, atur seluruh variabel yang dibutuhkan pada **Project → Settings → Environment Variables**. Jangan gunakan URI `localhost` untuk MongoDB di deployment; gunakan database yang dapat diakses dari Vercel, misalnya MongoDB Atlas. Atur Cloudinary untuk upload persisten dan SMTP untuk reset password. `vercel.json` menjalankan pengingat keterlambatan setiap hari pukul 09.00 dan 15.00 WIB melalui notifikasi dalam aplikasi; cron Vercel menggunakan UTC dan jadwal lebih dari sekali sehari memerlukan paket Pro. Pengingat hanya berlaku selama aset masih berstatus `Dipinjam` setelah tanggal pengembalian.
+
+### Menyiapkan Google OAuth
+
+1. Di Google Cloud Console, buat/pilih project, konfigurasi **OAuth consent screen**, lalu buat OAuth client dengan tipe **Web application**.
+2. Tambahkan origin aplikasi pada **Authorized JavaScript origins** (contoh lokal: `http://localhost:3000`) dan URI berikut pada **Authorized redirect URIs**: `http://localhost:3000/api/auth/google/callback`.
+3. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di `.env.local`. Pada deployment, set variabel yang sama pada environment platform dan gunakan callback HTTPS di domain aktif.
+4. Mulai ulang aplikasi. Tombol **Lanjutkan dengan Google**/**Daftar dengan Google** akan meminta Google menampilkan pemilih akun. Email terverifikasi yang belum terdaftar otomatis dibuat sebagai akun `peminjam`; pengguna baru perlu melengkapi nomor handphone serta data peminjam sebelum mengajukan peminjaman.
+
+Jangan pernah menaruh `GOOGLE_CLIENT_SECRET` di variabel `NEXT_PUBLIC_*`, source code, atau repository.
 
 ## Akses pengguna dan menu
 
@@ -76,6 +87,7 @@ Landing page, halaman autentikasi, dan dashboard menggunakan route catch-all Nex
 
 - `/` — landing page: ringkasan, fakultas, kalender, katalog, artikel, testimoni, FAQ, subscription, kontak, dan unduhan desktop.
 - `/inclusive-design`, `/responsive-design` — halaman dokumentasi/pratinjau desain.
+- `/privacy` — kebijakan privasi, termasuk penggunaan data dasar Google untuk login.
 - `/login`, `/register`, `/forgot-password`, `/forgot-password/verify`, `/reset-password`, `/verify-email` — alur autentikasi dan reset password. URL lama `/splash-login` langsung mengarah ke `/login`.
 
 **Dashboard** (memerlukan login dan mengikuti batas akses role)

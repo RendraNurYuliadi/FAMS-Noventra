@@ -70,6 +70,7 @@ const PublicCatalogPage = loadPage(() => import('../pages/public/catalog'));
 const PublicArticlesPage = loadPage(() => import('../pages/public/articles'));
 const PublicContactPage = loadPage(() => import('../pages/public/contact'));
 const PublicAboutPage = loadPage(() => import('../pages/public/about'));
+const PrivacyPolicyPage = loadPage(() => import('../pages/public/privacy'));
 const Placeholder = loadPageWithProps<{ title: string }>(
     () => import('../pages/dashboard/Placeholder'),
 );
@@ -152,6 +153,7 @@ const pages: Record<string, ComponentType<PageProps>> = {
     '/artikel': PublicArticlesPage,
     '/kontak': PublicContactPage,
     '/tentang': PublicAboutPage,
+    '/privacy': PrivacyPolicyPage,
     '/inclusive-design': InclusiveDesign,
     '/responsive-design': ResponsiveDesign,
     '/login': Login,

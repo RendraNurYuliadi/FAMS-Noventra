@@ -131,7 +131,7 @@ function normalizedProfile(user: Profile): Profile {
     return { ...emptyProfile, ...user, borrowerType: user.borrowerType ?? '' };
 }
 
-export default function ProfilePage() {
+export default function ProfilePage({ status }: { status?: string }) {
     const [profile, setProfile] = useState(emptyProfile);
     const [form, setForm] = useState(emptyProfile);
     const [photo, setPhoto] = useState<File | null>(null);
@@ -546,6 +546,16 @@ export default function ProfilePage() {
                                 className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
                             >
                                 {message}
+                            </p>
+                        )}
+                        {status === 'google-profile' && (
+                            <p
+                                role="status"
+                                className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800"
+                            >
+                                Akun Google berhasil dibuat. Lengkapi nomor
+                                handphone dan data peminjam melalui tombol
+                                Update data sebelum mengajukan peminjaman.
                             </p>
                         )}
 

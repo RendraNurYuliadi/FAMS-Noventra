@@ -11,6 +11,7 @@ const groups = [
             { label: 'Katalog Aset', href: '/katalog' },
             { label: 'Artikel', href: '/artikel' },
             { label: 'Kontak', href: '/kontak' },
+            { label: 'Kebijakan Privasi', href: '/privacy' },
         ],
     },
 ];

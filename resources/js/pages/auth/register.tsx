@@ -8,6 +8,7 @@ import PasswordInput from '../../components/auth/PasswordInput';
 import AuthVisualPanel from '../../components/auth/AuthVisualPanel';
 import Icon from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
+import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
 import registerThumbnail from '../../../images/register-thumbnail.png';
 
 type BorrowerType = 'mahasiswa' | 'dosen' | 'staf' | 'eksternal';
@@ -316,6 +317,11 @@ export default function Register() {
                                     )}
                                 </span>
                             </button>
+                            <div className="mt-3">
+                                <GoogleAuthButton
+                                    label="Daftar dengan Google"
+                                />
+                            </div>
                         </div>
 
                         <div className="shrink-0 px-4 pb-4 sm:px-9">

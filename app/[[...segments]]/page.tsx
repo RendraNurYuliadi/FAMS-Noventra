@@ -54,6 +54,7 @@ const publicPaths = [
     '/artikel',
     '/kontak',
     '/tentang',
+    '/privacy',
     '/inclusive-design',
     '/responsive-design',
     '/login',
