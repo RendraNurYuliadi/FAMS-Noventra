@@ -498,7 +498,7 @@ export default function PengaduanIndex() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
-    useAutoRefresh(() => setReloadKey((current) => current + 1));
+    useAutoRefresh(() => setReloadKey((current) => current + 1), 30_000);
     const [activeTab, setActiveTab] = useState<TabKey>('menunggu');
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
@@ -588,16 +588,18 @@ export default function PengaduanIndex() {
 
     useEffect(() => {
         let active = true;
+        const controller = new AbortController();
         if (reloadKey === 0) setLoading(true);
         setLoadError('');
 
         Promise.all([
             managementRequest<ComplaintResponse>('/api/complaints', {
                 cacheDurationMs: 0,
+                signal: controller.signal,
             }),
             managementRequest<{ assets: CatalogAsset[] }>(
                 '/api/catalog/assets',
-                { cacheDurationMs: 0 },
+                { cacheDurationMs: 0, signal: controller.signal },
             ),
         ])
             .then(([complaintResult, assetResult]) => {
@@ -638,6 +640,7 @@ export default function PengaduanIndex() {
 
         return () => {
             active = false;
+            controller.abort();
         };
     }, [reloadKey]);
 

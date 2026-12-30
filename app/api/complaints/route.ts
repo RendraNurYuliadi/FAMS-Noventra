@@ -193,6 +193,32 @@ function parseComplaintAssetSelections(value: FormDataEntryValue | null) {
 }
 
 let complaintPriorityMigration: Promise<void> | null = null;
+let maintenanceCaseSync:
+    | { expiresAt: number; promise: Promise<unknown> }
+    | undefined;
+
+async function syncReturnMaintenanceCases(db: Awaited<ReturnType<typeof getDb>>) {
+    const now = Date.now();
+    if (maintenanceCaseSync && maintenanceCaseSync.expiresAt > now) {
+        await maintenanceCaseSync.promise;
+        return;
+    }
+
+    let promise: Promise<unknown>;
+    promise = ensureReturnMaintenanceCases(db, {
+        notifyManagers: true,
+    }).catch((error: unknown) => {
+        if (maintenanceCaseSync?.promise === promise) {
+            maintenanceCaseSync = undefined;
+        }
+        throw error;
+    });
+    maintenanceCaseSync = {
+        expiresAt: now + 30_000,
+        promise,
+    };
+    await promise;
+}
 
 async function ensureComplaintPriorities(
     complaints: Collection<ComplaintDocument>,
@@ -349,9 +375,9 @@ async function GETHandler(request: Request) {
         const db = await getDb();
         await ensureAssetDataModel(db);
         const manager = isManager(user.role);
-        await ensureReturnMaintenanceCases(db, {
-            notifyManagers: true,
-        });
+        if (manager) {
+            await syncReturnMaintenanceCases(db);
+        }
         const mineOnly =
             new URL(request.url).searchParams.get('scope') === 'mine';
         const userId = new ObjectId(user.id);

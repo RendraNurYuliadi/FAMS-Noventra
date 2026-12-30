@@ -236,7 +236,7 @@ export default function DataPemeliharaan() {
     const [loadError, setLoadError] = useState('');
     const [canManage, setCanManage] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
-    useAutoRefresh(() => setReloadKey((current) => current + 1));
+    useAutoRefresh(() => setReloadKey((current) => current + 1), 30_000);
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState<Complaint | null>(null);
     const [monitorOnly, setMonitorOnly] = useState(false);
@@ -248,15 +248,17 @@ export default function DataPemeliharaan() {
 
     useEffect(() => {
         let active = true;
+        const controller = new AbortController();
         if (reloadKey === 0) setLoading(true);
         setLoadError('');
         Promise.all([
             managementRequest<ComplaintResponse>('/api/complaints', {
                 cacheDurationMs: 0,
+                signal: controller.signal,
             }),
             managementRequest<{ assets: CatalogAsset[] }>(
                 '/api/catalog/assets',
-                { cacheDurationMs: 0 },
+                { cacheDurationMs: 0, signal: controller.signal },
             ),
         ])
             .then(([result, catalog]) => {
@@ -304,6 +306,7 @@ export default function DataPemeliharaan() {
             });
         return () => {
             active = false;
+            controller.abort();
         };
     }, [reloadKey]);
 
