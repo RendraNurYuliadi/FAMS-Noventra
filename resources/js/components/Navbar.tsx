@@ -9,14 +9,14 @@ import famsLogo from '../../images/fams-logo.png';
 
 const links = [
     { label: 'Beranda', href: '/#beranda' },
-    { label: 'Tentang', href: '/#tentang' },
+    { label: 'Tentang', href: '/tentang' },
     { label: 'Katalog Aset', href: '/katalog#aset' },
     { label: 'Artikel', href: '/artikel#artikel' },
     { label: 'Kontak', href: '/kontak' },
 ];
 
 function isLinkActive(href: string, activeSection: string) {
-    if (href === '/#tentang' && activeSection === '/tentang') return true;
+    if (href === '/tentang' && (activeSection === '/tentang' || activeSection === '#tentang')) return true;
     if (href.startsWith('/#')) return activeSection === href.slice(1);
     return activeSection === href.split('#')[0];
 }

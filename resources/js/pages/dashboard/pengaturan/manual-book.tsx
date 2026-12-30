@@ -10,6 +10,10 @@ import FallbackImage from '../../../components/FallbackImage';
 import Icon from '../../../components/Icon';
 import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import {
+    getAdaptiveAssetCardClass,
+    getAdaptiveAssetGridClass,
+} from '../../../lib/asset-grid';
+import {
     managementErrorMessage,
     managementRequest,
 } from '../../../lib/management-client';
@@ -275,11 +279,13 @@ export default function ManualBookAdminPage() {
                             panduan pertama.
                         </p>
                     ) : viewMode === 'card' ? (
-                        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                        <div
+                            className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(books.length)}`}
+                        >
                             {books.map((book) => (
                                 <article
                                     key={book.id}
-                                    className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:border-primary-200 hover:shadow-md"
+                                    className={`flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:border-primary-200 hover:shadow-md ${getAdaptiveAssetCardClass(books.length)}`}
                                 >
                                     <div className="relative h-44 bg-neutral-100">
                                         <FallbackImage

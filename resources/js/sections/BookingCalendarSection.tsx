@@ -86,11 +86,39 @@ export default function BookingCalendarSection() {
     const [today] = useState(() => getLocalDateString(new Date()));
     const [currentDate, setCurrentDate] = useState(() => new Date());
     const [selectedDate, setSelectedDate] = useState(today);
+    const [dateModalOpen, setDateModalOpen] = useState(false);
     const [selectedBookingsPage, setSelectedBookingsPage] = useState(1);
     const [selectedBooking, setSelectedBooking] =
         useState<BookingCalendarEntry | null>(null);
     const [selectedMaintenanceEntry, setSelectedMaintenanceEntry] =
         useState<MaintenanceCalendarEntry | null>(null);
+
+    useEffect(() => {
+        if (!dateModalOpen) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow =
+                previousOverflow === 'hidden' ? '' : previousOverflow;
+        };
+    }, [dateModalOpen]);
+
+    useEffect(() => {
+        if (!dateModalOpen) return;
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (
+                event.key === 'Escape' &&
+                !selectedBooking &&
+                !selectedMaintenanceEntry
+            ) {
+                setDateModalOpen(false);
+            }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [dateModalOpen, selectedBooking, selectedMaintenanceEntry]);
 
     useEffect(() => {
         let current = true;
@@ -503,6 +531,7 @@ export default function BookingCalendarSection() {
                                             onClick={() => {
                                                 setSelectedDate(cell.date);
                                                 setSelectedBookingsPage(1);
+                                                setDateModalOpen(true);
                                             }}
                                             aria-pressed={isSelected}
                                             aria-label={
@@ -659,10 +688,25 @@ export default function BookingCalendarSection() {
                         </div>
                     </div>
 
-                    {/* BOOKING DETAILS */}
-                    <aside className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_var(--palette-primary-700-alpha-06)]">
+                    {/* BOOKING DETAILS MODAL */}
+                    {dateModalOpen &&
+                        createPortal(
+                            <div
+                                className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-6"
+                                onMouseDown={(event) => {
+                                    if (event.target === event.currentTarget) {
+                                        setDateModalOpen(false);
+                                    }
+                                }}
+                            >
+                    <aside
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={`Detail jadwal aset ${formatDate(selectedDate)}`}
+                        className="flex max-h-[90vh] w-full max-w-4xl min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-2xl"
+                    >
                         {/* DETAIL HEADER */}
-                        <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-5 py-6 text-neutral-900">
+                        <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-5 py-6 text-neutral-900">
                             <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full bg-orange-200/40 blur-3xl" />
 
                             <div className="relative">
@@ -678,11 +722,21 @@ export default function BookingCalendarSection() {
                                         </p>
                                     </div>
 
-                                    {selectedDate === today && (
-                                        <span className="rounded-full bg-primary-500 px-3 py-1 text-[10px] font-bold text-white">
-                                            HARI INI
-                                        </span>
-                                    )}
+                                    <div className="flex items-center gap-2">
+                                        {selectedDate === today && (
+                                            <span className="rounded-full bg-primary-500 px-3 py-1 text-[10px] font-bold text-white">
+                                                HARI INI
+                                            </span>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => setDateModalOpen(false)}
+                                            aria-label="Tutup detail jadwal"
+                                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-orange-200/80 bg-white/80 text-neutral-600 transition hover:bg-white hover:text-neutral-900"
+                                        >
+                                            <Icon name="x" size={16} />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <h3 className="mt-4 text-xl font-bold tracking-tight text-neutral-900">
@@ -696,7 +750,7 @@ export default function BookingCalendarSection() {
                             </div>
                         </div>
 
-                        <div className="flex flex-1 flex-col p-4 sm:p-5">
+                        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-5">
                             {selectedBookings.length > bookingsPerPage && (
                                 <div className="mb-4 flex items-center justify-between gap-3">
                                     <p className="text-micro text-gray-500">
@@ -1162,6 +1216,9 @@ export default function BookingCalendarSection() {
                             </div>
                         </div>
                     </aside>
+                            </div>,
+                            document.body,
+                        )}
                 </div>
             </div>
             <BookingDetailsModal
@@ -1205,7 +1262,7 @@ export default function BookingCalendarSection() {
                 typeof document !== 'undefined' &&
                 createPortal(
                     <div
-                        className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
+                        className="fixed inset-0 z-[130] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="landing-maintenance-detail-title"
