@@ -1,6 +1,7 @@
 import { withActivity } from '@/lib/server/activity';
 import { randomBytes } from 'node:crypto';
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
+import { createSmtpTransport } from '@/lib/server/smtp';
 import { ObjectId } from 'mongodb';
 import { getSessionUser } from '@/lib/server/auth';
 import { getDb } from '@/lib/server/db';
@@ -766,6 +767,114 @@ async function POSTHandler(request: Request) {
 
         await borrowings.insertOne(document);
         storedUploads.length = 0;
+
+        after(async () => {
+            try {
+                const transporter = createSmtpTransport();
+                if (!transporter || !process.env.SMTP_FROM) return;
+
+                const managers = await db
+                    .collection<ManagedUserDocument>('users')
+                    .find(
+                        { role: { $in: ['admin', 'pengelola'] } },
+                        { projection: { email: 1, name: 1 } },
+                    )
+                    .toArray();
+                const recipients = Array.from(
+                    new Set(
+                        managers
+                            .map((manager) => manager.email?.trim())
+                            .filter((email): email is string => Boolean(email)),
+                    ),
+                );
+                if (!recipients.length) return;
+
+                const baseUrl =
+                    process.env.APP_URL ||
+                    process.env.NEXT_PUBLIC_APP_URL ||
+                    'http://localhost:3000';
+                const approvalUrl = `${baseUrl.replace(/\/$/, '')}/dashboard/peminjaman/persetujuan`;
+                const escapeHtml = (value: string) =>
+                    value
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+
+                const assetListHtml = document.assets
+                    .map(
+                        (item) =>
+                            `<li>${escapeHtml(item.name)} (${item.quantity} ${escapeHtml(item.unit || 'unit')})</li>`,
+                    )
+                    .join('');
+
+                await transporter.sendMail({
+                    from: process.env.SMTP_FROM,
+                    bcc: recipients,
+                    subject: `[FAMS] Pengajuan Peminjaman Baru: ${document.code}`,
+                    text: [
+                        `Pengajuan peminjaman baru telah masuk ke FAMS.`,
+                        `Kode: ${document.code}`,
+                        `Peminjam: ${document.borrower} (${document.borrowerType})`,
+                        `Email: ${document.email}`,
+                        `Aset: ${document.asset}`,
+                        `Jadwal: ${document.borrowDate} ${document.startTime} - ${document.endDate} ${document.endTime}`,
+                        `Tujuan: ${document.purpose}`,
+                        ``,
+                        `Tinjau dan proses di: ${approvalUrl}`,
+                    ].join('\n'),
+                    html: `
+                        <!doctype html>
+                        <html lang="id">
+                            <head>
+                                <meta charset="utf-8">
+                                <meta name="viewport" content="width=device-width, initial-scale=1">
+                                <title>Pengajuan Peminjaman Baru</title>
+                            </head>
+                            <body style="margin:0;padding:28px 16px;background:#f8f9fb;font-family:Arial,sans-serif;color:#111827;">
+                                <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                                    <tr>
+                                        <td align="center">
+                                            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
+                                                <tr>
+                                                    <td style="padding:24px 28px 12px;border-bottom:1px solid #f3f4f6;">
+                                                        <p style="margin:0;color:#f97316;font-size:12px;font-weight:700;letter-spacing:2px;">FAMS</p>
+                                                        <h1 style="margin:10px 0 4px;font-size:20px;color:#111827;">Pengajuan Peminjaman Baru</h1>
+                                                        <p style="margin:0;color:#6b7280;font-size:13px;">Kode pengajuan: <strong>${escapeHtml(document.code)}</strong></p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding:20px 28px;font-size:14px;line-height:1.6;color:#374151;">
+                                                        <p style="margin:0 0 8px;"><strong>Peminjam:</strong> ${escapeHtml(document.borrower)} (${escapeHtml(document.borrowerType)})</p>
+                                                        <p style="margin:0 0 8px;"><strong>Kontak:</strong> ${escapeHtml(document.email)} · ${escapeHtml(document.phone)}</p>
+                                                        <p style="margin:0 0 8px;"><strong>Jadwal:</strong> ${escapeHtml(document.borrowDate)} ${escapeHtml(document.startTime)} – ${escapeHtml(document.endDate)} ${escapeHtml(document.endTime)}</p>
+                                                        <p style="margin:0 0 8px;"><strong>Tujuan:</strong> ${escapeHtml(document.purpose)}</p>
+                                                        <p style="margin:12px 0 6px;"><strong>Daftar Aset (${document.quantity} total):</strong></p>
+                                                        <ul style="margin:0 0 18px;padding-left:20px;">${assetListHtml}</ul>
+                                                        <a href="${approvalUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#f97316;color:#ffffff;font-weight:700;font-size:13px;text-decoration:none;">Buka Persetujuan Peminjaman</a>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding:14px 28px;background:#f9fafb;color:#6b7280;font-size:12px;border-top:1px solid #f3f4f6;">
+                                                        Email otomatis dari sistem FAMS untuk mempercepat tindak lanjut pengelola dan admin.
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </body>
+                        </html>
+                    `,
+                });
+            } catch (emailError) {
+                console.error(
+                    'FAMS could not send new borrowing email to managers:',
+                    emailError,
+                );
+            }
+        });
+
         return NextResponse.json(
             {
                 borrowing: {

@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@/lib/next-compat';
 import type { FormEvent } from 'react';
 import FloatingActions from '../../components/FloatingActions';
 import AuthBrand from '../../components/auth/AuthBrand';
+import AuthThemeToggle from '../../components/AuthThemeToggle';
 import AuthFooter from '../../components/auth/AuthFooter';
 import AuthInput from '../../components/auth/AuthInput';
 import PasswordInput from '../../components/auth/PasswordInput';
@@ -104,7 +105,10 @@ export default function Register() {
                 <section className="auth-form-card auth-form-card-register relative z-10 animate-[fadeIn_0.6s_ease-out] overflow-hidden rounded-[28px] border border-neutral-200/85 bg-white shadow-[0_20px_60px_var(--palette-slate-900-alpha-06)]">
                     <div className="auth-form-panel flex min-h-0 w-full flex-col bg-white">
                         <div className="auth-form-header shrink-0 px-4 pt-5 pb-4 sm:px-9 sm:pt-7">
-                            <AuthBrand />
+                            <div className="flex items-center justify-between gap-3">
+                                <AuthBrand />
+                                <AuthThemeToggle />
+                            </div>
                             <div className="mt-4">
                                 <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
                                     Buat akun baru

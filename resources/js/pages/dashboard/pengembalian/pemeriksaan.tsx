@@ -489,10 +489,6 @@ export default function PemeriksaanPengembalian() {
                         </div>
                     )}
 
-                    <DataViewToggle
-                        value={viewMode}
-                        onChange={setViewMode}
-                    />
                     {viewMode === 'table' ? (
                     <div className="overflow-x-auto">
                         <table className="dashboard-table-sticky-actions w-full min-w-[900px] text-left">

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import { Head } from '@/lib/next-compat';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
-import DashboardPageBanner from '../../../components/dashboard/DashboardPageBanner';
+import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
 import DashboardMetricGrid from '../../../components/dashboard/DashboardMetricGrid';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import CrudActionButton from '../../../components/dashboard/CrudActionButton';
@@ -185,10 +185,11 @@ export default function ContactSubmissions() {
         <DashboardLayout>
             <Head title="Pesan Kontak | FAMS" />
             <div className="space-y-6 pb-8">
-                <DashboardPageBanner
-                    eyebrow="Panduan & Pengaturan"
+                <AssetManagementBanner
+                    contextLabel="Panduan & Pengaturan"
                     title="Pesan Kontak"
                     description="Semua pertanyaan yang dikirim dari formulir kontak di landing page masuk ke kotak ini."
+                    icon="mail"
                 />
 
                 <DashboardMetricGrid
@@ -337,30 +338,6 @@ export default function ContactSubmissions() {
                             {error}
                         </p>
                     )}
-
-                    <div className="flex justify-end gap-1 border-b border-neutral-100 px-4 py-3">
-                        {(['table', 'card'] as const).map((mode) => (
-                            <button
-                                key={mode}
-                                type="button"
-                                aria-pressed={viewMode === mode}
-                                onClick={() => setViewMode(mode)}
-                                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                                    viewMode === mode
-                                        ? 'bg-primary-500 text-white shadow-xs shadow-primary-500/20'
-                                        : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
-                                }`}
-                            >
-                                <Icon
-                                    name={mode === 'table' ? 'list-checks' : 'layers'}
-                                    size={14}
-                                />
-                                {mode === 'table'
-                                    ? 'Tampilan Tabel'
-                                    : 'Tampilan Kartu'}
-                            </button>
-                        ))}
-                    </div>
 
                     {loading ? (
                         <div className="divide-y divide-neutral-100">

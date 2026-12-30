@@ -3197,33 +3197,6 @@ export default function PeminjamanIndex() {
                                 </button>
                             )}
                         </div>
-                        <div className="flex shrink-0 justify-end gap-1 lg:ml-auto">
-                            {(['table', 'card'] as const).map((mode) => (
-                                <button
-                                    key={mode}
-                                    type="button"
-                                    aria-pressed={viewMode === mode}
-                                    onClick={() => setViewMode(mode)}
-                                    className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                                        viewMode === mode
-                                            ? 'bg-gray-900 text-white'
-                                            : 'text-gray-500 hover:bg-gray-100'
-                                    }`}
-                                >
-                                    <Icon
-                                        name={
-                                            mode === 'table'
-                                                ? 'list-checks'
-                                                : 'layers'
-                                        }
-                                        size={14}
-                                    />
-                                    {mode === 'table'
-                                        ? 'Tampilan Tabel'
-                                        : 'Tampilan Kartu'}
-                                </button>
-                            ))}
-                        </div>
                     </div>
 
                     {viewMode === 'table' && (

@@ -18,12 +18,17 @@ const groups = [
 
 export default function Footer() {
     return (
-        <footer className="landing-section relative isolate overflow-hidden border-t border-neutral-200/80 bg-white px-5 pt-16 pb-space-2xl text-neutral-900 lg:px-space-2xl">
-            {/* Background Decoration */}
-            <div className="pointer-events-none absolute -top-40 -right-40 -z-10 h-96 w-96 rounded-full bg-primary-100/60 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-48 left-1/4 -z-10 h-96 w-96 rounded-full bg-orange-50/80 blur-3xl" />
-
-            <div className="relative mx-auto max-w-7xl">
+        <footer className="relative overflow-hidden bg-[var(--palette-surface-subtle)] px-3 pt-6 pb-4 text-neutral-900 sm:px-6 sm:pt-8 sm:pb-6 lg:px-8 lg:pt-10 lg:pb-8">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-50"
+                style={{
+                    backgroundImage:
+                        'radial-gradient(var(--palette-primary-300) 0.85px, transparent 0.85px)',
+                    backgroundSize: '24px 24px',
+                }}
+            />
+            <div className="relative z-10 mx-auto max-w-7xl overflow-hidden rounded-3xl border border-neutral-200/80 bg-white/95 px-6 pt-10 pb-8 shadow-[0_12px_40px_var(--palette-slate-900-alpha-08)] backdrop-blur-md sm:px-10 sm:pt-12 sm:pb-10 lg:px-12 lg:pt-14 lg:pb-10">
                 <div className="mb-12">
                     <EmailSubscriptionSection />
                 </div>
@@ -128,7 +133,7 @@ export default function Footer() {
                 </div>
 
                 {/* BOTTOM FOOTER */}
-                <div className="mt-16 flex flex-col gap-5 border-t border-neutral-100 pt-7 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-12 flex flex-col gap-5 border-t border-neutral-100 pt-7 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-caption leading-6 text-neutral-400">
                         © {new Date().getFullYear()} FAMS
                         <span className="mx-2 text-primary-500">•</span>

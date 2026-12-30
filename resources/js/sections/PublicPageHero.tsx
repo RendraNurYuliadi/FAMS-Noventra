@@ -204,21 +204,31 @@ function ContactVisual() {
                 </div>
 
                 <div className="mt-8 space-y-4">
-                    <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-border-default bg-surface-subtle p-4">
-                        <p className="text-micro font-semibold text-primary-600">
-                            Anda
-                        </p>
-                        <p className="mt-2 text-caption leading-6 text-text-primary">
-                            Bagaimana cara menanyakan ketersediaan fasilitas?
-                        </p>
+                    <div className="flex items-start gap-2.5">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border-default bg-surface-subtle text-text-secondary">
+                            <Icon name="user" size={17} />
+                        </span>
+                        <div className="max-w-[85%] rounded-2xl rounded-tl-sm border border-border-default bg-surface-subtle p-4">
+                            <p className="text-micro font-semibold text-primary-600">
+                                Anda
+                            </p>
+                            <p className="mt-2 text-caption leading-6 text-text-primary">
+                                Bagaimana cara menanyakan ketersediaan fasilitas?
+                            </p>
+                        </div>
                     </div>
-                    <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-primary-500 p-4 text-white shadow-md shadow-primary-500/15">
-                        <p className="text-micro font-semibold text-white/80">
-                            Pengelola FAMS
-                        </p>
-                        <p className="mt-2 text-caption leading-6">
-                            Kirim pertanyaan melalui formulir kontak di bawah.
-                        </p>
+                    <div className="flex items-start justify-end gap-2.5">
+                        <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary-500 p-4 text-white shadow-md shadow-primary-500/15">
+                            <p className="text-micro font-semibold text-white/80">
+                                Pengelola FAMS
+                            </p>
+                            <p className="mt-2 text-caption leading-6">
+                                Kirim pertanyaan melalui formulir kontak di bawah.
+                            </p>
+                        </div>
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600 ring-1 ring-primary-200/80">
+                            <Icon name="user" size={17} />
+                        </span>
                     </div>
                 </div>
 

@@ -270,19 +270,6 @@ export default function Notifications() {
                             >
                                 <Icon name="check" size={16} />
                             </button>
-                            <button
-                                type="button"
-                                aria-label="Hapus semua notifikasi"
-                                title="Hapus semua notifikasi"
-                                onClick={() => setConfirmDeleteOpen(true)}
-                                disabled={total === 0 || loading || deleting}
-                                className="notification-clear-all-button inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <Icon name="trash-2" size={15} />
-                                <span className="notification-clear-all-label">
-                                    Hapus semua notifikasi
-                                </span>
-                            </button>
                         </>
                     }
                 />
@@ -373,10 +360,6 @@ export default function Notifications() {
                                     </div>
                                 </div>
                             </FilterModal>
-                            <DataViewToggle
-                                value={viewMode}
-                                onChange={setViewMode}
-                            />
                             <button
                                 type="button"
                                 onClick={markAllAsRead}

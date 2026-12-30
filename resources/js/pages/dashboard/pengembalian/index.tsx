@@ -1332,11 +1332,6 @@ export default function PengembalianPage() {
                             placeholder="Cari kode, peminjam, atau aset"
                             className={`${inputClass} h-10 w-full lg:max-w-xl lg:flex-1`}
                         />
-                        <DataViewToggle
-                            value={viewMode}
-                            onChange={setViewMode}
-                            className="shrink-0 justify-end lg:ml-auto"
-                        />
                     </div>
 
                     {loadError && (

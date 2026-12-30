@@ -2108,10 +2108,6 @@ export default function ReportDashboard({
                                     <EmptyReport loading noRows={false} />
                                 ) : (
                                     <>
-                                        <DataViewToggle
-                                            value={viewMode}
-                                            onChange={setViewMode}
-                                        />
                                         <ReportTable
                                             section={currentSection}
                                             rows={visibleRows}
@@ -2175,10 +2171,6 @@ export default function ReportDashboard({
                                 <EmptyReport loading={false} noRows />
                             ) : (
                                 <>
-                                    <DataViewToggle
-                                        value={viewMode}
-                                        onChange={setViewMode}
-                                    />
                                     <ReportTable
                                         section={currentSection}
                                         rows={visibleRows}

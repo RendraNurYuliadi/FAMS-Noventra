@@ -233,17 +233,7 @@ body {
     flex-wrap: nowrap;
 }
 
-@media (min-width: 1024px) {
-    .dashboard-table-action-cell {
-        position: sticky;
-        right: 0;
-        z-index: 1;
-        box-shadow: -0.5rem 0 0.75rem -0.75rem var(--palette-text-primary-alpha-40);
-    }
-}
-
 .dashboard-table-action-header {
-    z-index: 2;
     background-color: var(--palette-dashboard-surface);
 }
 
@@ -480,17 +470,6 @@ body {
         padding: 0.625rem 0.75rem;
         font-size: 0.75rem;
         line-height: 1.25rem;
-    }
-
-    .dashboard-theme .overflow-x-auto .dashboard-table-action-cell {
-        position: sticky;
-        right: 0;
-        z-index: 2;
-        box-shadow: -0.5rem 0 0.75rem -0.75rem var(--palette-text-primary-alpha-40);
-    }
-
-    .dashboard-theme .overflow-x-auto .dashboard-table-action-header {
-        z-index: 4;
     }
 
     .dashboard-theme .overflow-x-auto::-webkit-scrollbar {
@@ -1906,6 +1885,43 @@ button:not([class*='size-']):not([class*='h-6']):not([class*='h-7']):not(
     main .grid.p-4 {
         padding: 0.75rem;
     }
+
+    /* Force all card grids to 2 columns below 768px */
+    :is(main, .landing-section) .grid:has(> .mobile-compact-card),
+    :is(main, .landing-section) .grid:is(
+        [class*='sm:grid-cols-2'],
+        [class*='md:grid-cols-2'],
+        [class*='md:grid-cols-3'],
+        [class*='md:grid-cols-4'],
+        [class*='lg:grid-cols-3'],
+        [class*='lg:grid-cols-4'],
+        [class*='xl:grid-cols-3'],
+        [class*='xl:grid-cols-4']
+    ):not(form *):not([role='dialog'] *):not([role='alertdialog'] *) {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.625rem;
+    }
+
+    :is(main, .landing-section) .grid:is(
+        [class*='sm:grid-cols-2'],
+        [class*='md:grid-cols-2'],
+        [class*='md:grid-cols-3'],
+        [class*='md:grid-cols-4'],
+        [class*='lg:grid-cols-3'],
+        [class*='lg:grid-cols-4'],
+        [class*='xl:grid-cols-3'],
+        [class*='xl:grid-cols-4']
+    ):not(form *):not([role='dialog'] *):not([role='alertdialog'] *) > * {
+        min-width: 0;
+    }
+}
+
+/* Prevent clipped edge-bleeding glow seams between landing page sections */
+.landing-section > .pointer-events-none.blur-3xl,
+.landing-section > .pointer-events-none.blur-2xl,
+.landing-section > .pointer-events-none > .blur-3xl,
+.landing-section > .pointer-events-none > .blur-2xl {
+    display: none !important;
 }
 
 /* Replace all black buttons with FAMS primary orange */

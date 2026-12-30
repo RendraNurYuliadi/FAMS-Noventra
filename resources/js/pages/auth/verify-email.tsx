@@ -2,6 +2,7 @@ import FloatingActions from '../../components/FloatingActions';
 import { useState } from 'react';
 import { Head, Link, useForm } from '@/lib/next-compat';
 import AuthBrand from '../../components/auth/AuthBrand';
+import AuthThemeToggle from '../../components/AuthThemeToggle';
 import AuthFooter from '../../components/auth/AuthFooter';
 import Icon from '../../components/Icon';
 import AuthVisualPanel from '../../components/auth/AuthVisualPanel';
@@ -52,7 +53,10 @@ export default function VerifyEmail({ email, status }: Props) {
                     {/* LEFT: Verification */}
                     <div className="auth-form-panel flex flex-col">
                         <div className="auth-form-header px-4 pt-5 sm:px-12 sm:pt-8 lg:px-14 lg:pt-11">
-                        <AuthBrand />
+                        <div className="flex items-center justify-between gap-3">
+                            <AuthBrand />
+                            <AuthThemeToggle />
+                        </div>
 
                         {/* Heading */}
                         <div className="mt-5 mb-0">

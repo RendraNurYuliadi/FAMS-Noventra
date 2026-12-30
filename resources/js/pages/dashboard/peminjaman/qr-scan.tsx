@@ -546,10 +546,6 @@ export default function BorrowingQrScanPage() {
                                 </p>
                             ) : (
                                 <>
-                                <DataViewToggle
-                                    value={viewMode}
-                                    onChange={setViewMode}
-                                />
                                 {viewMode === 'table' ? (
                                 <table className="w-full min-w-[900px] text-left text-sm">
                                     <thead className="bg-neutral-50 text-[11px] uppercase tracking-wide text-neutral-500">

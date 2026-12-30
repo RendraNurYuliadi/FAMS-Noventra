@@ -333,10 +333,6 @@ export default function DamageReport() {
                         </p>
                     ) : filteredReports.length ? (
                         <>
-                        <DataViewToggle
-                            value={viewMode}
-                            onChange={setViewMode}
-                        />
                         {viewMode === 'table' ? (
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[900px] text-left text-sm">

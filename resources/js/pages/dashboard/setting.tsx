@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import DashboardPageBanner from '../../components/dashboard/DashboardPageBanner';
 import DataViewToggle from '../../components/dashboard/DataViewToggle';
+import ClearManagementDataButton from '../../components/dashboard/ClearManagementDataButton';
 import Icon from '../../components/Icon';
 import { useTheme } from '../../components/ThemeProvider';
 import { useUserPreferences } from '../../components/UserPreferencesProvider';
@@ -73,6 +74,13 @@ export default function AssetDataSettings() {
         saving: savingPrefs,
     } = useUserPreferences();
     const [prefSavedNotice, setPrefSavedNotice] = useState('');
+    const [cleanupNotice, setCleanupNotice] = useState('');
+    const [cleanupError, setCleanupError] = useState('');
+    const [clearingLogs, setClearingLogs] = useState(false);
+    const [clearingNotifications, setClearingNotifications] = useState(false);
+    const [confirmLogsOpen, setConfirmLogsOpen] = useState(false);
+    const [confirmNotificationsOpen, setConfirmNotificationsOpen] =
+        useState(false);
     const roleMenus = getMenuViewsForRole(role);
     const crudMenus = roleMenus.filter((menu) => menu.category === 'crud');
     const nonCrudMenus = roleMenus.filter(
@@ -145,6 +153,54 @@ export default function AssetDataSettings() {
             setError(managementErrorMessage(cause));
         } finally {
             setResetting(false);
+        }
+    }
+
+    async function clearAllActivityLogs() {
+        setClearingLogs(true);
+        setCleanupError('');
+        setCleanupNotice('');
+        try {
+            const result = await managementRequest<{ deletedCount: number }>(
+                '/api/activity-logs',
+                { method: 'DELETE' },
+            );
+            setConfirmLogsOpen(false);
+            setCleanupNotice(
+                `${result.deletedCount.toLocaleString('id-ID')} log aktivitas berhasil dihapus.`,
+            );
+            setReloadKey((current) => current + 1);
+        } catch (cause) {
+            setCleanupError(managementErrorMessage(cause));
+        } finally {
+            setClearingLogs(false);
+        }
+    }
+
+    async function clearMyNotifications() {
+        setClearingNotifications(true);
+        setCleanupError('');
+        setCleanupNotice('');
+        try {
+            const result = await managementRequest<{ deletedCount: number }>(
+                '/api/notifications',
+                {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ confirmation: 'HAPUS' }),
+                },
+            );
+            setConfirmNotificationsOpen(false);
+            setCleanupNotice(
+                result.deletedCount > 0
+                    ? `${result.deletedCount.toLocaleString('id-ID')} notifikasi berhasil dihapus.`
+                    : 'Tidak ada notifikasi untuk dihapus.',
+            );
+            setReloadKey((current) => current + 1);
+        } catch (cause) {
+            setCleanupError(managementErrorMessage(cause));
+        } finally {
+            setClearingNotifications(false);
         }
     }
 
@@ -365,6 +421,214 @@ export default function AssetDataSettings() {
                         </div>
                     </div>
                 </section>
+
+                {/* Pembersihan Data Terpisah */}
+                <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+                    <header className="flex items-start gap-3 border-b border-neutral-100 p-5 sm:p-6">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                            <Icon name="trash-2" size={20} />
+                        </span>
+                        <div>
+                            <h2 className="text-lg font-bold text-neutral-900">
+                                Pembersihan Data Terpisah
+                            </h2>
+                            <p className="mt-1 text-sm text-neutral-500">
+                                Hapus semua data per kategori secara terpisah
+                                tanpa mereset seluruh sistem.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div className="space-y-4 p-5 sm:p-6">
+                        {cleanupNotice && (
+                            <div
+                                role="status"
+                                className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800"
+                            >
+                                <span>{cleanupNotice}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => setCleanupNotice('')}
+                                    aria-label="Tutup notifikasi"
+                                >
+                                    <Icon name="x" size={16} />
+                                </button>
+                            </div>
+                        )}
+                        {cleanupError && (
+                            <p
+                                role="alert"
+                                className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+                            >
+                                {cleanupError}
+                            </p>
+                        )}
+
+                        <div className="divide-y divide-neutral-100 rounded-xl border border-neutral-200">
+                            <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-neutral-900">
+                                        Hapus semua notifikasi
+                                    </p>
+                                    <p className="mt-0.5 text-xs text-neutral-500">
+                                        Mengosongkan seluruh notifikasi pada akun
+                                        Anda.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    disabled={clearingNotifications}
+                                    onClick={() =>
+                                        setConfirmNotificationsOpen(true)
+                                    }
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                                >
+                                    <Icon name="trash-2" size={15} />
+                                    Hapus semua notifikasi
+                                </button>
+                            </div>
+
+                            {isAdmin && (
+                                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-semibold text-neutral-900">
+                                            Hapus semua aktivitas
+                                        </p>
+                                        <p className="mt-0.5 text-xs text-neutral-500">
+                                            Menghapus seluruh riwayat log
+                                            aktivitas pengguna di sistem.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        disabled={clearingLogs}
+                                        onClick={() => setConfirmLogsOpen(true)}
+                                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                                    >
+                                        <Icon name="trash-2" size={15} />
+                                        Hapus semua aktivitas
+                                    </button>
+                                </div>
+                            )}
+
+                            {isAdmin && (
+                                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-semibold text-neutral-900">
+                                            Hapus semua data aset
+                                        </p>
+                                        <p className="mt-0.5 text-xs text-neutral-500">
+                                            Mengosongkan data di menu Data Aset
+                                            dan Katalog Aset.
+                                        </p>
+                                    </div>
+                                    <ClearManagementDataButton
+                                        endpoint="/api/admin/assets/clear"
+                                        dataLabel="aset"
+                                        warning="Data aset juga tampil di Katalog Aset. Pembersihan di sini akan mengosongkan keduanya."
+                                        onCleared={() => {
+                                            setCleanupNotice(
+                                                'Semua data aset berhasil dihapus.',
+                                            );
+                                            setReloadKey(
+                                                (current) => current + 1,
+                                            );
+                                        }}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+
+                {confirmNotificationsOpen && (
+                    <div
+                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+                        onMouseDown={(event) => {
+                            if (event.target === event.currentTarget) {
+                                setConfirmNotificationsOpen(false);
+                            }
+                        }}
+                    >
+                        <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+                            <div className="border-b border-neutral-100 p-5">
+                                <h3 className="text-base font-bold text-neutral-900">
+                                    Hapus semua notifikasi?
+                                </h3>
+                                <p className="mt-1 text-sm text-neutral-500">
+                                    Seluruh notifikasi pada akun Anda akan
+                                    dihapus permanen.
+                                </p>
+                            </div>
+                            <div className="flex justify-end gap-2 p-5">
+                                <button
+                                    type="button"
+                                    disabled={clearingNotifications}
+                                    onClick={() =>
+                                        setConfirmNotificationsOpen(false)
+                                    }
+                                    className="rounded-xl border border-neutral-200 px-4 py-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={clearingNotifications}
+                                    onClick={() => void clearMyNotifications()}
+                                    className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                                >
+                                    {clearingNotifications
+                                        ? 'Menghapus...'
+                                        : 'Ya, Hapus Semua'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {confirmLogsOpen && (
+                    <div
+                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+                        onMouseDown={(event) => {
+                            if (event.target === event.currentTarget) {
+                                setConfirmLogsOpen(false);
+                            }
+                        }}
+                    >
+                        <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+                            <div className="border-b border-neutral-100 p-5">
+                                <h3 className="text-base font-bold text-neutral-900">
+                                    Hapus semua log aktivitas?
+                                </h3>
+                                <p className="mt-1 text-sm text-neutral-500">
+                                    Seluruh riwayat log aktivitas akan dihapus.
+                                    Permintaan penghapusan tetap tercatat untuk
+                                    audit.
+                                </p>
+                            </div>
+                            <div className="flex justify-end gap-2 p-5">
+                                <button
+                                    type="button"
+                                    disabled={clearingLogs}
+                                    onClick={() => setConfirmLogsOpen(false)}
+                                    className="rounded-xl border border-neutral-200 px-4 py-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={clearingLogs}
+                                    onClick={() => void clearAllActivityLogs()}
+                                    className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                                >
+                                    {clearingLogs
+                                        ? 'Menghapus...'
+                                        : 'Ya, Hapus Semua'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {isAdmin && (
                 <section className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">

@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { Head } from '@/lib/next-compat';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
-import DashboardPageBanner from '../../../components/dashboard/DashboardPageBanner';
+import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
 import DashboardMetricGrid from '../../../components/dashboard/DashboardMetricGrid';
 import ConfirmDeleteDialog from '../../../components/dashboard/ConfirmDeleteDialog';
 import CrudDetailDialog from '../../../components/dashboard/CrudDetailDialog';
@@ -235,10 +235,11 @@ export default function LandingFAQs() {
         <DashboardLayout>
             <Head title="Kelola FAQ | FAMS" />
             <div className="space-y-6 pb-8">
-                <DashboardPageBanner
-                    eyebrow="Panduan & Pengaturan"
+                <AssetManagementBanner
+                    contextLabel="Panduan & Pengaturan"
                     title="Kelola FAQ"
                     description="Tulis pertanyaan dan jawaban, atur urutannya, lalu pilih FAQ yang ingin ditampilkan kepada pengunjung landing page."
+                    icon="help-circle"
                 />
 
                 <DashboardMetricGrid
@@ -361,29 +362,6 @@ export default function LandingFAQs() {
                         </p>
                     ) : faqs.length ? (
                         <>
-                            <div className="flex justify-end gap-1 border-b border-neutral-100 px-4 py-3">
-                                {(['table', 'card'] as const).map((mode) => (
-                                    <button
-                                        key={mode}
-                                        type="button"
-                                        aria-pressed={viewMode === mode}
-                                        onClick={() => setViewMode(mode)}
-                                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                                            viewMode === mode
-                                                ? 'bg-primary-500 text-white shadow-xs shadow-primary-500/20'
-                                                : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
-                                        }`}
-                                    >
-                                        <Icon
-                                            name={mode === 'table' ? 'list-checks' : 'layers'}
-                                            size={14}
-                                        />
-                                        {mode === 'table'
-                                            ? 'Tampilan Tabel'
-                                            : 'Tampilan Kartu'}
-                                    </button>
-                                ))}
-                            </div>
                             {viewMode === 'card' ? (
                                 <div
                                     className={`grid gap-5 p-5 ${getAdaptiveAssetGridClass(paginatedFAQs.length)}`}

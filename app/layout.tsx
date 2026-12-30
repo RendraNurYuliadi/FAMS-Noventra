@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import Script from 'next/script';
 import '../resources/css/app.css';
 import ThemeProvider from '@/components/ThemeProvider';
+import { GlobalLoadingProvider } from '@/components/GlobalLoadingProvider';
 
 const poppins = Poppins({
     weight: ['400', '500', '600', '700', '800'],
@@ -41,7 +42,7 @@ export default async function RootLayout({
                     }`}
                 </Script>
                 <ThemeProvider initialTheme={initialTheme}>
-                    {children}
+                    <GlobalLoadingProvider>{children}</GlobalLoadingProvider>
                 </ThemeProvider>
             </body>
         </html>

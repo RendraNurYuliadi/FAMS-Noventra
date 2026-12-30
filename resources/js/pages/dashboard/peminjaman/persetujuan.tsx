@@ -613,10 +613,6 @@ export default function PersetujuanPeminjaman() {
                         tabIndex={0}
                         aria-labelledby={`approval-${activeTab}-tab`}
                     >
-                    <DataViewToggle
-                        value={viewMode}
-                        onChange={setViewMode}
-                    />
                     {viewMode === 'table' ? (
                     <div className="overflow-x-auto">
                         <table className="dashboard-table-sticky-actions w-full min-w-[1000px] text-left text-sm">

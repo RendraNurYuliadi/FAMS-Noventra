@@ -817,15 +817,6 @@ export default function DataAset() {
                     mobileToolbarRows
                     actions={
                         <>
-                            {isAdmin && (
-                                <ClearManagementDataButton
-                                    endpoint="/api/admin/assets/clear"
-                                    dataLabel="aset"
-                                    warning="Data aset juga tampil di Katalog Aset. Pembersihan di sini akan mengosongkan keduanya."
-                                    onCleared={() => setAssets([])}
-                                    compactOnMobile
-                                />
-                            )}
                             <button
                                 type="button"
                                 aria-label="Tambah Aset"
@@ -1071,29 +1062,6 @@ export default function DataAset() {
                                 </FilterModal>
                             </div>
                         </div>
-                    </div>
-
-                    <div className="flex justify-end gap-1 border-b border-neutral-100 px-4 py-3">
-                        {(['table', 'card'] as const).map((mode) => (
-                            <button
-                                key={mode}
-                                type="button"
-                                onClick={() => setViewMode(mode)}
-                                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                                    viewMode === mode
-                                        ? 'bg-neutral-950 text-white'
-                                        : 'text-neutral-500 hover:bg-neutral-100'
-                                }`}
-                            >
-                                <Icon
-                                    name={mode === 'table' ? 'list-checks' : 'layers'}
-                                    size={14}
-                                />
-                                {mode === 'table'
-                                    ? 'Tampilan Tabel'
-                                    : 'Tampilan Kartu'}
-                            </button>
-                        ))}
                     </div>
 
                     {viewMode === 'card' ? (

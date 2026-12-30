@@ -403,15 +403,6 @@ export default function KatalogAset() {
                     alignActionsOnMobile
                     actions={
                         <>
-                            {isAdmin && (
-                                <ClearManagementDataButton
-                                    endpoint="/api/admin/assets/clear"
-                                    dataLabel="aset"
-                                    warning="Data aset juga tampil di menu Data Aset. Pembersihan di sini akan mengosongkan keduanya."
-                                    onCleared={() => setAssets([])}
-                                    compactOnMobile
-                                />
-                            )}
                             <div className="dashboard-mobile-filter-tools">
                                 <ResponsiveIconSelect
                                     icon="layers"

@@ -342,16 +342,6 @@ export default function ActivityLogs() {
                             >
                                 <Icon name="settings" size={17} />
                             </button>
-                            <button
-                                type="button"
-                                aria-label="Hapus semua aktivitas"
-                                title="Hapus semua aktivitas"
-                                onClick={() => setConfirmClear(true)}
-                                disabled={clearingLogs}
-                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-white text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                <Icon name="trash-2" size={17} />
-                            </button>
                         </div>
                     }
                 />
@@ -438,15 +428,6 @@ export default function ActivityLogs() {
                                 Log disaring berdasarkan pengguna, alamat API, aksi, tingkat status, dan waktu.
                             </p>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => setConfirmClear(true)}
-                                disabled={clearingLogs}
-                                className="hidden shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 md:inline-flex"
-                            >
-                                <Icon name="trash-2" size={15} />
-                                Hapus semua aktivitas
-                            </button>
                         </div>
                         <div className="activity-log-filters flex flex-col gap-2 sm:flex-row sm:items-center">
                             <label className="activity-log-search relative w-full sm:w-72 sm:max-w-xs">
@@ -650,10 +631,6 @@ export default function ActivityLogs() {
                         </p>
                     )}
 
-                    <DataViewToggle
-                        value={viewMode}
-                        onChange={setViewMode}
-                    />
                     {viewMode === 'table' ? (
                     <div className="overflow-x-auto">
                         <table className="dashboard-table-sticky-actions w-full min-w-[1080px] text-left text-xs">
