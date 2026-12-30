@@ -5,7 +5,11 @@ import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import DashboardPageBanner from '../../components/dashboard/DashboardPageBanner';
+import DataViewToggle from '../../components/dashboard/DataViewToggle';
 import Icon from '../../components/Icon';
+import { useTheme } from '../../components/ThemeProvider';
+import { useUserPreferences } from '../../components/UserPreferencesProvider';
+import { getMenuViewsForRole } from '../../lib/user-preferences';
 import { usePage } from '../../lib/next-compat';
 import {
     managementErrorMessage,
@@ -58,7 +62,22 @@ export default function AssetDataSettings() {
     const { props } = usePage<{
         auth: { user: { role: string } | null };
     }>();
-    const isAdmin = props.auth.user?.role === 'admin';
+    const role = props.auth.user?.role ?? 'peminjam';
+    const isAdmin = role === 'admin';
+    const { theme } = useTheme();
+    const {
+        getMenuViewMode,
+        setMenuViewMode,
+        resetMenuViewModes,
+        setAccountTheme,
+        saving: savingPrefs,
+    } = useUserPreferences();
+    const [prefSavedNotice, setPrefSavedNotice] = useState('');
+    const roleMenus = getMenuViewsForRole(role);
+    const crudMenus = roleMenus.filter((menu) => menu.category === 'crud');
+    const nonCrudMenus = roleMenus.filter(
+        (menu) => menu.category === 'non-crud',
+    );
     const [counts, setCounts] = useState<ResetCounts | null>(null);
     const [confirmation, setConfirmation] = useState('');
     const [loading, setLoading] = useState(true);
@@ -129,25 +148,225 @@ export default function AssetDataSettings() {
         }
     }
 
-    if (!isAdmin) {
-        return (
-            <DashboardLayout>
-                <section className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm font-medium text-red-800">
-                    Halaman Setting hanya dapat diakses oleh admin.
-                </section>
-            </DashboardLayout>
-        );
-    }
+    const flashPrefSaved = (message: string) => {
+        setPrefSavedNotice(message);
+        window.setTimeout(() => {
+            setPrefSavedNotice((current) =>
+                current === message ? '' : current,
+            );
+        }, 2500);
+    };
 
     return (
         <DashboardLayout>
             <div className="w-full min-w-0 space-y-6">
                 <DashboardPageBanner
                     title="Setting."
-                    description="Bersihkan data transaksi aset, pemeliharaan, notifikasi, dan log aktivitas."
+                    description={
+                        isAdmin
+                            ? 'Atur preferensi tampilan akun Anda serta pemeliharaan data operasional aset.'
+                            : 'Atur preferensi tema dan tampilan data per menu khusus untuk akun Anda.'
+                    }
                     icon="settings"
                 />
 
+                <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+                    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 p-5 sm:p-6">
+                        <div className="flex items-start gap-3">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
+                                <Icon name="layers" size={20} />
+                            </span>
+                            <div>
+                                <h2 className="text-lg font-bold text-neutral-900">
+                                    Preferensi Tampilan Akun
+                                </h2>
+                                <p className="mt-1 text-sm text-neutral-500">
+                                    Pengaturan ini disimpan khusus pada akun Anda
+                                    dan tidak memengaruhi pengguna lain.
+                                </p>
+                            </div>
+                        </div>
+                        {prefSavedNotice && (
+                            <span
+                                role="status"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"
+                            >
+                                <Icon name="check-circle" size={14} />
+                                {prefSavedNotice}
+                            </span>
+                        )}
+                    </header>
+
+                    <div className="divide-y divide-neutral-100">
+                        {/* Mode Tampilan (Tema Terang / Gelap) */}
+                        <div className="flex items-center justify-between gap-4 p-5 sm:p-6">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-600">
+                                    <Icon
+                                        name={theme === 'dark' ? 'moon' : 'sun'}
+                                        size={18}
+                                    />
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-neutral-900">
+                                        Tampilan
+                                    </p>
+                                    <p className="mt-0.5 text-xs text-neutral-500">
+                                        {theme === 'dark'
+                                            ? 'Mode gelap'
+                                            : 'Mode terang'}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={theme === 'dark'}
+                                aria-label={
+                                    theme === 'dark'
+                                        ? 'Aktifkan mode terang'
+                                        : 'Aktifkan mode gelap'
+                                }
+                                onClick={() => {
+                                    const next =
+                                        theme === 'dark' ? 'light' : 'dark';
+                                    void setAccountTheme(next);
+                                    flashPrefSaved(
+                                        next === 'dark'
+                                            ? 'Mode gelap disimpan'
+                                            : 'Mode terang disimpan',
+                                    );
+                                }}
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ${
+                                    theme === 'dark'
+                                        ? 'bg-primary-500'
+                                        : 'bg-neutral-300'
+                                }`}
+                            >
+                                <span
+                                    className={`inline-block h-4 w-4 rounded-full bg-[white] shadow transition-transform ${
+                                        theme === 'dark'
+                                            ? 'translate-x-6'
+                                            : 'translate-x-1'
+                                    }`}
+                                />
+                            </button>
+                        </div>
+
+                        {/* Tampilan Data Default per Menu */}
+                        <div className="space-y-5 p-5 sm:p-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h3 className="text-sm font-bold text-neutral-900">
+                                        Tampilan Tabel & Kartu per Menu
+                                    </h3>
+                                    <p className="mt-1 text-xs text-neutral-500">
+                                        Default: menu <strong>CRUD</strong>{' '}
+                                        menggunakan <strong>Tabel</strong>, dan
+                                        menu <strong>Non-CRUD</strong>{' '}
+                                        menggunakan <strong>Kartu</strong>.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    disabled={savingPrefs}
+                                    onClick={() => {
+                                        void resetMenuViewModes();
+                                        flashPrefSaved(
+                                            'Tampilan direset ke default',
+                                        );
+                                    }}
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
+                                >
+                                    <Icon name="rotate-ccw" size={14} />
+                                    Reset ke Default
+                                </button>
+                            </div>
+
+                            {crudMenus.length > 0 && (
+                                <div className="space-y-2.5">
+                                    <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                                        Menu CRUD (Default: Tampilan Tabel)
+                                    </p>
+                                    <div className="divide-y divide-neutral-100 rounded-xl border border-neutral-200">
+                                        {crudMenus.map((menu) => (
+                                            <div
+                                                key={menu.key}
+                                                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="text-sm font-semibold text-neutral-900">
+                                                        {menu.label}
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs text-neutral-500">
+                                                        {menu.description}
+                                                    </p>
+                                                </div>
+                                                <DataViewToggle
+                                                    value={getMenuViewMode(
+                                                        menu.key,
+                                                    )}
+                                                    onChange={(mode) => {
+                                                        void setMenuViewMode(
+                                                            menu.key,
+                                                            mode,
+                                                        );
+                                                        flashPrefSaved(
+                                                            `${menu.label}: ${mode === 'table' ? 'Tabel' : 'Kartu'}`,
+                                                        );
+                                                    }}
+                                                    className="shrink-0 justify-start sm:justify-end"
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {nonCrudMenus.length > 0 && (
+                                <div className="space-y-2.5">
+                                    <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                                        Menu Non-CRUD (Default: Tampilan Kartu)
+                                    </p>
+                                    <div className="divide-y divide-neutral-100 rounded-xl border border-neutral-200">
+                                        {nonCrudMenus.map((menu) => (
+                                            <div
+                                                key={menu.key}
+                                                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="text-sm font-semibold text-neutral-900">
+                                                        {menu.label}
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs text-neutral-500">
+                                                        {menu.description}
+                                                    </p>
+                                                </div>
+                                                <DataViewToggle
+                                                    value={getMenuViewMode(
+                                                        menu.key,
+                                                    )}
+                                                    onChange={(mode) => {
+                                                        void setMenuViewMode(
+                                                            menu.key,
+                                                            mode,
+                                                        );
+                                                        flashPrefSaved(
+                                                            `${menu.label}: ${mode === 'table' ? 'Tabel' : 'Kartu'}`,
+                                                        );
+                                                    }}
+                                                    className="shrink-0 justify-start sm:justify-end"
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+
+                {isAdmin && (
                 <section className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
                     <header className="flex items-start gap-3 border-b border-amber-100 bg-amber-50 p-5 sm:p-6">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
@@ -283,6 +502,7 @@ export default function AssetDataSettings() {
                         </div>
                     </div>
                 </section>
+                )}
             </div>
         </DashboardLayout>
     );

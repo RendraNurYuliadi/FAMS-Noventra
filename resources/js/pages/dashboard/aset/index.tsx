@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import type { FormEvent } from 'react';
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { usePage } from '../../../lib/next-compat';
@@ -291,7 +292,7 @@ export default function DataAset() {
     const [statusFilter, setStatusFilter] = useState('Semua');
     const [locationFilter, setLocationFilter] = useState('Semua');
     const [currentPage, setCurrentPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/aset');
     const [modalOpen, setModalOpen] = useState(false);
     const [detailAsset, setDetailAsset] = useState<Asset | null>(null);
     const [maintenanceComplaint, setMaintenanceComplaint] =

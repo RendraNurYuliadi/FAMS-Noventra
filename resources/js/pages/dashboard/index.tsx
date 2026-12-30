@@ -11,6 +11,7 @@ import AssetManagementBanner from '../../components/dashboard/AssetManagementBan
 import FallbackImage from '../../components/FallbackImage';
 import DashboardMetricCard from '../../components/dashboard/DashboardMetricCard';
 import DashboardMetricVisibility from '../../components/dashboard/DashboardMetricVisibility';
+import AdminInsightsPanel from '../../components/dashboard/AdminInsightsPanel';
 import BorrowingRoadmap from '../../components/dashboard/BorrowingRoadmap';
 import StatusBadge from '../../components/dashboard/StatusBadge';
 import Icon from '../../components/Icon';
@@ -3966,6 +3967,8 @@ export default function DashboardIndex() {
                                 isBorrower={false}
                             />
                         </section>
+
+                        <AdminInsightsPanel />
                     </>
                 )}
 

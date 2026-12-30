@@ -1,3 +1,4 @@
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import {
     useCallback,
     useEffect,
@@ -61,7 +62,7 @@ export default function LandingFAQs() {
     const [deleteTarget, setDeleteTarget] = useState<LandingFAQ | null>(null);
     const [detailTarget, setDetailTarget] = useState<LandingFAQ | null>(null);
     const [page, setPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengaturan/faq');
 
     const loadFAQs = useCallback(async () => {
         setLoading(true);

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import DataViewToggle from '../../../components/dashboard/DataViewToggle';
 import FilterModal from '../../../components/dashboard/FilterModal';
@@ -88,7 +89,7 @@ export default function ActivityLogs() {
     const [confirmClear, setConfirmClear] = useState(false);
     const [clearingLogs, setClearingLogs] = useState(false);
     const [showRetentionSettings, setShowRetentionSettings] = useState(false);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/log-aktivitas');
 
     const loadLogs = useCallback(async () => {
         setLoading(true);

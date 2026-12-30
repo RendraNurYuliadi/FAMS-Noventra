@@ -19,7 +19,21 @@ import {
 const scryptAsync = promisify(scrypt);
 const SESSION_COOKIE = 'fams_session';
 const RESET_COOKIE = 'fams_password_reset';
-const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
+export const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+
+export function getNextJakartaMidnight(now = new Date()): Date {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).formatToParts(now);
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+        parts.find((item) => item.type === type)?.value ?? '';
+    const todayWib = `${part('year')}-${part('month')}-${part('day')}`;
+    const todayStartUtcMs = new Date(`${todayWib}T00:00:00.000+07:00`).getTime();
+    return new Date(todayStartUtcMs + 24 * 60 * 60 * 1000);
+}
 
 export type SessionUser = {
     id: string;
@@ -125,20 +139,107 @@ function cookieOptions(maxAge: number) {
     };
 }
 
-export function createSession(user: SessionUser, remember: boolean) {
-    const maxAge = remember ? SESSION_MAX_AGE : 60 * 60 * 12;
+export function createSession(user: SessionUser, _remember: boolean) {
+    const now = new Date();
+    const expiresAt = getNextJakartaMidnight(now);
+    const maxAge = Math.max(
+        1,
+        Math.floor((expiresAt.getTime() - now.getTime()) / 1000),
+    );
     const sessionId = randomUUID();
     return {
         sessionId,
+        expiresAt,
         name: SESSION_COOKIE,
         value: sign({
             id: user.id,
             jti: sessionId,
             scope: 'session',
-            exp: Date.now() + maxAge * 1000,
+            exp: expiresAt.getTime(),
         }),
-        options: cookieOptions(maxAge),
+        options: {
+            ...cookieOptions(maxAge),
+            expires: expiresAt,
+        },
     };
+}
+
+export type AuthSessionDocument = {
+    _id: string;
+    userId: ObjectId;
+    expiresAt: Date;
+    createdAt: Date;
+    lastSeenAt?: Date;
+    userAgent?: string;
+    ip?: string;
+};
+
+export async function findActiveUserSession(
+    db: Awaited<ReturnType<typeof getDb>>,
+    userId: ObjectId,
+) {
+    return db.collection<AuthSessionDocument>('auth_sessions').findOne({
+        userId,
+        expiresAt: { $gt: new Date() },
+    });
+}
+
+function summarizeUserAgent(userAgent: string): string {
+    if (!userAgent) return 'Perangkat tidak diketahui';
+    const ua = userAgent.toLowerCase();
+    const browser = ua.includes('edg/')
+        ? 'Edge'
+        : ua.includes('chrome/')
+          ? 'Chrome'
+          : ua.includes('firefox/')
+            ? 'Firefox'
+            : ua.includes('safari/')
+              ? 'Safari'
+              : 'Browser';
+    const os = ua.includes('windows')
+        ? 'Windows'
+        : ua.includes('android')
+          ? 'Android'
+          : ua.includes('iphone') || ua.includes('ipad')
+            ? 'iOS'
+            : ua.includes('mac os')
+              ? 'macOS'
+              : ua.includes('linux')
+                ? 'Linux'
+                : 'Perangkat lain';
+    return `${browser} di ${os}`;
+}
+
+export async function notifyBlockedLoginAttempt(
+    db: Awaited<ReturnType<typeof getDb>>,
+    userId: ObjectId,
+    meta: { ip: string; userAgent: string },
+) {
+    const now = new Date();
+    const timeLabel = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(now);
+    const device = summarizeUserAgent(meta.userAgent);
+    const ipText = meta.ip && meta.ip !== 'unknown' ? ` (IP: ${meta.ip})` : '';
+
+    await db.collection('notifications').insertOne({
+        userId,
+        title: 'Percobaan login dari perangkat lain diblokir',
+        description: `Seseorang mencoba masuk ke akun Anda dari ${device}${ipText} pada ${timeLabel} WIB saat sesi perangkat ini masih aktif. Akses tersebut otomatis diblokir.`,
+        severity: 'warning',
+        href: '/dashboard/notifikasi',
+        actorName: 'Sistem Keamanan',
+        method: 'POST',
+        path: '/events/security/blocked-login',
+        status: 'unread',
+        createdAt: now,
+        readAt: null,
+    });
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {

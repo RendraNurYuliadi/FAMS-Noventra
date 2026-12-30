@@ -13,6 +13,7 @@ const borrowerPaths = new Set([
     '/dashboard/notifikasi',
     '/dashboard/pengaturan',
     '/dashboard/pengaturan/profil',
+    '/dashboard/setting',
 ]);
 
 const managerPaths = new Set([
@@ -37,6 +38,7 @@ const managerPaths = new Set([
     '/dashboard/pemeliharaan',
     '/dashboard/pengaturan',
     '/dashboard/pengaturan/profil',
+    '/dashboard/setting',
 ]);
 
 export function canAccessDashboardPath(

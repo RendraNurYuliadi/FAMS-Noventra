@@ -5,10 +5,12 @@ import Icon from '../Icon';
 import FallbackImage from '../FallbackImage';
 import LogoutAction from './LogoutAction';
 import { useTheme } from '../ThemeProvider';
+import { useUserPreferences } from '../UserPreferencesProvider';
 
 export default function UserDropdown() {
     const [open, setOpen] = useState(false);
-    const { theme, setTheme } = useTheme();
+    const { theme } = useTheme();
+    const { setAccountTheme } = useUserPreferences();
     const { auth } = usePage<{
         auth: {
             user: {
@@ -230,7 +232,7 @@ export default function UserDropdown() {
                                                         : 'Aktifkan mode gelap'
                                                 }
                                                 onClick={() =>
-                                                    setTheme(
+                                                    void setAccountTheme(
                                                         theme === 'dark'
                                                             ? 'light'
                                                             : 'dark',

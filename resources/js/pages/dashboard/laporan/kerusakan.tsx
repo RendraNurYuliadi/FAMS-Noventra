@@ -1,4 +1,5 @@
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import { useEffect, useMemo, useState } from 'react';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import DataViewToggle from '../../../components/dashboard/DataViewToggle';
@@ -111,7 +112,7 @@ export default function DamageReport() {
     const [priorityFilter, setPriorityFilter] = useState('Semua');
     const [periodFilter, setPeriodFilter] = useState('Semua');
     const [page, setPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/laporan/kerusakan');
 
     useEffect(() => {
         let active = true;

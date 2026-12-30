@@ -1,4 +1,5 @@
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import { useEffect, useRef, useState } from 'react';
 import DashboardLayout from '@/components/layouts/DashboardLayout';
 import DataViewToggle from '@/components/dashboard/DataViewToggle';
@@ -74,7 +75,7 @@ export default function BorrowingQrScanPage() {
         useState(true);
     const [reloadKey, setReloadKey] = useState(0);
     useAutoRefresh(() => setReloadKey((current) => current + 1));
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/peminjaman/qr-scan');
     const videoRef = useRef<HTMLVideoElement>(null);
     const stopScannerRef = useRef<(() => void) | null>(null);
     const scanInProgressRef = useRef(false);

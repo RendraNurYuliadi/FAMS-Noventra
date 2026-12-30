@@ -1,4 +1,5 @@
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import {
     useEffect,
     useMemo,
@@ -669,7 +670,7 @@ export default function PeminjamanIndex() {
     const [activeTab, setActiveTab] = useState<BorrowingTabKey>('pending');
     const [dataScope, setDataScope] = useState<'mine' | 'all'>('mine');
     const [currentPage, setCurrentPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/peminjaman');
 
     const [modalOpen, setModalOpen] = useState(false);
     const [closeConfirmationOpen, setCloseConfirmationOpen] = useState(false);

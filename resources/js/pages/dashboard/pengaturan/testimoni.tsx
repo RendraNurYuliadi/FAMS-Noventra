@@ -1,3 +1,4 @@
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import {
     useCallback,
     useEffect,
@@ -86,7 +87,7 @@ export default function LandingTestimonials() {
     const [detailTarget, setDetailTarget] =
         useState<LandingTestimonial | null>(null);
     const [page, setPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengaturan/testimoni');
 
     const loadTestimonials = useCallback(async () => {
         setLoading(true);

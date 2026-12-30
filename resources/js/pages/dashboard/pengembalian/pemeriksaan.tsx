@@ -1,4 +1,5 @@
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import DashboardLayout from '@/components/layouts/DashboardLayout';
@@ -133,7 +134,7 @@ export default function PemeriksaanPengembalian() {
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState('Semua Data');
     const [page, setPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengembalian/pemeriksaan');
     const [selectedReturn, setSelectedReturn] =
         useState<ReturnRequest | null>(null);
     const [selectedAsset, setSelectedAsset] = useState<ReturnAsset | null>(

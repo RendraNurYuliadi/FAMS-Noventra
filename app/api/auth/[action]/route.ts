@@ -6,10 +6,13 @@ import {
     clearPasswordResetGrant,
     createPasswordResetGrant,
     createSession,
+    findActiveUserSession,
     getPasswordResetEmail,
     getSessionId,
     hashSecret,
+    notifyBlockedLoginAttempt,
     verifySecret,
+    type AuthSessionDocument,
 } from '@/lib/server/auth';
 import { getDb } from '@/lib/server/db';
 import { readImageUrls } from '@/lib/server/image-url';
@@ -217,6 +220,21 @@ async function login(request: NextRequest, fields: FormFields) {
         );
     }
 
+    const activeSession = await findActiveUserSession(db, user._id);
+    if (activeSession) {
+        await notifyBlockedLoginAttempt(db, user._id, {
+            ip: rateKey(request),
+            userAgent: request.headers.get('user-agent') ?? '',
+        });
+        return fieldErrors(
+            {
+                email: 'Akun ini sedang aktif digunakan di perangkat lain. Keluar dari perangkat sebelumnya terlebih dahulu atau tunggu sesi berakhir pukul 00:00 WIB.',
+            },
+            409,
+        );
+    }
+
+    const now = new Date();
     const response = redirectResponse(
         text(fields, 'next_url') ===
             '/dashboard/peminjaman?openForm=1'
@@ -233,19 +251,15 @@ async function login(request: NextRequest, fields: FormFields) {
         text(fields, 'remember') === 'true',
     );
     await db
-        .collection<{
-            _id: string;
-            userId: ObjectId;
-            expiresAt: Date;
-            createdAt: Date;
-        }>('auth_sessions')
+        .collection<AuthSessionDocument>('auth_sessions')
         .insertOne({
             _id: session.sessionId,
             userId: user._id,
-            expiresAt: new Date(
-                Date.now() + session.options.maxAge * 1000,
-            ),
-            createdAt: new Date(),
+            expiresAt: session.expiresAt,
+            createdAt: now,
+            lastSeenAt: now,
+            userAgent: request.headers.get('user-agent') ?? '',
+            ip: rateKey(request),
         });
     response.cookies.set(session.name, session.value, session.options);
     return response;

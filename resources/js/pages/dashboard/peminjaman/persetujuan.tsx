@@ -1,4 +1,5 @@
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import {
     useEffect,
     useMemo,
@@ -172,7 +173,7 @@ export default function PersetujuanPeminjaman() {
     const [search, setSearch] = useState('');
     const [activeTab, setActiveTab] = useState<ApprovalTabKey>('all');
     const [currentPage, setCurrentPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/peminjaman/persetujuan');
     const [selectedRequest, setSelectedRequest] =
         useState<LoanRequest | null>(null);
     const [actionType, setActionType] = useState<ApprovalDecision | null>(

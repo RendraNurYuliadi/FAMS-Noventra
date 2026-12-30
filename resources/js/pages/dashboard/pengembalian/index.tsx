@@ -1,4 +1,5 @@
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import {
     useEffect,
     useMemo,
@@ -337,7 +338,7 @@ export default function PengembalianPage() {
     );
     const [dataScope, setDataScope] = useState<'mine' | 'all'>('mine');
     const [page, setPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengembalian');
     const [imagePreview, setImagePreview] =
         useState<ImagePreviewState | null>(null);
     const [selectedReturn, setSelectedReturn] =

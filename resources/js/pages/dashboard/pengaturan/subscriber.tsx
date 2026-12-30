@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import { Head } from '@/lib/next-compat';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import DashboardPageBanner from '../../../components/dashboard/DashboardPageBanner';
@@ -48,7 +49,7 @@ export default function EmailSubscribers() {
     const [detailTarget, setDetailTarget] =
         useState<EmailSubscription | null>(null);
     const [page, setPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengaturan/subscriber');
 
     const loadSubscribers = useCallback(async () => {
         setLoading(true);

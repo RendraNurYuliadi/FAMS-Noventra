@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import { createPortal } from 'react-dom';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
@@ -95,7 +96,7 @@ export default function Notifications() {
     const [notice, setNotice] = useState('');
     const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/notifikasi');
     const [severityFilter, setSeverityFilter] = useState<
         'all' | NotificationItem['severity']
     >('all');

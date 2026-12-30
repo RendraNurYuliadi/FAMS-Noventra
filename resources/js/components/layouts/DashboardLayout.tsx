@@ -8,6 +8,7 @@ import DashboardWelcomePopup from '../dashboard/DashboardWelcomePopup';
 import { DashboardMetricVisibilityProvider } from '../dashboard/DashboardMetricVisibility';
 import FloatingActions from '../FloatingActions';
 import { useTheme } from '../ThemeProvider';
+import { UserPreferencesProvider } from '../UserPreferencesProvider';
 
 type DashboardLayoutProps = {
     children: ReactNode;
@@ -22,7 +23,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
     return (
         <DashboardLayoutContext.Provider value={true}>
-            <DashboardShell>{children}</DashboardShell>
+            <UserPreferencesProvider>
+                <DashboardShell>{children}</DashboardShell>
+            </UserPreferencesProvider>
         </DashboardLayoutContext.Provider>
     );
 }
@@ -51,6 +54,43 @@ function DashboardShell({ children }: DashboardLayoutProps) {
         );
     }, [collapsed, sidebarPreferenceLoaded]);
 
+    useEffect(() => {
+        const sendHeartbeat = async () => {
+            if (document.visibilityState !== 'visible') return;
+            try {
+                const response = await fetch('/api/auth/heartbeat', {
+                    method: 'POST',
+                    cache: 'no-store',
+                });
+                if (response.status === 401) {
+                    window.location.assign(
+                        '/login?status=' +
+                            encodeURIComponent(
+                                'Sesi login Anda telah berakhir (reset pukul 00:00 WIB). Silakan masuk kembali.',
+                            ),
+                    );
+                }
+            } catch {
+                // Ignore transient network errors
+            }
+        };
+
+        void sendHeartbeat();
+        const timer = window.setInterval(() => {
+            void sendHeartbeat();
+        }, 60_000);
+        const onVisibility = () => {
+            if (document.visibilityState === 'visible') {
+                void sendHeartbeat();
+            }
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+            window.clearInterval(timer);
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
+    }, []);
+
     return (
         <div
             className="dashboard-theme relative min-h-screen bg-[var(--palette-surface-subtle)] text-neutral-900"
@@ -72,7 +112,7 @@ function DashboardShell({ children }: DashboardLayoutProps) {
 
             <MutationToasts />
             <DashboardWelcomePopup />
-            <div className="relative z-10 flex min-h-screen items-start">
+            <div className="relative flex min-h-screen items-start">
                 <Sidebar
                     collapsed={collapsed}
                     onToggle={() => setCollapsed((current) => !current)}

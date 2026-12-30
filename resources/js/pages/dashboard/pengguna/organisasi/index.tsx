@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import type { FormEvent, ReactNode } from 'react';
 import DashboardLayout from '../../../../components/layouts/DashboardLayout';
 import FallbackImage from '../../../../components/FallbackImage';
@@ -127,7 +128,7 @@ export default function DataOrganisasi() {
     const [typeFilter, setTypeFilter] = useState('Semua');
     const [statusFilter, setStatusFilter] = useState('Semua');
     const [currentPage, setCurrentPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengguna/organisasi');
 
     const [modalOpen, setModalOpen] = useState(false);
     const [detailOrganization, setDetailOrganization] = useState<Organization | null>(null);

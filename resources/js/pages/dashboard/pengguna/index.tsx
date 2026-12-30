@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import type { FormEvent, HTMLInputTypeAttribute } from 'react';
 
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
@@ -240,7 +241,7 @@ export default function ManageUser() {
     const [search, setSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState('Semua');
     const [currentPage, setCurrentPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengguna');
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);

@@ -1,3 +1,4 @@
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import {
     useCallback,
     useEffect,
@@ -99,7 +100,7 @@ export default function LandingArticles() {
         null,
     );
     const [page, setPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengaturan/artikel');
     const contentRef = useRef<HTMLTextAreaElement>(null);
 
     const loadArticles = useCallback(async () => {

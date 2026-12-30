@@ -129,17 +129,33 @@ function ensureEmailVerificationIndexes(db: Db) {
 
 function ensureOperationIndexes(db: Db) {
     cache.famsOperationIndexPromise ??= Promise.all([
+        db.collection('auth_sessions').createIndex(
+            { userId: 1, expiresAt: 1, lastSeenAt: -1 },
+            { name: 'auth_sessions_user_active_seen' },
+        ),
         db.collection('borrowings').createIndex(
             { approvalStatus: 1, borrowDate: 1 },
             { name: 'borrowings_approval_date' },
+        ),
+        db.collection('auth_sessions').createIndex(
+            { userId: 1, expiresAt: 1, lastSeenAt: -1 },
+            { name: 'auth_sessions_user_active_seen' },
         ),
         db.collection('borrowings').createIndex(
             { userId: 1, createdAt: -1 },
             { name: 'borrowings_user_created_at' },
         ),
+        db.collection('auth_sessions').createIndex(
+            { userId: 1, expiresAt: 1, lastSeenAt: -1 },
+            { name: 'auth_sessions_user_active_seen' },
+        ),
         db.collection('borrowings').createIndex(
             { createdAt: -1 },
             { name: 'borrowings_created_at' },
+        ),
+        db.collection('auth_sessions').createIndex(
+            { userId: 1, expiresAt: 1, lastSeenAt: -1 },
+            { name: 'auth_sessions_user_active_seen' },
         ),
         db.collection('borrowings').createIndex(
             { borrowDate: 1, returnDate: 1 },

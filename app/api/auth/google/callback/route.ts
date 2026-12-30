@@ -1,7 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { ObjectId } from 'mongodb';
-import { createSession, hashSecret } from '@/lib/server/auth';
+import {
+    createSession,
+    findActiveUserSession,
+    hashSecret,
+    notifyBlockedLoginAttempt,
+    type AuthSessionDocument,
+} from '@/lib/server/auth';
 import { getDb } from '@/lib/server/db';
 
 export const runtime = 'nodejs';
@@ -192,6 +198,24 @@ export async function GET(request: NextRequest) {
             );
         }
 
+        const activeSession = await findActiveUserSession(db, user._id);
+        if (activeSession) {
+            const clientIp =
+                request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ||
+                request.headers.get('x-real-ip') ||
+                'unknown';
+            await notifyBlockedLoginAttempt(db, user._id, {
+                ip: clientIp,
+                userAgent: request.headers.get('user-agent') ?? '',
+            });
+            return redirect(
+                request,
+                '/login',
+                'Akun ini sedang aktif digunakan di perangkat lain. Keluar dari perangkat sebelumnya terlebih dahulu atau tunggu sesi berakhir pukul 00:00 WIB.',
+            );
+        }
+
+        const now = new Date();
         const session = createSession(
             {
                 id: user._id.toString(),
@@ -211,19 +235,22 @@ export async function GET(request: NextRequest) {
                 : undefined,
         );
         await db
-            .collection<{
-                _id: string;
-                userId: ObjectId;
-                expiresAt: Date;
-                createdAt: Date;
-            }>('auth_sessions')
+            .collection<AuthSessionDocument>('auth_sessions')
             .insertOne({
                 _id: session.sessionId,
                 userId: user._id,
-                expiresAt: new Date(
-                    Date.now() + session.options.maxAge * 1000,
-                ),
-                createdAt: new Date(),
+                expiresAt: session.expiresAt,
+                createdAt: now,
+                lastSeenAt: now,
+                userAgent: request.headers.get('user-agent') ?? '',
+                ip:
+                    request.headers
+                        .get('x-forwarded-for')
+                        ?.split(',')
+                        .pop()
+                        ?.trim() ||
+                    request.headers.get('x-real-ip') ||
+                    'unknown',
             });
         response.cookies.set(session.name, session.value, session.options);
         return response;

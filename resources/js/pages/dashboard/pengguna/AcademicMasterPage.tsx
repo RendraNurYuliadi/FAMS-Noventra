@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import FilterModal from '../../../components/dashboard/FilterModal';
 import AssetManagementBanner from '../../../components/dashboard/AssetManagementBanner';
@@ -84,7 +85,9 @@ export default function AcademicMasterPage({ kind }: Props) {
     const [statusFilter, setStatusFilter] = useState('Semua');
     const [facultyFilter, setFacultyFilter] = useState('Semua');
     const [page, setPage] = useState(1);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode(
+        isFaculty ? '/dashboard/pengguna/fakultas' : '/dashboard/pengguna/prodi',
+    );
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState('');
     const [detailTarget, setDetailTarget] = useState<

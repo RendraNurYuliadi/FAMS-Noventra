@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useUserViewMode } from '@/components/UserPreferencesProvider';
 import { Head } from '@/lib/next-compat';
 import DashboardLayout from '../../../components/layouts/DashboardLayout';
 import DashboardPageBanner from '../../../components/dashboard/DashboardPageBanner';
@@ -74,7 +75,7 @@ export default function ContactSubmissions() {
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [pageSize, setPageSize] = useState(PAGE_SIZE);
-    const [viewMode, setViewMode] = useState<'table' | 'card'>('card');
+    const [viewMode, setViewMode] = useUserViewMode('/dashboard/pengaturan/pesan-kontak');
     const [counts, setCounts] = useState({
         newCount: 0,
         readCount: 0,
