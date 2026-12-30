@@ -6,7 +6,6 @@ import AuthBrand from '../../components/auth/AuthBrand';
 import AuthFooter from '../../components/auth/AuthFooter';
 import Icon from '../../components/Icon';
 import AuthVisualPanel from '../../components/auth/AuthVisualPanel';
-import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
 
 type Props = {
     status?: string;
@@ -167,11 +166,6 @@ export default function Login({ status }: Props) {
                                         )}
                                     </span>
                                 </button>
-                                <div className="mt-4">
-                                    <GoogleAuthButton
-                                        label="Lanjutkan dengan Google"
-                                    />
-                                </div>
                             </div>
 
                             {/* Register */}
