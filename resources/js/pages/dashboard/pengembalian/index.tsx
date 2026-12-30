@@ -1108,7 +1108,7 @@ export default function PengembalianPage() {
                                                 accept="image/jpeg,image/png,image/webp"
                                                 multiple
                                                 onChange={addPhotos}
-                                                className={`${inputClass} file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-xs file:font-semibold`}
+                                                className="sr-only"
                                             />
                                             <span className="block text-xs text-neutral-500">
                                                 Boleh dikosongkan. JPG, PNG, atau WEBP; maksimal 10
@@ -1117,39 +1117,22 @@ export default function PengembalianPage() {
                                         </label>
                                         <ImageUrlInputList
                                             value={imageUrls}
-                                            max={10}
+                                            max={Math.max(1, 10 - photos.length)}
+                                            label="Upload Gambar"
+                                            files={photos}
+                                            fileCount={photos.length}
+                                            fileMultiple
+                                            fileAccept="image/jpeg,image/png,image/webp"
+                                            onRemoveFile={(index) =>
+                                                setPhotos((current) =>
+                                                    current.filter(
+                                                        (_, photoIndex) =>
+                                                            photoIndex !== index,
+                                                    ),
+                                                )
+                                            }
                                             onChange={setImageUrls}
                                         />
-                                        {photos.length > 0 && (
-                                            <ul className="space-y-2">
-                                                {photos.map((photo, index) => (
-                                                    <li
-                                                        key={`${photo.name}-${photo.lastModified}-${index}`}
-                                                        className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 px-3 py-2 text-xs"
-                                                    >
-                                                        <span className="truncate text-neutral-700">
-                                                            {photo.name}
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setPhotos(
-                                                                    (current) =>
-                                                                        current.filter(
-                                                                            (_, photoIndex) =>
-                                                                                photoIndex !==
-                                                                                index,
-                                                                        ),
-                                                                )
-                                                            }
-                                                            className="shrink-0 font-semibold text-neutral-600 underline"
-                                                        >
-                                                            Hapus
-                                                        </button>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        )}
 
                                         <label className="block space-y-2">
                                             <span className="text-sm font-medium text-neutral-700">

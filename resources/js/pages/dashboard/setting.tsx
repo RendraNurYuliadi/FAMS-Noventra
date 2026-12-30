@@ -11,7 +11,7 @@ import Icon from '../../components/Icon';
 import { useTheme } from '../../components/ThemeProvider';
 import { useUserPreferences } from '../../components/UserPreferencesProvider';
 import { getMenuViewsForRole } from '../../lib/user-preferences';
-import { usePage } from '../../lib/next-compat';
+import { Link, usePage } from '../../lib/next-compat';
 import {
     managementErrorMessage,
     managementRequest,
@@ -225,6 +225,74 @@ export default function AssetDataSettings() {
                     }
                     icon="settings"
                 />
+
+                {/* Panduan & Ringkasan */}
+                <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+                    <header className="flex items-start gap-3 border-b border-neutral-100 p-5 sm:p-6">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
+                            <Icon name="book" size={20} />
+                        </span>
+                        <div>
+                            <h2 className="text-lg font-bold text-neutral-900">
+                                Panduan & Ringkasan
+                            </h2>
+                            <p className="mt-1 text-sm text-neutral-500">
+                                Akses buku panduan penggunaan dan ringkasan alur
+                                sistem FAMS.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div className="grid gap-3 p-5 sm:grid-cols-2 sm:p-6">
+                        <Link
+                            href="/dashboard/pengaturan"
+                            className="group flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-primary-300 hover:bg-primary-50/40"
+                        >
+                            <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
+                                    <Icon name="book" size={18} />
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-neutral-900">
+                                        Buku Panduan
+                                    </p>
+                                    <p className="mt-0.5 truncate text-xs text-neutral-500">
+                                        Panduan lengkap penggunaan FAMS
+                                    </p>
+                                </div>
+                            </div>
+                            <Icon
+                                name="arrow-right"
+                                size={16}
+                                className="shrink-0 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:text-primary-600"
+                            />
+                        </Link>
+
+                        <Link
+                            href="/dashboard/overview"
+                            className="group flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-primary-300 hover:bg-primary-50/40"
+                        >
+                            <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
+                                    <Icon name="workflow" size={18} />
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-neutral-900">
+                                        Ringkasan
+                                    </p>
+                                    <p className="mt-0.5 truncate text-xs text-neutral-500">
+                                        Alur dan ikhtisar layanan sistem
+                                    </p>
+                                </div>
+                            </div>
+                            <Icon
+                                name="arrow-right"
+                                size={16}
+                                className="shrink-0 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:text-primary-600"
+                            />
+                        </Link>
+                    </div>
+                </section>
 
                 <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
                     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 p-5 sm:p-6">

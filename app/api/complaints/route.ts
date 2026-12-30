@@ -19,6 +19,7 @@ import {
 } from '@/lib/server/management';
 import {
     isManagementImageUrl,
+    readImageUrls,
     safeExternalImageUrls,
 } from '@/lib/server/image-url';
 import { ensureReturnMaintenanceCases } from '@/lib/server/return-maintenance';
@@ -849,7 +850,26 @@ async function POSTHandler(request: Request) {
                     },
                 ],
             };
+            const { urls: imageUrls, error: imageUrlError } = readImageUrls(
+                form,
+                maxComplaintPhotos,
+            );
+            if (imageUrlError) {
+                return NextResponse.json(
+                    { message: imageUrlError },
+                    { status: 422 },
+                );
+            }
+            if (photoFiles.length + imageUrls.length > maxComplaintPhotos) {
+                return NextResponse.json(
+                    {
+                        message: `Total file dan URL foto maksimal ${maxComplaintPhotos}.`,
+                    },
+                    { status: 422 },
+                );
+            }
             complaint.photos = [];
+            complaint.imageUrls = imageUrls;
             for (const file of photoFiles) {
                 const photo = await storeManagementImage(
                     file,

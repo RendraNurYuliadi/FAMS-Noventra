@@ -155,6 +155,10 @@ const LandingArticles = loadPage(
     () => import('../pages/dashboard/pengaturan/artikel'),
     ['/dashboard/pengaturan/artikel'],
 );
+const ManualBookAdmin = loadPage(
+    () => import('../pages/dashboard/pengaturan/manual-book'),
+    ['/dashboard/pengaturan/manual-book'],
+);
 const ArticleLibrary = loadPage(() => import('../pages/dashboard/artikel'), ['/dashboard/artikel']);
 const LandingFAQs = loadPage(
     () => import('../pages/dashboard/pengaturan/faq'),
@@ -239,6 +243,7 @@ const pages: Record<string, ComponentType<PageProps>> = {
     '/dashboard/pengaturan/profil': Profile,
     '/dashboard/pengaturan/pesan-kontak': ContactSubmissions,
     '/dashboard/pengaturan/artikel': LandingArticles,
+    '/dashboard/pengaturan/manual-book': ManualBookAdmin,
     '/dashboard/pengaturan/faq': LandingFAQs,
     '/dashboard/pengaturan/testimoni': LandingTestimonials,
     '/dashboard/pengaturan/subscriber': EmailSubscribers,
@@ -260,6 +265,7 @@ const placeholderTitles: Record<string, string> = {
     '/dashboard/pengaturan/profil': 'Profil Saya',
     '/dashboard/pengaturan/pesan-kontak': 'Pesan Kontak',
     '/dashboard/pengaturan/artikel': 'Kelola Artikel',
+    '/dashboard/pengaturan/manual-book': 'Kelola Manual Book',
     '/dashboard/pengaturan/faq': 'Kelola FAQ',
     '/dashboard/pengaturan/testimoni': 'Kelola Testimoni',
     '/dashboard/pengaturan/subscriber': 'Email Subscriber',

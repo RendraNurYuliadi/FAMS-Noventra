@@ -41,6 +41,7 @@ const dashboardPaths = [
     '/dashboard/pengaturan/profil',
     '/dashboard/pengaturan/pesan-kontak',
     '/dashboard/pengaturan/artikel',
+    '/dashboard/pengaturan/manual-book',
     '/dashboard/pengaturan/faq',
     '/dashboard/pengaturan/testimoni',
     '/dashboard/pengaturan/subscriber',

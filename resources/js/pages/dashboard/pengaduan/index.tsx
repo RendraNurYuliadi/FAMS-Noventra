@@ -13,6 +13,7 @@ import AssetClassificationBadge from '../../../components/dashboard/AssetClassif
 import DashboardMetricGrid from '../../../components/dashboard/DashboardMetricGrid';
 import MaintenanceDetails from '../../../components/dashboard/MaintenanceDetails';
 import ImagePreviewModal from '../../../components/dashboard/ImagePreviewModal';
+import ImageUrlInputList from '../../../components/dashboard/ImageUrlInputList';
 import type { ImagePreviewState } from '../../../components/dashboard/ImagePreviewModal';
 import ModalImageGallery from '../../../components/ModalImageGallery';
 import Pagination from '../../../components/Pagination';
@@ -519,6 +520,7 @@ export default function PengaduanIndex() {
     const [reportTitle, setReportTitle] = useState('');
     const [reportDescription, setReportDescription] = useState('');
     const [reportPhotos, setReportPhotos] = useState<File[]>([]);
+    const [reportImageUrls, setReportImageUrls] = useState<string[]>([]);
     const [reportPriority, setReportPriority] =
         useState<ComplaintPriority>('Sedang');
     const [reporterProfile, setReporterProfile] =
@@ -808,6 +810,7 @@ export default function PengaduanIndex() {
         setReportTitle('');
         setReportDescription('');
         setReportPhotos([]);
+        setReportImageUrls([]);
         setReportPriority('Sedang');
         setError('');
     }
@@ -993,6 +996,7 @@ export default function PengaduanIndex() {
         setReportUnitOptions({});
         setAssetSearch('');
         setReportPhotos([]);
+        setReportImageUrls([]);
         setError('');
     }
 
@@ -1051,6 +1055,12 @@ export default function PengaduanIndex() {
             form.set('description', reportDescription);
             form.set('priority', reportPriority);
             reportPhotos.forEach((photo) => form.append('photos', photo));
+        form.append(
+            'imageUrls',
+            JSON.stringify(
+                reportImageUrls.map((url) => url.trim()).filter(Boolean),
+            ),
+        );
             const result = await managementRequest<{ complaint: Complaint }>(
                 '/api/complaints',
                 {
@@ -1919,6 +1929,7 @@ export default function PengaduanIndex() {
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
                                         multiple
+                                        className="sr-only"
                                         onChange={(event) => {
                                             const files = Array.from(
                                                 event.target.files ?? [],
@@ -1969,7 +1980,6 @@ export default function PengaduanIndex() {
                                             ]);
                                             setError('');
                                         }}
-                                        className={inputClass}
                                     />
                                     <span className="block text-xs text-neutral-500">
                                         Pilih beberapa foto sekaligus atau
@@ -1977,37 +1987,25 @@ export default function PengaduanIndex() {
                                         JPG, PNG, atau WEBP, 5 MB per foto.
                                     </span>
                                 </label>
-                                {reportPhotos.length > 0 && (
-                                    <ul className="space-y-1 text-xs text-neutral-600">
-                                        {reportPhotos.map((photo) => (
-                                            <li
-                                                key={`${photo.name}-${photo.size}-${photo.lastModified}`}
-                                                className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-2.5 py-1.5"
-                                            >
-                                                <span className="min-w-0 truncate">
-                                                    {photo.name}
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    aria-label={`Hapus foto ${photo.name}`}
-                                                    onClick={() => {
-                                                        setReportPhotos(
-                                                            reportPhotos.filter(
-                                                                (selected) =>
-                                                                    selected !==
-                                                                    photo,
-                                                            ),
-                                                        );
-                                                        setError('');
-                                                    }}
-                                                    className="flex size-6 shrink-0 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
-                                                >
-                                                    <Icon name="x" size={14} />
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
+                                <ImageUrlInputList
+                                    value={reportImageUrls}
+                                    max={Math.max(1, 10 - reportPhotos.length)}
+                                    label="Upload Gambar"
+                                    files={reportPhotos}
+                                    fileCount={reportPhotos.length}
+                                    fileMultiple
+                                    fileAccept="image/jpeg,image/png,image/webp"
+                                    onRemoveFile={(index) => {
+                                        setReportPhotos(
+                                            reportPhotos.filter(
+                                                (_, photoIndex) =>
+                                                    photoIndex !== index,
+                                            ),
+                                        );
+                                        setError('');
+                                    }}
+                                    onChange={setReportImageUrls}
+                                />
                             </div>
                             <label className="block space-y-2">
                                 <span className="text-sm font-medium text-neutral-700">

@@ -111,7 +111,7 @@ export const dashboardMenu: DashboardMenuItem[] = [
         ],
     },
     {
-        title: 'Manajemen Pengguna',
+        title: 'Data Master',
         href: '/dashboard/pengguna',
         icon: 'users',
         section: 'settings',
@@ -148,35 +148,16 @@ export const settingsMenu: DashboardMenuItem[] = [
         section: 'settings',
     },
     {
-        title: 'Halaman Utama',
-        href: '/',
-        icon: 'external',
-        section: 'settings',
-    },
-    {
-        title: 'Panduan Pengguna',
-        href: '/dashboard/pengaturan',
-        icon: 'book',
-        section: 'settings',
-        children: [
-            {
-                title: 'Buku Panduan',
-                href: '/dashboard/pengaturan',
-                icon: 'book',
-            },
-            {
-                title: 'Ringkasan',
-                href: '/dashboard/overview',
-                icon: 'workflow',
-            },
-        ],
-    },
-    {
         title: 'Konten Halaman Utama',
         href: '/dashboard/pengaturan',
         icon: 'layers',
         section: 'settings',
         children: [
+            {
+                title: 'Halaman Utama',
+                href: '/',
+                icon: 'external',
+            },
             {
                 title: 'Pesan Kontak',
                 href: '/dashboard/pengaturan/pesan-kontak',
@@ -186,6 +167,11 @@ export const settingsMenu: DashboardMenuItem[] = [
                 title: 'Kelola Artikel',
                 href: '/dashboard/pengaturan/artikel',
                 icon: 'file-text',
+            },
+            {
+                title: 'Kelola Manual Book',
+                href: '/dashboard/pengaturan/manual-book',
+                icon: 'book',
             },
             {
                 title: 'Kelola FAQ',
@@ -203,12 +189,6 @@ export const settingsMenu: DashboardMenuItem[] = [
                 icon: 'send',
             },
         ],
-    },
-    {
-        title: 'Profil Saya',
-        href: '/dashboard/pengaturan/profil',
-        icon: 'users',
-        section: 'settings',
     },
 ];
 

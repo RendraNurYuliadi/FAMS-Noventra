@@ -23,6 +23,7 @@ import ResponsiveIconSelect from '../../../components/dashboard/ResponsiveIconSe
 import FilterModal from '../../../components/dashboard/FilterModal';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
 import StatusFilterSelect from '../../../components/dashboard/StatusFilterSelect';
+import ImageUrlInputList from '../../../components/dashboard/ImageUrlInputList';
 import StatusSelect from '../../../components/dashboard/StatusSelect';
 import AssetStatusHelp from '../../../components/dashboard/AssetStatusHelp';
 import ImagePreviewModal from '../../../components/dashboard/ImagePreviewModal';
@@ -159,34 +160,42 @@ function PhotoGalleryField({
     label,
     photos,
     onFiles,
+    onUrlsChange,
     onRemove,
 }: {
     id: string;
     label: string;
     photos: AssetPhoto[];
     onFiles: (files: FileList | null) => void;
+    onUrlsChange: (urls: string[]) => void;
     onRemove: (index: number) => void;
 }) {
+    const filePhotos = photos.filter((photo) => Boolean(photo.file));
+    const urlPhotos = photos
+        .filter((photo) => !photo.file)
+        .map((photo) => photo.url);
+
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p className="text-sm font-semibold text-neutral-900">{label}</p>
                     <p className="mt-1 text-xs text-neutral-500">
-                        Dokumentasi foto; maksimal {MAX_ASSET_PHOTOS} gambar.
+                        Dokumentasi foto via file atau URL HTTPS; maksimal{' '}
+                        {MAX_ASSET_PHOTOS} gambar.
                     </p>
                 </div>
-                <label
-                    htmlFor={id}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-neutral-950 ${
-                        photos.length >= MAX_ASSET_PHOTOS
-                            ? 'pointer-events-none opacity-50'
-                            : ''
-                    }`}
-                >
-                    <Icon name="plus" size={14} />
-                    Tambah Foto ({photos.length}/{MAX_ASSET_PHOTOS})
-                </label>
+                <ImageUrlInputList
+                    value={urlPhotos}
+                    max={Math.max(1, MAX_ASSET_PHOTOS - filePhotos.length)}
+                    label={`Upload Gambar (${photos.length}/${MAX_ASSET_PHOTOS})`}
+                    fileCount={filePhotos.length}
+                    fileMultiple
+                    fileAccept="image/jpeg,image/png,image/webp"
+                    onFilesSelected={(files) => onFiles(files)}
+                    onChange={onUrlsChange}
+                    hideInlinePreviews
+                />
                 <input
                     id={id}
                     type="file"
@@ -213,6 +222,15 @@ function PhotoGalleryField({
                                 alt={`${label} ${index + 1}`}
                                 className="h-full w-full object-cover"
                             />
+                            <span
+                                className={`absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-0.5 text-[9px] font-bold text-white shadow-sm ${
+                                    photo.file
+                                        ? 'bg-primary-500'
+                                        : 'bg-neutral-900/80'
+                                }`}
+                            >
+                                {photo.file ? 'File' : 'URL'}
+                            </span>
                             <button
                                 type="button"
                                 onClick={() => onRemove(index)}
@@ -674,6 +692,29 @@ export default function DataAset() {
                 })),
             ],
         }));
+    }
+
+    function replacePhotoUrls(
+        key: 'images' | 'locationImages',
+        urls: string[],
+    ) {
+        setForm((previous) => {
+            const filePhotos = previous[key].filter((photo) => Boolean(photo.file));
+            const remaining = Math.max(0, MAX_ASSET_PHOTOS - filePhotos.length);
+            const urlPhotos = urls
+                .map((url) => url.trim())
+                .filter((url) => url.length > 0)
+                .slice(0, remaining)
+                .map((url, index) => ({
+                    name: `URL gambar ${index + 1}`,
+                    url,
+                }));
+            return {
+                ...previous,
+                // Prioritas tampil: 1. File gambar, 2. URL gambar
+                [key]: [...filePhotos, ...urlPhotos],
+            };
+        });
     }
 
     function removePhoto(key: 'images' | 'locationImages', index: number) {
@@ -1637,6 +1678,9 @@ export default function DataAset() {
                                             onFiles={(files) =>
                                                 appendPhotos('images', files)
                                             }
+                                            onUrlsChange={(urls) =>
+                                                replacePhotoUrls('images', urls)
+                                            }
                                             onRemove={(index) =>
                                                 removePhoto('images', index)
                                             }
@@ -1647,6 +1691,12 @@ export default function DataAset() {
                                             photos={form.locationImages}
                                             onFiles={(files) =>
                                                 appendPhotos('locationImages', files)
+                                            }
+                                            onUrlsChange={(urls) =>
+                                                replacePhotoUrls(
+                                                    'locationImages',
+                                                    urls,
+                                                )
                                             }
                                             onRemove={(index) =>
                                                 removePhoto('locationImages', index)

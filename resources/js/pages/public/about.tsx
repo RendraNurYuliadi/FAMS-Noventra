@@ -8,6 +8,7 @@ import FacultiesSection from '../../sections/FacultiesSection';
 import ApplicationScopeSection from '../../sections/ApplicationScopeSection';
 import FeaturesSection from '../../sections/FeaturesSection';
 import HowItWorksSection from '../../sections/HowItWorksSection';
+import ManualBooksPublicSection from '../../sections/ManualBooksPublicSection';
 
 export default function PublicAboutPage() {
     return (
@@ -21,6 +22,7 @@ export default function PublicAboutPage() {
                 <ApplicationScopeSection />
                 <FeaturesSection />
                 <HowItWorksSection />
+                <ManualBooksPublicSection />
                 <Footer />
                 <FloatingActions />
             </main>

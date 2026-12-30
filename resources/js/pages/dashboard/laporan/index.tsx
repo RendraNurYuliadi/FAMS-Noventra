@@ -1700,37 +1700,215 @@ export default function ReportDashboard({
     return (
         <DashboardLayout>
             <style>{`
+                @page {
+                    size: A4 landscape;
+                    margin: 10mm 12mm;
+                }
                 @media print {
-                    body * { visibility: hidden !important; }
+                    html,
+                    body,
                     #report-print-area,
-                    #report-print-area * { visibility: visible !important; }
-                    #report-print-area {
-                        position: absolute !important;
-                        left: 0 !important;
-                        top: 0 !important;
-                        width: 100% !important;
-                        padding: 0 !important;
+                    #report-print-area * {
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                        color-adjust: exact !important;
                     }
-                    #report-print-area .report-print-hide { display: none !important; }
+                    html,
+                    body {
+                        background: #ffffff !important;
+                        color: #111827 !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        height: auto !important;
+                        overflow: visible !important;
+                    }
+                    body[data-fams-theme-scope='dark'],
+                    html[data-fams-theme-scope='dark'] {
+                        background: #0d0d0d !important;
+                        color: #f5f5f5 !important;
+                    }
+                    aside,
+                    header:not(.report-print-header),
+                    footer,
+                    .fixed:not(#report-print-area *) {
+                        display: none !important;
+                    }
+                    main,
+                    .dashboard-theme,
+                    .dashboard-page-enter {
+                        display: block !important;
+                        width: 100% !important;
+                        min-height: 0 !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        background: transparent !important;
+                        overflow: visible !important;
+                    }
+                    #report-print-area {
+                        position: static !important;
+                        width: 100% !important;
+                        max-width: none !important;
+                        padding: 0 !important;
+                        margin: 0 !important;
+                        font-size: 9pt !important;
+                    }
+                    #report-print-area .report-print-hide {
+                        display: none !important;
+                    }
+                    #report-print-area .report-print-header {
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: space-between !important;
+                        gap: 16px !important;
+                        margin-bottom: 14px !important;
+                        padding: 14px 18px !important;
+                        border-radius: 12px !important;
+                        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+                        color: #ffffff !important;
+                    }
+                    body[data-fams-theme-scope='dark'] #report-print-area .report-print-header {
+                        background: linear-gradient(135deg, #271a12 0%, #171717 100%) !important;
+                        border: 1px solid #f97316 !important;
+                        color: #f5f5f5 !important;
+                    }
+                    #report-print-area .report-print-header * {
+                        color: inherit !important;
+                    }
                     #report-print-area section,
                     #report-print-area article {
                         break-inside: avoid;
+                        page-break-inside: avoid;
                         box-shadow: none !important;
+                        border-radius: 12px !important;
+                        border: 1px solid #e5e7eb !important;
+                        background: #ffffff !important;
+                        margin-bottom: 12px !important;
+                    }
+                    body[data-fams-theme-scope='dark'] #report-print-area section,
+                    body[data-fams-theme-scope='dark'] #report-print-area article {
+                        background: #171717 !important;
+                        border-color: #2e2e2e !important;
+                        color: #f5f5f5 !important;
+                    }
+                    #report-print-area .overflow-x-auto {
+                        overflow: visible !important;
                     }
                     #report-print-area table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        font-size: 9pt;
+                        width: 100% !important;
+                        min-width: 0 !important;
+                        border-collapse: separate !important;
+                        border-spacing: 0 !important;
+                        font-size: 8pt !important;
+                        line-height: 1.35 !important;
+                        table-layout: auto !important;
                     }
-                    #report-print-area th,
-                    #report-print-area td {
-                        border: 1px solid var(--palette-neutral-300);
-                        padding: 5px;
+                    #report-print-area thead {
+                        display: table-header-group !important;
+                    }
+                    #report-print-area tr {
+                        break-inside: avoid !important;
+                        page-break-inside: avoid !important;
+                    }
+                    #report-print-area thead th {
+                        background: #f97316 !important;
+                        color: #ffffff !important;
+                        font-weight: 700 !important;
+                        text-transform: uppercase !important;
+                        letter-spacing: 0.04em !important;
+                        font-size: 7pt !important;
+                        padding: 7px 8px !important;
+                        border-bottom: 2px solid #ea580c !important;
+                        border-right: 1px solid rgba(255, 255, 255, 0.2) !important;
+                        text-align: left !important;
+                    }
+                    body[data-fams-theme-scope='dark'] #report-print-area thead th {
+                        background: #c2410c !important;
+                        border-bottom-color: #f97316 !important;
+                    }
+                    #report-print-area thead th:first-child {
+                        border-top-left-radius: 8px !important;
+                    }
+                    #report-print-area thead th:last-child {
+                        border-top-right-radius: 8px !important;
+                        border-right: none !important;
+                    }
+                    #report-print-area tbody td {
+                        padding: 6px 8px !important;
+                        border-bottom: 1px solid #e5e7eb !important;
+                        border-right: 1px solid #f3f4f6 !important;
+                        color: #1f2937 !important;
+                        vertical-align: top !important;
+                        word-break: break-word !important;
+                    }
+                    #report-print-area tbody td:last-child {
+                        border-right: none !important;
+                    }
+                    #report-print-area tbody tr:nth-child(even) td {
+                        background: #fff7ed !important;
+                    }
+                    body[data-fams-theme-scope='dark'] #report-print-area tbody td {
+                        border-bottom-color: #2e2e2e !important;
+                        border-right-color: #262626 !important;
+                        color: #e5e5e5 !important;
+                        background: #171717 !important;
+                    }
+                    body[data-fams-theme-scope='dark'] #report-print-area tbody tr:nth-child(even) td {
+                        background: #1f1b18 !important;
+                    }
+                    #report-print-area h1,
+                    #report-print-area h2,
+                    #report-print-area h3 {
+                        color: #111827 !important;
+                    }
+                    body[data-fams-theme-scope='dark'] #report-print-area h1,
+                    body[data-fams-theme-scope='dark'] #report-print-area h2,
+                    body[data-fams-theme-scope='dark'] #report-print-area h3 {
+                        color: #ffffff !important;
+                    }
+                    #report-print-area .grid {
+                        break-inside: avoid;
+                    }
+                    #report-print-area button[aria-label^='Tutup'],
+                    #report-print-area nav,
+                    #report-print-area [role='tablist'] {
+                        display: none !important;
                     }
                 }
             `}</style>
             <div id="report-print-area" className="w-full min-w-0 space-y-6">
-                <AssetManagementBanner
+                <header className="report-print-header hidden">
+                    <div>
+                        <p className="text-[8pt] font-bold uppercase tracking-[0.18em] opacity-90">
+                            FAMS · Faculty Asset Management System
+                        </p>
+                        <h1 className="mt-1 text-[16pt] font-bold leading-tight">
+                            Laporan {selectedTab.label}
+                        </h1>
+                        <p className="mt-1 text-[8.5pt] opacity-90">
+                            Periode:{' '}
+                            {startDate || endDate
+                                ? `${startDate || 'Awal'} s/d ${endDate || 'Sekarang'}`
+                                : 'Semua periode'}{' '}
+                            · Total: {matchingRows.length.toLocaleString('id-ID')} data
+                        </p>
+                    </div>
+                    <div className="text-right text-[8pt] opacity-90">
+                        <p className="font-semibold">Dicetak pada</p>
+                        <p className="mt-0.5">
+                            {new Date().toLocaleString('id-ID', {
+                                timeZone: 'Asia/Jakarta',
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                            })}{' '}
+                            WIB
+                        </p>
+                    </div>
+                </header>
+                <div className="report-print-hide">
+                    <AssetManagementBanner
                     title="Laporan Operasional."
                     description="Pantau dan unduh rekap aset, peminjaman, pengembalian, pengaduan, pemeliharaan, pengguna, dan organisasi."
                     contextLabel="Pusat laporan"
@@ -1754,6 +1932,7 @@ export default function ReportDashboard({
                         },
                     ]}
                 />
+                </div>
 
                 <DashboardMetricVisibility
                     alignActionsOnMobile
