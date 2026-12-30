@@ -1,5 +1,8 @@
+'use client';
+
 import Icon from '../components/Icon';
 import LandingSectionBadge from '../components/LandingSectionBadge';
+import { useTheme } from '../components/ThemeProvider';
 
 const DEFAULT_DOWNLOAD_URL =
     'https://raw.githubusercontent.com/RendraNurYuliadi/FacultyAssetManagementSystemDesktopInstaler/refs/heads/main/FAMS%20Setup%201.0.1.exe';
@@ -23,6 +26,8 @@ function getDownloadUrl(): { url: string; invalid: boolean } {
 
 export default function DesktopDownloadSection() {
     const { url, invalid } = getDownloadUrl();
+    const { theme } = useTheme();
+    const isDark = theme === 'dark';
 
     return (
         <section
@@ -35,11 +40,21 @@ export default function DesktopDownloadSection() {
                 <div className="relative mx-auto w-full max-w-2xl rounded-[2rem] border border-orange-100 bg-white p-3 shadow-[0_28px_70px_var(--palette-charcoal-900-alpha-16)] sm:rounded-[2.5rem] sm:p-4">
                     <div className="relative">
                         <img
-                            src="/images/fams-desktop-preview.png"
-                            alt="Tampilan aplikasi FAMS Desktop pada Windows"
+                            src={
+                                isDark
+                                    ? '/images/fams-desktop-preview-dark.jpg'
+                                    : '/images/fams-desktop-preview-light.jpg'
+                            }
+                            alt={
+                                isDark
+                                    ? 'Tampilan aplikasi FAMS Desktop mode gelap pada Windows'
+                                    : 'Tampilan aplikasi FAMS Desktop mode terang pada Windows'
+                            }
                             width={1366}
                             height={768}
-                            className="block h-auto w-full rounded-[1.4rem] border border-gray-100 shadow-[0_14px_36px_var(--palette-charcoal-900-alpha-20)] sm:rounded-[1.9rem]"
+                            className={`block h-auto w-full rounded-[1.4rem] border shadow-[0_14px_36px_var(--palette-charcoal-900-alpha-20)] sm:rounded-[1.9rem] ${
+                                isDark ? 'border-white/10' : 'border-gray-100'
+                            }`}
                         />
                     </div>
 
