@@ -211,7 +211,7 @@ export async function GET(request: NextRequest) {
             return redirect(
                 request,
                 '/login',
-                'Akun ini sedang aktif digunakan di perangkat lain. Keluar dari perangkat sebelumnya terlebih dahulu atau tunggu sesi berakhir pukul 00:00 WIB.',
+                'Akun ini sedang aktif dibuka di perangkat lain. Tutup halaman di perangkat sebelumnya atau keluar, lalu coba lagi dalam 2 menit.',
             );
         }
 

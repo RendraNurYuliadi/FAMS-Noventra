@@ -66,7 +66,7 @@ function DashboardShell({ children }: DashboardLayoutProps) {
                     window.location.assign(
                         '/login?status=' +
                             encodeURIComponent(
-                                'Sesi login Anda telah berakhir (reset pukul 00:00 WIB). Silakan masuk kembali.',
+                                'Sesi login Anda telah berakhir. Silakan masuk kembali.',
                             ),
                     );
                 }

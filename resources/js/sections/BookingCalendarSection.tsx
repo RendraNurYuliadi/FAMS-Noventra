@@ -1280,7 +1280,7 @@ export default function BookingCalendarSection() {
                                     </p>
                                     <h2
                                         id="landing-maintenance-detail-title"
-                                        className="mt-1 truncate text-lg font-bold text-neutral-950"
+                                        className="mt-1 truncate text-lg font-bold text-neutral-900"
                                     >
                                         {selectedMaintenanceEntry.asset}
                                     </h2>

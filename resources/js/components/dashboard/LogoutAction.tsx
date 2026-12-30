@@ -127,7 +127,7 @@ export default function LogoutAction({
 
                                 <h2
                                     id="logout-confirm-title"
-                                    className="mt-4 text-2xl font-bold tracking-tight text-neutral-950 sm:text-[28px]"
+                                    className="mt-4 text-2xl font-bold tracking-tight text-neutral-900 sm:text-[28px]"
                                 >
                                     Yakin ingin keluar?
                                 </h2>

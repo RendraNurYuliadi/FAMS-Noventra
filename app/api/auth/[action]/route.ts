@@ -228,7 +228,7 @@ async function login(request: NextRequest, fields: FormFields) {
         });
         return fieldErrors(
             {
-                email: 'Akun ini sedang aktif digunakan di perangkat lain. Keluar dari perangkat sebelumnya terlebih dahulu atau tunggu sesi berakhir pukul 00:00 WIB.',
+                email: 'Akun ini sedang aktif dibuka di perangkat lain. Tutup halaman di perangkat sebelumnya atau keluar, lalu coba lagi dalam 2 menit.',
             },
             409,
         );

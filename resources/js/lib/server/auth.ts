@@ -178,9 +178,32 @@ export async function findActiveUserSession(
     db: Awaited<ReturnType<typeof getDb>>,
     userId: ObjectId,
 ) {
-    return db.collection<AuthSessionDocument>('auth_sessions').findOne({
+    const now = new Date();
+    const staleBefore = new Date(now.getTime() - ONLINE_WINDOW_MS);
+    const sessions = db.collection<AuthSessionDocument>('auth_sessions');
+
+    await sessions.deleteMany({
         userId,
-        expiresAt: { $gt: new Date() },
+        $or: [
+            { expiresAt: { $lte: now } },
+            { lastSeenAt: { $lt: staleBefore } },
+            {
+                lastSeenAt: { $exists: false },
+                createdAt: { $lt: staleBefore },
+            },
+        ],
+    });
+
+    return sessions.findOne({
+        userId,
+        expiresAt: { $gt: now },
+        $or: [
+            { lastSeenAt: { $gte: staleBefore } },
+            {
+                lastSeenAt: { $exists: false },
+                createdAt: { $gte: staleBefore },
+            },
+        ],
     });
 }
 
