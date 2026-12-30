@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 import { useEffect } from 'react';
 import { LegacyPageContext } from '../lib/next-compat';
+import { registerRouteLoader } from '../lib/route-prefetch';
 import DashboardLayout from './layouts/DashboardLayout';
 import { useTheme } from './ThemeProvider';
 import type { ReportTab } from '../pages/dashboard/laporan';
@@ -38,107 +39,147 @@ function PageLoading() {
 
 function loadPage(
     loader: () => Promise<{ default: ComponentType<PageProps> }>,
+    paths: string[] = [],
 ): ComponentType<PageProps> {
+    for (const path of paths) registerRouteLoader(path, loader);
     return dynamic<PageProps>(loader, { loading: PageLoading });
 }
 
 function loadPageWithProps<P>(
     loader: () => Promise<{ default: ComponentType<P> }>,
+    paths: string[] = [],
 ): ComponentType<P> {
+    for (const path of paths) registerRouteLoader(path, loader);
     return dynamic<P>(loader, { loading: PageLoading });
 }
 
-const Welcome = loadPage(() => import('../pages/welcome'));
-const InclusiveDesign = loadPage(() => import('../pages/inclusive-design'));
-const ResponsiveDesign = loadPage(() => import('../pages/responsive-design'));
-const Login = loadPage(() => import('../pages/auth/login'));
-const Register = loadPage(() => import('../pages/auth/register'));
-const ForgotPassword = loadPage(() => import('../pages/auth/forgot-password'));
+const Welcome = loadPage(() => import('../pages/welcome'), ['/']);
+const InclusiveDesign = loadPage(() => import('../pages/inclusive-design'), ['/inclusive-design']);
+const ResponsiveDesign = loadPage(() => import('../pages/responsive-design'), ['/responsive-design']);
+const Login = loadPage(() => import('../pages/auth/login'), ['/login']);
+const Register = loadPage(() => import('../pages/auth/register'), ['/register']);
+const ForgotPassword = loadPage(() => import('../pages/auth/forgot-password'), ['/forgot-password']);
 const PasswordResetSent = loadPage(
     () => import('../pages/auth/password-reset-sent'),
+    ['/forgot-password/verify'],
 );
-const ResetPassword = loadPage(() => import('../pages/auth/reset-password'));
-const VerifyEmail = loadPage(() => import('../pages/auth/verify-email'));
-const Dashboard = loadPage(() => import('../pages/dashboard/index'));
+const ResetPassword = loadPage(() => import('../pages/auth/reset-password'), ['/reset-password']);
+const VerifyEmail = loadPage(() => import('../pages/auth/verify-email'), ['/verify-email']);
+const Dashboard = loadPage(() => import('../pages/dashboard/index'), ['/dashboard']);
 const DashboardOverview = loadPage(
     () => import('../pages/dashboard/overview'),
+    ['/dashboard/overview'],
 );
 const PublicAssetDetail = loadPageWithProps<{ code: string }>(
     () => import('../pages/public/asset-detail'),
+    ['/asset-public'],
 );
-const PublicCatalogPage = loadPage(() => import('../pages/public/catalog'));
-const PublicArticlesPage = loadPage(() => import('../pages/public/articles'));
-const PublicContactPage = loadPage(() => import('../pages/public/contact'));
-const PublicAboutPage = loadPage(() => import('../pages/public/about'));
-const PrivacyPolicyPage = loadPage(() => import('../pages/public/privacy'));
+const PublicCatalogPage = loadPage(() => import('../pages/public/catalog'), ['/katalog']);
+const PublicArticlesPage = loadPage(() => import('../pages/public/articles'), ['/artikel']);
+const PublicContactPage = loadPage(() => import('../pages/public/contact'), ['/kontak']);
+const PublicAboutPage = loadPage(() => import('../pages/public/about'), ['/tentang']);
+const PrivacyPolicyPage = loadPage(() => import('../pages/public/privacy'), ['/privacy']);
 const Placeholder = loadPageWithProps<{ title: string }>(
     () => import('../pages/dashboard/Placeholder'),
+    ['/dashboard/pengaturan'],
 );
-const Asset = loadPage(() => import('../pages/dashboard/aset/index'));
+const Asset = loadPage(() => import('../pages/dashboard/aset/index'), ['/dashboard/aset']);
 const AssetCatalog = loadPage(
     () => import('../pages/dashboard/aset/katalog'),
+    ['/dashboard/aset/katalog'],
 );
 const ReportDashboard = loadPageWithProps<{ initialTab: ReportTab }>(
     () => import('../pages/dashboard/laporan'),
+    [
+        '/dashboard/laporan',
+        '/dashboard/laporan/aset',
+        '/dashboard/laporan/peminjaman',
+        '/dashboard/laporan/pengembalian',
+        '/dashboard/laporan/kerusakan',
+        '/dashboard/laporan/pemeliharaan',
+        '/dashboard/laporan/pengguna',
+        '/dashboard/laporan/organisasi',
+    ],
 );
 const Borrowing = loadPageWithProps<{}>(
     () => import('../pages/dashboard/peminjaman/index'),
+    ['/dashboard/peminjaman'],
 );
 const BorrowingCalendar = loadPage(
     () => import('../pages/dashboard/peminjaman/kalender'),
+    ['/dashboard/peminjaman/kalender'],
 );
 const BorrowingApproval = loadPage(
     () => import('../pages/dashboard/peminjaman/persetujuan'),
+    ['/dashboard/peminjaman/persetujuan'],
 );
 const BorrowingQrScan = loadPage(
     () => import('../pages/dashboard/peminjaman/qr-scan'),
+    ['/dashboard/peminjaman/qr-scan'],
 );
-const Returns = loadPage(() => import('../pages/dashboard/pengembalian/index'));
+const Returns = loadPage(() => import('../pages/dashboard/pengembalian/index'), ['/dashboard/pengembalian']);
 const ReturnInspection = loadPage(
     () => import('../pages/dashboard/pengembalian/pemeriksaan'),
+    ['/dashboard/pengembalian/pemeriksaan'],
 );
-const Complaints = loadPage(() => import('../pages/dashboard/pengaduan/index'));
+const Complaints = loadPage(
+    () => import('../pages/dashboard/pengaduan/index'),
+    ['/dashboard/pengaduan', '/dashboard/pengaduan/riwayat'],
+);
 const Maintenance = loadPage(
     () => import('../pages/dashboard/pemeliharaan/index'),
+    ['/dashboard/pemeliharaan'],
 );
 const Users = loadPageWithProps<{}>(
     () => import('../pages/dashboard/pengguna/index'),
+    ['/dashboard/pengguna'],
 );
 const Organizations = loadPageWithProps<{}>(
     () => import('../pages/dashboard/pengguna/organisasi/index'),
+    ['/dashboard/pengguna/organisasi'],
 );
 const Faculties = loadPage(
     () => import('../pages/dashboard/pengguna/fakultas'),
+    ['/dashboard/pengguna/fakultas'],
 );
 const StudyPrograms = loadPage(
     () => import('../pages/dashboard/pengguna/prodi'),
+    ['/dashboard/pengguna/prodi'],
 );
-const Profile = loadPage(() => import('../pages/dashboard/pengaturan/profil'));
+const Profile = loadPage(() => import('../pages/dashboard/pengaturan/profil'), ['/dashboard/pengaturan/profil']);
 const ContactSubmissions = loadPage(
     () => import('../pages/dashboard/pengaturan/pesan-kontak'),
+    ['/dashboard/pengaturan/pesan-kontak'],
 );
 const LandingArticles = loadPage(
     () => import('../pages/dashboard/pengaturan/artikel'),
+    ['/dashboard/pengaturan/artikel'],
 );
-const ArticleLibrary = loadPage(() => import('../pages/dashboard/artikel'));
+const ArticleLibrary = loadPage(() => import('../pages/dashboard/artikel'), ['/dashboard/artikel']);
 const LandingFAQs = loadPage(
     () => import('../pages/dashboard/pengaturan/faq'),
+    ['/dashboard/pengaturan/faq'],
 );
 const LandingTestimonials = loadPage(
     () => import('../pages/dashboard/pengaturan/testimoni'),
+    ['/dashboard/pengaturan/testimoni'],
 );
 const EmailSubscribers = loadPage(
     () => import('../pages/dashboard/pengaturan/subscriber'),
+    ['/dashboard/pengaturan/subscriber'],
 );
-const AssetDataSettings = loadPage(() => import('../pages/dashboard/setting'));
+const AssetDataSettings = loadPage(() => import('../pages/dashboard/setting'), ['/dashboard/setting']);
 const TestimonialSubmission = loadPage(
     () => import('../pages/dashboard/pengembalian/testimoni'),
+    ['/dashboard/pengembalian/testimoni'],
 );
 const Notifications = loadPage(
     () => import('../pages/dashboard/notifikasi'),
+    ['/dashboard/notifikasi'],
 );
 const ActivityLogs = loadPage(
     () => import('../pages/dashboard/log-aktivitas'),
+    ['/dashboard/log-aktivitas'],
 );
 
 function reportPage(initialTab: ReportTab): ComponentType<PageProps> {

@@ -6,6 +6,7 @@ import { getDb } from '@/lib/server/db';
 import {
     displayBorrowing,
     ensureBorrowingApprovalStatuses,
+    isBorrowingRequestExpired,
     type BorrowingAssetSnapshot,
     type BorrowingDocument,
 } from '@/lib/server/borrowings';
@@ -223,6 +224,21 @@ async function PATCHHandler(request: Request, { params }: RouteContext) {
         }
 
         const reviewedAt = new Date();
+        if (isBorrowingRequestExpired(borrowing)) {
+            await borrowings.updateOne(pendingFilter, {
+                $set: {
+                    approvalStatus: 'Kedaluwarsa',
+                    updatedAt: reviewedAt,
+                },
+            });
+            return NextResponse.json(
+                {
+                    message:
+                        'Pengajuan ini sudah kedaluwarsa karena melewati tanggal mulai peminjaman. Pengajuan otomatis ditandai Kedaluwarsa dan status aset tidak diubah.',
+                },
+                { status: 409 },
+            );
+        }
         let availabilityLocks:
             | { assetIds: ObjectId[]; token: string }
             | null = null;

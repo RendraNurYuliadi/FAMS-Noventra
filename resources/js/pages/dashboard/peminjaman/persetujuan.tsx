@@ -30,13 +30,15 @@ type ApprovalDecision = 'Disetujui' | 'Tidak Disetujui';
 type ApprovalStatus =
     | ApprovalDecision
     | 'Menunggu Persetujuan'
-    | 'Dibatalkan';
+    | 'Dibatalkan'
+    | 'Kedaluwarsa';
 type ApprovalTabKey =
     | 'all'
     | 'pending'
     | 'approved'
     | 'rejected'
     | 'cancelled'
+    | 'expired'
     | 'ready-scan'
     | 'borrowed'
     | 'history';
@@ -224,6 +226,8 @@ export default function PersetujuanPeminjaman() {
                     request.approvalStatus === 'Tidak Disetujui') ||
                 (activeTab === 'cancelled' &&
                     request.approvalStatus === 'Dibatalkan') ||
+                (activeTab === 'expired' &&
+                    request.approvalStatus === 'Kedaluwarsa') ||
                 (activeTab === 'ready-scan' &&
                     Boolean(request.readyScanAction)) ||
                 (activeTab === 'borrowed' &&
@@ -233,6 +237,7 @@ export default function PersetujuanPeminjaman() {
                 (activeTab === 'history' &&
                     (request.approvalStatus === 'Tidak Disetujui' ||
                         request.approvalStatus === 'Dibatalkan' ||
+                        request.approvalStatus === 'Kedaluwarsa' ||
                         request.isReturned === true));
             const matchesSearch =
                 !keyword ||
@@ -269,6 +274,9 @@ export default function PersetujuanPeminjaman() {
     const cancelledRequests = requests.filter(
         (request) => request.approvalStatus === 'Dibatalkan',
     );
+    const expiredRequests = requests.filter(
+        (request) => request.approvalStatus === 'Kedaluwarsa',
+    );
     const readyToScanRequests = requests.filter(
         (request) => Boolean(request.readyScanAction),
     );
@@ -282,6 +290,7 @@ export default function PersetujuanPeminjaman() {
         (request) =>
             request.approvalStatus === 'Tidak Disetujui' ||
             request.approvalStatus === 'Dibatalkan' ||
+            request.approvalStatus === 'Kedaluwarsa' ||
             request.isReturned === true,
     );
     const emptyTabMessages: Record<ApprovalTabKey, string> = {
@@ -290,6 +299,7 @@ export default function PersetujuanPeminjaman() {
         approved: 'Belum ada pengajuan yang disetujui.',
         rejected: 'Belum ada pengajuan yang tidak disetujui.',
         cancelled: 'Belum ada pengajuan yang dibatalkan.',
+        expired: 'Belum ada pengajuan yang kedaluwarsa.',
         'ready-scan': 'Belum ada proses yang siap di-scan.',
         borrowed: 'Belum ada aset yang sedang dipinjam.',
         history: 'Belum ada riwayat peminjaman.',
@@ -309,6 +319,7 @@ export default function PersetujuanPeminjaman() {
             'approved',
             'rejected',
             'cancelled',
+            'expired',
             'ready-scan',
             'borrowed',
             'history',
@@ -538,6 +549,12 @@ export default function PersetujuanPeminjaman() {
                                 label: 'Dibatalkan',
                                 count: cancelledRequests.length,
                                 icon: 'x-circle' as const,
+                            },
+                            {
+                                key: 'expired' as const,
+                                label: 'Kedaluwarsa',
+                                count: expiredRequests.length,
+                                icon: 'alert-circle' as const,
                             },
                             {
                                 key: 'ready-scan' as const,
@@ -942,6 +959,22 @@ export default function PersetujuanPeminjaman() {
                                     </p>
                                 </div>
                             </div>
+
+                            {selectedRequest.approvalStatus ===
+                                'Kedaluwarsa' && (
+                                <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-700">
+                                    <Icon
+                                        name="alert-circle"
+                                        size={18}
+                                        className="mt-0.5 shrink-0 text-neutral-500"
+                                    />
+                                    <p className="leading-6">
+                                        Pengajuan ini otomatis kedaluwarsa karena
+                                        melewati tanggal mulai peminjaman sebelum
+                                        disetujui. Status unit aset tidak diubah.
+                                    </p>
+                                </div>
+                            )}
 
                             <div className="space-y-2">
                                 <div className="flex items-center gap-3 rounded-xl border border-neutral-100 p-4">

@@ -42,7 +42,8 @@ type BorrowingApprovalStatus =
     | 'Menunggu Persetujuan'
     | 'Disetujui'
     | 'Tidak Disetujui'
-    | 'Dibatalkan';
+    | 'Dibatalkan'
+    | 'Kedaluwarsa';
 
 type AssetType = 'Barang' | 'Ruangan';
 type AssetTypeFilter = 'Semua' | AssetType;
@@ -54,6 +55,7 @@ type BorrowingTabKey =
     | 'approved'
     | 'rejected'
     | 'cancelled'
+    | 'expired'
     | 'ready-scan'
     | 'borrowed'
     | 'history';
@@ -931,6 +933,13 @@ export default function PeminjamanIndex() {
             ),
         [borrowings],
     );
+    const expiredBorrowings = useMemo(
+        () =>
+            borrowings.filter(
+                (item) => item.approvalStatus === 'Kedaluwarsa',
+            ),
+        [borrowings],
+    );
     const historyBorrowings = useMemo(
         () =>
             borrowings.filter(
@@ -953,6 +962,8 @@ export default function PeminjamanIndex() {
                 return rejectedBorrowings;
             case 'cancelled':
                 return cancelledBorrowings;
+            case 'expired':
+                return expiredBorrowings;
             case 'ready-scan':
                 return readyToScanBorrowings;
             case 'borrowed':
@@ -1009,6 +1020,11 @@ export default function PeminjamanIndex() {
             title: 'Belum ada pengajuan yang dibatalkan',
             description:
                 'Pengajuan yang dibatalkan akan tampil di sini.',
+        },
+        expired: {
+            title: 'Belum ada pengajuan yang kedaluwarsa',
+            description:
+                'Pengajuan yang melewati tanggal mulai sebelum disetujui akan tampil di sini.',
         },
         'ready-scan': {
             title: 'Belum ada proses yang siap di-scan',
@@ -1504,6 +1520,7 @@ export default function PeminjamanIndex() {
             'approved',
             'rejected',
             'cancelled',
+            'expired',
             'ready-scan',
             'borrowed',
             'history',
@@ -2856,6 +2873,12 @@ export default function PeminjamanIndex() {
                                 label: 'Dibatalkan',
                                 count: cancelledBorrowings.length,
                                 icon: 'x-circle' as const,
+                            },
+                            {
+                                key: 'expired' as const,
+                                label: 'Kedaluwarsa',
+                                count: expiredBorrowings.length,
+                                icon: 'alert-circle' as const,
                             },
                             {
                                 key: 'ready-scan' as const,

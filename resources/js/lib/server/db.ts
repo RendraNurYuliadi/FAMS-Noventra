@@ -12,6 +12,7 @@ type MongoCache = typeof globalThis & {
     famsActivityIndexPromise?: Promise<void>;
     famsLandingContentIndexPromise?: Promise<void>;
     famsEmailVerificationIndexPromise?: Promise<void>;
+    famsOperationIndexPromise?: Promise<void>;
 };
 
 const cache = globalThis as MongoCache;
@@ -126,6 +127,65 @@ function ensureEmailVerificationIndexes(db: Db) {
     return cache.famsEmailVerificationIndexPromise;
 }
 
+function ensureOperationIndexes(db: Db) {
+    cache.famsOperationIndexPromise ??= Promise.all([
+        db.collection('borrowings').createIndex(
+            { approvalStatus: 1, borrowDate: 1 },
+            { name: 'borrowings_approval_date' },
+        ),
+        db.collection('borrowings').createIndex(
+            { userId: 1, createdAt: -1 },
+            { name: 'borrowings_user_created_at' },
+        ),
+        db.collection('borrowings').createIndex(
+            { createdAt: -1 },
+            { name: 'borrowings_created_at' },
+        ),
+        db.collection('borrowings').createIndex(
+            { borrowDate: 1, returnDate: 1 },
+            { name: 'borrowings_schedule_range' },
+        ),
+        db.collection('returns').createIndex(
+            { borrowingId: 1 },
+            { name: 'returns_borrowing_id' },
+        ),
+        db.collection('returns').createIndex(
+            { userId: 1, submittedAt: -1 },
+            { name: 'returns_user_submitted_at' },
+        ),
+        db.collection('returns').createIndex(
+            { submittedAt: -1 },
+            { name: 'returns_submitted_at' },
+        ),
+        db.collection('complaints').createIndex(
+            { assetId: 1, status: 1 },
+            { name: 'complaints_asset_status' },
+        ),
+        db.collection('complaints').createIndex(
+            { status: 1, createdAt: -1 },
+            { name: 'complaints_status_created_at' },
+        ),
+        db.collection('complaints').createIndex(
+            { userId: 1, createdAt: -1 },
+            { name: 'complaints_user_created_at' },
+        ),
+        db.collection('assets').createIndex(
+            { status: 1 },
+            { name: 'assets_status' },
+        ),
+        db.collection('assets').createIndex(
+            { category: 1, status: 1 },
+            { name: 'assets_category_status' },
+        ),
+    ])
+        .then(() => undefined)
+        .catch((error: unknown) => {
+            cache.famsOperationIndexPromise = undefined;
+            throw error;
+        });
+    return cache.famsOperationIndexPromise;
+}
+
 export async function getDb(): Promise<Db> {
     if (cache.famsMongoDb) {
         await Promise.all([
@@ -133,6 +193,7 @@ export async function getDb(): Promise<Db> {
             ensureActivityIndexes(cache.famsMongoDb),
             ensureLandingContentIndexes(cache.famsMongoDb),
             ensureEmailVerificationIndexes(cache.famsMongoDb),
+            ensureOperationIndexes(cache.famsMongoDb),
         ]);
         return cache.famsMongoDb;
     }
@@ -142,7 +203,8 @@ export async function getDb(): Promise<Db> {
         const client =
             cache.famsMongoClient ??
             new MongoClient(uri, {
-                maxPoolSize: 10,
+                maxPoolSize: 20,
+                minPoolSize: 2,
                 serverSelectionTimeoutMS: 5000,
                 connectTimeoutMS: 5000,
             });
@@ -272,5 +334,6 @@ export async function getDb(): Promise<Db> {
     cache.famsActivityIndexPromise = Promise.resolve();
     cache.famsLandingContentIndexPromise = Promise.resolve();
     cache.famsEmailVerificationIndexPromise = Promise.resolve();
+    await ensureOperationIndexes(db);
     return db;
 }

@@ -18,7 +18,8 @@ export type BorrowingApprovalStatus =
     | 'Menunggu Persetujuan'
     | 'Disetujui'
     | 'Tidak Disetujui'
-    | 'Dibatalkan';
+    | 'Dibatalkan'
+    | 'Kedaluwarsa';
 
 export type BorrowingAssetSourceSnapshot = {
     id?: string;
@@ -156,6 +157,10 @@ export type BorrowingDocument = {
 };
 
 let approvalStatusMigration: Promise<void> | null = null;
+let lastExpireCheckAt = 0;
+let lastExpireCheckDay = '';
+let expireCheckInFlight: Promise<number> | null = null;
+const EXPIRE_CHECK_INTERVAL_MS = 30_000;
 
 export async function ensureBorrowingApprovalStatuses(
     borrowings: Collection<BorrowingDocument>,
@@ -271,6 +276,83 @@ export async function ensureBorrowingApprovalStatuses(
     }
 
     await approvalStatusMigration;
+    await maybeExpireOverduePendingBorrowings(borrowings);
+}
+
+async function maybeExpireOverduePendingBorrowings(
+    borrowings: Collection<BorrowingDocument>,
+    now = new Date(),
+): Promise<void> {
+    const today = getJakartaTodayDate(now);
+    const nowMs = now.getTime();
+    if (
+        lastExpireCheckDay === today &&
+        nowMs - lastExpireCheckAt < EXPIRE_CHECK_INTERVAL_MS
+    ) {
+        return;
+    }
+    if (expireCheckInFlight) {
+        await expireCheckInFlight;
+        return;
+    }
+    expireCheckInFlight = expireOverduePendingBorrowings(borrowings, now)
+        .then((count) => {
+            lastExpireCheckDay = today;
+            lastExpireCheckAt = Date.now();
+            return count;
+        })
+        .finally(() => {
+            expireCheckInFlight = null;
+        });
+    await expireCheckInFlight;
+}
+
+export function getJakartaTodayDate(now = new Date()): string {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).formatToParts(now);
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+        parts.find((item) => item.type === type)?.value ?? '';
+
+    return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+export function isBorrowingRequestExpired(
+    borrowing: Pick<BorrowingDocument, 'approvalStatus' | 'borrowDate'>,
+    today = getJakartaTodayDate(),
+): boolean {
+    return (
+        borrowing.approvalStatus === 'Menunggu Persetujuan' &&
+        typeof borrowing.borrowDate === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(borrowing.borrowDate) &&
+        borrowing.borrowDate < today
+    );
+}
+
+export async function expireOverduePendingBorrowings(
+    borrowings: Collection<BorrowingDocument>,
+    now = new Date(),
+): Promise<number> {
+    const today = getJakartaTodayDate(now);
+    const result = await borrowings.updateMany(
+        {
+            approvalStatus: 'Menunggu Persetujuan',
+            borrowDate: {
+                $regex: /^\d{4}-\d{2}-\d{2}$/,
+                $lt: today,
+            },
+        },
+        {
+            $set: {
+                approvalStatus: 'Kedaluwarsa',
+                updatedAt: now,
+            },
+        },
+    );
+    return result.modifiedCount;
 }
 
 export class InvalidBorrowingUploadError extends Error {}

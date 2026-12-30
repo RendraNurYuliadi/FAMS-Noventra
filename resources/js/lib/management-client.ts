@@ -162,13 +162,13 @@ export function managementRequest<T>(
         ...requestInit
     } = init;
     const method = (requestInit.method ?? 'GET').toUpperCase();
-    const canCache =
+    const canDeduplicate =
         method === 'GET' &&
-        cacheDurationMs > 0 &&
         !requestInit.signal &&
         !requestInit.body;
+    const canCache = canDeduplicate && cacheDurationMs > 0;
 
-    if (!canCache) {
+    if (!canDeduplicate) {
         return performManagementRequest<T>(url, requestInit);
     }
 
@@ -178,13 +178,15 @@ export function managementRequest<T>(
         .map(([name, value]) => `${name}:${value}`)
         .join('|');
     const key = `${url}\n${requestInit.credentials ?? 'same-origin'}\n${headerKey}`;
-    const cached = responseCache.get(key);
     const now = Date.now();
 
-    if (cached && cached.expiresAt > now) {
-        return Promise.resolve(cached.value as T);
+    if (canCache) {
+        const cached = responseCache.get(key);
+        if (cached && cached.expiresAt > now) {
+            return Promise.resolve(cached.value as T);
+        }
+        if (cached) responseCache.delete(key);
     }
-    if (cached) responseCache.delete(key);
 
     const inFlight = inFlightRequests.get(key);
     if (inFlight) return inFlight.promise as Promise<T>;
@@ -192,7 +194,7 @@ export function managementRequest<T>(
     const requestGeneration = cacheGeneration;
     const request = performManagementRequest<T>(url, requestInit).then(
         (value) => {
-            if (cacheGeneration === requestGeneration) {
+            if (canCache && cacheGeneration === requestGeneration) {
                 for (const [cachedKey, entry] of responseCache) {
                     if (entry.expiresAt <= Date.now()) {
                         responseCache.delete(cachedKey);

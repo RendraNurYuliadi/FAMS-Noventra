@@ -147,22 +147,30 @@ export default function NotificationDropdown() {
 
     useEffect(() => {
         void loadNotifications();
+        let lastRefreshAt = Date.now();
+
+        const triggerRefresh = (force = false) => {
+            if (document.visibilityState !== 'visible') return;
+            const now = Date.now();
+            if (!force && now - lastRefreshAt < 1_500) return;
+            lastRefreshAt = now;
+            void loadNotifications();
+        };
 
         const pollTimer = window.setInterval(() => {
-            if (document.visibilityState === 'visible') {
-                void loadNotifications();
-            }
-        }, 10_000);
+            triggerRefresh(false);
+        }, 30_000);
 
         const handleRefresh = () => {
-            if (document.visibilityState === 'visible') {
-                void loadNotifications();
-            }
+            triggerRefresh(false);
+        };
+        const handleForcedRefresh = () => {
+            triggerRefresh(true);
         };
 
         window.addEventListener('focus', handleRefresh);
         document.addEventListener('visibilitychange', handleRefresh);
-        window.addEventListener('fams:notifications-refresh', handleRefresh);
+        window.addEventListener('fams:notifications-refresh', handleForcedRefresh);
 
         return () => {
             window.clearInterval(pollTimer);
@@ -170,7 +178,7 @@ export default function NotificationDropdown() {
             document.removeEventListener('visibilitychange', handleRefresh);
             window.removeEventListener(
                 'fams:notifications-refresh',
-                handleRefresh,
+                handleForcedRefresh,
             );
         };
     }, [loadNotifications]);

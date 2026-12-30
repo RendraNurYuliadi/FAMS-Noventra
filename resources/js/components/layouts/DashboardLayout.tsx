@@ -57,7 +57,7 @@ function DashboardShell({ children }: DashboardLayoutProps) {
             data-theme={theme}
         >
             {/* Subtle dotted background texture & soft ambient glow */}
-            <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <div className="pointer-events-none fixed inset-0 z-0 transform-gpu overflow-hidden">
                 <div className="absolute -top-24 -right-24 h-[420px] w-[420px] rounded-full bg-orange-100/45 blur-[120px]" />
                 <div className="absolute bottom-0 left-1/4 h-[380px] w-[380px] rounded-full bg-primary-100/35 blur-[120px]" />
                 <div

@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
  */
 export function useAutoRefresh(
     onRefresh: () => void | Promise<void>,
-    intervalMs = 5_000,
+    intervalMs = 30_000,
     enabled = true,
 ) {
     const callbackRef = useRef(onRefresh);
@@ -16,8 +16,12 @@ export function useAutoRefresh(
         if (!enabled) return;
 
         let running = false;
-        const trigger = async () => {
+        let lastPassiveTriggerAt = 0;
+        const trigger = async (passive = false) => {
             if (running || document.visibilityState !== 'visible') return;
+            const now = Date.now();
+            if (passive && now - lastPassiveTriggerAt < 1_500) return;
+            lastPassiveTriggerAt = now;
             running = true;
             try {
                 await callbackRef.current();
@@ -27,16 +31,16 @@ export function useAutoRefresh(
         };
 
         const timer = window.setInterval(() => {
-            void trigger();
+            void trigger(true);
         }, intervalMs);
 
         const handleVisibility = () => {
             if (document.visibilityState === 'visible') {
-                void trigger();
+                void trigger(true);
             }
         };
         const handleDataChanged = () => {
-            void trigger();
+            void trigger(false);
         };
 
         document.addEventListener('visibilitychange', handleVisibility);

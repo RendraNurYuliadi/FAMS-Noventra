@@ -11,6 +11,7 @@ import {
 } from 'react';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
+import { prefetchRouteChunk } from './route-prefetch';
 
 type SessionUser = {
     id: string;
@@ -85,7 +86,20 @@ export function Link({
             </button>
         );
     }
-    return <NextLink href={href} {...props} />;
+    return (
+        <NextLink
+            href={href}
+            {...props}
+            onMouseEnter={(event) => {
+                prefetchRouteChunk(href);
+                props.onMouseEnter?.(event);
+            }}
+            onFocus={(event) => {
+                prefetchRouteChunk(href);
+                props.onFocus?.(event);
+            }}
+        />
+    );
 }
 
 export function Head({ title }: { title?: string }) {
