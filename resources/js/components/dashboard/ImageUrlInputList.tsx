@@ -15,6 +15,8 @@ type ImageUrlInputListProps = {
     max: number;
     onChange: (value: string[]) => void;
     label?: string;
+    title?: string;
+    description?: string;
     fileCount?: number;
     fileMultiple?: boolean;
     fileAccept?: string;
@@ -37,6 +39,8 @@ export default function ImageUrlInputList({
     max,
     onChange,
     label = 'Upload Gambar',
+    title = 'Upload Gambar',
+    description = 'Pilih unggah via file atau tautan URL gambar.',
     fileCount = 0,
     fileMultiple = true,
     fileAccept = 'image/*',
@@ -260,11 +264,10 @@ export default function ImageUrlInputList({
                             <header className="flex items-center justify-between gap-3 border-b border-neutral-100 px-5 py-4">
                                 <div>
                                     <h3 className="text-base font-bold text-neutral-900">
-                                        Upload Gambar
+                                        {title}
                                     </h3>
                                     <p className="mt-0.5 text-xs text-neutral-500">
-                                        Pilih unggah via file atau tautan URL
-                                        gambar.
+                                        {description}
                                     </p>
                                 </div>
                                 <button

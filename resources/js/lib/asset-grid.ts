@@ -1,7 +1,7 @@
 export const CARD_GRID_PAGE_SIZE = 10;
 
 export function getAdaptiveAssetGridClass(_cardCount: number): string {
-    return 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
+    return 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 }
 
 export function getAdaptiveAssetCardClass(_cardCount: number): string {

@@ -109,9 +109,13 @@ export default function ManualBooksPublicSection() {
                                 <h3 className="line-clamp-2 min-h-[3.25rem] text-base font-bold leading-snug text-text-primary sm:text-lg">
                                     {book.title}
                                 </h3>
-                                <p className="mt-2 line-clamp-2 text-xs leading-5 text-text-secondary sm:text-sm sm:leading-6">
+                                <p className="mt-2 line-clamp-2 flex-1 text-xs leading-5 text-text-secondary sm:text-sm sm:leading-6">
                                     {book.summary}
                                 </p>
+                                <span className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-xs font-semibold text-white transition group-hover:bg-primary-600 sm:text-sm">
+                                    Lihat Detail
+                                    <Icon name="arrow-right" size={15} />
+                                </span>
                             </div>
                         </button>
                     ))}

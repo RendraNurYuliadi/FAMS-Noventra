@@ -8,6 +8,7 @@ import HeroSection from '../sections/HeroSection';
 import OverviewSection from '../sections/OverviewSection';
 import AssetCatalogSection from '../sections/AssetCatalogSection';
 import ArticlesSection from '../sections/ArticlesSection';
+import TestimonialsSection from '../sections/TestimonialsSection';
 import AboutSummarySection from '../sections/AboutSummarySection';
 import BookingCalendarSection from '../sections/BookingCalendarSection';
 import FAQSection from '../sections/FAQSection';
@@ -189,6 +190,7 @@ export default function Welcome() {
             />
             <AboutSummarySection />
             <ArticlesSection preview />
+            <TestimonialsSection />
             <FAQSection />
             <Footer />
             <FloatingActions />

@@ -22,6 +22,9 @@ import CrudActionButton from '../../../components/dashboard/CrudActionButton';
 import ResponsiveIconSelect from '../../../components/dashboard/ResponsiveIconSelect';
 import FilterModal from '../../../components/dashboard/FilterModal';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
+import StatusBadgeStack, {
+    getStatusStackItems,
+} from '../../../components/dashboard/StatusBadgeStack';
 import StatusFilterSelect from '../../../components/dashboard/StatusFilterSelect';
 import ImageUrlInputList from '../../../components/dashboard/ImageUrlInputList';
 import StatusSelect from '../../../components/dashboard/StatusSelect';
@@ -1124,18 +1127,16 @@ export default function DataAset() {
                                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                         />
                                         <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
-                                            {assetStatusItems(asset).map(
-                                                ({ status, quantity }) => (
-                                                    <StatusBadge
-                                                        key={status}
-                                                        status={status}
-                                                        iconOnlyOnMobile
-                                                        className="max-w-full"
-                                                    >
-                                                        {`${getStatusLabel(status)} (${quantity})`}
-                                                    </StatusBadge>
-                                                ),
-                                            )}
+                                            <StatusBadgeStack
+                                                items={getStatusStackItems(
+                                                    assetStatusItems(asset),
+                                                    asset.availabilityStatus ??
+                                                        asset.status,
+                                                )}
+                                                iconOnlyOnMobile
+                                                singleBadgeClassName="max-w-full"
+                                                interactive={false}
+                                            />
                                         </div>
                                         {asset.images.length > 1 && (
                                             <div className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
@@ -1155,29 +1156,18 @@ export default function DataAset() {
                                         <div className="grid grid-cols-2 gap-3 border-y border-neutral-100 py-3">
                                             <div>
                                                 <p className="text-[11px] text-neutral-400">
-                                                    Jumlah
+                                                    Tersedia sekarang
                                                 </p>
                                                 <p className="mt-1 text-sm font-semibold text-neutral-800">
                                                     {asset.availableQuantity ??
                                                         asset.quantity}{' '}
-                                                    tersedia
+                                                    {asset.unit || 'unit'}
                                                 </p>
                                                 <p className="text-[11px] text-neutral-500">
                                                     dari {asset.quantity} total
                                                 </p>
                                             </div>
                                             <div>
-                                                <p className="text-[11px] text-neutral-400">
-                                                    Kondisi
-                                                </p>
-                                                <StatusBadge
-                                                    status={asset.condition}
-                                                    className="mt-1"
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div className="min-w-0">
                                                 <p className="text-[11px] text-neutral-400">
                                                     Lokasi
                                                 </p>
@@ -1186,16 +1176,16 @@ export default function DataAset() {
                                                 </p>
                                             </div>
                                         </div>
-                                        <p className="truncate text-xs text-neutral-500">
-                                            {[asset.type, asset.brand, asset.model]
-                                                .filter(Boolean)
-                                                .join(' · ') || 'Detail belum diisi'}
-                                        </p>
-                                        <p className="truncate text-xs text-neutral-500">
-                                            {asset.responsiblePerson
-                                                ? `Penanggung jawab: ${asset.responsiblePerson}`
-                                                : 'Penanggung jawab belum diisi'}
-                                        </p>
+                                        <div className="flex items-center justify-between gap-3">
+                                            <p className="min-w-0 truncate text-xs text-neutral-500">
+                                                {[asset.type, asset.brand, asset.model]
+                                                    .filter(Boolean)
+                                                    .join(' · ') || 'Detail belum diisi'}
+                                            </p>
+                                            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                                <Icon name="arrow-right" size={14} />
+                                            </span>
+                                        </div>
                                     </div>
                                 </button>
                             ))}

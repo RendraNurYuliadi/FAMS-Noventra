@@ -140,8 +140,8 @@ export default function FAQSection() {
                                     <span
                                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                                             isOpen
-                                                ? 'bg-[var(--palette-primary-500)] text-white'
-                                                : 'bg-[var(--palette-surface-warm-soft)] text-[var(--palette-primary-600)] group-hover:bg-[var(--palette-primary-500)] group-hover:text-white'
+                                                ? 'rotate-180 bg-[var(--palette-primary-500)] text-white'
+                                                : 'rotate-0 bg-[var(--palette-surface-warm-soft)] text-[var(--palette-primary-600)] group-hover:bg-[var(--palette-primary-500)] group-hover:text-white'
                                         }`}
                                     >
                                         <Icon
@@ -151,15 +151,24 @@ export default function FAQSection() {
                                     </span>
                                 </button>
 
-                                {isOpen && (
-                                    <div className="px-5 pb-space-xl pl-12 sm:px-space-xl sm:pl-14">
-                                        <div className="mb-4 h-px w-full bg-orange-200/70" />
+                                <div
+                                    aria-hidden={!isOpen}
+                                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                                        isOpen
+                                            ? 'grid-rows-[1fr] opacity-100'
+                                            : 'grid-rows-[0fr] opacity-0'
+                                    }`}
+                                >
+                                    <div className="overflow-hidden">
+                                        <div className="px-5 pb-space-xl pl-12 sm:px-space-xl sm:pl-14">
+                                            <div className="mb-4 h-px w-full bg-orange-200/70" />
 
-                                        <p className="max-w-2xl text-body leading-7 text-neutral-600">
-                                            {faq.answer}
-                                        </p>
+                                            <p className="max-w-2xl text-body leading-7 text-neutral-600">
+                                                {faq.answer}
+                                            </p>
+                                        </div>
                                     </div>
-                                )}
+                                </div>
                             </article>
                         );
                     })}

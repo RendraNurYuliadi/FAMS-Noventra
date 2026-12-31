@@ -185,12 +185,16 @@ export default function Placeholder({ title }: PlaceholderProps) {
                                     </span>
                                 </div>
                                 <div className="flex flex-1 flex-col p-5">
-                                    <h2 className="line-clamp-2 min-h-[3rem] text-base font-bold leading-snug text-neutral-950 sm:text-lg">
+                                    <h2 className="line-clamp-2 min-h-[3rem] text-base font-bold leading-snug text-neutral-900 sm:text-lg">
                                         {manualBook.title}
                                     </h2>
-                                    <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-600 sm:text-sm sm:leading-6">
+                                    <p className="mt-2 line-clamp-2 flex-1 text-xs leading-5 text-neutral-600 sm:text-sm sm:leading-6">
                                         {manualBook.summary}
                                     </p>
+                                    <span className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-xs font-semibold text-white transition group-hover:bg-primary-600 sm:text-sm">
+                                        Lihat Detail
+                                        <Icon name="arrow-right" size={15} />
+                                    </span>
                                 </div>
                             </button>
                         );

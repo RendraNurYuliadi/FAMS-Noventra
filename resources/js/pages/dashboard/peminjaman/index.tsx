@@ -1769,7 +1769,7 @@ export default function PeminjamanIndex() {
                                     return (
                                     <article
                                         key={asset.id}
-                                        className={`mobile-compact-card overflow-hidden rounded-2xl border bg-white transition ${getAdaptiveAssetCardClass(filteredBorrowableAssets.length)} ${
+                                        className={`group mobile-compact-card overflow-hidden rounded-2xl border bg-white transition ${getAdaptiveAssetCardClass(filteredBorrowableAssets.length)} ${
                                             selectedAsset
                                                 ? 'border-primary-500 ring-1 ring-primary-500 shadow-md'
                                                 : 'border-gray-200 hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)]'
@@ -1817,16 +1817,6 @@ export default function PeminjamanIndex() {
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-gray-400">
-                                                        Kondisi
-                                                    </p>
-                                                    <StatusBadge
-                                                        status={asset.condition}
-                                                        className="mt-1"
-                                                        iconOnlyOnMobile
-                                                    />
-                                                </div>
-                                                <div className="col-span-2">
                                                     <p className="text-gray-400">
                                                         Ketersediaan
                                                     </p>
@@ -1952,6 +1942,11 @@ export default function PeminjamanIndex() {
                                                     </span>
                                                 </button>
                                             )}
+                                            <div className="flex justify-end">
+                                                <span className="flex size-7 items-center justify-center rounded-lg bg-primary-50 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                                    <Icon name="arrow-right" size={14} />
+                                                </span>
+                                            </div>
                                         </div>
                                     </article>
                                     );
@@ -2200,21 +2195,68 @@ export default function PeminjamanIndex() {
                         />
 
                         <div className="space-y-5">
-                            <SupportingDocumentsUpload
-                                files={form.supportingDocuments}
-                                onChange={(files) =>
-                                    updateForm('supportingDocuments', files)
-                                }
-                            />
                             <ImageUrlInputList
                                 value={form.imageUrls.supportingDocuments}
                                 max={MAX_SUPPORTING_DOCUMENTS}
+                                label="Upload Dokumen"
+                                title="Upload Dokumen"
+                                description="Pilih unggah dokumen via file atau tautan URL."
+                                fileCount={form.supportingDocuments.length}
+                                fileMultiple
+                                fileAccept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                                files={form.supportingDocuments}
+                                onRemoveFile={(index) =>
+                                    updateForm(
+                                        'supportingDocuments',
+                                        form.supportingDocuments.filter(
+                                            (_, itemIndex) => itemIndex !== index,
+                                        ),
+                                    )
+                                }
+                                onFilesSelected={(fileList) => {
+                                    const selectedFiles = Array.from(fileList);
+                                    const validTypes = [
+                                        'application/pdf',
+                                        'image/jpeg',
+                                        'image/png',
+                                    ];
+                                    const invalidType = selectedFiles.find(
+                                        (file) =>
+                                            !validTypes.includes(file.type) &&
+                                            !/\.(pdf|jpg|jpeg|png)$/i.test(file.name),
+                                    );
+                                    if (invalidType) {
+                                        setFormError(
+                                            `${invalidType.name}: format file tidak didukung.`,
+                                        );
+                                        return;
+                                    }
+                                    const oversizedFile = selectedFiles.find(
+                                        (file) => file.size > MAX_FILE_SIZE,
+                                    );
+                                    if (oversizedFile) {
+                                        setFormError(
+                                            `${oversizedFile.name}: ukuran file maksimal 10 MB.`,
+                                        );
+                                        return;
+                                    }
+                                    const mergedFiles = [
+                                        ...form.supportingDocuments,
+                                        ...selectedFiles,
+                                    ].slice(0, MAX_SUPPORTING_DOCUMENTS);
+                                    updateForm(
+                                        'supportingDocuments',
+                                        mergedFiles,
+                                    );
+                                    setFormError('');
+                                }}
                                 onChange={(urls) =>
                                     updateImageUrls(
                                         'supportingDocuments',
                                         urls,
                                     )
                                 }
+                                hideInlinePreviews
                             />
                         </div>
 
@@ -3029,7 +3071,7 @@ export default function PeminjamanIndex() {
                                         return (
                                             <article
                                                 key={asset.id}
-                                                className={`mobile-compact-card overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(filteredCatalogAssets.length)}`}
+                                                className={`group mobile-compact-card overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:border-primary-500 hover:shadow-[0_14px_30px_var(--palette-primary-500-alpha-10)] ${getAdaptiveAssetCardClass(filteredCatalogAssets.length)}`}
                                             >
                                                 <div className="mobile-compact-card-image relative h-44 overflow-hidden bg-neutral-100">
                                                     <FallbackImage
@@ -3075,17 +3117,6 @@ export default function PeminjamanIndex() {
                                                             </p>
                                                         </div>
                                                         <div>
-                                                            <p className="text-[11px] text-neutral-400">
-                                                                Kondisi
-                                                            </p>
-                                                            <StatusBadge
-                                                                status={
-                                                                    asset.condition
-                                                                }
-                                                                className="mt-1"
-                                                            />
-                                                        </div>
-                                                        <div className="col-span-2">
                                                             <p className="text-[11px] text-neutral-400">
                                                                 Ketersediaan
                                                             </p>
@@ -3149,6 +3180,11 @@ export default function PeminjamanIndex() {
                                                             Ajukan aset ini
                                                         </button>
                                                     )}
+                                                    <div className="flex justify-end">
+                                                        <span className="flex size-7 items-center justify-center rounded-lg bg-primary-50 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                                                            <Icon name="arrow-right" size={14} />
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </article>
                                         );

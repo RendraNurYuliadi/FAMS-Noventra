@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import SectionHeading from '../components/SectionHeading';
 import Pagination from '../components/Pagination';
+import Icon from '../components/Icon';
 import LandingArticleCard from '../components/landing/LandingArticleCard';
 import LandingArticleModal from '../components/landing/LandingArticleModal';
 import {
@@ -8,6 +11,27 @@ import {
     managementRequest,
 } from '../lib/management-client';
 import type { LandingArticle } from '../types/landing-content';
+
+function useVisibleCount() {
+    const [visibleCount, setVisibleCount] = useState(3);
+
+    useEffect(() => {
+        const update = () => {
+            if (window.innerWidth < 640) {
+                setVisibleCount(1);
+            } else if (window.innerWidth < 1024) {
+                setVisibleCount(2);
+            } else {
+                setVisibleCount(3);
+            }
+        };
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, []);
+
+    return visibleCount;
+}
 
 export default function ArticlesSection({
     preview = false,
@@ -22,6 +46,10 @@ export default function ArticlesSection({
     const [category, setCategory] = useState('Semua kategori');
     const [selectedArticle, setSelectedArticle] =
         useState<LandingArticle | null>(null);
+    const [isPaused, setIsPaused] = useState(false);
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [isTransitioning, setIsTransitioning] = useState(true);
+    const visibleCount = useVisibleCount();
 
     const pageSize = preview ? 3 : 9;
     const categories = useMemo(
@@ -51,6 +79,59 @@ export default function ArticlesSection({
         (page - 1) * pageSize,
         page * pageSize,
     );
+    const totalPreview = filteredArticles.length;
+    const canSlide = preview && totalPreview > visibleCount;
+
+    const handleNext = useCallback(() => {
+        if (!canSlide) return;
+        setIsTransitioning(true);
+        setCurrentIndex((prev) => prev + 1);
+    }, [canSlide]);
+
+    const handlePrev = useCallback(() => {
+        if (!canSlide) return;
+        if (currentIndex === 0) {
+            setIsTransitioning(false);
+            setCurrentIndex(totalPreview);
+            window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(() => {
+                    setIsTransitioning(true);
+                    setCurrentIndex(totalPreview - 1);
+                });
+            });
+            return;
+        }
+        setIsTransitioning(true);
+        setCurrentIndex((prev) => prev - 1);
+    }, [canSlide, currentIndex, totalPreview]);
+
+    useEffect(() => {
+        if (!canSlide || isPaused || selectedArticle) return;
+        const timer = window.setInterval(handleNext, 4500);
+        return () => window.clearInterval(timer);
+    }, [canSlide, isPaused, selectedArticle, handleNext]);
+
+    const handleTransitionEnd = () => {
+        if (!canSlide) return;
+        if (currentIndex >= totalPreview) {
+            setIsTransitioning(false);
+            setCurrentIndex(currentIndex % totalPreview);
+        }
+    };
+
+    useEffect(() => {
+        if (!isTransitioning) {
+            const raf = window.requestAnimationFrame(() => {
+                setIsTransitioning(true);
+            });
+            return () => window.cancelAnimationFrame(raf);
+        }
+    }, [isTransitioning]);
+
+    const loopArticles = canSlide
+        ? [...filteredArticles, ...filteredArticles.slice(0, visibleCount)]
+        : filteredArticles;
+    const stepPercent = 100 / visibleCount;
 
     useEffect(() => {
         setPage(1);
@@ -147,9 +228,70 @@ export default function ArticlesSection({
                         </div>
                     )}
 
-                    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3">
-                        {visibleArticles.map((article, index) => {
-                            return (
+                    {preview ? (
+                        filteredArticles.length > 0 && (
+                            <div
+                                className="relative mt-8 lg:mt-10"
+                                onMouseEnter={() => setIsPaused(true)}
+                                onMouseLeave={() => setIsPaused(false)}
+                            >
+                                {canSlide && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={handlePrev}
+                                            aria-label="Artikel sebelumnya"
+                                            className="absolute top-1/2 -left-2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-orange-200/80 bg-white/95 text-neutral-700 shadow-md backdrop-blur-sm transition hover:scale-105 hover:border-primary-400 hover:bg-primary-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 sm:-left-5"
+                                        >
+                                            <Icon name="chevron-left" size={20} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleNext}
+                                            aria-label="Artikel berikutnya"
+                                            className="absolute top-1/2 -right-2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-orange-200/80 bg-white/95 text-neutral-700 shadow-md backdrop-blur-sm transition hover:scale-105 hover:border-primary-400 hover:bg-primary-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 sm:-right-5"
+                                        >
+                                            <Icon name="chevron-right" size={20} />
+                                        </button>
+                                    </>
+                                )}
+
+                                <div className="overflow-hidden px-1 py-4">
+                                    <div
+                                        onTransitionEnd={handleTransitionEnd}
+                                        className={`flex ${
+                                            isTransitioning
+                                                ? 'transition-transform duration-700 ease-in-out'
+                                                : ''
+                                        }`}
+                                        style={{
+                                            transform: `translateX(-${currentIndex * stepPercent}%)`,
+                                        }}
+                                    >
+                                        {loopArticles.map((article, idx) => (
+                                            <div
+                                                key={`${article.id}-${idx}`}
+                                                className="shrink-0 px-2.5"
+                                                style={{ width: `${stepPercent}%` }}
+                                            >
+                                                <div className="h-full">
+                                                    <LandingArticleCard
+                                                        article={article}
+                                                        number={(idx % totalPreview) + 1}
+                                                        onClick={() =>
+                                                            setSelectedArticle(article)
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )
+                    ) : (
+                        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3">
+                            {visibleArticles.map((article, index) => (
                                 <LandingArticleCard
                                     key={article.id}
                                     article={article}
@@ -160,9 +302,9 @@ export default function ArticlesSection({
                                         setSelectedArticle(article)
                                     }
                                 />
-                            );
-                        })}
-                    </div>
+                            ))}
+                        </div>
+                    )}
 
                     {!filteredArticles.length && (
                         <div className="mt-8 rounded-2xl border border-orange-100 bg-white/80 p-8 text-center">

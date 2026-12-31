@@ -406,22 +406,21 @@ function CatalogStyleCard({
                                 {asset.availableQuantity} unit
                             </p>
                         </div>
-                        <div>
-                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">Kondisi</p>
-                            <StatusBadge
-                                status={asset.condition}
-                                className="mt-1"
-                                iconOnlyOnMobile
-                            />
-                        </div>
-                    </div>
-                    <div className="flex items-end justify-between gap-3">
                         <div className="min-w-0">
-                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">Lokasi</p>
+                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">
+                                Lokasi
+                            </p>
                             <p className="mt-1 truncate text-xs font-medium text-neutral-700">
                                 {asset.locationName || 'Lokasi belum diisi'}
                             </p>
                         </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                        <p className="min-w-0 truncate text-[10px] text-neutral-500">
+                            {[asset.type, asset.brand, asset.model]
+                                .filter(Boolean)
+                                .join(' · ') || 'Detail belum diisi'}
+                        </p>
                         {showArrow && (
                             <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
                                 <Icon name="arrow-right" size={14} />
@@ -2184,7 +2183,6 @@ export default function PengaduanIndex() {
                                                                 ? 'border-primary-500 ring-1 ring-primary-500 shadow-md'
                                                                 : ''
                                                         }`}
-                                                        showArrow={false}
                                                         onAction={() =>
                                                             toggleReportAsset(
                                                                 asset,

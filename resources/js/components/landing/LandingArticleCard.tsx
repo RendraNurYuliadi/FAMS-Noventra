@@ -24,7 +24,7 @@ export default function LandingArticleCard({
         <button
             type="button"
             onClick={onClick}
-            className={`group relative flex flex-col overflow-hidden rounded-2xl border border-orange-100/80 bg-white text-left shadow-[0_8px_30px_var(--palette-text-primary-alpha-05)] transition-all duration-500 hover:-translate-y-2 hover:border-orange-300 hover:shadow-[0_22px_45px_var(--palette-primary-600-alpha-13)] ${className}`}
+            className={`group relative flex flex-col overflow-hidden rounded-2xl border border-orange-100/80 bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-md ${className}`}
         >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--palette-surface-warm-soft)]">
                 <FallbackImage

@@ -235,9 +235,11 @@ function getAssetImage(asset: Asset): string | null {
 function AssetCard({
     asset,
     onSelect,
+    showCode = false,
 }: {
     asset: Asset;
     onSelect: (asset: Asset) => void;
+    showCode?: boolean;
 }) {
     const assetImage = getAssetImage(asset);
     const availableQuantity = getAvailableQuantity(asset);
@@ -270,17 +272,20 @@ function AssetCard({
                 <div className="space-y-3 p-3 sm:space-y-4 sm:p-5">
                     <div>
                         <div className="flex items-center justify-between gap-2">
-                            <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
-                                {asset.code}
-                            </p>
-                            <AssetClassificationBadge value={asset.category} />
+                            {showCode ? (
+                                <p className="truncate text-[9px] font-medium tracking-wide text-neutral-400 sm:text-[11px]">
+                                    {asset.code}
+                                </p>
+                            ) : (
+                                <span />
+                            )}
                         </div>
                         <h3 className="mt-1 line-clamp-1 text-sm font-bold text-neutral-900 sm:text-base">
                             {asset.name}
                         </h3>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 border-y border-neutral-100 py-2 sm:gap-3 sm:py-3">
+                    <div className="grid grid-cols-2 gap-3 border-y border-neutral-100 py-2 sm:py-3">
                         <div>
                             <p className="text-[9px] text-neutral-400 sm:text-[11px]">
                                 Tersedia sekarang
@@ -291,31 +296,20 @@ function AssetCard({
                         </div>
                         <div className="min-w-0">
                             <p className="text-[9px] text-neutral-400 sm:text-[11px]">
-                                Kondisi
-                            </p>
-                            <StatusBadge
-                                status={asset.condition || 'Belum diketahui'}
-                                className="mt-1"
-                                iconOnlyOnMobile
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex items-end justify-between gap-3">
-                        <div className="min-w-0">
-                            <p className="text-[9px] text-neutral-400 sm:text-[11px]">
                                 Lokasi
                             </p>
                             <p className="mt-1 truncate text-xs font-medium text-neutral-700">
                                 {asset.location || 'Lokasi belum diatur'}
                             </p>
-                            <p className="mt-1 truncate text-[10px] text-neutral-500">
-                                {[asset.type, asset.brand, asset.model]
-                                    .filter(Boolean)
-                                    .join(' · ') || 'Detail belum diisi'}
-                            </p>
                         </div>
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50/80 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                        <p className="min-w-0 truncate text-[10px] text-neutral-500">
+                            {[asset.type, asset.brand, asset.model]
+                                .filter(Boolean)
+                                .join(' · ') || 'Detail belum diisi'}
+                        </p>
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
                             <Icon name="arrow-right" size={14} />
                         </span>
                     </div>
@@ -509,9 +503,11 @@ function AssetDetailModal({
                                     <h3 className="mt-3 text-xl font-bold leading-snug text-text-primary">
                                         {asset.name}
                                     </h3>
-                                    <p className="mt-1 text-xs text-gray-400">
-                                        {asset.code}
-                                    </p>
+                                    {canViewUnitQr && (
+                                        <p className="mt-1 text-xs text-gray-400">
+                                            {asset.code}
+                                        </p>
+                                    )}
                                 </div>
 
                                 <div className="rounded-xl border border-gray-200 bg-white p-4">
@@ -1148,6 +1144,9 @@ export default function AssetCatalogSection({
                                 key={asset.id}
                                 asset={asset}
                                 onSelect={setSelectedAsset}
+                                showCode={
+                                    role === 'admin' || role === 'pengelola'
+                                }
                             />
                         ))}
                     </div>

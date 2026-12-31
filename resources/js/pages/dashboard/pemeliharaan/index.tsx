@@ -9,6 +9,9 @@ import MaintenanceDetails, {
 import AssetClassificationBadge from '../../../components/dashboard/AssetClassificationBadge';
 import FallbackImage from '../../../components/FallbackImage';
 import StatusBadge from '../../../components/dashboard/StatusBadge';
+import StatusBadgeStack, {
+    getStatusStackItems,
+} from '../../../components/dashboard/StatusBadgeStack';
 import Icon from '../../../components/Icon';
 import { usePage } from '../../../lib/next-compat';
 import {
@@ -109,20 +112,10 @@ function MaintenanceWorkCard({
     onUpdate: () => void;
 }) {
     const images = asset?.images ?? [];
-    const statusBadges =
-        asset && asset.statusBreakdown.length > 1
-            ? asset.statusBreakdown.map(({ status, quantity }) => ({
-                  status,
-                  label: `${getStatusLabel(status)} (${quantity})`,
-              }))
-            : [
-                  {
-                      status: asset?.availabilityStatus ?? 'Maintenance',
-                      label: getStatusLabel(
-                          asset?.availabilityStatus ?? 'Maintenance',
-                      ),
-                  },
-              ];
+    const statusItems = getStatusStackItems(
+        asset?.statusBreakdown ?? [],
+        asset?.availabilityStatus ?? 'Maintenance',
+    );
 
     return (
         <article
@@ -136,15 +129,11 @@ function MaintenanceWorkCard({
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
                 <div className="absolute right-3 top-3 flex max-w-[75%] flex-col items-end gap-1">
-                    {statusBadges.map(({ status, label }) => (
-                        <StatusBadge
-                            key={status}
-                            status={status}
-                            className="max-w-full px-2 py-1 text-[10px]"
-                        >
-                            {label}
-                        </StatusBadge>
-                    ))}
+                    <StatusBadgeStack
+                        items={statusItems}
+                        singleBadgeClassName="max-w-full px-2 py-1 text-[10px]"
+                        iconOnlyOnMobile
+                    />
                 </div>
                 {images.length > 1 && (
                     <span className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur">
@@ -183,23 +172,17 @@ function MaintenanceWorkCard({
                     </div>
                     <div>
                         <p className="text-[9px] text-neutral-400 sm:text-[11px]">
-                            Kondisi awal
+                            Lokasi
                         </p>
-                        <StatusBadge
-                            status={complaint.conditionAtReport}
-                            className="mt-1"
-                            iconOnlyOnMobile
-                        />
+                        <p className="mt-1 truncate text-xs font-medium text-neutral-700">
+                            {asset?.locationName || complaint.location || '-'}
+                        </p>
                     </div>
                 </div>
-
-                <div className="min-w-0">
-                    <p className="text-[9px] text-neutral-400 sm:text-[11px]">
-                        Lokasi
-                    </p>
-                    <p className="mt-1 truncate text-xs font-medium text-neutral-700">
-                        {asset?.locationName || complaint.location || '-'}
-                    </p>
+                <div className="flex justify-end">
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-primary-50 text-primary-500 transition group-hover:bg-primary-500 group-hover:text-white">
+                        <Icon name="arrow-right" size={14} />
+                    </span>
                 </div>
             </div>
 

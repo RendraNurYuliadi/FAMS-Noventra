@@ -117,7 +117,7 @@ export default function HeroSection() {
                     </p>
 
                     <div className="mt-9 flex flex-wrap gap-space-md">
-                        <Button href="#fitur">
+                        <Button href="#overview">
                             Jelajahi FAMS <Icon name='arrow-right' size={16} />
                         </Button>
 

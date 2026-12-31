@@ -2,7 +2,6 @@ import type { Asset } from '../data/landing';
 import Icon from './Icon';
 import FallbackImage from './FallbackImage';
 import {
-    getStatusColorClass,
     getStatusIconName,
     getStatusLabel,
 } from '../lib/status-colors';
@@ -16,7 +15,6 @@ const cardTones = [
     {
         surface: 'from-white via-gray-50 to-gray-200',
         border: 'border-gray-200',
-        category: 'text-gray-700',
         code: 'text-gray-500',
         name: 'text-gray-950',
         detail: 'text-gray-600',
@@ -26,7 +24,6 @@ const cardTones = [
     {
         surface: 'from-gray-50 via-gray-100 to-gray-200',
         border: 'border-gray-200',
-        category: 'text-gray-700',
         code: 'text-gray-500',
         name: 'text-gray-950',
         detail: 'text-gray-600',
@@ -36,7 +33,6 @@ const cardTones = [
     {
         surface: 'from-gray-200 via-gray-300 to-gray-400',
         border: 'border-gray-300',
-        category: 'text-gray-800',
         code: 'text-gray-700',
         name: 'text-gray-950',
         detail: 'text-gray-800',
@@ -46,7 +42,6 @@ const cardTones = [
     {
         surface: 'from-gray-500 via-gray-600 to-gray-700',
         border: 'border-gray-500',
-        category: 'text-white/85',
         code: 'text-white/65',
         name: 'text-white',
         detail: 'text-white/80',
@@ -91,12 +86,7 @@ export default function AssetCard({ asset, onSelect }: Props) {
             </div>
 
             <div className="p-5">
-                <div className="flex items-center justify-between gap-space-md">
-                    <span
-                        className={`text-micro font-semibold tracking-[0.15em] uppercase ${tone.category}`}
-                    >
-                        {asset.category}
-                    </span>
+                <div className="flex items-center justify-end gap-space-md">
                     <span className={`text-micro ${tone.code}`}>
                         {asset.code}
                     </span>
@@ -121,17 +111,17 @@ export default function AssetCard({ asset, onSelect }: Props) {
                             .join(' · ')}
                     </p>
                 )}
-                {asset.condition && (
+                <div className="mt-space-md flex justify-end">
                     <span
-                        className={`mt-space-md inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${getStatusColorClass(asset.condition)}`}
+                        className={`flex size-7 items-center justify-center rounded-lg transition ${
+                            (asset.id - 1) % cardTones.length === 3
+                                ? 'bg-white/15 text-white group-hover:bg-white group-hover:text-gray-950'
+                                : 'bg-primary-50 text-primary-500 group-hover:bg-primary-500 group-hover:text-white'
+                        }`}
                     >
-                        <Icon
-                            name={getStatusIconName(asset.condition)}
-                            size={14}
-                        />
-                        {asset.condition}
+                        <Icon name="arrow-right" size={14} />
                     </span>
-                )}
+                </div>
             </div>
         </button>
     );

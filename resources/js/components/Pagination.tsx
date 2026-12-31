@@ -4,9 +4,15 @@ type Props = {
     page: number;
     totalPages: number;
     onChange: (page: number) => void;
+    loop?: boolean;
 };
 
-export default function Pagination({ page, totalPages, onChange }: Props) {
+export default function Pagination({
+    page,
+    totalPages,
+    onChange,
+    loop = false,
+}: Props) {
     if (totalPages <= 1) return null;
 
     const windowStart = Math.floor((page - 1) / 10) * 10 + 1;
@@ -23,8 +29,8 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
         >
             <button
                 type="button"
-                disabled={page === 1}
-                onClick={() => onChange(page - 1)}
+                disabled={!loop && page === 1}
+                onClick={() => onChange(page === 1 ? totalPages : page - 1)}
                 aria-label="Halaman sebelumnya"
                 className="flex size-9 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -49,8 +55,8 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
 
             <button
                 type="button"
-                disabled={page === totalPages}
-                onClick={() => onChange(page + 1)}
+                disabled={!loop && page === totalPages}
+                onClick={() => onChange(page === totalPages ? 1 : page + 1)}
                 aria-label="Halaman berikutnya"
                 className="flex size-9 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
