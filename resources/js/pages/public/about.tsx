@@ -4,6 +4,7 @@ import Footer from '../../components/Footer';
 import FloatingActions from '../../components/FloatingActions';
 import AssetFlowSection from '../../sections/AssetFlowSection';
 import DesktopDownloadSection from '../../sections/DesktopDownloadSection';
+import BorrowingVideoSection from '../../sections/BorrowingVideoSection';
 import FacultiesSection from '../../sections/FacultiesSection';
 import ApplicationScopeSection from '../../sections/ApplicationScopeSection';
 import FeaturesSection from '../../sections/FeaturesSection';
@@ -18,6 +19,7 @@ export default function PublicAboutPage() {
                 <Navbar />
                 <AssetFlowSection />
                 <DesktopDownloadSection />
+                <BorrowingVideoSection />
                 <FacultiesSection />
                 <ApplicationScopeSection />
                 <FeaturesSection />
