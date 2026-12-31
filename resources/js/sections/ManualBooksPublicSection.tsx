@@ -60,6 +60,16 @@ export default function ManualBooksPublicSection() {
         };
     }, [selectedBook]);
 
+    useEffect(() => {
+        if (loading || books.length === 0) return;
+        if (window.location.hash !== '#manual-book') return;
+        const target = document.getElementById('manual-book');
+        if (!target) return;
+        window.requestAnimationFrame(() => {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }, [loading, books.length]);
+
     if (loading || books.length === 0) return null;
 
     return (

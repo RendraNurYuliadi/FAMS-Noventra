@@ -500,6 +500,15 @@ export function displayEmailSubscription(
 export function displayContactSubmission(
     submission: ContactSubmissionDocument,
 ): ContactSubmission {
+    const uploadedImages = Array.isArray(submission.uploadedImages)
+        ? submission.uploadedImages.filter(
+              (url): url is string =>
+                  typeof url === 'string' &&
+                  isManagementImageUrl(url, 'contacts'),
+          )
+        : [];
+    const imageUrls = safeExternalImageUrls(submission.imageUrls, 5);
+    const images = [...uploadedImages, ...imageUrls];
     return {
         id: submission._id.toString(),
         name: submission.name,
@@ -507,6 +516,7 @@ export function displayContactSubmission(
         category: submission.category,
         subject: submission.subject,
         message: submission.message,
+        ...(images.length ? { images, uploadedImages, imageUrls } : {}),
         status: submission.status,
         createdAt: isoDate(submission.createdAt),
         updatedAt: isoDate(submission.updatedAt),

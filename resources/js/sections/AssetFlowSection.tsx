@@ -1,7 +1,17 @@
 import Button from '../components/Button';
+import HeroTypewriterTitle, {
+    type HeroTypewriterMessage,
+} from '../components/HeroTypewriterTitle';
 import Icon from '../components/Icon';
 import aboutInventoryIllustration from '../../images/about-inventory-illustration.png';
 import LandingSectionBadge from '../components/LandingSectionBadge';
+
+const aboutHeroMessages: HeroTypewriterMessage[] = [
+    { prefix: 'Pengelolaan aset lebih terarah dengan ', highlight: 'FAMS.' },
+    { prefix: 'Inventaris fakultas tercatat dalam ', highlight: 'satu sistem.' },
+    { prefix: 'Alur peminjaman dan pengembalian lebih ', highlight: 'terstruktur.' },
+    { prefix: 'Pantau kondisi serta riwayat aset secara ', highlight: 'akurat.' },
+];
 
 export default function AssetFlowSection() {
     return (
@@ -21,10 +31,10 @@ export default function AssetFlowSection() {
                     />
                     <h1
                         id="about-hero-title"
+                        aria-label="Pengelolaan aset lebih terarah dengan FAMS."
                         className="max-w-2xl text-display-md leading-[1.12] font-semibold tracking-tight text-text-primary sm:text-display-lg lg:text-display-xl"
                     >
-                        Pengelolaan aset lebih terarah dengan{' '}
-                        <span className="text-primary-500">FAMS.</span>
+                        <HeroTypewriterTitle messages={aboutHeroMessages} />
                     </h1>
 
                     <p className="mt-6 max-w-xl text-body leading-8 text-text-secondary sm:text-subheading">
@@ -40,8 +50,9 @@ export default function AssetFlowSection() {
                             Lihat fitur FAMS
                             <Icon name="arrow-right" size={16} />
                         </Button>
-                        <Button href="#cara-kerja" variant="secondary">
-                            Pelajari alur kerja
+                        <Button href="#manual-book" variant="secondary">
+                            <Icon name="book" size={16} />
+                            Lihat Manual Book
                         </Button>
                     </div>
 

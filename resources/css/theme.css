@@ -706,6 +706,16 @@ body[data-fams-theme-scope='dark'] [class~='fixed'][class~='inset-0'] {
     .auth-theme[data-theme='dark'],
     .theme-portal[data-theme='dark'],
     body[data-fams-theme-scope='dark']
+) [class~='text-white/80'] {
+    color: rgb(255 255 255 / 80%) !important;
+}
+
+:is(
+    :root[data-fams-theme-scope='dark'],
+    .dashboard-theme[data-theme='dark'],
+    .auth-theme[data-theme='dark'],
+    .theme-portal[data-theme='dark'],
+    body[data-fams-theme-scope='dark']
 ) [class~='text-white/85'] {
     color: rgb(255 255 255 / 85%) !important;
 }

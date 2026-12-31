@@ -328,28 +328,40 @@ export default function BookingCalendarSection() {
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-3 rounded-2xl border border-orange-200/80 bg-white px-5 py-4 shadow-sm">
-                        <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--palette-primary-soft)] text-[var(--palette-primary-600)]">
-                            <Icon name="calendar-days" size={22} />
+                    <div className="grid w-full max-w-[360px] grid-cols-2 gap-2.5 rounded-2xl border border-orange-200/80 bg-[var(--palette-surface-primary)]/90 p-2.5 shadow-sm backdrop-blur-md">
+                        <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-neutral-200/80 bg-[var(--palette-surface-primary)] p-3">
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-orange-200/80 bg-primary-50 text-primary-500">
+                                <Icon name="calendar-days" size={16} />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-medium text-neutral-500">
+                                    Peminjaman Bulan Ini
+                                </p>
+                                <p className="mt-0.5 text-lg leading-tight font-bold text-neutral-900">
+                                    {loading
+                                        ? '...'
+                                        : loadError
+                                          ? '-'
+                                          : monthlyBookings.length.toLocaleString('id-ID')}
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <p className="text-micro font-medium text-gray-400">
-                                Jadwal bulan ini
-                            </p>
-                            <p className="text-subheading font-bold text-[var(--palette-text-primary)]">
-                                {loading
-                                    ? 'Memuat jadwal...'
-                                    : loadError
-                                      ? '-'
-                                      : `${monthlyBookings.length} Peminjaman · ${monthlyMaintenance.length} Maintenance`}
-                            </p>
-                            <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-orange-700">
-                                {loading
-                                    ? 'Memuat data'
-                                    : loadError
-                                      ? 'Data tidak tersedia'
-                                      : 'Data terkini'}
-                            </p>
+                        <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-neutral-200/80 bg-[var(--palette-surface-primary)] p-3">
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-orange-200/80 bg-primary-50 text-primary-500">
+                                <Icon name="wrench" size={16} />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-medium text-neutral-500">
+                                    Maintenance Bulan Ini
+                                </p>
+                                <p className="mt-0.5 text-lg leading-tight font-bold text-neutral-900">
+                                    {loading
+                                        ? '...'
+                                        : loadError
+                                          ? '-'
+                                          : monthlyMaintenance.length.toLocaleString('id-ID')}
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -3,8 +3,8 @@ import LandingSectionBadge from '../components/LandingSectionBadge';
 
 export type OverviewMetrics = {
     totalAssets: number;
+    availableAssets: number;
     borrowedAssets: number;
-    inspectionRequired: number;
     maintenanceAssets: number;
 };
 
@@ -40,7 +40,7 @@ const statTones = [
         card: 'from-white via-[var(--palette-surface-warm-light)] to-[var(--palette-surface-warm-highlight)] text-neutral-900 border border-orange-200/80',
         value: 'text-neutral-900',
         label: 'text-neutral-900',
-        icon: 'bg-primary-50 text-primary-600 ring-1 ring-primary-200',
+        icon: 'bg-primary-500 text-white shadow-xs shadow-primary-500/20',
         arrow: 'text-primary-500',
         description: 'text-neutral-500',
         motif: 'text-primary-500',
@@ -66,16 +66,16 @@ export default function OverviewSection({
             description: 'Seluruh aset terdaftar',
         },
         {
+            icon: 'check-circle' as const,
+            label: 'Tersedia',
+            value: valueOrPlaceholder(metrics?.availableAssets),
+            description: 'Siap untuk dipinjam',
+        },
+        {
             icon: 'calendar' as const,
             label: 'Dipinjam',
             value: valueOrPlaceholder(metrics?.borrowedAssets),
             description: 'Aset sedang digunakan',
-        },
-        {
-            icon: 'search' as const,
-            label: 'Perlu Diperiksa',
-            value: valueOrPlaceholder(metrics?.inspectionRequired),
-            description: 'Menunggu pemeriksaan',
         },
         {
             icon: 'wrench' as const,
@@ -109,8 +109,8 @@ export default function OverviewSection({
 
                     <div className="lg:max-w-xl lg:justify-self-end">
                         <p className="text-body leading-7 text-gray-600">
-                            Gambaran publik mengenai total aset, peminjaman,
-                            pemeriksaan, dan pemeliharaan yang tercatat di FAMS.
+                            Gambaran publik mengenai total aset, ketersediaan,
+                            peminjaman, dan pemeliharaan yang tercatat di FAMS.
                         </p>
                     </div>
                 </div>

@@ -63,6 +63,9 @@ export type ContactSubmission = {
     category: string;
     subject: string;
     message: string;
+    images?: string[];
+    uploadedImages?: string[];
+    imageUrls?: string[];
     status: ContactSubmissionStatus;
     createdAt: string;
     updatedAt: string;

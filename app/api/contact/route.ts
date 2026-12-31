@@ -5,44 +5,94 @@ import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/server/db';
 import { contactCategories } from '@/types/landing-content';
 import type { ContactSubmissionDocument } from '@/lib/server/landing-content';
+import { readImageUrls, safeExternalImageUrls } from '@/lib/server/image-url';
+import {
+    InvalidManagementImageError,
+    removeOldManagementImage,
+    storeManagementImage,
+} from '@/lib/server/management';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const maxContactImages = 5;
 
 function errorResponse(message: string, status = 400) {
     return NextResponse.json({ message }, { status });
 }
 
 async function POSTHandler(request: Request) {
+    const contentType = request.headers.get('content-type') ?? '';
+    const isMultipart = contentType.includes('multipart/form-data');
     const contentLength = Number(request.headers.get('content-length') ?? 0);
-    if (contentLength > 16_384) {
+    if (!isMultipart && contentLength > 16_384) {
         return errorResponse('Pesan terlalu besar untuk dikirim.', 413);
     }
 
-    let payload: unknown;
-    try {
-        payload = await request.json();
-    } catch {
-        return errorResponse('Data formulir tidak valid.');
-    }
-    if (typeof payload !== 'object' || payload === null) {
-        return errorResponse('Data formulir tidak valid.');
-    }
+    let name = '';
+    let email = '';
+    let category = '';
+    let subject = '';
+    let message = '';
+    let imageFiles: File[] = [];
+    let imageUrls: string[] = [];
 
-    const input = payload as Record<string, unknown>;
-    const name = typeof input.name === 'string' ? input.name.trim() : '';
-    const email =
-        typeof input.email === 'string'
-            ? input.email.trim().toLowerCase()
-            : '';
-    const category =
-        typeof input.category === 'string' ? input.category.trim() : '';
-    const subject =
-        typeof input.subject === 'string' ? input.subject.trim() : '';
-    const message =
-        typeof input.message === 'string' ? input.message.trim() : '';
+    if (isMultipart) {
+        let formData: FormData;
+        try {
+            formData = await request.formData();
+        } catch {
+            return errorResponse('Data formulir tidak valid.');
+        }
+        const field = (key: string) => {
+            const value = formData.get(key);
+            return typeof value === 'string' ? value.trim() : '';
+        };
+        name = field('name');
+        email = field('email').toLowerCase();
+        category = field('category');
+        subject = field('subject');
+        message = field('message');
+        imageFiles = formData
+            .getAll('images')
+            .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+        if (imageFiles.length > maxContactImages) {
+            return errorResponse(
+                `Maksimal ${maxContactImages} file gambar dapat diunggah.`,
+                422,
+            );
+        }
+        const parsedUrls = readImageUrls(formData, maxContactImages);
+        if (parsedUrls.error) {
+            return errorResponse(parsedUrls.error, 422);
+        }
+        imageUrls = parsedUrls.urls;
+    } else {
+        let payload: unknown;
+        try {
+            payload = await request.json();
+        } catch {
+            return errorResponse('Data formulir tidak valid.');
+        }
+        if (typeof payload !== 'object' || payload === null) {
+            return errorResponse('Data formulir tidak valid.');
+        }
+
+        const input = payload as Record<string, unknown>;
+        name = typeof input.name === 'string' ? input.name.trim() : '';
+        email =
+            typeof input.email === 'string'
+                ? input.email.trim().toLowerCase()
+                : '';
+        category =
+            typeof input.category === 'string' ? input.category.trim() : '';
+        subject =
+            typeof input.subject === 'string' ? input.subject.trim() : '';
+        message =
+            typeof input.message === 'string' ? input.message.trim() : '';
+        imageUrls = safeExternalImageUrls(input.imageUrls, maxContactImages);
+    }
 
     if (name.length < 3 || name.length > 100) {
         return errorResponse('Nama harus berisi 3–100 karakter.', 422);
@@ -85,7 +135,13 @@ async function POSTHandler(request: Request) {
         );
     }
 
+    const uploadedImages: string[] = [];
     try {
+        for (const file of imageFiles) {
+            const storedUrl = await storeManagementImage(file, 'contacts');
+            uploadedImages.push(storedUrl);
+        }
+
         const db = await getDb();
         const now = new Date();
         const submission: ContactSubmissionDocument = {
@@ -95,6 +151,8 @@ async function POSTHandler(request: Request) {
             category,
             subject,
             message,
+            ...(uploadedImages.length ? { uploadedImages } : {}),
+            ...(imageUrls.length ? { imageUrls } : {}),
             status: 'Baru' as const,
             createdAt: now,
             updatedAt: now,
@@ -139,6 +197,14 @@ async function POSTHandler(request: Request) {
             { status: 201 },
         );
     } catch (error) {
+        if (uploadedImages.length) {
+            await Promise.allSettled(
+                uploadedImages.map((url) => removeOldManagementImage(url)),
+            );
+        }
+        if (error instanceof InvalidManagementImageError) {
+            return errorResponse(error.message, 422);
+        }
         console.error('FAMS contact submission failed:', error);
         return NextResponse.json(
             { message: 'Pesan belum dapat disimpan. Silakan coba lagi.' },

@@ -25,14 +25,11 @@ import {
 function getOverviewMetrics(assets: Asset[]): OverviewMetrics {
     return {
         totalAssets: assets.length,
+        availableAssets: assets.filter(
+            (asset) => asset.status === 'Tersedia',
+        ).length,
         borrowedAssets: assets.filter(
             (asset) => asset.status === 'Dipinjam',
-        ).length,
-        inspectionRequired: assets.filter(
-            (asset) =>
-                asset.status === 'Diproses Pengembalian' ||
-                asset.condition === 'Rusak Ringan' ||
-                asset.condition === 'Rusak Berat',
         ).length,
         maintenanceAssets: assets.filter(
             (asset) => asset.status === 'Maintenance',

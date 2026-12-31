@@ -11,7 +11,8 @@ export type ManagementImageCategory =
     | 'complaints'
     | 'articles'
     | 'borrowings'
-    | 'testimonials';
+    | 'testimonials'
+    | 'contacts';
 
 const publicImageRoot = '/assets/uploads/management/';
 const cloudinaryAssetFolder = 'fams/assets';

@@ -25,8 +25,6 @@ export default function AssetManagementBanner({
     description,
     contextLabel = 'Manajemen Aset',
     icon,
-    actions,
-    actionsClassName = '',
     metrics,
 }: Props) {
     const { url } = usePage();
@@ -82,18 +80,18 @@ export default function AssetManagementBanner({
                     <p className="mt-1.5 max-w-lg text-[11px] leading-4 text-neutral-600 sm:text-xs sm:leading-5 md:text-[13px]">
                         {description}
                     </p>
-
-                    {actions && (
-                        <div
-                            className={`dashboard-banner-actions mt-4 flex flex-wrap items-center gap-2 ${actionsClassName}`}
-                        >
-                            {actions}
-                        </div>
-                    )}
                 </div>
 
                 {hasMetrics && (
-                    <div className="grid w-full max-w-[600px] grid-cols-2 gap-2 rounded-2xl border border-neutral-200/80 bg-[var(--palette-surface-primary)]/90 p-2 shadow-[0_8px_24px_var(--palette-black-alpha-10)] backdrop-blur-md md:mt-16 md:grid-cols-4 md:justify-self-end md:gap-2.5 md:p-2.5">
+                    <div
+                        className={`grid w-full grid-cols-2 gap-2 rounded-2xl border border-neutral-200/80 bg-[var(--palette-surface-primary)]/90 p-2 shadow-[0_8px_24px_var(--palette-black-alpha-10)] backdrop-blur-md md:mt-16 md:justify-self-end md:gap-2.5 md:p-2.5 ${
+                            bannerMetrics.length === 2
+                                ? 'max-w-[340px] md:grid-cols-2'
+                                : bannerMetrics.length === 3
+                                  ? 'max-w-[480px] md:grid-cols-3'
+                                  : 'max-w-[600px] md:grid-cols-4'
+                        }`}
+                    >
                         {bannerMetrics.map((metric, idx) => (
                             <div
                                 key={`${metric.label}-${idx}`}

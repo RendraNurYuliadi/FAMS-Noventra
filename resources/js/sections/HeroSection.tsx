@@ -121,8 +121,9 @@ export default function HeroSection() {
                             Jelajahi FAMS <Icon name='arrow-right' size={16} />
                         </Button>
 
-                        <Button href="#tentang" variant="secondary">
-                            Tentang FAMS
+                        <Button href="/tentang#manual-book" variant="secondary">
+                            <Icon name="book" size={16} />
+                            Lihat Manual Book
                         </Button>
                     </div>
 

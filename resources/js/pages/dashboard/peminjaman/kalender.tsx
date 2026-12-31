@@ -31,7 +31,10 @@ export default function BorrowingCalendarPage() {
     >([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [refreshKey, setRefreshKey] = useState(0);
+    const [monthSummary, setMonthSummary] = useState({
+        bookingsCount: 0,
+        maintenanceCount: 0,
+    });
     const refreshInProgress = useRef(false);
 
     const refresh = useCallback(async (background = false) => {
@@ -68,7 +71,7 @@ export default function BorrowingCalendarPage() {
 
     useEffect(() => {
         void refresh();
-    }, [refresh, refreshKey]);
+    }, [refresh]);
 
     useEffect(() => {
         function reloadWhenVisible() {
@@ -108,21 +111,20 @@ export default function BorrowingCalendarPage() {
                     contextLabel="Kalender Peminjaman"
                     icon="calendar-days"
                     statusLabel={loading ? 'Memuat jadwal' : 'Jadwal terkini'}
-                    actions={
-                        <button
-                            type="button"
-                            onClick={() => setRefreshKey((key) => key + 1)}
-                            disabled={loading}
-                            className="inline-flex items-center gap-2 rounded-lg border border-orange-200/80 bg-white/90 px-3 py-2 text-[9px] font-semibold text-neutral-700 shadow-2xs transition hover:border-primary-300 hover:bg-white hover:text-primary-600 disabled:opacity-50"
-                        >
-                            <Icon
-                                name="refresh-cw"
-                                size={13}
-                                className={loading ? 'animate-spin' : ''}
-                            />
-                            {loading ? 'Memuat jadwal' : 'Perbarui jadwal'}
-                        </button>
-                    }
+                    metrics={[
+                        {
+                            label: 'Peminjaman Bulan Ini',
+                            value: loading ? '...' : monthSummary.bookingsCount,
+                            icon: 'calendar-days',
+                        },
+                        {
+                            label: 'Maintenance Bulan Ini',
+                            value: loading
+                                ? '...'
+                                : monthSummary.maintenanceCount,
+                            icon: 'wrench',
+                        },
+                    ]}
                 />
 
                 {error && (
@@ -134,7 +136,7 @@ export default function BorrowingCalendarPage() {
                         <p className="flex-1">{error}</p>
                         <button
                             type="button"
-                            onClick={() => setRefreshKey((key) => key + 1)}
+                            onClick={() => void refresh()}
                             className="font-semibold underline"
                         >
                             Coba lagi
@@ -150,6 +152,7 @@ export default function BorrowingCalendarPage() {
                     <BookingCalendar
                         bookings={bookings}
                         maintenance={maintenance}
+                        onMonthSummaryChange={setMonthSummary}
                     />
                 )}
             </div>

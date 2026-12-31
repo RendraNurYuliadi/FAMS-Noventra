@@ -1,5 +1,8 @@
 import Button from '../components/Button';
-import Icon from '../components/Icon';
+import HeroTypewriterTitle, {
+    type HeroTypewriterMessage,
+} from '../components/HeroTypewriterTitle';
+import Icon, { type IconName } from '../components/Icon';
 import LandingSectionBadge from '../components/LandingSectionBadge';
 
 type PublicHeroPage = 'catalog' | 'articles' | 'contact';
@@ -10,11 +13,13 @@ const pageContent: Record<
         badge: string;
         title: string;
         highlight: string;
+        messages: HeroTypewriterMessage[];
         description: string;
         primaryHref: string;
         primaryLabel: string;
         secondaryHref: string;
         secondaryLabel: string;
+        secondaryIcon?: IconName;
         points: string[];
     }
 > = {
@@ -22,36 +27,57 @@ const pageContent: Record<
         badge: 'Katalog Aset',
         title: 'Temukan fasilitas yang',
         highlight: 'sesuai kebutuhan.',
+        messages: [
+            { prefix: 'Temukan fasilitas yang ', highlight: 'sesuai kebutuhan.' },
+            { prefix: 'Cek ketersediaan aset secara ', highlight: 'cepat & akurat.' },
+            { prefix: 'Jelajahi barang dan ruangan ', highlight: 'dalam satu katalog.' },
+            { prefix: 'Pilih fasilitas terbaik untuk ', highlight: 'kegiatan Anda.' },
+        ],
         description:
             'Jelajahi aset berdasarkan nama, kategori, lokasi, dan status ketersediaannya sebelum mengajukan peminjaman.',
         primaryHref: '#aset',
         primaryLabel: 'Lihat daftar aset',
-        secondaryHref: '/tentang#cara-kerja',
-        secondaryLabel: 'Cara peminjaman',
+        secondaryHref: '/dashboard/peminjaman?openForm=1',
+        secondaryLabel: 'Ajukan peminjaman',
+        secondaryIcon: 'calendar',
         points: ['Informasi aset', 'Lokasi dan kategori', 'Status ketersediaan'],
     },
     articles: {
         badge: 'Artikel dan Wawasan',
         title: 'Bekal informasi untuk',
         highlight: 'mengelola aset.',
+        messages: [
+            { prefix: 'Bekal informasi untuk ', highlight: 'mengelola aset.' },
+            { prefix: 'Panduan praktis perawatan dan ', highlight: 'pemeliharaan.' },
+            { prefix: 'Wawasan terbaru seputar ', highlight: 'fasilitas fakultas.' },
+            { prefix: 'Tips cerdas agar inventaris ', highlight: 'selalu terjaga.' },
+        ],
         description:
             'Temukan panduan praktis seputar inventaris, peminjaman, pemeliharaan, dan penggunaan fasilitas.',
         primaryHref: '#artikel',
         primaryLabel: 'Jelajahi artikel',
-        secondaryHref: '/tentang#fitur',
-        secondaryLabel: 'Kenali fitur FAMS',
+        secondaryHref: '/tentang#manual-book',
+        secondaryLabel: 'Lihat Manual Book',
+        secondaryIcon: 'book',
         points: ['Panduan praktis', 'Tips pengelolaan', 'Wawasan FAMS'],
     },
     contact: {
         badge: 'Kontak FAMS',
         title: 'Punya pertanyaan tentang',
         highlight: 'pengelolaan aset?',
+        messages: [
+            { prefix: 'Punya pertanyaan tentang ', highlight: 'pengelolaan aset?' },
+            { prefix: 'Sampaikan kendala layanan ', highlight: 'dengan mudah.' },
+            { prefix: 'Tim pengelola siap membantu ', highlight: 'kebutuhan Anda.' },
+            { prefix: 'Kirim masukan untuk layanan ', highlight: 'lebih baik.' },
+        ],
         description:
             'Sampaikan pertanyaan, kendala, atau masukan melalui formulir kontak. Informasi yang jelas membantu pengelola menindaklanjuti kebutuhan Anda.',
         primaryHref: '#kontak',
         primaryLabel: 'Kirim pertanyaan',
-        secondaryHref: '/tentang#cara-kerja',
-        secondaryLabel: 'Lihat alur layanan',
+        secondaryHref: '/tentang#manual-book',
+        secondaryLabel: 'Lihat Manual Book',
+        secondaryIcon: 'book',
         points: ['Pertanyaan umum', 'Kendala layanan', 'Masukan pengguna'],
     },
 };
@@ -270,12 +296,10 @@ export default function PublicPageHero({
                     />
                     <h1
                         id={`${page}-hero-title`}
+                        aria-label={`${content.title} ${content.highlight}`}
                         className="max-w-2xl text-display-md leading-[1.12] font-semibold tracking-tight text-text-primary sm:text-display-lg lg:text-display-xl"
                     >
-                        {content.title}{' '}
-                        <span className="text-primary-500">
-                            {content.highlight}
-                        </span>
+                        <HeroTypewriterTitle messages={content.messages} />
                     </h1>
                     <p className="mt-6 max-w-xl text-body leading-8 text-text-secondary sm:text-subheading">
                         {content.description}
@@ -290,6 +314,9 @@ export default function PublicPageHero({
                             href={content.secondaryHref}
                             variant="secondary"
                         >
+                            {content.secondaryIcon && (
+                                <Icon name={content.secondaryIcon} size={16} />
+                            )}
                             {content.secondaryLabel}
                         </Button>
                     </div>

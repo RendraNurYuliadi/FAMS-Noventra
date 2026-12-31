@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import SectionHeading from '../components/SectionHeading';
 import Icon from '../components/Icon';
+import ImageUrlInputList from '../components/dashboard/ImageUrlInputList';
 import {
     managementErrorMessage,
     managementRequest,
@@ -35,6 +36,8 @@ const initialForm = {
 
 export default function ContactSection() {
     const [form, setForm] = useState(initialForm);
+    const [imageFiles, setImageFiles] = useState<File[]>([]);
+    const [imageUrls, setImageUrls] = useState<string[]>([]);
     const [submitted, setSubmitted] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState('');
@@ -44,10 +47,21 @@ export default function ContactSection() {
         setSubmitting(true);
         setSubmitError('');
         try {
+            const payload = new FormData();
+            payload.append('name', form.name);
+            payload.append('email', form.email);
+            payload.append('category', form.category);
+            payload.append('subject', form.subject);
+            payload.append('message', form.message);
+            imageFiles.forEach((file) => payload.append('images', file));
+            imageUrls
+                .map((url) => url.trim())
+                .filter(Boolean)
+                .forEach((url) => payload.append('imageUrls', url));
+
             await managementRequest<{ id: string }>('/api/contact', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(form),
+                body: payload,
             });
             setSubmitted(true);
         } catch (error: unknown) {
@@ -71,6 +85,8 @@ export default function ContactSection() {
 
     const handleReset = () => {
         setForm(initialForm);
+        setImageFiles([]);
+        setImageUrls([]);
         setSubmitted(false);
         setSubmitError('');
     };
@@ -357,6 +373,39 @@ export default function ContactSection() {
                                             )
                                         }
                                         className="w-full resize-y rounded-xl border border-gray-200 bg-[var(--palette-surface-warm-muted-alt)] px-4 py-3 text-body leading-7 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-[var(--palette-primary-500)] focus:ring-2 focus:ring-[var(--palette-primary-500)]/15"
+                                    />
+                                </div>
+
+                                {/* Optional Image Upload */}
+                                <div>
+                                    <div className="mb-2 flex items-center justify-between gap-2">
+                                        <span className="block text-body font-semibold text-gray-800">
+                                            Lampiran Gambar{' '}
+                                            <span className="text-caption font-normal text-gray-400">
+                                                (Opsional)
+                                            </span>
+                                        </span>
+                                        <span className="text-caption text-gray-400">
+                                            Maks. 5 gambar
+                                        </span>
+                                    </div>
+                                    <ImageUrlInputList
+                                        label="Upload Gambar"
+                                        value={imageUrls}
+                                        max={5}
+                                        onChange={setImageUrls}
+                                        files={imageFiles}
+                                        onFilesSelected={(fileList) => {
+                                            const incoming = Array.from(fileList);
+                                            setImageFiles((current) =>
+                                                [...current, ...incoming].slice(0, 5),
+                                            );
+                                        }}
+                                        onRemoveFile={(index) =>
+                                            setImageFiles((current) =>
+                                                current.filter((_, i) => i !== index),
+                                            )
+                                        }
                                     />
                                 </div>
 

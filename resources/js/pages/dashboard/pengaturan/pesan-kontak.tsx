@@ -574,6 +574,30 @@ export default function ContactSubmissions() {
                                     {selected.message}
                                 </p>
                             </div>
+                            {selected.images && selected.images.length > 0 && (
+                                <div className="space-y-2">
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                                        Lampiran Gambar ({selected.images.length})
+                                    </p>
+                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                        {selected.images.map((img, idx) => (
+                                            <a
+                                                key={`${img}-${idx}`}
+                                                href={img}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="group relative aspect-square overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50"
+                                            >
+                                                <img
+                                                    src={img}
+                                                    alt={`Lampiran kontak ${idx + 1}`}
+                                                    className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
+                                                />
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                             <label className="block space-y-2">
                                 <span className="text-sm font-semibold text-neutral-700">
                                     Status tindak lanjut

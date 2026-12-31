@@ -518,9 +518,14 @@ function BookingDetailDisclosure({
 export function BookingCalendar({
     bookings,
     maintenance = [],
+    onMonthSummaryChange,
 }: {
     bookings: Booking[];
     maintenance?: MaintenanceCalendarEntry[];
+    onMonthSummaryChange?: (summary: {
+        bookingsCount: number;
+        maintenanceCount: number;
+    }) => void;
 }) {
     const [currentDate, setCurrentDate] = useState(() => jakartaToday());
     const [today] = useState(() => localDateString(currentDate));
@@ -529,6 +534,7 @@ export function BookingCalendar({
     const [selectedMaintenanceEntry, setSelectedMaintenanceEntry] =
         useState<MaintenanceCalendarEntry | null>(null);
     const [selectedBookingsPage, setSelectedBookingsPage] = useState(1);
+    const [dateModalOpen, setDateModalOpen] = useState(false);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
     const bookingsPerPage = 5;
     const year = currentDate.getFullYear();
@@ -544,6 +550,16 @@ export function BookingCalendar({
         const monthEnd = localDateString(new Date(year, month + 1, 0));
         return entry.start <= monthEnd && entry.end >= monthStart;
     });
+    useEffect(() => {
+        onMonthSummaryChange?.({
+            bookingsCount: monthlyBookings.length,
+            maintenanceCount: monthlyMaintenance.length,
+        });
+    }, [
+        monthlyBookings.length,
+        monthlyMaintenance.length,
+        onMonthSummaryChange,
+    ]);
     const selectedBookings = bookings.filter(
         (booking) =>
             selectedDate >= booking.start && selectedDate <= booking.end,
@@ -570,23 +586,32 @@ export function BookingCalendar({
     );
 
     useEffect(() => {
-        if (!isDetailOpen && !selectedMaintenanceEntry) return;
+        if (!dateModalOpen && !isDetailOpen && !selectedMaintenanceEntry) {
+            return;
+        }
 
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setIsDetailOpen(false);
+            if (event.key !== 'Escape') return;
+            if (selectedMaintenanceEntry) {
                 setSelectedMaintenanceEntry(null);
+            } else if (isDetailOpen) {
+                setIsDetailOpen(false);
+            } else {
+                setDateModalOpen(false);
             }
         };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [dateModalOpen, isDetailOpen, selectedMaintenanceEntry]);
+
+    useEffect(() => {
+        if (!dateModalOpen) return;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        window.addEventListener('keydown', handleKeyDown);
-
         return () => {
             document.body.style.overflow = previousOverflow;
-            window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [isDetailOpen, selectedMaintenanceEntry]);
+    }, [dateModalOpen]);
 
     function changeMonth(amount: number) {
         setCurrentDate(new Date(year, month + amount, 1));
@@ -600,10 +625,12 @@ export function BookingCalendar({
         setSelectedDate(date);
         setSelectedBookingsPage(1);
         setSelectedMaintenanceEntry(null);
+        setIsDetailOpen(false);
         const firstBooking = bookings.find(
             (booking) => date >= booking.start && date <= booking.end,
         );
         setSelectedBookingId(firstBooking?.id ?? '');
+        setDateModalOpen(true);
     }
 
     function selectBooking(booking: Booking, date: string) {
@@ -640,43 +667,6 @@ export function BookingCalendar({
 
     return (
         <section className="relative isolate overflow-hidden">
-            <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-                <div className="max-w-2xl">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-3 py-1.5 text-[9px] font-semibold uppercase tracking-widest text-orange-800">
-                        <span className="size-2 rounded-full bg-orange-500" />
-                        Kalender Peminjaman
-                    </span>
-                    <h2 className="mt-3 text-display-sm font-bold tracking-tight text-[var(--palette-text-primary)] sm:text-display-md lg:text-display-lg">
-                        Kalender Peminjaman{' '}
-                        <span className="text-[var(--palette-primary-600)]">
-                            Aset.
-                        </span>
-                    </h2>
-                    <p className="mt-5 max-w-xl text-body leading-7 text-gray-600">
-                        Pantau jadwal peminjaman dan pemeliharaan aset
-                        fakultas berdasarkan tanggal secara lebih mudah dan
-                        terorganisir.
-                    </p>
-                </div>
-                <div className="flex items-center gap-3 rounded-2xl border border-orange-200/80 bg-white px-5 py-4 shadow-sm">
-                    <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--palette-primary-soft)] text-[var(--palette-primary-600)]">
-                        <Icon name="calendar-days" size={22} />
-                    </div>
-                    <div>
-                        <p className="text-micro font-medium text-gray-400">
-                            Jadwal bulan ini
-                        </p>
-                        <p className="text-subheading font-bold text-[var(--palette-text-primary)]">
-                            {monthlyBookings.length} Peminjaman ·{' '}
-                            {monthlyMaintenance.length} Maintenance
-                        </p>
-                        <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-orange-700">
-                            Data terkini
-                        </p>
-                    </div>
-                </div>
-            </div>
-
             <div className="space-y-6">
                 <div className="min-w-0 overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_var(--palette-primary-700-alpha-06)]">
                     <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] via-[var(--palette-surface-warm-canvas)] to-[var(--palette-surface-warm-deep)] px-5 py-6 text-neutral-900 sm:px-7">
@@ -986,38 +976,61 @@ export function BookingCalendar({
                     </div>
                     </div>
                 </div>
+            </div>
 
-                <aside className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-[0_12px_45px_var(--palette-primary-700-alpha-06)]">
-                    <div className="relative overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-5 py-6 text-neutral-900">
-                        <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full bg-orange-200/40 blur-3xl" />
-                        <div className="relative">
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                    <Icon
-                                        name="calendar-days"
-                                        size={17}
-                                        className="text-primary-600"
-                                    />
-                                    <p className="text-micro font-bold tracking-widest text-primary-600 uppercase">
-                                        Detail Jadwal Aset
-                                    </p>
+            {dateModalOpen &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                    <div
+                        className="fixed inset-0 z-[110] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={`Detail jadwal aset ${formatDate(selectedDate)}`}
+                        onMouseDown={(event) => {
+                            if (event.target === event.currentTarget) {
+                                setDateModalOpen(false);
+                            }
+                        }}
+                    >
+                        <aside className="mobile-standard-detail-dialog flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-white shadow-2xl">
+                            <div className="relative shrink-0 overflow-hidden border-b border-orange-100 bg-gradient-to-r from-[var(--palette-surface-warm)] to-[var(--palette-surface-warm-end)] px-5 py-5 text-neutral-900 sm:px-6">
+                                <div className="pointer-events-none absolute -top-20 -right-12 size-48 rounded-full bg-orange-200/40 blur-3xl" />
+                                <div className="relative flex items-start justify-between gap-4">
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Icon
+                                                name="calendar-days"
+                                                size={17}
+                                                className="text-primary-600"
+                                            />
+                                            <p className="text-micro font-bold tracking-widest text-primary-600 uppercase">
+                                                Detail Jadwal Aset
+                                            </p>
+                                            {selectedDate === today && (
+                                                <span className="rounded-full bg-primary-500 px-3 py-1 text-[10px] font-bold text-white">
+                                                    HARI INI
+                                                </span>
+                                            )}
+                                        </div>
+                                        <h3 className="mt-3 text-xl font-bold tracking-tight text-neutral-900">
+                                            {formatDate(selectedDate)}
+                                        </h3>
+                                        <p className="mt-1 text-caption text-neutral-500">
+                                            {selectedBookings.length} peminjaman ·{' '}
+                                            {selectedMaintenance.length} maintenance
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setDateModalOpen(false)}
+                                        aria-label="Tutup detail jadwal aset"
+                                        className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
+                                    >
+                                        <Icon name="close" size={17} />
+                                    </button>
                                 </div>
-                                {selectedDate === today && (
-                                    <span className="rounded-full bg-primary-500 px-3 py-1 text-[10px] font-bold text-white">
-                                        HARI INI
-                                    </span>
-                                )}
                             </div>
-                            <h3 className="mt-4 text-xl font-bold tracking-tight text-neutral-900">
-                                {formatDate(selectedDate)}
-                            </h3>
-                            <p className="mt-1.5 text-caption text-neutral-500">
-                                {selectedBookings.length} peminjaman ·{' '}
-                                {selectedMaintenance.length} maintenance
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex flex-1 flex-col p-4 sm:p-5">
+                            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-5">
                     {selectedBookings.length || selectedMaintenance.length ? (
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {visibleSelectedBookings.map((booking) => (
@@ -1282,14 +1295,16 @@ export function BookingCalendar({
                             />
                         </div>
                     )}
-                    </div>
-                </aside>
-            </div>
+                            </div>
+                        </aside>
+                    </div>,
+                    document.body,
+                )}
             {selectedMaintenanceEntry &&
                 typeof document !== 'undefined' &&
                 createPortal(
                     <div
-                        className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
+                        className="fixed inset-0 z-[130] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="maintenance-calendar-detail-title"
@@ -1307,7 +1322,7 @@ export function BookingCalendar({
                                     </p>
                                     <h2
                                         id="maintenance-calendar-detail-title"
-                                        className="mt-1 truncate text-lg font-bold text-neutral-950"
+                                        className="mt-1 truncate text-lg font-bold text-neutral-900"
                                     >
                                         {selectedMaintenanceEntry.asset}
                                     </h2>
@@ -1394,7 +1409,7 @@ export function BookingCalendar({
                 typeof document !== 'undefined' &&
                 createPortal(
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-[130] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
                     role="dialog"
                     aria-modal="true"
                     aria-label={`Detail peminjaman ${selectedBooking.code}`}
@@ -1410,7 +1425,7 @@ export function BookingCalendar({
                                 <p className="text-[9px] font-bold uppercase tracking-widest text-orange-700">
                                     Detail peminjaman
                                 </p>
-                                <h2 className="mt-1 text-lg font-bold text-neutral-950">
+                                <h2 className="mt-1 text-lg font-bold text-neutral-900">
                                     {selectedBooking.asset}
                                 </h2>
                                 <p className="mt-1 text-xs text-neutral-500">
